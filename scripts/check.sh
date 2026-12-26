@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Only run with a disposable database. This applies all migrations.
+set -euo pipefail
+ruff check .
+ruff format --check .
+mypy app tests migrations
+alembic upgrade head
+alembic upgrade head
+alembic current --check-heads
+alembic check
+pytest -q
