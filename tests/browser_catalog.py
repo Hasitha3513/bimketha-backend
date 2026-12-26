@@ -95,7 +95,9 @@ def test_storefront(
                     flow.dest,
                 ],
                 input=(
-                    flow.tokens[0]
+                    " ".join(flow.tokens)
+                    if mode == "partners"
+                    else flow.tokens[0]
                     if mode == "pos"
                     else flow.tokens[3] + " " + flow.tokens[2]
                 ).encode(),
@@ -155,6 +157,7 @@ def test_storefront(
             )
             check("open")
             check("pos")
+            check("partners")
             flow.post("warehouse", "recall_source", who=1, order=flow.order)
             check("recalled")
             assert (

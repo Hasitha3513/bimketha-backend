@@ -11,6 +11,7 @@ from app.features.governance.audit import record
 from app.features.governance.service import require
 from app.features.inventory.commands import REVIEWERS, check, lock, now, today
 from app.features.inventory.service import till_reverse
+from app.features.partners import rewards
 
 from . import repository as repo
 from . import sales
@@ -276,6 +277,7 @@ def decide(db: Session, actor: UUID, outlet: str, data: Decide) -> TillResult:
             check(s.expected >= receipt.cash)
             till_reverse(db, actor, outlet, receipt.id, r.payload["restock"])
             finance.till_refund(db, s.id, receipt.id)
+            rewards.reverse(db, outlet, receipt.id)
             s.expected -= receipt.cash
             s.version += 1
         r.state = "posted"

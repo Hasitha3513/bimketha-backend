@@ -12,6 +12,7 @@ from app.features.identity import models as identity_models  # noqa: F401
 from app.features.inventory import models as inventory_models  # noqa: F401
 from app.features.orders import models as order_models  # noqa: F401
 from app.features.packaging import models as packaging_models  # noqa: F401
+from app.features.partners import models as partner_models  # noqa: F401
 from app.features.payments import models as payment_models  # noqa: F401
 from app.features.pos import models as pos_models  # noqa: F401
 from app.features.warehouse import models as warehouse_models  # noqa: F401

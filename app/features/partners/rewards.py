@@ -1,0 +1,219 @@
+from decimal import ROUND_HALF_UP, Decimal
+from uuid import UUID, uuid4
+
+from fastapi import HTTPException
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.features.governance.audit import record
+from app.features.inventory.commands import check, lock, now
+from app.features.orders.models import Order, Quote
+
+from . import repository as repo
+from .models import Agreement, Attribution, Entry
+from .schemas import Storefront
+
+
+def money(value: Decimal) -> Decimal:
+    return value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+
+def store(db: Session, code: UUID) -> Storefront:
+    a = db.get(Agreement, code)
+    if not a or a.kind not in ("agent", "referrer") or not repo.enabled(db, a):
+        raise HTTPException(404)
+    return Storefront(code=a.id, outlet=a.outlet, name=a.terms["name"], kind=a.kind)
+
+
+def matches(db: Session, order: UUID, code: UUID | None, assist: UUID | None) -> bool:
+    row = db.get(Attribution, order)
+    return (row.partner if row else None) == code and (
+        row.assist if row else None
+    ) == assist
+
+
+def attribute(
+    db: Session,
+    outlet: str,
+    buyer: UUID,
+    order: UUID,
+    total: Decimal,
+    code: UUID | None,
+    assist: UUID | None,
+    q: Quote,
+) -> None:
+    check(not assist or code, 422)
+    if not code:
+        return
+    lock(db, "partners:" + outlet)
+    check(store(db, code).outlet == outlet, 404)
+    a = db.get_one(Agreement, code)
+    check(a.owner != buyer, 403)
+    if assist:
+        handoff = repo.request(db, outlet, assist)
+        check(handoff.owner == buyer and handoff.maker == a.owner, 404)
+        check(
+            handoff.kind == "assist"
+            and handoff.state == "posted"
+            and handoff.snapshot["ref"] == str(a.id)
+        )
+        check(
+            len(q.lines) == 1
+            and all(
+                q.lines[0][k] == handoff.snapshot[k] for k in ("slug", "sku", "units")
+            )
+        )
+        handoff.state = "used"
+    referral = a.kind == "referrer"
+    amount = Decimal(50) if referral else money(total * Decimal(a.terms["rate"]) / 100)
+    db.add(
+        Attribution(
+            order_id=order,
+            partner=a.id,
+            assist=assist,
+            version=a.version,
+            kind="referral" if referral else "commission",
+            amount=amount,
+        )
+    )
+    record(db, buyer, "partner.attribute", order, outlet, str(code))
+
+
+def append(
+    db: Session,
+    outlet: str,
+    owner: UUID,
+    source: UUID,
+    kind: str,
+    amount: Decimal,
+    revision: int,
+    reverse: UUID | None = None,
+) -> None:
+    if amount:
+        db.add(
+            Entry(
+                id=uuid4(),
+                owner=owner,
+                outlet=outlet,
+                source=source,
+                kind=kind,
+                amount=amount,
+                revision=revision,
+                reversal_of=reverse,
+                created=now(),
+            )
+        )
+
+
+def deliver(db: Session, outlet: str, buyer: UUID, order: UUID, total: Decimal) -> None:
+    lock(db, "partners:" + outlet)
+    append(db, outlet, buyer, order, "loyalty", total // 100, 1)
+    link = db.get(Attribution, order)
+    if not link:
+        return
+    partner = db.get_one(Agreement, link.partner)
+    if not repo.enabled(db, partner):
+        return
+    if link.kind == "referral":
+        prior = db.scalar(
+            select(Entry.id)
+            .join(Order, Order.id == Entry.source)
+            .where(
+                Entry.kind == "referral", Order.owner == buyer, Entry.outlet == outlet
+            )
+        )
+        if prior:
+            return
+    append(db, outlet, partner.owner, order, link.kind, link.amount, link.version)
+
+
+def turnover(db: Session, outlet: str, receipt: UUID, total: Decimal) -> None:
+    lock(db, "partners:" + outlet)
+    a = db.scalar(
+        select(Agreement).where(
+            Agreement.outlet == outlet, Agreement.kind == "franchise", Agreement.active
+        )
+    )
+    if a and repo.enabled(db, a):
+        append(db, outlet, a.owner, receipt, "turnover", total, a.version)
+        append(
+            db,
+            outlet,
+            a.owner,
+            receipt,
+            "royalty_preview",
+            -money(total * Decimal(a.terms["rate"]) / 100),
+            a.version,
+        )
+
+
+def reverse(db: Session, outlet: str, source: UUID) -> None:
+    lock(db, "partners:" + outlet)
+    rows = list(
+        db.scalars(
+            select(Entry).where(
+                Entry.outlet == outlet,
+                Entry.source == source,
+                Entry.reversal_of.is_(None),
+            )
+        )
+    )
+    for row in rows:
+        append(
+            db,
+            outlet,
+            row.owner,
+            source,
+            row.kind + "_reversal",
+            -row.amount,
+            row.revision,
+            row.id,
+        )
+
+
+def balance(
+    db: Session, outlet: str, owner: UUID, kind: str, exclude: UUID | None = None
+) -> Decimal:
+    names = (
+        ("commission", "withdraw")
+        if kind == "withdraw"
+        else ("loyalty", "referral", "redeem")
+    )
+    gross = sum(
+        (
+            e.amount
+            for e in repo.entries(db, outlet, owner)
+            if e.kind.removesuffix("_reversal") in names
+        ),
+        Decimal(0),
+    )
+    held = sum(
+        (
+            r.amount
+            for r in repo.proposals(db, outlet, owner)
+            if r.id != exclude and r.kind == kind and r.state in ("pending", "approved")
+        ),
+        Decimal(0),
+    )
+    return gross - held
+
+
+def pending(db: Session, outlet: str, owner: UUID) -> Decimal:
+    a = repo.contract(db, outlet, owner, "agent")
+    if not a or not repo.enabled(db, a):
+        return Decimal(0)
+    from app.features.delivery.models import Shipment
+
+    rows = db.scalars(
+        select(Attribution.amount)
+        .join(Order, Order.id == Attribution.order_id)
+        .join(Shipment, Shipment.order_id == Order.id)
+        .where(
+            Attribution.partner == a.id,
+            Order.state == "paid",
+            Shipment.stage.in_(
+                ["queued", "picked", "packed", "ready", "dispatched", "failed"]
+            ),
+        )
+    )
+    return sum(rows, Decimal(0))

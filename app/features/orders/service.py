@@ -13,6 +13,7 @@ from app.features.customers.service import owned
 from app.features.delivery import planning
 from app.features.governance.audit import record
 from app.features.inventory import service as inventory
+from app.features.partners import rewards
 
 from . import repository as repo
 from .models import Event, Order, Quote
@@ -143,6 +144,7 @@ def checkout(db: Session, owner: UUID, data: Checkout) -> CustomerOrderView:
         validate(
             previous.quote_id == data.quote_id
             and planning.matches(db, previous.id, data.collection_site)
+            and rewards.matches(db, previous.id, data.ref, data.assist)
         )
         return render(previous, repo.quote(db, owner, data.quote_id))
     q = repo.quote(db, owner, data.quote_id)
@@ -188,6 +190,7 @@ def checkout(db: Session, owner: UUID, data: Checkout) -> CustomerOrderView:
     db.add(row)
     emit(db, row, q)
     planning.plan(db, row.id, q.outlet, q.address is not None, data.collection_site)
+    rewards.attribute(db, q.outlet, owner, row.id, q.total, data.ref, data.assist, q)
     return render(row, q)
 
 
@@ -262,7 +265,9 @@ def mark_refunded(
     db: Session, row: Order, q: Quote, reason: str, *, returned: bool = False
 ) -> None:
     validate(row.state == "paid")
-    if not returned:
+    if returned:
+        rewards.reverse(db, q.outlet, row.id)
+    else:
         inventory.release_order(db, row.owner, q.outlet, row.id, False)
     row.state = "refunded"
     row.reason = reason

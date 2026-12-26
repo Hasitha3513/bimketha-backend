@@ -13,6 +13,7 @@ from app.features.governance.audit import record
 from app.features.governance.service import require
 from app.features.inventory import service as stock
 from app.features.inventory.commands import check, lock, now
+from app.features.partners import rewards
 
 from . import repository as repo
 from .models import Receipt, Review, Shift
@@ -109,6 +110,7 @@ def issue(db: Session, s: Shift, b: Bill, offline: bool) -> Receipt:
     db.add(row)
     db.flush()
     finance.till_sale(db, s.id, row.id, cash, b.electronic)
+    rewards.turnover(db, s.outlet, row.id, total)
     record(db, s.cashier, "pos.sync" if offline else "pos.sale", row.id, s.outlet)
     return row
 

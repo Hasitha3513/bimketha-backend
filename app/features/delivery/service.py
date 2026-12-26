@@ -9,6 +9,7 @@ from app.features.inventory.commands import OPERATORS, REVIEWERS, check, lock, n
 from app.features.inventory.service import fulfillment_stock, pick_list
 from app.features.orders import service as orders
 from app.features.orders.schemas import QuoteView
+from app.features.partners import rewards
 from app.features.payments import service as payments
 
 from . import planning
@@ -190,6 +191,8 @@ def advance(
     if isinstance(data, Fulfill):
         check(actor != row.owner, 403)
         transition(db, actor, s, data)
+        if action in ("collect", "deliver"):
+            rewards.deliver(db, q.outlet, row.owner, id, q.total)
         if action == "post":
             assert s.reviewer is not None
             payments.refund_return(db, payment, actor, s.reviewer, data.reason)

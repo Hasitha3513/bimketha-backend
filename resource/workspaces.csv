@@ -1,23 +1,23 @@
 id,workspace,capability,backend_status,evidence
-UX-05-001,Agent overview,Lookup,pending,
+UX-05-001,Agent overview,Lookup,verified,tests/test_partners.py test_agent passed in sandbox
 UX-05-002,Agent profile,Record,pending,
 UX-05-003,Digital agent ID,Record,pending,
-UX-05-004,Agreement,Record,pending,
-UX-05-005,Digital storefront,Record,pending,
+UX-05-004,Agreement,Record,verified,tests/test_partners.py test_agent passed in sandbox
+UX-05-005,Digital storefront,Record,verified,tests/test_partners.py test_agent passed in sandbox
 UX-05-006,Store customization,Record,pending,
 UX-05-007,Product catalog,Lookup,pending,
-UX-05-008,Commission rates,Record,pending,
+UX-05-008,Commission rates,Record,verified,tests/test_partners.py test_agent passed in sandbox
 UX-05-009,Commission calculator,Record,pending,
 UX-05-010,My sales,Lookup,pending,
-UX-05-011,Assisted orders,Record,pending,
+UX-05-011,Assisted orders,Record,verified,tests/test_partners.py test_handoff passed in sandbox
 UX-05-012,Customers,Record,pending,
 UX-05-013,Leads & pipeline,Record,pending,
 UX-05-014,Follow-ups,Record,pending,
 UX-05-015,Sales calendar,Record,pending,
-UX-05-016,Earnings,Record,pending,
-UX-05-017,Commission ledger,Record,pending,
-UX-05-018,Pending commissions,Record,pending,
-UX-05-019,Withdrawal request,Lookup,pending,
+UX-05-016,Earnings,Record,verified,tests/test_partners.py test_agent passed in sandbox
+UX-05-017,Commission ledger,Record,verified,tests/test_partners.py test_agent passed in sandbox
+UX-05-018,Pending commissions,Record,verified,tests/test_partners.py test_agent passed in sandbox
+UX-05-019,Withdrawal request,Lookup,verified,tests/test_partners.py test_agent passed in sandbox
 UX-05-020,Bank accounts,Record,pending,
 UX-05-021,Payout history,Record,pending,
 UX-05-022,Statements,Record,pending,
@@ -72,9 +72,9 @@ UX-06-031,Sales reports,Record,pending,
 UX-06-032,Expenses,Record,pending,
 UX-06-033,Profit & loss,Record,pending,
 UX-06-034,Invoices & payments,Record,pending,
-UX-06-035,Fees & royalties,Record,pending,
-UX-06-036,Settlements,Record,pending,
-UX-06-037,Credit limits & outstanding,Record,pending,
+UX-06-035,Fees & royalties,Record,verified,tests/test_partners.py test_statement passed in sandbox
+UX-06-036,Settlements,Record,verified,tests/test_partners.py test_statement passed in sandbox
+UX-06-037,Credit limits & outstanding,Record,verified,tests/test_partners.py test_trade passed in sandbox
 UX-06-038,Marketing materials,Record,pending,
 UX-06-039,Brand guidelines,Record,pending,
 UX-06-040,Inspections & compliance,Record,pending,
@@ -177,9 +177,9 @@ UX-09-022,Equipment & calibration,Record,pending,
 UX-10-001,Business overview,Record,pending,
 UX-10-002,Business onboarding,Record,pending,
 UX-10-003,Wholesale catalog,Record,pending,
-UX-10-004,Bulk ordering,Record,pending,
+UX-10-004,Bulk ordering,Record,verified,tests/test_partners.py test_trade passed in sandbox
 UX-10-005,Quotation requests,Action,pending,
-UX-10-006,Credit accounts,Record,pending,
+UX-10-006,Credit accounts,Record,verified,tests/test_partners.py test_trade passed in sandbox
 UX-10-007,Distributor territories,Record,pending,
 UX-10-008,Distributor orders,Record,pending,
 UX-10-009,Reseller management,Record,pending,
@@ -217,19 +217,19 @@ UX-12-017,Referral rule builder,Record,pending,
 UX-12-018,Wallet & gift cards,Record,pending,
 UX-12-019,Agent applications,Record,pending,
 UX-12-020,Agent network,Record,pending,
-UX-12-021,Agent agreement,Record,pending,
+UX-12-021,Agent agreement,Record,verified,tests/test_partners.py test_agent passed in sandbox
 UX-12-022,Agent storefront moderation,Record,pending,
 UX-12-023,Sales attribution,Record,pending,
 UX-12-024,Commission rule builder,Record,pending,
 UX-12-025,Commission simulator,Record,pending,
-UX-12-026,Withdrawals & payouts,Lookup,pending,
+UX-12-026,Withdrawals & payouts,Lookup,verified,tests/test_partners.py test_refund_blocks_withdrawal passed in sandbox
 UX-12-027,Agent performance,Record,pending,
 UX-12-028,Affiliate management,Record,pending,
 UX-12-029,Franchise applications,Record,pending,
 UX-12-030,Franchise network,Record,pending,
 UX-12-031,Outlet control,Record,pending,
-UX-12-032,Franchise settlement,Record,pending,
-UX-12-033,Fees & royalties,Record,pending,
+UX-12-032,Franchise settlement,Record,verified,tests/test_partners.py test_statement passed in sandbox
+UX-12-033,Fees & royalties,Record,verified,tests/test_partners.py test_previews passed in sandbox
 UX-12-034,Compliance inspection,Record,pending,
 UX-12-035,POS command center,Record,pending,
 UX-12-036,POS terminal devices,Record,verified,tests/test_pos.py test_policy passed in sandbox
@@ -263,7 +263,7 @@ UX-13-004,Journal entries,Action,pending,
 UX-13-005,Accounts receivable,Lookup + Action,pending,
 UX-13-006,Accounts payable,Lookup + Action,pending,
 UX-13-007,Bank reconciliation,Record,pending,
-UX-13-008,Payment allocation,Lookup + Action,pending,
+UX-13-008,Payment allocation,Lookup + Action,verified,tests/test_partners.py test_trade passed in sandbox
 UX-13-009,Expenses & petty cash,Record,pending,
 UX-13-010,Fixed assets & depreciation,Action,pending,
 UX-13-011,Tax management,Record,pending,
@@ -274,7 +274,7 @@ UX-13-015,Balance sheet,Lookup,pending,
 UX-13-016,Cash flow,Record,pending,
 UX-13-017,Period closing,Lookup,pending,
 UX-13-018,Agent commission payout,Record,pending,
-UX-13-019,Franchise settlement,Record,pending,
+UX-13-019,Franchise settlement,Record,verified,tests/test_partners.py test_statement passed in sandbox
 UX-13-020,Loyalty & referral liability,Record,pending,
 UX-13-021,Gift card & credit liability,Record,pending,
 UX-13-022,Settlement disputes,Record,pending,
