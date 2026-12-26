@@ -94,7 +94,11 @@ def test_storefront(
                     flow.source,
                     flow.dest,
                 ],
-                input=(flow.tokens[3] + " " + flow.tokens[2]).encode(),
+                input=(
+                    flow.tokens[0]
+                    if mode == "pos"
+                    else flow.tokens[3] + " " + flow.tokens[2]
+                ).encode(),
                 cwd=frontend,
                 timeout=40,
                 check=True,
@@ -150,6 +154,7 @@ def test_storefront(
                 == 200
             )
             check("open")
+            check("pos")
             flow.post("warehouse", "recall_source", who=1, order=flow.order)
             check("recalled")
             assert (

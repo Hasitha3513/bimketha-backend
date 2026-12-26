@@ -1,6 +1,6 @@
 # BIMKETHA backend architecture
 
-Proposed design for the [development plan](resource/roadmap.md). The [P01 foundation](resource/foundation.md) implements infrastructure and health checks. [P02](resource/identity.md) adds identity and governance. [P03](resource/catalog.md) adds catalog publication and public reads. [P04](resource/inventory.md) adds supply, lot traceability and stock controls. [P05](resource/orders.md) adds carts and unpaid order transactions. [P06](resource/payments.md) adds sandbox settlement, invoices, refunds and cash reconciliation. [P07](resource/fulfillment.md) adds fulfillment, proof, collection sites and inspected returns. The API storefront reference is BIMKETHA-FRONTEND at 9d81b6e. Remaining business features are planned.
+Proposed design for the [development plan](resource/roadmap.md). The [P01 foundation](resource/foundation.md) implements infrastructure and health checks. [P02](resource/identity.md) adds identity and governance. [P03](resource/catalog.md) adds catalog publication and public reads. [P04](resource/inventory.md) adds supply, lot traceability and stock controls. [P05](resource/orders.md) adds carts and unpaid order transactions. [P06](resource/payments.md) adds sandbox settlement, invoices, refunds and cash reconciliation. [P07](resource/fulfillment.md) adds fulfillment, proof, collection sites and inspected returns. [P08](resource/pos.md) adds outlet registers, cashier shifts, offline reconciliation and daily close. The storefront and POS reference is BIMKETHA-FRONTEND at 3a68147. Remaining business features are planned.
 
 ## Deployment and structure
 
@@ -47,6 +47,7 @@ Use /api/v1 and publish OpenAPI for a typed frontend client. Return stable IDs, 
 | GET /api/v1/products | Published, enabled products with locale, filters and cursor pagination |
 | POST /api/v1/quotes | Validate cart, delivery and promotions. Return total, revision and expiry |
 | POST /api/v1/orders | Accept quote ID and idempotency key. Return order snapshot or conflict |
+| POST /api/v1/outlets/{outlet}/pos/receipts | Validate prices, shift and tender and issue available lots once |
 | POST /api/v1/pos/receipts/sync | Return accepted, already processed or review required per receipt |
 | POST /api/v1/records/{id}/review | Check version, evidence and reviewer independence |
 | POST /api/v1/records/{id}/apply | Recheck permission and source version before explicit action |

@@ -1,0 +1,211 @@
+from decimal import Decimal
+from typing import Any
+from uuid import UUID, uuid4
+
+from fastapi import HTTPException
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.features.cart.schemas import Item
+from app.features.catalog.service import listing
+from app.features.finance import service as finance
+from app.features.governance.audit import record
+from app.features.governance.service import require
+from app.features.inventory import service as stock
+from app.features.inventory.commands import check, lock, now
+
+from . import repository as repo
+from .models import Receipt, Review, Shift
+from .schemas import Bill, Estimate, SaleItem, SaleView, SyncResult
+
+CASHIERS = ("cashier", "manager")
+
+
+def price(
+    db: Session, outlet: str, items: list[Item]
+) -> tuple[list[dict[str, Any]], Decimal]:
+    check(len({(i.slug, i.sku) for i in items}) == len(items))
+    total = Decimal(0)
+    lines = []
+    for item in sorted(items, key=lambda x: (x.slug, x.sku)):
+        page = listing(db, outlet, "en", 1, slug=item.slug, for_checkout=True)
+        if not page.items:
+            raise HTTPException(409, "unavailable")
+        product = page.items[0]
+        pack = next((p for p in product.packs if p.sku == item.sku), None)
+        if not pack or pack.available < item.units:
+            raise HTTPException(409, "stock")
+        if isinstance(item, SaleItem) and item.price != pack.price:
+            raise HTTPException(409, "price")
+        subtotal = pack.price * item.units
+        total += subtotal
+        lines.append(
+            {
+                "slug": item.slug,
+                "sku": item.sku,
+                "units": item.units,
+                "price": str(pack.price),
+                "name": product.name,
+                "revision": str(product.revision),
+                "subtotal": str(subtotal),
+            }
+        )
+    return lines, total.quantize(Decimal("0.01"))
+
+
+def estimate(db: Session, r: Receipt, data: Estimate) -> dict[str, Any]:
+    amounts = {(i["slug"], i["sku"]): i for i in r.lines}
+    returned = Decimal(0)
+    count = 0
+    for item in data.returns:
+        line = amounts.pop((item.slug, item.sku), None)
+        if not line or item.units > line["units"]:
+            raise HTTPException(409)
+        returned += Decimal(line["price"]) * item.units
+        count += item.units
+    check(count < sum(i["units"] for i in r.lines))
+    lines, replacement = price(db, r.outlet, data.replacements)
+    return {
+        "original": str(returned),
+        "replacement": str(replacement),
+        "difference": str(replacement - returned),
+        "lines": lines,
+    }
+
+
+def issue(db: Session, s: Shift, b: Bill, offline: bool) -> Receipt:
+    store, device = repo.active(db, s)
+    if (store.version, device.version) != (b.outlet_version, b.device_version):
+        raise HTTPException(409, "policy_changed")
+    stock.begin_checkout(db, s.cashier, s.outlet)
+    lines, total = price(db, s.outlet, list(b.items))
+    if offline and (b.electronic or total > 25000):
+        raise HTTPException(409, "offline_limit")
+    if total <= 0 or b.electronic > total or b.electronic + b.cash < total:
+        raise HTTPException(409, "tender")
+    cash = total - b.electronic
+    row = Receipt(
+        id=uuid4(),
+        outlet=s.outlet,
+        shift=s.id,
+        device=s.device,
+        client_id=b.client_id,
+        cashier=s.cashier,
+        offline=offline,
+        lines=lines,
+        payload=b.model_dump(mode="json"),
+        total=total,
+        cash=cash,
+        electronic=b.electronic,
+        change=b.cash - cash,
+        at=now(),
+    )
+    for line in lines:
+        stock.till_issue(
+            db, s.cashier, s.outlet, row.id, line["slug"], line["sku"], line["units"]
+        )
+    s.expected += cash
+    s.version += 1
+    db.add(row)
+    db.flush()
+    finance.till_sale(db, s.id, row.id, cash, b.electronic)
+    record(db, s.cashier, "pos.sync" if offline else "pos.sale", row.id, s.outlet)
+    return row
+
+
+def intake(db: Session, actor: UUID, outlet: str, b: Bill, offline: bool) -> SyncResult:
+    lock(db, "pos:" + outlet)
+    require(db, actor, outlet, *CASHIERS)
+    lock(db, "outlet:" + outlet)
+    s = repo.shift(db, outlet, b.shift)
+    check(s.cashier == actor and s.device == b.device, 403)
+    old = repo.prior(db, outlet, b.device, b.client_id)
+    conflict = repo.conflict(db, outlet, b.device, b.client_id)
+    existing = old or conflict
+    if existing:
+        check(
+            existing.actor == actor
+            if isinstance(existing, Review)
+            else existing.cashier == actor,
+            403,
+        )
+        if Bill.model_validate(existing.payload) != b:
+            if not offline:
+                raise HTTPException(409)
+            # A changed ticket must never replace or re-post the original.
+            payload = b.model_dump(mode="json")
+            duplicate = db.scalar(
+                select(Review).where(
+                    Review.actor == actor,
+                    Review.shift == s.id,
+                    Review.kind == "replay",
+                    Review.payload == payload,
+                )
+            )
+            if not duplicate:
+                duplicate = Review(
+                    id=uuid4(),
+                    outlet=outlet,
+                    device=s.device,
+                    actor=actor,
+                    shift=s.id,
+                    kind="replay",
+                    receipt=old.id if old else None,
+                    state="pending",
+                    payload=payload,
+                    reason="changed_replay",
+                    created=now(),
+                )
+                db.add(duplicate)
+                record(
+                    db, actor, "pos.conflict", duplicate.id, outlet, duplicate.reason
+                )
+            return SyncResult(
+                client_id=b.client_id,
+                status="rejected",
+                reason=duplicate.reason,
+                review=duplicate.id,
+            )
+        if old:
+            return SyncResult(
+                client_id=b.client_id,
+                status="already_processed",
+                sale=SaleView.model_validate(old),
+            )
+        assert conflict
+        return SyncResult(
+            client_id=b.client_id,
+            status="rejected" if conflict.state == "rejected" else "review_required",
+            review=conflict.id,
+            reason=conflict.reason,
+        )
+    try:
+        with db.begin_nested():
+            sale = issue(db, s, b, offline)
+    except HTTPException as exc:
+        if not offline or exc.status_code not in (404, 409):
+            raise
+        review = Review(
+            id=uuid4(),
+            outlet=outlet,
+            device=b.device,
+            shift=s.id,
+            client_id=b.client_id,
+            actor=actor,
+            kind="sync",
+            state="pending",
+            reason="shift_closed" if s.closed else str(exc.detail),
+            payload=b.model_dump(mode="json"),
+            created=now(),
+        )
+        db.add(review)
+        record(db, actor, "pos.conflict", review.id, outlet, review.reason)
+        return SyncResult(
+            client_id=b.client_id,
+            status="review_required",
+            review=review.id,
+            reason=review.reason,
+        )
+    return SyncResult(
+        client_id=b.client_id, status="accepted", sale=SaleView.model_validate(sale)
+    )

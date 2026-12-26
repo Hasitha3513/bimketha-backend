@@ -323,6 +323,81 @@
         "title": "BatchView",
         "type": "object"
       },
+      "Bill": {
+        "additionalProperties": false,
+        "properties": {
+          "cash": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Cash"
+          },
+          "client_id": {
+            "format": "uuid",
+            "title": "Client Id",
+            "type": "string"
+          },
+          "device": {
+            "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+            "title": "Device",
+            "type": "string"
+          },
+          "device_version": {
+            "minimum": 0.0,
+            "title": "Device Version",
+            "type": "integer"
+          },
+          "electronic": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "default": "0",
+            "title": "Electronic"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SaleItem"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          },
+          "outlet_version": {
+            "minimum": 0.0,
+            "title": "Outlet Version",
+            "type": "integer"
+          },
+          "shift": {
+            "format": "uuid",
+            "title": "Shift",
+            "type": "string"
+          }
+        },
+        "required": [
+          "client_id",
+          "shift",
+          "device",
+          "outlet_version",
+          "device_version",
+          "items",
+          "cash"
+        ],
+        "title": "Bill",
+        "type": "object"
+      },
       "Bin": {
         "additionalProperties": false,
         "properties": {
@@ -719,6 +794,41 @@
         "title": "Checkout",
         "type": "object"
       },
+      "CloseDay": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "close_day",
+            "title": "Action",
+            "type": "string"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "day"
+        ],
+        "title": "CloseDay",
+        "type": "object"
+      },
       "Configure": {
         "additionalProperties": false,
         "properties": {
@@ -936,6 +1046,55 @@
         "title": "CustomerOrderView",
         "type": "object"
       },
+      "DailyTotals": {
+        "properties": {
+          "counted": {
+            "title": "Counted",
+            "type": "string"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "electronic": {
+            "title": "Electronic",
+            "type": "string"
+          },
+          "expected": {
+            "title": "Expected",
+            "type": "string"
+          },
+          "net_cash": {
+            "title": "Net Cash",
+            "type": "string"
+          },
+          "refunds": {
+            "title": "Refunds",
+            "type": "string"
+          },
+          "sales": {
+            "title": "Sales",
+            "type": "string"
+          },
+          "variance": {
+            "title": "Variance",
+            "type": "string"
+          }
+        },
+        "required": [
+          "day",
+          "sales",
+          "refunds",
+          "net_cash",
+          "electronic",
+          "counted",
+          "expected",
+          "variance"
+        ],
+        "title": "DailyTotals",
+        "type": "object"
+      },
       "Damage": {
         "additionalProperties": false,
         "properties": {
@@ -976,6 +1135,45 @@
           "units"
         ],
         "title": "Damage",
+        "type": "object"
+      },
+      "Decide": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "approve",
+              "reject",
+              "post"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "review": {
+            "format": "uuid",
+            "title": "Review",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "review"
+        ],
+        "title": "Decide",
         "type": "object"
       },
       "Decision": {
@@ -1268,6 +1466,99 @@
         "title": "Draft",
         "type": "object"
       },
+      "Drawer": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "cash_in",
+              "cash_out",
+              "close"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Amount"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "shift": {
+            "format": "uuid",
+            "title": "Shift",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "shift",
+          "amount",
+          "version"
+        ],
+        "title": "Drawer",
+        "type": "object"
+      },
+      "DrawerEvent": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "shift": {
+            "format": "uuid",
+            "title": "Shift",
+            "type": "string"
+          }
+        },
+        "required": [
+          "shift",
+          "action",
+          "amount",
+          "reason",
+          "at"
+        ],
+        "title": "DrawerEvent",
+        "type": "object"
+      },
       "Edit": {
         "additionalProperties": false,
         "properties": {
@@ -1518,6 +1809,61 @@
           "request_id"
         ],
         "title": "ErrorResponse",
+        "type": "object"
+      },
+      "Estimate": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "partial",
+            "title": "Action",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "receipt": {
+            "format": "uuid",
+            "title": "Receipt",
+            "type": "string"
+          },
+          "replacements": {
+            "items": {
+              "$ref": "#/components/schemas/Item"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Replacements",
+            "type": "array"
+          },
+          "returns": {
+            "items": {
+              "$ref": "#/components/schemas/Item"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Returns",
+            "type": "array"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "receipt",
+          "returns",
+          "replacements"
+        ],
+        "title": "Estimate",
         "type": "object"
       },
       "Event": {
@@ -2250,6 +2596,54 @@
           "ends"
         ],
         "title": "Offer",
+        "type": "object"
+      },
+      "OpenShift": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "open",
+            "title": "Action",
+            "type": "string"
+          },
+          "device": {
+            "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+            "title": "Device",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "opening": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Opening"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "device",
+          "opening"
+        ],
+        "title": "OpenShift",
         "type": "object"
       },
       "Order": {
@@ -3383,6 +3777,34 @@
         "title": "RefundView",
         "type": "object"
       },
+      "RegisterView": {
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "device": {
+            "title": "Device",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "device",
+          "name",
+          "active",
+          "version"
+        ],
+        "title": "RegisterView",
+        "type": "object"
+      },
       "RequestQuote": {
         "additionalProperties": false,
         "properties": {
@@ -3430,6 +3852,52 @@
           "version"
         ],
         "title": "RequestQuote",
+        "type": "object"
+      },
+      "RequestReversal": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "reverse",
+            "title": "Action",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "receipt": {
+            "format": "uuid",
+            "title": "Receipt",
+            "type": "string"
+          },
+          "restock": {
+            "title": "Restock",
+            "type": "boolean"
+          },
+          "shift": {
+            "format": "uuid",
+            "title": "Shift",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "shift",
+          "receipt",
+          "restock"
+        ],
+        "title": "RequestReversal",
         "type": "object"
       },
       "ReservationDecision": {
@@ -3616,6 +4084,92 @@
         "title": "Review",
         "type": "object"
       },
+      "ReviewView": {
+        "properties": {
+          "actor": {
+            "format": "uuid",
+            "title": "Actor",
+            "type": "string"
+          },
+          "estimate": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimate"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "title": "Payload",
+            "type": "object"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "receipt": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Receipt"
+          },
+          "reviewer": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer"
+          },
+          "shift": {
+            "format": "uuid",
+            "title": "Shift",
+            "type": "string"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "state",
+          "actor",
+          "reviewer",
+          "receipt",
+          "shift",
+          "reason",
+          "payload",
+          "estimate"
+        ],
+        "title": "ReviewView",
+        "type": "object"
+      },
       "Revision": {
         "properties": {
           "approved_by": {
@@ -3690,6 +4244,142 @@
         "title": "Revision",
         "type": "object"
       },
+      "SaleItem": {
+        "additionalProperties": false,
+        "properties": {
+          "price": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Price"
+          },
+          "sku": {
+            "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+            "title": "Sku",
+            "type": "string"
+          },
+          "slug": {
+            "maxLength": 80,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "title": "Slug",
+            "type": "string"
+          },
+          "units": {
+            "maximum": 999.0,
+            "minimum": 1.0,
+            "title": "Units",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "slug",
+          "sku",
+          "units",
+          "price"
+        ],
+        "title": "SaleItem",
+        "type": "object"
+      },
+      "SaleView": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "cash": {
+            "title": "Cash",
+            "type": "string"
+          },
+          "cashier": {
+            "format": "uuid",
+            "title": "Cashier",
+            "type": "string"
+          },
+          "change": {
+            "title": "Change",
+            "type": "string"
+          },
+          "client_id": {
+            "format": "uuid",
+            "title": "Client Id",
+            "type": "string"
+          },
+          "currency": {
+            "const": "LKR",
+            "default": "LKR",
+            "title": "Currency",
+            "type": "string"
+          },
+          "device": {
+            "title": "Device",
+            "type": "string"
+          },
+          "electronic": {
+            "title": "Electronic",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "offline": {
+            "title": "Offline",
+            "type": "boolean"
+          },
+          "outlet": {
+            "title": "Outlet",
+            "type": "string"
+          },
+          "sandbox": {
+            "const": true,
+            "default": true,
+            "title": "Sandbox",
+            "type": "boolean"
+          },
+          "shift": {
+            "format": "uuid",
+            "title": "Shift",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "client_id",
+          "shift",
+          "outlet",
+          "device",
+          "cashier",
+          "total",
+          "cash",
+          "electronic",
+          "change",
+          "offline",
+          "lines",
+          "at"
+        ],
+        "title": "SaleView",
+        "type": "object"
+      },
       "SetLine": {
         "additionalProperties": false,
         "properties": {
@@ -3729,6 +4419,143 @@
           "units"
         ],
         "title": "SetLine",
+        "type": "object"
+      },
+      "Setup": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "configure",
+            "title": "Action",
+            "type": "string"
+          },
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "device": {
+            "anyOf": [
+              {
+                "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Name",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "name",
+          "active",
+          "version"
+        ],
+        "title": "Setup",
+        "type": "object"
+      },
+      "ShiftView": {
+        "properties": {
+          "cashier": {
+            "format": "uuid",
+            "title": "Cashier",
+            "type": "string"
+          },
+          "closed": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed"
+          },
+          "counted": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Counted"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "device": {
+            "title": "Device",
+            "type": "string"
+          },
+          "expected": {
+            "title": "Expected",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "opened": {
+            "format": "date-time",
+            "title": "Opened",
+            "type": "string"
+          },
+          "opening": {
+            "title": "Opening",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "device",
+          "cashier",
+          "day",
+          "opening",
+          "opened",
+          "closed",
+          "counted",
+          "expected",
+          "version"
+        ],
+        "title": "ShiftView",
         "type": "object"
       },
       "Staff": {
@@ -3947,6 +4774,298 @@
           "contact"
         ],
         "title": "SupplierView",
+        "type": "object"
+      },
+      "SyncBatch": {
+        "additionalProperties": false,
+        "properties": {
+          "outlet": {
+            "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+            "title": "Outlet",
+            "type": "string"
+          },
+          "receipts": {
+            "items": {
+              "$ref": "#/components/schemas/Bill"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Receipts",
+            "type": "array"
+          }
+        },
+        "required": [
+          "outlet",
+          "receipts"
+        ],
+        "title": "SyncBatch",
+        "type": "object"
+      },
+      "SyncResult": {
+        "properties": {
+          "client_id": {
+            "format": "uuid",
+            "title": "Client Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "review": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review"
+          },
+          "sale": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SaleView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "enum": [
+              "accepted",
+              "already_processed",
+              "review_required",
+              "rejected"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "client_id",
+          "status"
+        ],
+        "title": "SyncResult",
+        "type": "object"
+      },
+      "TillPosting": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "credit": {
+            "title": "Credit",
+            "type": "string"
+          },
+          "debit": {
+            "title": "Debit",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "posted": {
+            "format": "date-time",
+            "title": "Posted",
+            "type": "string"
+          },
+          "receipt": {
+            "format": "uuid",
+            "title": "Receipt",
+            "type": "string"
+          },
+          "reversal_of": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reversal Of"
+          },
+          "shift": {
+            "format": "uuid",
+            "title": "Shift",
+            "type": "string"
+          },
+          "tender": {
+            "title": "Tender",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "receipt",
+          "shift",
+          "kind",
+          "tender",
+          "debit",
+          "credit",
+          "amount",
+          "reversal_of",
+          "posted"
+        ],
+        "title": "TillPosting",
+        "type": "object"
+      },
+      "TillResult": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "report": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DailyTotals"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "review": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "setting": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RegisterView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shift": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ShiftView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "state"
+        ],
+        "title": "TillResult",
+        "type": "object"
+      },
+      "TillView": {
+        "properties": {
+          "closes": {
+            "items": {
+              "$ref": "#/components/schemas/DailyTotals"
+            },
+            "title": "Closes",
+            "type": "array"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "movements": {
+            "items": {
+              "$ref": "#/components/schemas/DrawerEvent"
+            },
+            "title": "Movements",
+            "type": "array"
+          },
+          "outlet": {
+            "title": "Outlet",
+            "type": "string"
+          },
+          "postings": {
+            "items": {
+              "$ref": "#/components/schemas/TillPosting"
+            },
+            "title": "Postings",
+            "type": "array"
+          },
+          "receipts": {
+            "items": {
+              "$ref": "#/components/schemas/SaleView"
+            },
+            "title": "Receipts",
+            "type": "array"
+          },
+          "registers": {
+            "items": {
+              "$ref": "#/components/schemas/RegisterView"
+            },
+            "title": "Registers",
+            "type": "array"
+          },
+          "reviews": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewView"
+            },
+            "title": "Reviews",
+            "type": "array"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "shifts": {
+            "items": {
+              "$ref": "#/components/schemas/ShiftView"
+            },
+            "title": "Shifts",
+            "type": "array"
+          }
+        },
+        "required": [
+          "movements",
+          "outlet",
+          "role",
+          "day",
+          "registers",
+          "shifts",
+          "receipts",
+          "reviews",
+          "postings",
+          "closes"
+        ],
+        "title": "TillView",
         "type": "object"
       },
       "Tracking": {
@@ -4226,7 +5345,7 @@
   },
   "info": {
     "title": "BIMKETHA API",
-    "version": "0.7.0"
+    "version": "0.8.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -9099,6 +10218,372 @@
         ]
       }
     },
+    "/api/v1/outlets/{outlet}/pos": {
+      "get": {
+        "operationId": "register_api_v1_outlets__outlet__pos_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TillView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Register",
+        "tags": [
+          "pos"
+        ]
+      },
+      "post": {
+        "operationId": "operate_api_v1_outlets__outlet__pos_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "discriminator": {
+                  "mapping": {
+                    "approve": "#/components/schemas/Decide",
+                    "cash_in": "#/components/schemas/Drawer",
+                    "cash_out": "#/components/schemas/Drawer",
+                    "close": "#/components/schemas/Drawer",
+                    "close_day": "#/components/schemas/CloseDay",
+                    "configure": "#/components/schemas/Setup",
+                    "open": "#/components/schemas/OpenShift",
+                    "partial": "#/components/schemas/Estimate",
+                    "post": "#/components/schemas/Decide",
+                    "reject": "#/components/schemas/Decide",
+                    "reverse": "#/components/schemas/RequestReversal"
+                  },
+                  "propertyName": "action"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Setup"
+                  },
+                  {
+                    "$ref": "#/components/schemas/OpenShift"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Drawer"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RequestReversal"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Estimate"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Decide"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CloseDay"
+                  }
+                ],
+                "title": "Data"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TillResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Operate",
+        "tags": [
+          "pos"
+        ]
+      }
+    },
+    "/api/v1/outlets/{outlet}/pos/receipts": {
+      "post": {
+        "operationId": "charge_api_v1_outlets__outlet__pos_receipts_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Bill"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Charge",
+        "tags": [
+          "pos"
+        ]
+      }
+    },
     "/api/v1/outlets/{outlet}/staff": {
       "get": {
         "operationId": "team_api_v1_outlets__outlet__staff_get",
@@ -10357,6 +11842,111 @@
         "summary": "Simulate",
         "tags": [
           "payments"
+        ]
+      }
+    },
+    "/api/v1/pos/receipts/sync": {
+      "post": {
+        "operationId": "sync_api_v1_pos_receipts_sync_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SyncBatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SyncResult"
+                  },
+                  "title": "Response Sync Api V1 Pos Receipts Sync Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Sync",
+        "tags": [
+          "pos"
         ]
       }
     },

@@ -1,3 +1,4 @@
+from decimal import Decimal
 from uuid import UUID, uuid4
 
 from fastapi import HTTPException
@@ -9,9 +10,17 @@ from app.features.governance.service import require
 from app.features.inventory.commands import REVIEWERS, check, lock, now
 from app.features.orders.schemas import QuoteView
 
-from .models import Case, Check, Invoice, Journal
+from .models import Case, Check, Invoice, Journal, TillEntry
 from .repository import balance
-from .schemas import Books, CaseView, CashCount, CountView, InvoiceView, Posting
+from .schemas import (
+    Books,
+    CaseView,
+    CashCount,
+    CountView,
+    InvoiceView,
+    Posting,
+    TillPosting,
+)
 
 
 def capture(db: Session, payment: UUID, order: UUID, method: str, q: QuoteView) -> None:
@@ -136,3 +145,58 @@ def resolve(db: Session, actor: UUID, outlet: str, id: UUID, note: str) -> CaseV
         row.note = note
         record(db, actor, "finance.resolve", id, outlet, note)
     return CaseView.model_validate(row)
+
+
+def till_sale(
+    db: Session, shift: UUID, receipt: UUID, cash: Decimal, electronic: Decimal
+) -> None:
+    for tender, amount in (("cash", cash), ("electronic", electronic)):
+        if amount:
+            db.add(
+                TillEntry(
+                    receipt=receipt,
+                    shift=shift,
+                    kind="sale",
+                    tender=tender,
+                    debit="drawer" if tender == "cash" else "sandbox_clearing",
+                    credit="pos_sales",
+                    amount=amount,
+                    posted=now(),
+                )
+            )
+
+
+def till_refund(db: Session, shift: UUID, receipt: UUID) -> None:
+    originals = list(
+        db.scalars(
+            select(TillEntry).where(
+                TillEntry.receipt == receipt, TillEntry.kind == "sale"
+            )
+        )
+    )
+    check(originals)
+    for entry in originals:
+        db.add(
+            TillEntry(
+                receipt=receipt,
+                shift=shift,
+                kind="refund",
+                tender=entry.tender,
+                debit=entry.credit,
+                credit=entry.debit,
+                amount=entry.amount,
+                posted=now(),
+                reversal_of=entry.id,
+            )
+        )
+
+
+def till_postings(db: Session, shifts: list[UUID]) -> list[TillPosting]:
+    return [
+        TillPosting.model_validate(row)
+        for row in db.scalars(
+            select(TillEntry)
+            .where(TillEntry.shift.in_(shifts))
+            .order_by(TillEntry.posted)
+        )
+    ]

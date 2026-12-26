@@ -53,3 +53,16 @@ class Books(BaseModel):
     journals: list[Posting]
     cases: list[CaseView]
     counts: list[CountView]
+
+
+class TillPosting(BaseModel, from_attributes=True):
+    id: UUID
+    receipt: UUID
+    shift: UUID
+    kind: str
+    tender: str
+    debit: str
+    credit: str
+    amount: Decimal
+    reversal_of: UUID | None
+    posted: datetime

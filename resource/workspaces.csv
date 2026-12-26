@@ -61,8 +61,8 @@ UX-06-020,Stock adjustments,Record,pending,
 UX-06-021,Stock transfers,Record,pending,
 UX-06-022,Damage & returns,Record,pending,
 UX-06-023,POS launch,Record,pending,
-UX-06-024,Cashiers & shifts,Lookup,pending,
-UX-06-025,Daily closing,Lookup,pending,
+UX-06-024,Cashiers & shifts,Lookup,verified,tests/test_pos.py test_cashier_revoked passed in sandbox
+UX-06-025,Daily closing,Lookup,verified,tests/test_pos.py test_split_reverse_close passed in sandbox
 UX-06-026,Retail orders,Record,pending,
 UX-06-027,Click & collect,Record,pending,
 UX-06-028,Local fulfillment,Record,pending,
@@ -86,32 +86,32 @@ UX-06-045,Multi-outlet analytics,Record,pending,
 UX-06-046,Business planner,Record,pending,
 UX-06-047,AI business assistant,Record,pending,
 UX-07-001,POS login,Record,pending,
-UX-07-002,Outlet & terminal selection,Record,pending,
-UX-07-003,Open shift,Action,pending,
-UX-07-004,Billing terminal,Record,pending,
+UX-07-002,Outlet & terminal selection,Record,verified,tests/test_pos.py test_terminal_scope passed in sandbox
+UX-07-003,Open shift,Action,verified,tests/test_pos.py test_policy passed in sandbox
+UX-07-004,Billing terminal,Record,verified,tests/test_pos.py test_split_reverse_close passed in sandbox
 UX-07-005,Barcode & product lookup,Record,pending,
 UX-07-006,Customer identification,Record,pending,
 UX-07-007,Customer registration,Record,pending,
 UX-07-008,Loyalty redemption,Lookup,pending,
 UX-07-009,Agent attribution,Record,pending,
 UX-07-010,Discount approval,Record,pending,
-UX-07-011,Payment selection,Record,pending,
-UX-07-012,Cash payment,Record,pending,
+UX-07-011,Payment selection,Record,verified,tests/test_pos.py test_split_reference_and_limit passed in sandbox
+UX-07-012,Cash payment,Record,verified,tests/test_pos.py test_offline passed in sandbox
 UX-07-013,Card & QR payment,Record,pending,
-UX-07-014,Split payment,Record,pending,
+UX-07-014,Split payment,Record,verified,tests/test_pos.py test_split_reference_and_limit passed in sandbox
 UX-07-015,Hold & resume bills,Record,pending,
 UX-07-016,Receipt preview,Record,pending,
-UX-07-017,Payment success,Record,pending,
-UX-07-018,Payment failure,Record,pending,
+UX-07-017,Payment success,Record,verified,tests/test_pos.py test_split_reverse_close passed in sandbox
+UX-07-018,Payment failure,Record,verified,tests/test_pos.py test_policy passed in sandbox
 UX-07-019,Returns & exchanges,Record,pending,
-UX-07-020,Manager approval,Record,pending,
-UX-07-021,Cash in & out,Lookup + Action,pending,
-UX-07-022,Close shift,Lookup + Action,pending,
-UX-07-023,Shift report,Record,pending,
-UX-07-024,Stock availability,Lookup,pending,
-UX-07-025,Offline mode & sync,Record,pending,
+UX-07-020,Manager approval,Record,verified,tests/test_pos.py test_partial passed in sandbox
+UX-07-021,Cash in & out,Lookup + Action,verified,tests/test_pos.py test_split_reverse_close passed in sandbox
+UX-07-022,Close shift,Lookup + Action,verified,tests/test_pos.py test_split_reverse_close passed in sandbox
+UX-07-023,Shift report,Record,verified,tests/test_pos.py test_split_reverse_close passed in sandbox
+UX-07-024,Stock availability,Lookup,verified,tests/test_pos.py test_recover_stock passed in sandbox
+UX-07-025,Offline mode & sync,Record,verified,tests/test_pos.py test_offline and tests/browser_catalog.py passed in sandbox
 UX-07-026,Customer display,Record,pending,
-UX-07-027,Sales history,Record,pending,
+UX-07-027,Sales history,Record,verified,tests/test_pos.py test_terminal_scope passed in sandbox
 UX-07-028,Click & collect,Record,pending,
 UX-07-029,Hardware settings,Record,pending,
 UX-07-030,Mobile POS,Record,pending,
@@ -232,9 +232,9 @@ UX-12-032,Franchise settlement,Record,pending,
 UX-12-033,Fees & royalties,Record,pending,
 UX-12-034,Compliance inspection,Record,pending,
 UX-12-035,POS command center,Record,pending,
-UX-12-036,POS terminal devices,Record,pending,
-UX-12-037,POS cash variance,Lookup,pending,
-UX-12-038,POS refund review,Record,pending,
+UX-12-036,POS terminal devices,Record,verified,tests/test_pos.py test_policy passed in sandbox
+UX-12-037,POS cash variance,Lookup,verified,tests/test_pos.py test_split_reverse_close passed in sandbox
+UX-12-038,POS refund review,Record,verified,tests/test_pos.py test_recalled_reversal passed in sandbox
 UX-12-039,Inventory control,Lookup,pending,
 UX-12-040,Supplier procurement,Record,pending,
 UX-12-041,Delivery control,Record,pending,

@@ -414,3 +414,62 @@ def pick_list(db: Session, outlet: str, order: UUID) -> list[PickLot]:
     return [
         PickLot(code=b.code, sku=b.sku, units=a.units, state=a.state) for a, b in rows
     ]
+
+
+def till_issue(
+    db: Session,
+    actor: UUID,
+    outlet: str,
+    receipt: UUID,
+    slug: str,
+    sku: str,
+    units: int,
+) -> None:
+    product, size = published_pack(db, outlet, slug, sku)
+    for line, batch in repo.rows(db, outlet, product=product, sku=sku, write=True):
+        if not repo.usable(batch) or batch.size_g != size:
+            continue
+        take = min(units, line.units - line.reserved)
+        if take:
+            db.add(
+                Allocation(
+                    id=uuid4(),
+                    group_id=receipt,
+                    owner=actor,
+                    outlet=outlet,
+                    batch=batch.id,
+                    units=take,
+                    kind="pos",
+                    state="issued",
+                )
+            )
+            repo.move(db, actor, line, -take, 0, receipt, "pos_sale")
+            units -= take
+        if units == 0:
+            return
+    raise HTTPException(409)
+
+
+def till_reverse(
+    db: Session, actor: UUID, outlet: str, receipt: UUID, restock: bool
+) -> None:
+    rows = list(
+        db.scalars(
+            select(Allocation)
+            .where(
+                Allocation.group_id == receipt,
+                Allocation.kind == "pos",
+                Allocation.outlet == outlet,
+            )
+            .order_by(Allocation.batch)
+            .with_for_update()
+        )
+    )
+    check(rows)
+    for item in rows:
+        check(item.state == "issued")
+        if restock:
+            line, batch = repo.line_for(db, outlet, item.batch)
+            check(repo.usable(batch))
+            repo.move(db, actor, line, item.units, 0, receipt, "pos_reversal")
+        item.state = "restocked" if restock else "discarded"

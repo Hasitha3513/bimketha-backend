@@ -1,0 +1,326 @@
+from datetime import date
+from decimal import Decimal
+from uuid import UUID, uuid4
+
+from fastapi import HTTPException
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.features.finance import service as finance
+from app.features.governance.audit import record
+from app.features.governance.service import require
+from app.features.inventory.commands import REVIEWERS, check, lock, now, today
+from app.features.inventory.service import till_reverse
+
+from . import repository as repo
+from . import sales
+from .models import Action, DayClose, Receipt, Register, Review, Shift
+from .schemas import (
+    Bill,
+    DailyTotals,
+    Decide,
+    Drawer,
+    DrawerEvent,
+    Estimate,
+    OpenShift,
+    RegisterView,
+    RequestReversal,
+    ReviewView,
+    SaleView,
+    Setup,
+    ShiftView,
+    TillCommand,
+    TillResult,
+    TillView,
+)
+
+
+def read(db: Session, actor: UUID, outlet: str) -> TillView:
+    lock(db, "pos:" + outlet)
+    grant = require(db, actor, outlet, "cashier", *REVIEWERS)
+    lock(db, "outlet:" + outlet)
+    cashier = grant.role == "cashier"
+    shifts = repo.shifts(db, outlet, actor=actor if cashier else None)
+    ids = [s.id for s in shifts]
+    return TillView(
+        outlet=outlet,
+        role=grant.role,
+        day=today(),
+        registers=[
+            RegisterView.model_validate(x)
+            for x in db.scalars(select(Register).where(Register.outlet == outlet))
+        ],
+        shifts=[ShiftView.model_validate(s) for s in shifts],
+        movements=[
+            DrawerEvent(
+                shift=a.target,
+                action=a.kind,
+                amount=Decimal(a.payload["amount"]),
+                reason=a.payload["reason"],
+                at=a.at,
+            )
+            for a in db.scalars(
+                select(Action)
+                .where(
+                    Action.target.in_(ids),
+                    Action.outlet == outlet,
+                    Action.kind.in_(["cash_in", "cash_out"]),
+                )
+                .order_by(Action.at)
+            )
+        ],
+        receipts=[
+            SaleView.model_validate(r)
+            for r in db.scalars(
+                select(Receipt)
+                .where(Receipt.shift.in_(ids))
+                .order_by(Receipt.at.desc())
+            )
+        ],
+        reviews=[
+            ReviewView.model_validate(r)
+            for r in db.scalars(
+                select(Review)
+                .where(Review.shift.in_(ids))
+                .order_by(Review.created.desc())
+            )
+            if not cashier or r.actor == actor
+        ],
+        postings=finance.till_postings(db, ids),
+        closes=[]
+        if cashier
+        else [
+            DailyTotals.model_validate(c.report)
+            for c in db.scalars(
+                select(DayClose)
+                .where(DayClose.outlet == outlet)
+                .order_by(DayClose.day.desc())
+            )
+        ],
+    )
+
+
+def command(db: Session, actor: UUID, outlet: str, data: TillCommand) -> TillResult:
+    roles = (
+        REVIEWERS
+        if isinstance(data, Decide)
+        else ("manager",)
+        if isinstance(data, (Setup, Estimate)) or data.action == "close_day"
+        else sales.CASHIERS
+    )
+    # Take the POS lock before grant locks. Review posting checks two grants.
+    lock(db, "pos:" + outlet)
+    require(db, actor, outlet, *roles)
+    lock(db, "outlet:" + outlet)
+    payload = data.model_dump(mode="json")
+    old = db.get(Action, (actor, data.key))
+    if old:
+        check(old.outlet == outlet and old.payload == payload)
+        return TillResult.model_validate(old.result)
+    result = apply(db, actor, outlet, data)
+    db.add(
+        Action(
+            actor=actor,
+            key=data.key,
+            outlet=outlet,
+            target=result.id,
+            kind=data.action,
+            payload=payload,
+            result=result.model_dump(mode="json"),
+            at=now(),
+        )
+    )
+    record(db, actor, "pos." + data.action, result.id, outlet, data.reason)
+    return result
+
+
+def apply(db: Session, actor: UUID, outlet: str, data: TillCommand) -> TillResult:
+    if isinstance(data, Setup):
+        device = data.device or ""
+        if device:
+            check(db.get(Register, (outlet, "")))
+        row = db.get(Register, (outlet, device))
+        if not row:
+            check(data.version == 0)
+            row = Register(outlet=outlet, device=device, version=0)
+            db.add(row)
+        check(
+            row.version == data.version
+            and (row.active != data.active or row.name != data.name)
+        )
+        row.name = data.name
+        row.active = data.active
+        row.version += 1
+        return TillResult(
+            id=data.key, state="configured", setting=RegisterView.model_validate(row)
+        )
+    if isinstance(data, OpenShift):
+        repo.enabled(db, outlet, data.device)
+        check(not db.get(DayClose, (outlet, today())))
+        check(
+            not db.scalar(
+                select(Shift.id).where(
+                    Shift.outlet == outlet,
+                    Shift.device == data.device,
+                    Shift.closed.is_(None),
+                )
+            )
+        )
+        s = Shift(
+            id=uuid4(),
+            cashier=actor,
+            device=data.device,
+            outlet=outlet,
+            day=today(),
+            opening=data.opening,
+            expected=data.opening,
+            opened=now(),
+            version=0,
+        )
+        db.add(s)
+        return TillResult(id=s.id, state="open", shift=ShiftView.model_validate(s))
+    if isinstance(data, Drawer):
+        s = repo.shift(db, outlet, data.shift)
+        check(s.cashier == actor, 403)
+        check(not s.closed and s.version == data.version)
+        if data.action == "close":
+            check(not repo.pending(db, [s.id]))
+            s.counted = data.amount
+            s.closed = now()
+            if s.expected != s.counted:
+                finance.discrepancy(db, outlet, actor, "pos_variance", s.id)
+        else:
+            repo.active(db, s)
+            check(data.amount > 0)
+            s.expected += data.amount if data.action == "cash_in" else -data.amount
+            check(s.expected >= 0)
+        s.version += 1
+        return TillResult(
+            id=s.id,
+            state="closed" if s.closed else "open",
+            shift=ShiftView.model_validate(s),
+        )
+    if isinstance(data, (RequestReversal, Estimate)):
+        receipt = repo.original(db, outlet, data.receipt)
+        check(
+            not db.scalar(
+                select(Review.id).where(
+                    Review.receipt == receipt.id,
+                    Review.kind.in_(["reverse", "partial"]),
+                    Review.state.in_(["pending", "approved", "posted"]),
+                )
+            )
+        )
+        quote = None
+        if isinstance(data, RequestReversal):
+            s = repo.shift(db, outlet, data.shift)
+            check(s.cashier == actor, 403)
+            repo.active(db, s)
+        else:
+            s = repo.shift(db, outlet, receipt.shift)
+            quote = sales.estimate(db, receipt, data)
+        r = Review(
+            id=uuid4(),
+            shift=s.id,
+            device=s.device,
+            actor=actor,
+            outlet=outlet,
+            kind=data.action,
+            receipt=receipt.id,
+            state="pending",
+            reason=data.reason,
+            payload=data.model_dump(mode="json"),
+            estimate=quote,
+            created=now(),
+        )
+        db.add(r)
+        return TillResult(id=r.id, state=r.state, review=ReviewView.model_validate(r))
+    if isinstance(data, Decide):
+        return decide(db, actor, outlet, data)
+    return close_day(db, actor, outlet, data.day, data.key)
+
+
+def decide(db: Session, actor: UUID, outlet: str, data: Decide) -> TillResult:
+    r = db.get(Review, data.review, with_for_update=True)
+    if not r or r.outlet != outlet:
+        raise HTTPException(404)
+    check(r.actor != actor, 403)
+    if data.action == "reject":
+        check(r.state in ("pending", "approved"))
+        r.state = "rejected"
+        r.reviewer = actor
+    elif data.action == "approve":
+        check(r.state == "pending" and r.kind != "replay")
+        if r.kind == "partial":
+            assert r.receipt
+            receipt = repo.original(db, outlet, r.receipt)
+            check(
+                sales.estimate(db, receipt, Estimate.model_validate(r.payload))
+                == r.estimate
+            )
+            r.state = "accepted_estimate"
+        else:
+            check(not repo.shift(db, outlet, r.shift).closed)
+            r.state = "approved"
+        r.reviewer = actor
+    else:
+        check(r.state == "approved" and r.reviewer)
+        s = repo.shift(db, outlet, r.shift)
+        repo.active(db, s)
+        if r.kind == "sync":
+            require(db, r.actor, outlet, *sales.CASHIERS)
+            r.receipt = sales.issue(db, s, Bill.model_validate(r.payload), True).id
+        else:
+            assert r.receipt and r.kind == "reverse"
+            receipt = repo.original(db, outlet, r.receipt)
+            check(s.expected >= receipt.cash)
+            till_reverse(db, actor, outlet, receipt.id, r.payload["restock"])
+            finance.till_refund(db, s.id, receipt.id)
+            s.expected -= receipt.cash
+            s.version += 1
+        r.state = "posted"
+    return TillResult(id=r.id, state=r.state, review=ReviewView.model_validate(r))
+
+
+def close_day(
+    db: Session, actor: UUID, outlet: str, day: date, key: UUID
+) -> TillResult:
+    check(day <= today() and not db.get(DayClose, (outlet, day)))
+    shifts = repo.shifts(db, outlet, day)
+    check(shifts and all(s.closed for s in shifts))
+    ids = [s.id for s in shifts]
+    check(not repo.pending(db, ids))
+    postings = finance.till_postings(db, ids)
+    gross = refunds = cash = electronic = Decimal(0)
+    for p in postings:
+        if p.kind == "sale":
+            gross += p.amount
+        else:
+            refunds += p.amount
+        net = p.amount if p.kind == "sale" else -p.amount
+        if p.tender == "cash":
+            cash += net
+        else:
+            electronic += net
+    counted = sum((s.counted or Decimal(0) for s in shifts), Decimal(0))
+    expected = sum((s.expected for s in shifts), Decimal(0))
+    report = DailyTotals(
+        day=day,
+        sales=gross,
+        refunds=refunds,
+        net_cash=cash,
+        electronic=electronic,
+        counted=counted,
+        expected=expected,
+        variance=counted - expected,
+    )
+    db.add(
+        DayClose(
+            outlet=outlet,
+            day=day,
+            actor=actor,
+            at=now(),
+            report=report.model_dump(mode="json"),
+        )
+    )
+    return TillResult(id=key, state="closed", report=report)

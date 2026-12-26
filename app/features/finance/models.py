@@ -63,3 +63,23 @@ class Case(Base):
     resolved: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     reviewer: Mapped[UUID | None] = mapped_column(ForeignKey("accounts.id"))
     note: Mapped[str | None]
+
+
+class TillEntry(Base):
+    __tablename__ = "pos_journals"
+    __table_args__ = (
+        UniqueConstraint("receipt", "kind", "tender"),
+        CheckConstraint("amount>0 AND debit<>credit"),
+    )
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    receipt: Mapped[UUID] = mapped_column(ForeignKey("pos_receipts.id"))
+    shift: Mapped[UUID] = mapped_column(ForeignKey("pos_shifts.id"), index=True)
+    kind: Mapped[str]
+    tender: Mapped[str]
+    debit: Mapped[str]
+    credit: Mapped[str]
+    amount: Mapped[Decimal] = mapped_column(Numeric(18, 2))
+    reversal_of: Mapped[UUID | None] = mapped_column(
+        ForeignKey("pos_journals.id"), unique=True
+    )
+    posted: Mapped[datetime] = mapped_column(DateTime(timezone=True))
