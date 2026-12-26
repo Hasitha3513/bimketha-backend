@@ -92,7 +92,9 @@ def test_storefront(
                     str(code),
                     flow.code,
                     flow.source,
+                    flow.dest,
                 ],
+                input=(flow.tokens[3] + " " + flow.tokens[2]).encode(),
                 cwd=frontend,
                 timeout=40,
                 check=True,
@@ -115,6 +117,38 @@ def test_storefront(
             flow.post("packaging", "review", batch=batch)
             check("review")
             flow.post("packaging", "release", who=1, batch=batch)
+            assert (
+                shop.c.post(
+                    flow.path("delivery/options", 2),
+                    headers=flow.headers(2),
+                    json={
+                        "key": str(uuid4()),
+                        "kind": "site",
+                        "code": flow.src,
+                        "version": 0,
+                        "enabled": True,
+                        "name": "North desk",
+                        "reason": "Test",
+                    },
+                ).status_code
+                == 200
+            )
+            assert (
+                shop.c.post(
+                    flow.path("delivery/options", 0),
+                    headers=flow.headers(0),
+                    json={
+                        "kind": "link",
+                        "key": str(uuid4()),
+                        "code": flow.dest,
+                        "version": 0,
+                        "enabled": True,
+                        "name": "North desk",
+                        "reason": "Test",
+                    },
+                ).status_code
+                == 200
+            )
             check("open")
             flow.post("warehouse", "recall_source", who=1, order=flow.order)
             check("recalled")

@@ -5,6 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
+from app.features.delivery.planning import before_pick
 from app.features.finance import service as finance
 from app.features.governance.audit import record
 from app.features.governance.service import require
@@ -155,6 +156,7 @@ def refund(db: Session, actor: UUID, id: UUID, data: RefundRequest) -> RefundVie
         return RefundView.model_validate(old)
     check(
         p.state == "paid"
+        and before_pick(db, p.order_id)
         and not db.scalar(
             select(Refund.id).where(Refund.payment_id == id, Refund.state != "rejected")
         )
@@ -219,3 +221,43 @@ def review(
         target.reviewer = actor
     record(db, actor, "payment." + action, target.id, outlet, data.reason)
     return view(db, p)
+
+
+def fulfillment_payment(db: Session, order: UUID) -> Payment:
+    p = db.scalar(
+        select(Payment)
+        .where(Payment.order_id == order, Payment.state == "paid")
+        .with_for_update()
+    )
+    if not p:
+        raise HTTPException(409)
+    check(
+        not db.scalar(
+            select(Refund.id).where(
+                Refund.payment_id == p.id, Refund.state != "rejected"
+            )
+        )
+    )
+    return p
+
+
+def refund_return(
+    db: Session, p: Payment, actor: UUID, reviewer: UUID, reason: str
+) -> None:
+    check(p.state == "paid" and actor != p.owner and reviewer != p.owner)
+    row, q = orders.payment_order(db, p.order_id)
+    orders.mark_refunded(db, row, q, reason, returned=True)
+    finance.reverse(db, p.id)
+    p.state = "refunded"
+    refund = Refund(
+        id=uuid4(),
+        key=uuid4(),
+        owner=p.owner,
+        payment_id=p.id,
+        state="refunded",
+        reviewer=reviewer,
+        reason=reason,
+        created=now(),
+    )
+    db.add(refund)
+    record(db, actor, "refund.return", refund.id, p.outlet, reason)

@@ -20,6 +20,7 @@ from .schemas import (
     Decision,
     Entry,
     InventoryView,
+    PickLot,
     ReservationDecision,
     Reserve,
     Result,
@@ -355,3 +356,61 @@ def retain_paid_order(db: Session, owner: UUID, outlet: str, order: UUID) -> boo
     for item in items:
         item.expires = None
     return True
+
+
+def fulfillment_stock(
+    db: Session, actor: UUID, outlet: str, order: UUID, action: str
+) -> None:
+    """Move only the original lots, under the same lock as counts and recall."""
+    lock(db, "outlet:" + outlet)
+    items = list(
+        db.scalars(
+            select(Allocation)
+            .where(
+                Allocation.group_id == order,
+                Allocation.kind == "order",
+                Allocation.outlet == outlet,
+            )
+            .order_by(Allocation.batch)
+            .with_for_update()
+        )
+    )
+    check(items)
+    for item in items:
+        line, batch = repo.line_for(db, outlet, item.batch)
+        if action in ("pick", "pack", "dispatch", "collect"):
+            check(
+                item.state == "reserved" and item.expires is None and repo.usable(batch)
+            )
+            if action in ("dispatch", "collect"):
+                repo.move(db, actor, line, -item.units, -item.units, order, action)
+                item.state = "issued"
+        elif action in ("deliver", "retry"):
+            check(item.state == "issued" and repo.usable(batch))
+        elif action == "receive":
+            check(item.state == "issued")
+            item.state = "inspection"
+        elif action in ("restock", "discard"):
+            check(item.state == "inspection")
+            if action == "restock":
+                check(repo.usable(batch))
+                repo.move(db, actor, line, item.units, 0, order, action)
+            item.state = "restocked" if action == "restock" else "discarded"
+        else:
+            raise ValueError(action)
+
+
+def pick_list(db: Session, outlet: str, order: UUID) -> list[PickLot]:
+    rows = db.execute(
+        select(Allocation, Batch)
+        .join(Batch)
+        .where(
+            Allocation.outlet == outlet,
+            Allocation.kind == "order",
+            Allocation.group_id == order,
+        )
+        .order_by(Batch.expiry, Batch.code)
+    )
+    return [
+        PickLot(code=b.code, sku=b.sku, units=a.units, state=a.state) for a, b in rows
+    ]

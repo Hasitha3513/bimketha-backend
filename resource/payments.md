@@ -9,7 +9,7 @@ Sign in at `/catalog.html?outlet=hq`, place a test order, simulate payment, view
 - POST /payments takes a UUID key, order_id and method. Only transfer requires a reference of 4–64 uppercase letters, digits or hyphens starting with a letter or digit. Cash and sandbox omit it. Amount and outlet come from the locked order. An identical retry returns the same intent. Reused keys with changed data and competing active intents conflict.
 - GET /payments returns the owner's attempts and latest refund per attempt. POST /payments/{id}/simulate creates a deterministic local success event for a sandbox payment. The customer cannot provide an amount. A failed attempt permits a new intent.
 - GET /payments/{id}/invoice returns the original quote snapshot and issue identifiers. POST /payments/{id}/refunds takes a fresh UUID key and reason. A rejected request permits a new request. Only full refunds before fulfillment are supported. No physical returns or restock decisions are recorded.
-- The existing order response adds paid and refunded states. Upgrade clients that use exhaustive state switches. Paid holds retain their original batches without time expiry until refund or future P07 handover.
+- The existing order response adds paid and refunded states. Upgrade clients that use exhaustive state switches. Paid holds retain their original batches without time expiry until refund or [P07 dispatch or collection](fulfillment.md). After issue use the P07 return flow.
 
 ## Signed callback
 

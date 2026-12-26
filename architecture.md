@@ -1,6 +1,6 @@
 # BIMKETHA backend architecture
 
-Proposed design for the [development plan](resource/roadmap.md). The [P01 foundation](resource/foundation.md) implements infrastructure and health checks. [P02](resource/identity.md) adds identity and governance. [P03](resource/catalog.md) adds catalog publication and public reads. [P04](resource/inventory.md) adds supply, lot traceability and stock controls. [P05](resource/orders.md) adds carts and unpaid order transactions. [P06](resource/payments.md) adds sandbox settlement, invoices, refunds and cash reconciliation. The API storefront reference is BIMKETHA-FRONTEND at 6c63c10. Remaining business features are planned.
+Proposed design for the [development plan](resource/roadmap.md). The [P01 foundation](resource/foundation.md) implements infrastructure and health checks. [P02](resource/identity.md) adds identity and governance. [P03](resource/catalog.md) adds catalog publication and public reads. [P04](resource/inventory.md) adds supply, lot traceability and stock controls. [P05](resource/orders.md) adds carts and unpaid order transactions. [P06](resource/payments.md) adds sandbox settlement, invoices, refunds and cash reconciliation. [P07](resource/fulfillment.md) adds fulfillment, proof, collection sites and inspected returns. The API storefront reference is BIMKETHA-FRONTEND at 9d81b6e. Remaining business features are planned.
 
 ## Deployment and structure
 
@@ -55,7 +55,7 @@ Use secure HttpOnly browser sessions, CSRF checks for writes and explicit allowe
 
 ## Critical transactions
 
-- Checkout locks relevant stock rows in a consistent order, revalidates the quote, checks free stock and writes the order, reservation, audit and outbox together. Enforce a unique operation key per actor and command. Replay the saved result for matching input and reject changed input under the same key. Cancellation or expiry releases the reservation once. Handover consumes the original reservation.
+- Checkout locks relevant stock rows in a consistent order, revalidates the quote, checks free stock and writes the order, reservation, audit and outbox together. Enforce a unique operation key per actor and command. Replay the saved result for matching input and reject changed input under the same key. Cancellation or expiry releases the reservation once. Dispatch or collection consumes the original reservation. Serialize fulfillment with payment and order locks before locking lots. Post inspected returns and linked reversals together.
 - Call payment providers outside database transactions. Verify callback signatures, amounts, currency and order references. Deduplicate provider event IDs. Resolve late payments after expiry through reconciliation. Keep journal entries immutable and reverse with linked entries.
 - Offline POS retains a durable client receipt ID scoped to outlet and device. Revalidate cashier authority, policy and stock on sync. Preserve rejected receipts for review. A replay must never duplicate stock, cash, points or commission.
 - Store effective policy versions on transactions. Separate draft, review, approval and application. Capture actor, scope, reason, revision and timestamp. Retry outbox events with bounded backoff and surface exhausted jobs for review.

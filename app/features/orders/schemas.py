@@ -48,6 +48,7 @@ class QuoteView(BaseModel, from_attributes=True):
 
 
 class Checkout(Input):
+    collection_site: Key | None = None
     key: UUID
     quote_id: UUID
 

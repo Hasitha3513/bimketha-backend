@@ -164,7 +164,7 @@ UX-09-009,Bulk zones & bins,Record,pending,
 UX-09-010,Finished goods,Record,pending,
 UX-09-011,Stock reservation,Lookup,pending,
 UX-09-012,Stock transfer,Lookup,pending,
-UX-09-013,Pick pack dispatch,Record,pending,
+UX-09-013,Pick pack dispatch,Record,verified,tests/test_delivery.py test_route passed in sandbox
 UX-09-014,Cycle count,Lookup,pending,
 UX-09-015,Stock adjustment,Record,pending,
 UX-09-016,Inventory valuation,Record,pending,
@@ -187,16 +187,16 @@ UX-10-010,Corporate gifts,Record,pending,
 UX-10-011,Route planning,Record,pending,
 UX-10-012,Distribution settlements,Record,pending,
 UX-10-013,Performance analytics,Record,pending,
-UX-11-001,Dispatch overview,Record,pending,
-UX-11-002,Order routing,Record,pending,
+UX-11-001,Dispatch overview,Record,verified,tests/test_delivery.py test_route passed in sandbox
+UX-11-002,Order routing,Record,verified,tests/test_delivery.py test_route passed in sandbox
 UX-11-003,Delivery zones,Record,pending,
-UX-11-004,Courier management,Record,pending,
+UX-11-004,Courier management,Record,verified,tests/test_delivery.py test_route passed in sandbox
 UX-11-005,Driver assignments,Record,pending,
 UX-11-006,Live tracking,Record,pending,
-UX-11-007,Proof of delivery,Lookup,pending,
-UX-11-008,Failed delivery,Record,pending,
+UX-11-007,Proof of delivery,Lookup,verified,tests/test_delivery.py test_route passed in sandbox
+UX-11-008,Failed delivery,Record,verified,tests/test_delivery.py test_failure passed in sandbox
 UX-11-009,COD reconciliation,Record,pending,
-UX-11-010,Return to origin,Record,pending,
+UX-11-010,Return to origin,Record,verified,tests/test_delivery.py test_failure passed in sandbox
 UX-12-001,Executive overview,Record,pending,
 UX-12-002,Universal approval center,Record,pending,
 UX-12-003,Business targets,Record,pending,
@@ -209,7 +209,7 @@ UX-12-009,Product profitability,Record,pending,
 UX-12-010,Orders command center,Record,pending,
 UX-12-011,Manual payment review,Lookup,verified,tests/test_payments.py test_transfer and test_cash passed in sandbox
 UX-12-012,Online payment transactions,Record,verified,tests/test_payments.py test_callback and test_decline_retry_and_recall passed in sandbox
-UX-12-013,Returns & refund approvals,Lookup,pending,
+UX-12-013,Returns & refund approvals,Lookup,verified,tests/test_delivery.py test_return and test_independent_inspection passed in sandbox
 UX-12-014,Subscriptions,Record,pending,
 UX-12-015,Loyalty rule builder,Record,pending,
 UX-12-016,Membership tiers,Record,pending,

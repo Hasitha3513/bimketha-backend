@@ -1,0 +1,284 @@
+from uuid import UUID, uuid4
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.features.governance.audit import record
+from app.features.governance.service import require
+from app.features.inventory.commands import OPERATORS, REVIEWERS, check, lock, now
+from app.features.inventory.service import fulfillment_stock, pick_list
+from app.features.orders import service as orders
+from app.features.orders.schemas import QuoteView
+from app.features.payments import service as payments
+
+from . import planning
+from . import repository as repo
+from .models import Option, OptionRevision, Shipment, Step
+from .schemas import (
+    Configure,
+    DeliveryOption,
+    DispatchView,
+    Evidence,
+    Fulfill,
+    Milestone,
+    Progress,
+    ReturnRequest,
+    Tracking,
+)
+
+
+def configure(db: Session, actor: UUID, outlet: str, data: Configure) -> DeliveryOption:
+    require(db, actor, outlet, "manager")
+    check(data.kind == "courier" or (data.code != outlet and data.rate == 0), 422)
+    payload = data.model_dump(mode="json")
+    prior = db.scalar(
+        select(OptionRevision).where(
+            OptionRevision.actor == actor, OptionRevision.key == data.key
+        )
+    )
+    if prior:
+        check(prior.payload == payload and prior.snapshot["outlet"] == outlet)
+        return DeliveryOption.model_validate(prior.snapshot)
+    lock(db, "delivery:" + outlet)
+    row = planning.option(db, outlet, data.kind, data.code)
+    if not row:
+        check(data.version == 0)
+        row = Option(
+            id=uuid4(), outlet=outlet, kind=data.kind, code=data.code, version=0
+        )
+        db.add(row)
+    check(row.version == data.version)
+    row.rate = data.rate
+    row.name = data.name
+    row.enabled = data.enabled
+    row.version += 1
+    db.flush()
+    db.refresh(row)
+    record(db, actor, "delivery." + data.kind, row.id, outlet, data.reason)
+    result = DeliveryOption.model_validate(row)
+    db.add(
+        OptionRevision(
+            option_id=row.id,
+            version=row.version,
+            actor=actor,
+            key=data.key,
+            payload=payload,
+            snapshot=result.model_dump(mode="json"),
+            at=now(),
+        )
+    )
+    return result
+
+
+def sites(db: Session, source: str) -> list[DeliveryOption]:
+    links = select(Option.code).where(
+        Option.kind == "link", Option.outlet == source, Option.enabled
+    )
+    query = (
+        select(Option)
+        .where(
+            Option.kind == "site",
+            Option.enabled,
+            Option.code == source,
+            Option.outlet.in_(links),
+        )
+        .order_by(Option.name)
+    )
+    return [DeliveryOption.model_validate(o) for o in db.scalars(query)]
+
+
+def options(db: Session, actor: UUID, outlet: str) -> list[DeliveryOption]:
+    require(db, actor, outlet, *OPERATORS)
+    return [
+        DeliveryOption.model_validate(o)
+        for o in db.scalars(select(Option).where(Option.outlet == outlet))
+    ]
+
+
+def tracking(db: Session, actor: UUID) -> list[Tracking]:
+    return [
+        Tracking(
+            order_id=s.order_id,
+            stage=s.stage,
+            version=s.version,
+            desk=s.desk,
+            site=DeliveryOption.model_validate(s.site) if s.site else None,
+            tracking=s.tracking,
+            events=[Milestone.model_validate(e) for e in repo.history(db, s.order_id)],
+        )
+        for s in repo.own(db, actor)
+    ]
+
+
+def queue(db: Session, actor: UUID, outlet: str) -> list[DispatchView]:
+    grant = require(db, actor, outlet, "manager", "warehouse", "reviewer", "cashier")
+    result = []
+    for s, q in repo.queue(db, outlet):
+        if grant.role == "cashier" and s.desk != outlet:
+            continue
+        events = [
+            Evidence(
+                action=e.action,
+                at=e.at,
+                actor=e.actor,
+                version=e.version,
+                stage=e.stage,
+                reason=e.data["reason"],
+                proof=e.data.get("proof"),
+            )
+            for e in repo.history(db, s.order_id)
+            if s.outlet == outlet or e.outlet == outlet
+        ]
+        result.append(
+            DispatchView(
+                lots=pick_list(db, outlet, s.order_id) if s.outlet == outlet else [],
+                order_id=s.order_id,
+                stage=s.stage,
+                version=s.version,
+                desk=s.desk,
+                site=DeliveryOption.model_validate(s.site) if s.site else None,
+                courier=DeliveryOption.model_validate(s.courier) if s.courier else None,
+                tracking=s.tracking,
+                restock=s.restock,
+                events=events,
+                quote=QuoteView.model_validate(q),
+            )
+        )
+    return result
+
+
+def advance(
+    db: Session, actor: UUID, id: UUID, outlet: str | None, data: ReturnRequest
+) -> Progress:
+    action = data.action if isinstance(data, Fulfill) else "request"
+    if outlet:
+        roles = (
+            REVIEWERS
+            if action in ("authorize", "reject", "approve", "post")
+            else ("manager", "cashier", "warehouse")
+            if action == "collect"
+            else OPERATORS
+        )
+        require(db, actor, outlet, *roles)
+    payload = data.model_dump(mode="json")
+    previous = db.scalar(select(Step).where(Step.actor == actor, Step.key == data.key))
+    if previous:
+        check(
+            previous.order_id == id
+            and previous.outlet == outlet
+            and previous.data == payload
+        )
+        return Progress.model_validate(previous)
+    if not outlet:
+        orders.detail(db, actor, id)
+    else:
+        check(
+            db.scalar(
+                select(Shipment.order_id).where(
+                    Shipment.order_id == id,
+                    (Shipment.desk if action == "collect" else Shipment.outlet)
+                    == outlet,
+                )
+            ),
+            404,
+        )
+    # Serialize with direct refunds, then lock order, fulfillment and original lots.
+    payment = payments.fulfillment_payment(db, id)
+    row, q = orders.payment_order(db, id)
+    s = repo.shipment(db, id)
+    check(s.version == data.version and s.outlet == q.outlet and row.state == "paid")
+    if isinstance(data, Fulfill):
+        check(actor != row.owner, 403)
+        transition(db, actor, s, data)
+        if action == "post":
+            assert s.reviewer is not None
+            payments.refund_return(db, payment, actor, s.reviewer, data.reason)
+    else:
+        check(row.owner == actor, 404)
+        check(s.stage == "delivered")
+        s.stage = "requested"
+    s.version += 1
+    db.add(
+        Step(
+            order_id=id,
+            actor=actor,
+            key=data.key,
+            outlet=outlet,
+            action=action,
+            data=payload,
+            version=s.version,
+            stage=s.stage,
+            at=now(),
+        )
+    )
+    record(db, actor, "delivery." + action, id, outlet or s.outlet, data.reason)
+    return Progress.model_validate(s)
+
+
+def transition(db: Session, actor: UUID, s: Shipment, data: Fulfill) -> None:
+    action = data.action
+    stage = s.stage
+
+    def stock(operation: str) -> None:
+        fulfillment_stock(db, actor, s.outlet, s.order_id, operation)
+
+    match action:
+        case "assign":
+            check(not s.desk and stage in ("queued", "picked", "packed"))
+            assert data.courier
+            s.courier = planning.snapshot(
+                db, s.outlet, "courier", data.courier
+            ).model_dump(mode="json")
+            s.tracking = data.tracking
+        case "pick":
+            check(stage == "queued")
+            stock(action)
+            s.stage = "picked"
+        case "unpick":
+            check(stage in ("picked", "packed", "ready"))
+            s.stage = "queued"
+        case "pack":
+            check(stage == "picked")
+            stock(action)
+            s.stage = "ready" if s.desk else "packed"
+        case "collect":
+            check(s.desk and stage == "ready")
+            stock(action)
+            s.stage = "delivered"
+        case "dispatch":
+            check(not s.desk and stage == "packed" and s.courier)
+            stock(action)
+            s.stage = "dispatched"
+        case "checkpoint" | "deliver" | "fail":
+            check(stage == "dispatched")
+            if action == "deliver":
+                stock(action)
+                s.stage = "delivered"
+            elif action == "fail":
+                s.stage = "failed"
+        case "retry":
+            check(stage == "failed")
+            stock(action)
+            s.stage = "dispatched"
+        case "authorize" | "reject":
+            check(stage == "requested")
+            s.stage = "authorized" if action == "authorize" else "delivered"
+        case "receive":
+            check(stage in ("authorized", "failed"))
+            stock(action)
+            s.stage = "held"
+        case "inspect":
+            check(stage in ("held", "inspected", "approved"))
+            s.inspector = actor
+            s.reviewer = None
+            s.restock = data.restock
+            s.stage = "inspected"
+        case "approve":
+            check(stage == "inspected")
+            check(s.inspector != actor, 403)
+            s.reviewer = actor
+            s.stage = "approved"
+        case "post":
+            check(stage == "approved" and s.reviewer and s.restock is not None)
+            stock("restock" if s.restock else "discard")
+            s.stage = "refunded"

@@ -133,3 +133,10 @@ class InventoryView(BaseModel):
     stock: list[StockLine]
     allocations: list[AllocationView]
     movements: list[Entry]
+
+
+class PickLot(BaseModel):
+    code: str
+    sku: str
+    units: int
+    state: str

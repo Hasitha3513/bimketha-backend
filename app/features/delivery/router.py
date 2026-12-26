@@ -1,0 +1,55 @@
+from uuid import UUID
+
+from fastapi import APIRouter
+
+from app.db.session import DB
+from app.features.governance.schemas import Key
+from app.features.identity.dependencies import User
+
+from . import service
+from .schemas import (
+    Configure,
+    DeliveryOption,
+    DispatchView,
+    Fulfill,
+    Progress,
+    ReturnRequest,
+    Tracking,
+)
+
+router = APIRouter(tags=["delivery"])
+
+
+@router.get("/collection-sites")
+def sites(db: DB, user: User, outlet: Key) -> list[DeliveryOption]:
+    return service.sites(db, outlet)
+
+
+@router.post("/outlets/{outlet}/delivery/options")
+def configure(db: DB, user: User, outlet: Key, data: Configure) -> DeliveryOption:
+    return service.configure(db, user.id, outlet, data)
+
+
+@router.get("/outlets/{outlet}/delivery/options")
+def options(db: DB, user: User, outlet: Key) -> list[DeliveryOption]:
+    return service.options(db, user.id, outlet)
+
+
+@router.get("/outlets/{outlet}/delivery")
+def queue(db: DB, user: User, outlet: Key) -> list[DispatchView]:
+    return service.queue(db, user.id, outlet)
+
+
+@router.post("/outlets/{outlet}/delivery/{id}")
+def advance(db: DB, user: User, outlet: Key, id: UUID, data: Fulfill) -> Progress:
+    return service.advance(db, user.id, id, outlet, data)
+
+
+@router.get("/deliveries")
+def tracking(db: DB, user: User) -> list[Tracking]:
+    return service.tracking(db, user.id)
+
+
+@router.post("/orders/{id}/returns")
+def returns(db: DB, user: User, id: UUID, data: ReturnRequest) -> Progress:
+    return service.advance(db, user.id, id, None, data)

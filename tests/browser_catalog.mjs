@@ -2,7 +2,7 @@ import {createRequire} from 'node:module'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 const { chromium, expect } = createRequire(process.cwd() + '/package.json')('@playwright/test')
-const [origin, outlet, mode, email, code, batch, source] = process.argv.slice(2)
+const [origin, outlet, mode, email, code, batch, source, desk] = process.argv.slice(2)
 const browser = await chromium.launch()
 try {
   const page = await browser.newPage({ignoreHTTPSErrors:true, viewport:{width:390,height:844}})
@@ -88,6 +88,41 @@ try {
     await page.getByText('Request full refund').click()
     await expect(page.getByText('Refund requested')).toBeVisible()
     await expect(page.getByText('Available · 8')).toBeVisible()
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth))
+    await page.getByText('Add to bag').click()
+    await page.getByLabel('Delivery address').selectOption({label:'Collect at · North desk'})
+    await page.getByText('Review order').click()
+    await page.getByText('Place test order').click()
+    await page.getByText('Simulate payment').click()
+    const latest=page.locator('.orderLine').first()
+    await expect(latest.getByText('paid',{exact:true})).toBeVisible()
+    await expect(latest.getByText('Awaiting picking',{exact:true})).toBeVisible()
+    await expect(latest).toContainText('North desk')
+    const [warehouse,counter]=readFileSync(0,'utf8').split(' ')
+    const staff=await browser.newContext({ignoreHTTPSErrors:true})
+    try {
+      const base=origin+'/api/v1/outlets/'
+      const headers=token=>({origin,'X-Bimketha-CSRF':'1',Cookie:'__Host-bimketha='+token})
+      const queue=await staff.request.get(base+outlet+'/delivery',{headers:headers(warehouse)})
+      assert.equal(queue.status(),200)
+      const order=(await queue.json()).find(s=>s.desk===desk)
+      for(const [version,action] of ['pick','pack','collect'].entries()){
+        const collect=action==='collect'
+        const result=await staff.request.post(base+(collect?desk:outlet)+'/delivery/'+order.order_id,{
+          headers:headers(collect?counter:warehouse),
+          data:{version,action,reason:'Test',key:crypto.randomUUID(),...(collect?{proof:'ticket'}:{})},
+        })
+        assert.equal(result.status(),200)
+      }
+    } finally { await staff.close() }
+    await latest.getByText('Refresh status').click()
+    await expect(latest).toContainText('Handed over')
+    await latest.getByText('Track order').click()
+    await expect(latest).toContainText('Ready for collection')
+    await latest.getByPlaceholder('Return reason').fill('Changed plans')
+    await latest.getByText('Request return').click()
+    await expect(latest).toContainText('Return requested')
+    await expect(page.getByText('Available · 7')).toBeVisible()
     assert(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth))
     await page.getByText('සිංහල').click()
     await expect(page.getByRole('heading',{name:'තේ'})).toBeVisible()

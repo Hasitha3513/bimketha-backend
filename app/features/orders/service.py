@@ -10,6 +10,7 @@ from app.features.cart import service as cart
 from app.features.catalog.service import listing
 from app.features.customers.schemas import AddressView
 from app.features.customers.service import owned
+from app.features.delivery import planning
 from app.features.governance.audit import record
 from app.features.inventory import service as inventory
 
@@ -139,7 +140,10 @@ def checkout(db: Session, owner: UUID, data: Checkout) -> CustomerOrderView:
         select(Order).where(Order.owner == owner, Order.key == data.key)
     )
     if previous:
-        validate(previous.quote_id == data.quote_id)
+        validate(
+            previous.quote_id == data.quote_id
+            and planning.matches(db, previous.id, data.collection_site)
+        )
         return render(previous, repo.quote(db, owner, data.quote_id))
     q = repo.quote(db, owner, data.quote_id)
     validate(
@@ -183,6 +187,7 @@ def checkout(db: Session, owner: UUID, data: Checkout) -> CustomerOrderView:
     cart.clear(db, owner, q.outlet, q.version)
     db.add(row)
     emit(db, row, q)
+    planning.plan(db, row.id, q.outlet, q.address is not None, data.collection_site)
     return render(row, q)
 
 
@@ -253,9 +258,12 @@ def mark_paid(db: Session, row: Order, q: Quote) -> bool:
     return True
 
 
-def mark_refunded(db: Session, row: Order, q: Quote, reason: str) -> None:
+def mark_refunded(
+    db: Session, row: Order, q: Quote, reason: str, *, returned: bool = False
+) -> None:
     validate(row.state == "paid")
-    inventory.release_order(db, row.owner, q.outlet, row.id, False)
+    if not returned:
+        inventory.release_order(db, row.owner, q.outlet, row.id, False)
     row.state = "refunded"
     row.reason = reason
     row.closed = now()
