@@ -2,6 +2,8 @@ from alembic import context
 
 from app.core.config import Settings
 from app.db.database import Base, build_engine
+from app.features.governance import models as governance_models  # noqa: F401
+from app.features.identity import models as identity_models  # noqa: F401
 
 settings = Settings()
 if context.is_offline_mode():

@@ -44,6 +44,7 @@ def install_handlers(app: FastAPI) -> None:
         request.state.request_id = uuid4().hex
         response = await call_next(request)
         response.headers["X-Request-ID"] = request.state.request_id
+        response.headers["Cache-Control"] = "no-store"
         return response
 
     @app.exception_handler(HTTPException)

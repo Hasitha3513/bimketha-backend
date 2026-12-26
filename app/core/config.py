@@ -10,6 +10,11 @@ class Settings(BaseSettings):
     postgres_port: int = Field(default=55432, ge=1, le=65535)
     postgres_user: str = "bimketha"
     postgres_db: str = "bimketha"
+    browser_origin: str = "https://localhost:5173"
+    smtp_host: str | None = None
+    smtp_user: str | None = None
+    smtp_password: SecretStr | None = None
+    mail_sender: str | None = None
 
     @property
     def database_url(self) -> URL:

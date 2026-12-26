@@ -1,6 +1,6 @@
 # Backend delivery plan
 
-P00 covers repository setup and planning. [P01 foundation](foundation.md) is implemented. P02 onward is pending. Follow [governance](../agent.md) and [architecture](../architecture.md). Deliver each phase as small tested changes. Start integration with the matching frontend screen during each phase.
+P00 covers repository setup and planning. [P01 foundation](foundation.md) is implemented. [P02 identity and governance](identity.md) is implemented for the backend. P03 onward is pending. Follow [governance](../agent.md) and [architecture](../architecture.md). Deliver each phase as small tested changes. Start integration with the matching frontend screen during each phase.
 
 | Phase | Development sequence | Exit evidence |
 |---|---|---|

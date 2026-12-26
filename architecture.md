@@ -1,6 +1,6 @@
 # BIMKETHA backend architecture
 
-Proposed design for the [development plan](resource/roadmap.md). The [P01 foundation](resource/foundation.md) implements infrastructure and health checks. Business features below are planned. The reference client is BIMKETHA-FRONTEND at eef135a.
+Proposed design for the [development plan](resource/roadmap.md). The [P01 foundation](resource/foundation.md) implements infrastructure and health checks. [P02](resource/identity.md) adds identity and governance. Remaining business features are planned. The reference client is BIMKETHA-FRONTEND at eef135a.
 
 ## Deployment and structure
 

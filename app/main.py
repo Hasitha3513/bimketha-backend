@@ -3,12 +3,16 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from alembic.script import ScriptDirectory
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import Settings
-from app.core.errors import install_handlers
+from app.core.errors import ErrorResponse, install_handlers
 from app.db.database import build_engine
+from app.features.governance.router import router as governance
 from app.features.health.router import router
+from app.features.identity.dependencies import guard
+from app.features.identity.router import router as identity
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -27,7 +31,25 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         finally:
             engine.dispose()
 
-    app = FastAPI(title="BIMKETHA API", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title="BIMKETHA API", version="0.2.0", lifespan=lifespan)
     install_handlers(app)
+    app.state.config = config
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[config.browser_origin],
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "PATCH"],
+        allow_headers=["Content-Type", "X-Bimketha-CSRF"],
+    )
+    for feature in (identity, governance):
+        app.include_router(
+            feature,
+            prefix="/api/v1",
+            dependencies=[Depends(guard)],
+            responses={
+                status: {"model": ErrorResponse}
+                for status in (401, 403, 404, 409, 422, 429, 503)
+            },
+        )
     app.include_router(router)
     return app

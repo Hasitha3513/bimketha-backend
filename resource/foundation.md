@@ -35,7 +35,7 @@ The last Compose command deletes that test project's data. Never use it against 
 
 Revision 0001 establishes Alembic tracking with no business tables. On a disposable database verify rollback with `uv run alembic downgrade base`, then upgrade to head again. Import future mapped models into migration metadata before autogeneration. Review both directions before applying migrations. For shared data use a verified backup and a reviewed recovery plan.
 
-The checks cover Ruff, strict mypy, repeated upgrades, migration drift and eight pytest cases covering readiness, outage, stale schema, 404, 405, 422, 500 and the [OpenAPI snapshot](openapi.json). Review contract changes before regenerating it with the following command.
+The checks cover Ruff, strict mypy, repeated upgrades, migration drift and the original eight foundation pytest cases covering readiness, outage, stale schema, 404, 405, 422, 500 and the [OpenAPI snapshot](openapi.json). Review contract changes before regenerating it with the following command.
 
 ```bash
 uv run python -c 'import json; from app.main import create_app; print(json.dumps(create_app().openapi(),indent=2,sort_keys=True))' > resource/openapi.json
