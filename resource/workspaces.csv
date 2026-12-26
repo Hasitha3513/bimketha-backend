@@ -289,11 +289,11 @@ UX-14-007,Asset library,Record,verified,tests/test_records.py test_directory and
 UX-14-008,Personalized poster generator,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
 UX-14-009,SEO & analytics,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
 UX-14-010,CMS homepage,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
-UX-14-011,Content preview & publish,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
-UX-14-012,Course builder,Action,verified,tests/test_records.py test_directory and test_all_manual_drafts and test_drafts_and_revocation passed in sandbox
-UX-14-013,Training library,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-14-011,Content preview & publish,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox / tests/test_engagement.py test_website passed in sandbox
+UX-14-012,Course builder,Action,verified,tests/test_records.py test_directory and test_all_manual_drafts and test_drafts_and_revocation passed in sandbox / tests/test_engagement.py test_course passed in sandbox
+UX-14-013,Training library,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox / tests/test_engagement.py test_course passed in sandbox
 UX-14-014,Quiz builder,Action,verified,tests/test_records.py test_directory and test_all_manual_drafts and test_drafts_and_revocation passed in sandbox
-UX-14-015,Certificate management,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-14-015,Certificate management,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox / tests/test_engagement.py test_course passed in sandbox
 UX-14-016,Training analytics,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
 UX-15-001,Support inbox,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
 UX-15-002,Ticket details,Lookup + Action,verified,tests/test_records.py test_directory and test_all_manual_drafts and test_support passed in sandbox
@@ -304,7 +304,7 @@ UX-15-006,Role & permissions,Record,verified,tests/test_records.py test_director
 UX-15-007,Approval policies,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
 UX-15-008,Feature flags,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
 UX-15-009,Configuration versions,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
-UX-15-010,Notification templates,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-15-010,Notification templates,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox / tests/test_engagement.py test_messages passed in sandbox
 UX-15-011,Device management,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
 UX-15-012,System health,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
 UX-15-013,Backup & recovery,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox

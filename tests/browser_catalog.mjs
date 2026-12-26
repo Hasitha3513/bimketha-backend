@@ -52,6 +52,35 @@ try {
     await visit(agent,portal)
     await expect(page.locator('.balances')).toContainText('80.00')
     assert(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth))
+  } else if(mode==='engagement'){
+    const [manager,reviewer]=readFileSync(0,'utf8').split(' ')
+    const club=origin+'/engagement.html?outlet='+outlet
+    async function visit(value){
+      await page.context().clearCookies()
+      if(value)await page.context().addCookies([{url:origin+'/',name:'__Host-bimketha',value,secure:true,httpOnly:true,sameSite:'Strict'}])
+      await page.goto(club)
+      await expect(page.getByRole('status')).toHaveText('Ready')
+    }
+    async function act(name,state){
+      await page.getByLabel('Decision reason').fill('Review test')
+      await page.getByRole('button',{name:new RegExp('^'+name+'$','i')}).click()
+      await expect(page.getByRole('status')).toHaveText('Saved · '+state)
+    }
+    await visit(manager)
+    await page.getByLabel('Activity',{exact:true}).selectOption('guide')
+    for(const [name,v] of Object.entries({title:'Tea guide',body:'Measure tea before brewing.',slug:'tea'}))
+      await page.getByLabel(name,{exact:true}).fill(v)
+    await act('Save guide','draft')
+    await act('Submit','submitted')
+    await visit(reviewer)
+    await act('Approve','approved')
+    await visit(null)
+    await expect(page.getByText('No published matches.')).toBeVisible()
+    await visit(manager)
+    await act('Publish','published')
+    await visit(null)
+    await expect(page.getByText('Measure tea before brewing.')).toBeVisible()
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   } else if(mode==='operations'){
     const [manager,reviewer]=readFileSync(0,'utf8').split(' ')
     async function visit(value){

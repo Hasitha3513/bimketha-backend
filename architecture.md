@@ -1,6 +1,6 @@
 # BIMKETHA backend architecture
 
-Proposed design for the [development plan](resource/roadmap.md). The [P01 foundation](resource/foundation.md) implements infrastructure and health checks. [P02](resource/identity.md) adds identity and governance. [P03](resource/catalog.md) adds catalog publication and public reads. [P04](resource/inventory.md) adds supply, lot traceability and stock controls. [P05](resource/orders.md) adds carts and unpaid order transactions. [P06](resource/payments.md) adds sandbox settlement, invoices, refunds and cash reconciliation. [P07](resource/fulfillment.md) adds fulfillment, proof, collection sites and inspected returns. [P08](resource/pos.md) adds outlet registers, cashier shifts, offline reconciliation and daily close. [P09](resource/partners.md) adds partner agreements, attribution, benefits, statements and wholesale credit. [P10](resource/records.md) adds versioned workspaces, operations, workforce and member support. The frontend reference is BIMKETHA-FRONTEND at 3f500b2. Remaining business features are planned.
+Proposed design for the [development plan](resource/roadmap.md). The [P01 foundation](resource/foundation.md) implements infrastructure and health checks. [P02](resource/identity.md) adds identity and governance. [P03](resource/catalog.md) adds catalog publication and public reads. [P04](resource/inventory.md) adds supply, lot traceability and stock controls. [P05](resource/orders.md) adds carts and unpaid order transactions. [P06](resource/payments.md) adds sandbox settlement, invoices, refunds and cash reconciliation. [P07](resource/fulfillment.md) adds fulfillment, proof, collection sites and inspected returns. [P08](resource/pos.md) adds outlet registers, cashier shifts, offline reconciliation and daily close. [P09](resource/partners.md) adds partner agreements, attribution, benefits, statements and wholesale credit. [P10](resource/records.md) adds versioned workspaces, operations, workforce and member support. [P11](resource/engagement.md) adds content publication, community, learning, gifts, refill plans, automation and outlet reporting. The frontend reference is BIMKETHA-FRONTEND at 27ebe54. Remaining business features are planned.
 
 ## Deployment and structure
 
@@ -65,6 +65,10 @@ Use secure HttpOnly browser sessions, CSRF checks for writes and explicit allowe
 ## Workspace decisions
 
 The records feature owns draft and revision storage, ticket replies, workforce items and supplementary sandbox books. The API evaluates a pinned policy snapshot using Node 24 with JSON over standard input. The snapshot is generated offline. Its digest is stored with each assessment. Clients submit named fields, evidence and source snapshots. Python validates permissions, versions and live source values, calculates financial amounts with Decimal and delegates stock and drawer commands to their existing services. The action, record version, audit and replay result share one database transaction. [P10 operations](resource/records.md) describes the lifecycle and runtime.
+
+## Engagement
+
+The engagement feature owns versioned entries and immutable command history. A unique plan and due-date slot protects refill preparation. Collection calls the existing cart service in the same transaction. Published content uses a locale-specific public projection. Editorial releases replace the prior slot after checking the base release and current grants. The assistant searches this projection. Reporting reads the existing outlet journals, till entries and operational records. [Engagement contracts and recovery](resource/engagement.md) describe the sandbox boundaries.
 
 ## Client migration
 

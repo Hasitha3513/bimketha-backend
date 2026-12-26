@@ -1,0 +1,41 @@
+from datetime import datetime
+from typing import Any
+from uuid import UUID, uuid4
+
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, UniqueConstraint
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.db.database import Base
+
+
+class Entry(Base):
+    __tablename__ = "engagement_entries"
+    __table_args__ = (
+        UniqueConstraint("outlet", "kind", "slot"),
+        CheckConstraint("version>0"),
+    )
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    outlet: Mapped[str] = mapped_column(index=True)
+    kind: Mapped[str]
+    owner: Mapped[UUID] = mapped_column(ForeignKey("accounts.id"), index=True)
+    reviewer: Mapped[UUID | None] = mapped_column(ForeignKey("accounts.id"))
+    parent: Mapped[UUID | None] = mapped_column(ForeignKey("engagement_entries.id"))
+    slot: Mapped[str | None]
+    state: Mapped[str]
+    version: Mapped[int] = mapped_column(default=1)
+    details: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    created: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class Event(Base):
+    __tablename__ = "engagement_history"
+    actor: Mapped[UUID] = mapped_column(ForeignKey("accounts.id"), primary_key=True)
+    key: Mapped[UUID] = mapped_column(primary_key=True)
+    outlet: Mapped[str]
+    target: Mapped[UUID] = mapped_column(
+        ForeignKey("engagement_entries.id"), index=True
+    )
+    command: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    snapshot: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

@@ -96,7 +96,7 @@ def test_storefront(
                 ],
                 input=(
                     " ".join(flow.tokens)
-                    if mode in ("partners", "operations")
+                    if mode in ("partners", "operations", "engagement")
                     else flow.tokens[0]
                     if mode == "pos"
                     else flow.tokens[3] + " " + flow.tokens[2]
@@ -159,6 +159,7 @@ def test_storefront(
             check("pos")
             check("partners")
             check("operations")
+            check("engagement")
             flow.post("warehouse", "recall_source", who=1, order=flow.order)
             check("recalled")
             assert (

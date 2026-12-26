@@ -6,6 +6,7 @@ from app.features.cart import models as cart_models  # noqa: F401
 from app.features.catalog import models as catalog_models  # noqa: F401
 from app.features.customers import models as customers_models  # noqa: F401
 from app.features.delivery import models as delivery_models  # noqa: F401
+from app.features.engagement import models as engagement_models  # noqa: F401
 from app.features.finance import models as finance_models  # noqa: F401
 from app.features.governance import models as governance_models  # noqa: F401
 from app.features.identity import models as identity_models  # noqa: F401
