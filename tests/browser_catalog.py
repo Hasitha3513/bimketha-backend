@@ -1,0 +1,119 @@
+"""Optional cross-repository test. Requires a disposable DB and built frontend."""
+
+import socket
+import subprocess
+from pathlib import Path
+from threading import Thread
+from time import sleep
+from uuid import uuid4
+
+import pytest
+import uvicorn
+from fastapi.staticfiles import StaticFiles
+from sqlalchemy.orm import Session
+from test_catalog import CAT, Shop
+from test_catalog import shop as shop  # noqa: PLC0414 -- pytest fixture registration
+
+from app.core.config import Settings
+from app.db.database import build_engine
+from app.features.identity import delivery
+from app.features.identity.models import Account
+from app.main import create_app
+
+
+def test_storefront(
+    shop: Shop, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    frontend = Path("../BIMKETHA-FRONTEND").resolve()
+    key = tmp_path / "key"
+    cert = tmp_path / "cert"
+    code = tmp_path / "code"
+    subprocess.run(
+        [
+            "openssl",
+            "req",
+            "-x509",
+            "-nodes",
+            "-newkey",
+            "rsa:2048",
+            "-keyout",
+            str(key),
+            "-out",
+            str(cert),
+            "-days",
+            "1",
+            "-subj",
+            "/CN=localhost",
+        ],
+        check=True,
+        stderr=subprocess.DEVNULL,
+    )
+    customer = f"{uuid4()}@example.com"
+
+    def send(config: Settings, email: str, purpose: str, value: str) -> None:
+        assert customer == email and purpose == "login"
+        code.write_text(value)
+
+    monkeypatch.setattr(delivery, "send", send)
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        origin = f"https://127.0.0.1:{sock.getsockname()[1]}"
+        config = Settings(browser_origin=origin)
+        engine = build_engine(config)
+        with Session(engine) as db, db.begin():
+            db.add(Account(name="Shopper", email=customer))
+        engine.dispose()
+        app = create_app(config)
+        app.mount("/", StaticFiles(directory=frontend / "dist"))
+        server = uvicorn.Server(
+            uvicorn.Config(
+                app,
+                ssl_keyfile=str(key),
+                ssl_certfile=str(cert),
+                log_level="error",
+                ws="none",
+            )
+        )
+        thread = Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)
+        thread.start()
+
+        def check(mode: str) -> None:
+            subprocess.run(
+                [
+                    "node",
+                    str(Path("tests/browser_catalog.mjs").resolve()),
+                    origin,
+                    shop.outlet,
+                    mode,
+                    customer,
+                    str(code),
+                ],
+                cwd=frontend,
+                timeout=40,
+                check=True,
+            )
+
+        try:
+            for _ in range(100):
+                if server.started:
+                    break
+                sleep(0.05)
+            assert server.started
+            assert (
+                shop.c.post(shop.cat, json={**CAT, "enabled": False}).status_code == 200
+            )
+            shop.release()
+            check("paused")
+            assert shop.c.post(shop.cat, json={**CAT, "version": 1}).status_code == 200
+            check("open")
+            assert (
+                shop.c.post(
+                    shop.product + "/unpublish",
+                    json={"version": 2, "reason": "End season"},
+                ).status_code
+                == 200
+            )
+            check("withdrawn")
+        finally:
+            server.should_exit = True
+            thread.join(timeout=5)

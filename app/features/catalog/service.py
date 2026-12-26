@@ -1,0 +1,191 @@
+from datetime import UTC, datetime
+from uuid import UUID, uuid4
+
+from fastapi import HTTPException
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.features.governance.audit import record
+from app.features.governance.service import require
+
+from . import repository as repo
+from .domain import priced
+from .models import Category, Pack, Product, Revision
+from .schemas import (
+    CategoryEdit,
+    CategoryState,
+    CategoryView,
+    Change,
+    EditView,
+    Locale,
+    PackEdit,
+    Page,
+    ProductDraft,
+    ProductView,
+    State,
+)
+
+
+def category_edit(
+    db: Session, actor: UUID, outlet: str, slug: str, data: CategoryEdit
+) -> CategoryState:
+    require(db, actor, outlet, "editor", "manager")
+    repo.lock(db, outlet, slug)
+    category = db.get(Category, (outlet, slug))
+    if (category.version if category else 0) != data.version:
+        raise HTTPException(409)
+    if not category:
+        category = Category(outlet=outlet, slug=slug)
+        db.add(category)
+    category.version = data.version + 1
+    category.name = data.name.model_dump()
+    category.enabled = data.enabled
+    db.flush()
+    record(db, actor, "catalog.category", category.id, outlet, data.reason)
+    return CategoryState.model_validate(category)
+
+
+def categories(db: Session, outlet: str, locale: Locale) -> list[CategoryView]:
+    rows = db.scalars(
+        select(Category)
+        .where(Category.outlet == outlet, Category.enabled)
+        .order_by(Category.slug)
+    )
+    return [CategoryView(slug=c.slug, name=c.name[locale]) for c in rows]
+
+
+def save(db: Session, actor: UUID, outlet: str, slug: str, data: ProductDraft) -> State:
+    require(db, actor, outlet, "editor", "manager")
+    repo.lock(db, outlet, slug)
+    p = repo.product(db, outlet, slug)
+    if (p.version if p else 0) != data.version:
+        raise HTTPException(409)
+    if not db.get(Category, (outlet, data.category)):
+        raise HTTPException(404)
+    if not p:
+        p = Product(outlet=outlet, slug=slug)
+        db.add(p)
+    p.version = data.version + 1
+    p.draft = uuid4()
+    db.flush()
+    name = data.name.model_dump()
+    description = data.description.model_dump()
+    words = [slug, *name.values(), *description.values(), *(x.sku for x in data.packs)]
+    db.add(
+        Revision(
+            id=p.draft,
+            product=p.id,
+            outlet=outlet,
+            version=p.version,
+            category=data.category,
+            name=name,
+            description=description,
+            search_text=" ".join(words).casefold(),
+            media=data.media,
+            starts=data.starts,
+            ends=data.ends,
+        )
+    )
+    db.flush()
+    for position, pack in enumerate(data.packs):
+        db.add(
+            Pack(
+                revision=p.draft,
+                position=position,
+                sku=pack.sku,
+                size=pack.size,
+                unit=pack.unit,
+                price=pack.price,
+                offers=[o.model_dump(mode="json") for o in pack.offers],
+            )
+        )
+    record(db, actor, "catalog.draft", p.draft, outlet, data.reason)
+    return State.model_validate(p)
+
+
+def edit_view(db: Session, actor: UUID, outlet: str, slug: str) -> EditView:
+    require(db, actor, outlet, "editor", "manager")
+    p = repo.product(db, outlet, slug)
+    if not p:
+        raise HTTPException(404)
+    r = db.get(Revision, p.draft)
+    if not r or r.product != p.id:
+        raise HTTPException(404)
+    packs = [
+        PackEdit.model_validate(x, from_attributes=True)
+        for x in repo.packs(db, [p.draft])[p.draft]
+    ]
+    return EditView(
+        **State.model_validate(p).model_dump(),
+        category=r.category,
+        name=r.name,
+        description=r.description,
+        media=r.media,
+        starts=r.starts,
+        ends=r.ends,
+        packs=packs,
+    )
+
+
+def release(
+    db: Session, actor: UUID, outlet: str, slug: str, data: Change, publish: bool
+) -> State:
+    require(db, actor, outlet, "editor", "manager")
+    repo.lock(db, outlet, slug)
+    p = repo.product(db, outlet, slug)
+    if not p:
+        raise HTTPException(404)
+    target = p.draft if publish else None
+    if p.version != data.version or p.published == target:
+        raise HTTPException(409)
+    p.published = target
+    p.version += 1
+    record(
+        db,
+        actor,
+        "catalog.publish" if publish else "catalog.unpublish",
+        target or p.id,
+        outlet,
+        data.reason,
+    )
+    return State.model_validate(p)
+
+
+def listing(
+    db: Session,
+    outlet: str,
+    locale: Locale,
+    limit: int,
+    category: str | None = None,
+    q: str = "",
+    cursor: str | None = None,
+    slug: str | None = None,
+) -> Page:
+    at = datetime.now(UTC)
+    rows = repo.public(db, outlet, at, limit + 1, slug, category, q, cursor)
+    packs = repo.packs(db, [r.id for _, r, _ in rows[:limit]])
+    items = [
+        ProductView(
+            id=p.id,
+            slug=p.slug,
+            revision=r.id,
+            name=r.name[locale],
+            description=r.description[locale],
+            media=r.media,
+            ends=r.ends,
+            category=CategoryView(slug=c.slug, name=c.name[locale]),
+            packs=[priced(pack, locale, at) for pack in packs[r.id]],
+        )
+        for p, r, c in rows[:limit]
+    ]
+    return Page(items=items, next_cursor=items[-1].slug if len(rows) > limit else None)
+
+
+def category_list(db: Session, actor: UUID, outlet: str) -> list[CategoryState]:
+    require(db, actor, outlet, "editor", "manager")
+    return [
+        CategoryState.model_validate(c)
+        for c in db.scalars(
+            select(Category).where(Category.outlet == outlet).order_by(Category.slug)
+        )
+    ]
