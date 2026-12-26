@@ -5,11 +5,13 @@ from app.db.database import Base, build_engine
 from app.features.cart import models as cart_models  # noqa: F401
 from app.features.catalog import models as catalog_models  # noqa: F401
 from app.features.customers import models as customers_models  # noqa: F401
+from app.features.finance import models as finance_models  # noqa: F401
 from app.features.governance import models as governance_models  # noqa: F401
 from app.features.identity import models as identity_models  # noqa: F401
 from app.features.inventory import models as inventory_models  # noqa: F401
 from app.features.orders import models as order_models  # noqa: F401
 from app.features.packaging import models as packaging_models  # noqa: F401
+from app.features.payments import models as payment_models  # noqa: F401
 from app.features.warehouse import models as warehouse_models  # noqa: F401
 
 settings = Settings()

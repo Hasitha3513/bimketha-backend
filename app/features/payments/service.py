@@ -1,0 +1,221 @@
+from uuid import UUID, uuid4
+
+from fastapi import HTTPException
+from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.orm import Session
+
+from app.features.finance import service as finance
+from app.features.governance.audit import record
+from app.features.governance.service import require
+from app.features.inventory.commands import REVIEWERS, check, now
+from app.features.orders import service as orders
+from app.features.orders.schemas import QuoteView
+
+from . import repository as repo
+from .models import Callback, Payment, Refund
+from .sandbox import simulate
+from .schemas import (
+    EventView,
+    Intent,
+    PaymentView,
+    ProviderEvent,
+    Receipt,
+    RefundRequest,
+    RefundView,
+    Review,
+)
+
+
+def view(db: Session, p: Payment) -> PaymentView:
+    refund = db.scalar(
+        select(Refund)
+        .where(Refund.payment_id == p.id)
+        .order_by(Refund.created.desc())
+        .limit(1)
+    )
+    return render(p, refund)
+
+
+def render(p: Payment, refund: Refund | None) -> PaymentView:
+    result = PaymentView.model_validate(p)
+    if refund:
+        result.refund = RefundView.model_validate(refund)
+    return result
+
+
+def own(db: Session, actor: UUID, id: UUID, write: bool = False) -> Payment:
+    stmt = select(Payment).where(Payment.owner == actor, Payment.id == id)
+    p = db.scalar(stmt.with_for_update() if write else stmt)
+    if not p:
+        raise HTTPException(404)
+    return p
+
+
+def history(db: Session, actor: UUID, outlet: str | None = None) -> list[PaymentView]:
+    if outlet:
+        require(db, actor, outlet, *REVIEWERS)
+    return [render(p, r) for p, r in repo.history(db, actor, outlet)]
+
+
+def events(db: Session, actor: UUID, outlet: str) -> list[EventView]:
+    require(db, actor, outlet, *REVIEWERS)
+    return [
+        EventView.model_validate(e, from_attributes=True)
+        for e in repo.events(db, outlet)
+    ]
+
+
+def start(db: Session, actor: UUID, data: Intent) -> PaymentView:
+    old = db.scalar(
+        select(Payment).where(Payment.owner == actor, Payment.key == data.key)
+    )
+    if old:
+        check(Intent.model_validate(old, from_attributes=True) == data)
+        return view(db, old)
+    row, q = orders.payment_order(db, data.order_id)
+    check(row.owner == actor, 404)
+    check(row.state == "pending" and row.expires > now() and q.total > 0)
+    p = db.scalar(
+        insert(Payment)
+        .values(
+            id=uuid4(),
+            owner=actor,
+            outlet=q.outlet,
+            amount=q.total,
+            created=now(),
+            state="pending",
+            **data.model_dump(),
+        )
+        .on_conflict_do_nothing()
+        .returning(Payment)
+    )
+    if not p:
+        raise HTTPException(409)
+    record(db, actor, "payment.intent", p.id, p.outlet, p.method)
+    return view(db, p)
+
+
+def settle(db: Session, p: Payment, reference: UUID, actor: UUID) -> None:
+    order, q = orders.payment_order(db, p.order_id)
+    check(order.owner == p.owner and q.total == p.amount and q.outlet == p.outlet)
+    if not orders.mark_paid(db, order, q):
+        p.state = "late"
+        finance.discrepancy(db, p.outlet, actor, "unavailable_order", reference)
+        return
+    finance.capture(db, p.id, p.order_id, p.method, QuoteView.model_validate(q))
+    p.state = "paid"
+
+
+def simulation(db: Session, actor: UUID, id: UUID) -> Receipt:
+    return callback(db, simulate(own(db, actor, id)))
+
+
+def callback(db: Session, event: ProviderEvent) -> Receipt:
+    prior = repo.prior_callback(db, event.id)
+    if prior:
+        check(ProviderEvent.model_validate(prior, from_attributes=True) == event)
+        return Receipt(result=prior.result)
+    p = db.scalar(
+        select(Payment)
+        .where(Payment.id == event.payment_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+    if not p:
+        raise HTTPException(404)
+    check(p.method == "sandbox")
+    if (
+        event.order_id != p.order_id
+        or event.currency != "LKR"
+        or event.amount != p.amount
+    ):
+        result = "mismatch"
+        finance.discrepancy(db, p.outlet, p.owner, result, event.id)
+    elif p.state != "pending":
+        result = "ignored"
+        if event.outcome == "success" and p.state == "failed":
+            result = "late"
+            finance.discrepancy(db, p.outlet, p.owner, result, event.id)
+    elif event.outcome == "failed":
+        result = p.state = "failed"
+    else:
+        settle(db, p, event.id, p.owner)
+        result = p.state
+    db.add(Callback(**event.model_dump(), received=now(), result=result))
+    record(db, p.owner, "sandbox.callback." + result, p.id, p.outlet, str(event.id))
+    return Receipt(result=result)
+
+
+def refund(db: Session, actor: UUID, id: UUID, data: RefundRequest) -> RefundView:
+    p = own(db, actor, id, True)
+    old = db.scalar(select(Refund).where(Refund.owner == actor, Refund.key == data.key))
+    if old:
+        check(old.payment_id == id and data.reason == old.reason)
+        return RefundView.model_validate(old)
+    check(
+        p.state == "paid"
+        and not db.scalar(
+            select(Refund.id).where(Refund.payment_id == id, Refund.state != "rejected")
+        )
+    )
+    row = Refund(
+        id=uuid4(),
+        payment_id=p.id,
+        owner=actor,
+        state="pending",
+        created=now(),
+        **data.model_dump(),
+    )
+    db.add(row)
+    record(db, actor, "refund.request", row.id, p.outlet, data.reason)
+    return RefundView.model_validate(row)
+
+
+def review(
+    db: Session, actor: UUID, outlet: str, id: UUID, data: Review
+) -> PaymentView:
+    require(db, actor, outlet, *REVIEWERS)
+    p = db.scalar(
+        select(Payment)
+        .where(Payment.id == id, Payment.outlet == outlet)
+        .with_for_update()
+    )
+    if not p:
+        raise HTTPException(404)
+    check(p.owner != actor, 403)
+    action = data.action
+    target: Payment | Refund = p
+    if action.endswith("_refund"):
+        check(data.refund_id is not None, 422)
+        r = db.scalar(
+            select(Refund)
+            .where(Refund.payment_id == id, Refund.id == data.refund_id)
+            .with_for_update()
+        )
+        if not r:
+            raise HTTPException(404)
+        target = r
+    else:
+        check(data.refund_id is None and p.method != "sandbox")
+    if action.startswith("post"):
+        if target.state in ("paid", "refunded", "late"):
+            return view(db, p)
+        check(target.state == "approved")
+        if isinstance(target, Refund):
+            check(p.state == "paid")
+            row, q = orders.payment_order(db, p.order_id)
+            orders.mark_refunded(db, row, q, target.reason)
+            finance.reverse(db, p.id)
+            target.state = p.state = "refunded"
+        else:
+            settle(db, p, p.id, actor)
+    else:
+        state = "approved" if action.startswith("approve") else "rejected"
+        if target.state == state and target.reviewer == actor:
+            return view(db, p)
+        check(target.state == "pending")
+        target.state = state
+        target.reviewer = actor
+    record(db, actor, "payment." + action, target.id, outlet, data.reason)
+    return view(db, p)

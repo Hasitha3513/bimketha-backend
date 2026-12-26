@@ -1,0 +1,65 @@
+from datetime import datetime
+from decimal import Decimal
+from typing import Any
+from uuid import UUID, uuid4
+
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Numeric, UniqueConstraint
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.db.database import Base
+
+
+class Invoice(Base):
+    __tablename__ = "invoice_snapshots"
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    order_id: Mapped[UUID] = mapped_column(
+        ForeignKey("customer_orders.id"), unique=True
+    )
+    payment_id: Mapped[UUID] = mapped_column(ForeignKey("payments.id"), unique=True)
+    issued: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    snapshot: Mapped[dict[str, Any]] = mapped_column(JSONB)
+
+
+class Journal(Base):
+    __tablename__ = "finance_journals"
+    __table_args__ = (
+        CheckConstraint("amount > 0 AND debit <> credit"),
+        UniqueConstraint("payment_id", "kind"),
+    )
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    outlet: Mapped[str] = mapped_column(index=True)
+    payment_id: Mapped[UUID] = mapped_column(ForeignKey("payments.id"))
+    kind: Mapped[str]
+    reversal_of: Mapped[UUID | None] = mapped_column(
+        ForeignKey("finance_journals.id"), unique=True
+    )
+    debit: Mapped[str]
+    credit: Mapped[str]
+    amount: Mapped[Decimal] = mapped_column(Numeric(20, 2))
+    posted: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class Check(Base):
+    __tablename__ = "cash_reconciliations"
+    __table_args__ = (UniqueConstraint("actor", "key"),)
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    outlet: Mapped[str] = mapped_column(index=True)
+    actor: Mapped[UUID] = mapped_column(ForeignKey("accounts.id"))
+    key: Mapped[UUID]
+    expected: Mapped[Decimal] = mapped_column(Numeric(20, 2))
+    counted: Mapped[Decimal] = mapped_column(Numeric(20, 2))
+    created: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class Case(Base):
+    __tablename__ = "finance_discrepancies"
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    outlet: Mapped[str] = mapped_column(index=True)
+    kind: Mapped[str]
+    reference: Mapped[UUID] = mapped_column(unique=True)
+    actor: Mapped[UUID] = mapped_column(ForeignKey("accounts.id"))
+    created: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    resolved: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    reviewer: Mapped[UUID | None] = mapped_column(ForeignKey("accounts.id"))
+    note: Mapped[str | None]

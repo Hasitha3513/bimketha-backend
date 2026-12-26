@@ -12,6 +12,7 @@ from app.db.database import build_engine
 from app.features.cart.router import router as cart
 from app.features.catalog.router import router as catalog
 from app.features.customers.router import router as customers
+from app.features.finance.router import router as finance
 from app.features.governance.router import router as governance
 from app.features.health.router import router
 from app.features.identity.dependencies import guard
@@ -20,6 +21,8 @@ from app.features.inventory.router import router as inventory
 from app.features.orders.router import router as orders
 from app.features.packaging.router import public as passport
 from app.features.packaging.router import router as packaging
+from app.features.payments.router import provider
+from app.features.payments.router import router as payments
 from app.features.warehouse.router import router as warehouse
 
 
@@ -39,7 +42,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         finally:
             engine.dispose()
 
-    app = FastAPI(title="BIMKETHA API", version="0.5.0", lifespan=lifespan)
+    app = FastAPI(title="BIMKETHA API", version="0.6.0", lifespan=lifespan)
     install_handlers(app)
     app.state.config = config
     app.add_middleware(
@@ -60,6 +63,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         customers,
         cart,
         orders,
+        payments,
+        finance,
     ):
         app.include_router(
             feature,
@@ -70,5 +75,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 for status in (401, 403, 404, 409, 422, 429, 503)
             },
         )
+    app.include_router(provider, prefix="/api/v1")
     app.include_router(router)
     return app

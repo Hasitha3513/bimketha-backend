@@ -1,6 +1,6 @@
 # BIMKETHA backend architecture
 
-Proposed design for the [development plan](resource/roadmap.md). The [P01 foundation](resource/foundation.md) implements infrastructure and health checks. [P02](resource/identity.md) adds identity and governance. [P03](resource/catalog.md) adds catalog publication and public reads. [P04](resource/inventory.md) adds supply, lot traceability and stock controls. [P05](resource/orders.md) adds carts and unpaid order transactions. The API storefront reference is BIMKETHA-FRONTEND at de56cec. Remaining business features are planned.
+Proposed design for the [development plan](resource/roadmap.md). The [P01 foundation](resource/foundation.md) implements infrastructure and health checks. [P02](resource/identity.md) adds identity and governance. [P03](resource/catalog.md) adds catalog publication and public reads. [P04](resource/inventory.md) adds supply, lot traceability and stock controls. [P05](resource/orders.md) adds carts and unpaid order transactions. [P06](resource/payments.md) adds sandbox settlement, invoices, refunds and cash reconciliation. The API storefront reference is BIMKETHA-FRONTEND at 6c63c10. Remaining business features are planned.
 
 ## Deployment and structure
 

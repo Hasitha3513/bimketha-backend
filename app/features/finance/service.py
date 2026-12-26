@@ -1,0 +1,138 @@
+from uuid import UUID, uuid4
+
+from fastapi import HTTPException
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.features.governance.audit import record
+from app.features.governance.service import require
+from app.features.inventory.commands import REVIEWERS, check, lock, now
+from app.features.orders.schemas import QuoteView
+
+from .models import Case, Check, Invoice, Journal
+from .repository import balance
+from .schemas import Books, CaseView, CashCount, CountView, InvoiceView, Posting
+
+
+def capture(db: Session, payment: UUID, order: UUID, method: str, q: QuoteView) -> None:
+    at = now()
+    db.add(
+        Invoice(
+            order_id=order,
+            payment_id=payment,
+            issued=at,
+            snapshot=q.model_dump(mode="json"),
+        )
+    )
+    account = {"cash": "cash", "transfer": "bank", "sandbox": "sandbox_clearing"}[
+        method
+    ]
+    db.add(
+        Journal(
+            outlet=q.outlet,
+            payment_id=payment,
+            kind="capture",
+            debit=account,
+            credit="customer_deposits",
+            amount=q.total,
+            posted=at,
+        )
+    )
+
+
+def reverse(db: Session, payment: UUID) -> None:
+    original = db.scalars(
+        select(Journal).where(Journal.payment_id == payment, Journal.kind == "capture")
+    ).one()
+    db.add(
+        Journal(
+            outlet=original.outlet,
+            payment_id=payment,
+            kind="refund",
+            debit=original.credit,
+            credit=original.debit,
+            amount=original.amount,
+            posted=now(),
+            reversal_of=original.id,
+        )
+    )
+
+
+def invoice(db: Session, payment: UUID) -> InvoiceView:
+    row = db.scalar(select(Invoice).where(Invoice.payment_id == payment))
+    if not row:
+        raise HTTPException(404)
+    return InvoiceView.model_validate(row)
+
+
+def discrepancy(
+    db: Session, outlet: str, actor: UUID, kind: str, reference: UUID
+) -> None:
+    db.add(
+        Case(outlet=outlet, actor=actor, kind=kind, reference=reference, created=now())
+    )
+    record(db, actor, "finance.discrepancy", reference, outlet, kind)
+
+
+def books(db: Session, actor: UUID, outlet: str) -> Books:
+    require(db, actor, outlet, *REVIEWERS)
+    lock(db, "outlet:" + outlet)
+    return Books(
+        cash=balance(db, outlet),
+        journals=[
+            Posting.model_validate(j)
+            for j in db.scalars(
+                select(Journal).where(Journal.outlet == outlet).order_by(Journal.posted)
+            )
+        ],
+        counts=[
+            CountView.model_validate(c)
+            for c in db.scalars(
+                select(Check).where(Check.outlet == outlet).order_by(Check.created)
+            )
+        ],
+        cases=[
+            CaseView.model_validate(d)
+            for d in db.scalars(
+                select(Case).where(Case.outlet == outlet).order_by(Case.created)
+            )
+        ],
+    )
+
+
+def count(db: Session, actor: UUID, outlet: str, data: CashCount) -> CountView:
+    require(db, actor, outlet, "manager", "cashier")
+    lock(db, "outlet:" + outlet)
+    old = db.scalar(select(Check).where(Check.actor == actor, Check.key == data.key))
+    if old:
+        check(old.outlet == outlet and old.counted == data.counted)
+        return CountView.model_validate(old)
+    row = Check(
+        id=uuid4(),
+        outlet=outlet,
+        actor=actor,
+        expected=balance(db, outlet),
+        created=now(),
+        **data.model_dump(),
+    )
+    db.add(row)
+    record(db, actor, "finance.count", row.id, outlet)
+    if row.expected != row.counted:
+        discrepancy(db, outlet, actor, "cash", row.id)
+    return CountView.model_validate(row)
+
+
+def resolve(db: Session, actor: UUID, outlet: str, id: UUID, note: str) -> CaseView:
+    require(db, actor, outlet, *REVIEWERS)
+    row = db.get(Case, id, with_for_update=True)
+    if not row or row.outlet != outlet:
+        raise HTTPException(404)
+    check(row.actor != actor, 403)
+    if row.resolved:
+        check(row.reviewer == actor and row.note == note)
+    else:
+        row.resolved = now()
+        row.reviewer = actor
+        row.note = note
+        record(db, actor, "finance.resolve", id, outlet, note)
+    return CaseView.model_validate(row)

@@ -6,6 +6,7 @@ from sqlalchemy import URL
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
     postgres_password: SecretStr = Field(min_length=1)
+    sandbox_callback_secret: SecretStr | None = Field(default=None, min_length=32)
     postgres_host: str = "127.0.0.1"
     postgres_port: int = Field(default=55432, ge=1, le=65535)
     postgres_user: str = "bimketha"

@@ -207,8 +207,8 @@ UX-12-007,Products & variants,Record,pending,
 UX-12-008,Pricing & price lists,Lookup,pending,
 UX-12-009,Product profitability,Record,pending,
 UX-12-010,Orders command center,Record,pending,
-UX-12-011,Manual payment review,Lookup,pending,
-UX-12-012,Online payment transactions,Record,pending,
+UX-12-011,Manual payment review,Lookup,verified,tests/test_payments.py test_transfer and test_cash passed in sandbox
+UX-12-012,Online payment transactions,Record,verified,tests/test_payments.py test_callback and test_decline_retry_and_recall passed in sandbox
 UX-12-013,Returns & refund approvals,Lookup,pending,
 UX-12-014,Subscriptions,Record,pending,
 UX-12-015,Loyalty rule builder,Record,pending,

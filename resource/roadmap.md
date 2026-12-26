@@ -1,6 +1,6 @@
 # Backend delivery plan
 
-P00 covers repository setup and planning. [P01 foundation](foundation.md) is implemented. [P02 identity and governance](identity.md) is implemented for the backend. [P03 catalog](catalog.md) is implemented with an isolated API storefront. [P04 supply and inventory](inventory.md) is implemented. [P05 customer orders](orders.md) is implemented for test orders. P06 onward is pending. Follow [governance](../agent.md) and [architecture](../architecture.md). Deliver each phase as small tested changes. Start integration with the matching frontend screen during each phase.
+P00 covers repository setup and planning. [P01 foundation](foundation.md) is implemented. [P02 identity and governance](identity.md) is implemented for the backend. [P03 catalog](catalog.md) is implemented with an isolated API storefront. [P04 supply and inventory](inventory.md) is implemented. [P05 customer orders](orders.md) is implemented for test orders. [P06 payments and accounting](payments.md) is implemented for sandbox orders. P07 onward is pending. Follow [governance](../agent.md) and [architecture](../architecture.md). Deliver each phase as small tested changes. Start integration with the matching frontend screen during each phase.
 
 | Phase | Development sequence | Exit evidence |
 |---|---|---|

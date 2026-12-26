@@ -233,3 +233,30 @@ def history(db: Session, owner: UUID) -> list[CustomerOrderView]:
 def detail(db: Session, owner: UUID, id: UUID) -> CustomerOrderView:
     row = repo.order(db, owner, id)
     return render(row, repo.quote(db, owner, row.quote_id))
+
+
+def payment_order(db: Session, id: UUID) -> tuple[Order, Quote]:
+    """Internal payment processing locks the order before any inventory changes."""
+    row = db.get(Order, id, with_for_update=True)
+    if row is None:
+        raise HTTPException(404)
+    return row, repo.quote(db, row.owner, row.quote_id)
+
+
+def mark_paid(db: Session, row: Order, q: Quote) -> bool:
+    if row.state != "pending" or row.expires <= now():
+        return False
+    if not inventory.retain_paid_order(db, row.owner, q.outlet, row.id):
+        return False
+    row.state = "paid"
+    emit(db, row, q)
+    return True
+
+
+def mark_refunded(db: Session, row: Order, q: Quote, reason: str) -> None:
+    validate(row.state == "paid")
+    inventory.release_order(db, row.owner, q.outlet, row.id, False)
+    row.state = "refunded"
+    row.reason = reason
+    row.closed = now()
+    emit(db, row, q)

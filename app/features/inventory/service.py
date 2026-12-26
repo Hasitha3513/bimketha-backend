@@ -320,3 +320,38 @@ def view(db: Session, actor: UUID, outlet: str) -> InventoryView:
         allocations=items,
         movements=[Entry.model_validate(m) for m in history],
     )
+
+
+def retain_paid_order(db: Session, owner: UUID, outlet: str, order: UUID) -> bool:
+    """Preserve exactly the original FEFO holds for future handover."""
+    lock(db, "outlet:" + outlet)
+    items = list(
+        db.scalars(
+            select(Allocation)
+            .where(
+                Allocation.outlet == outlet,
+                Allocation.owner == owner,
+                Allocation.group_id == order,
+                Allocation.kind == "order",
+            )
+            .order_by(Allocation.batch)
+            .with_for_update()
+        )
+    )
+    if not items:
+        return False
+    for item in items:
+        line, batch = repo.line_for(db, outlet, item.batch)
+        if (
+            item.state != "reserved"
+            or not item.expires
+            or item.expires <= now()
+            or not repo.usable(batch)
+            or line.reserved < item.units
+        ):
+            return False
+    if any(item.expires is None or item.expires <= now() for item in items):
+        return False
+    for item in items:
+        item.expires = None
+    return True

@@ -60,7 +60,7 @@ class Cancel(Input):
 class CustomerOrderView(BaseModel):
     id: UUID
     quote: QuoteView
-    state: Literal["pending", "cancelled", "expired"]
+    state: Literal["pending", "cancelled", "expired", "paid", "refunded"]
     created: datetime
     expires: datetime
     closed: datetime | None

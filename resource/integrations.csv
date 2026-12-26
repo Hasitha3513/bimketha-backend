@@ -9,7 +9,7 @@ INT-07,"Sell two at 600, tender 1000 cash and 400 electronic → Total 1200, cha
 INT-08,Reverse twice and close → Restore once,tests/bimketha-frontend-flows.test.mjs:116,pending,
 INT-09,Submit BK-A and stale submission → One reservation,tests/bimketha-frontend-flows.test.mjs:44,verified,tests/test_orders.py test_last_pack and test_concurrent_retry passed
 INT-10,Cancel → Release once,tests/bimketha-frontend-flows.test.mjs:44,verified,tests/test_orders.py test_order_retry_history_and_cancellation and tests/browser_catalog.py passed
-INT-11,"Try bad ref then TEST-84. Review sample order in order desk → Correctable input, then reviewed payment",e2e/business.spec.ts + e2e/flows.spec.ts + tests/ui.test.mjs:118 + tests/operations.test.mjs:108,pending,
+INT-11,"Try bad ref then TEST-84. Review sample order in order desk → Correctable input, then reviewed payment",e2e/business.spec.ts + e2e/flows.spec.ts + tests/ui.test.mjs:118 + tests/operations.test.mjs:108,verified,tests/test_payments.py test_transfer passed in sandbox
 INT-12,"Approve, dispatch, deliver → Delivery earns 12",tests/bimketha-frontend-flows.test.mjs:75,pending,
 INT-13,"Reject self referral, deliver then refund → 50 referral points once, reverse on refund",tests/operations.test.mjs:108,pending,
 INT-14,Attribute 1200 and deliver → 5% clears once,tests/bimketha-frontend-flows.test.mjs:96,pending,
@@ -19,7 +19,7 @@ INT-17,Repeat role approval and switch → Restrict agent panel,tests/ui.test.mj
 INT-18,"Enable then disable second fixed 350 offer → Best eligible offer, no stacking",tests/sales.test.mjs,pending,
 INT-19,Compare end minus 1 ms to exact end → End exclusive,tests/sales.test.mjs,pending,
 INT-20,"Publish Island test with media, conflict saved drafts, cancel publish → Use published revision only",e2e/startup.spec.ts + e2e/business.spec.ts,pending,
-INT-21,"Save sample address, choose A. Sample, submit transfer → Recipient preserved",e2e/flows.spec.ts,pending,
+INT-21,"Save sample address, choose A. Sample, submit transfer → Recipient preserved",e2e/flows.spec.ts,verified,tests/test_payments.py test_transfer passed in sandbox
 INT-22,"Prepare twice, switch, return, explicitly collect → One due item for owner without automatic order",tests/operations.test.mjs + tests/flows.test.mjs:191 + e2e/flows.spec.ts,pending,
 INT-23,"Reply Ready, repeat → Single answer",tests/operations.test.mjs:355,pending,
 INT-24,"Reject card, charge cash, attempt offline reconcile, reconnect twice → One debit, one reconciliation",tests/bimketha-frontend-flows.test.mjs:151 + e2e/flows.spec.ts,pending,
@@ -49,7 +49,7 @@ INT-47,"Try better offer and low spend. Redeem and refund. → Single redemption
 INT-48,Disable buyer coupons then restore → Only selected member affected,tests/operations86.test.mjs:526 INT-48 access rollback is account specific,pending,
 INT-49,"Render Sinhala, deliver Tamil before and after consent → Require valid placeholders and consent","tests/operations86.test.mjs:537 INT-49 localized templates require consent, valid placeholders and unique delivery",pending,
 INT-50,"Export, tamper, restore, interrupt, undo → Integrity and stale protection","tests/operations86.test.mjs:559 INT-50 safe settings export, tamper, conflict, quota interruption, rollback + tests/operations86.test.mjs:798 INT-50 local profile checkpoint swaps records and undo atomically, stale, quota and corruption protected",pending,
-INT-51,Inspect timeline and linked activity after order → Own payment and order only,"tests/operations86.test.mjs:432 INT-51 account links order and payment, separate shopper sees no shared event + tests/operations86.test.mjs:829 customer review combines payment, ticket, loyalty, reversal and membership without cross-account leakage",pending,
+INT-51,Inspect timeline and linked activity after order → Own payment and order only,"tests/operations86.test.mjs:432 INT-51 account links order and payment, separate shopper sees no shared event + tests/operations86.test.mjs:829 customer review combines payment, ticket, loyalty, reversal and membership without cross-account leakage",verified,tests/test_payments.py test_cash and tests/test_orders.py test_order_retry_history_and_cancellation passed in sandbox
 INT-52,"Create variant, duplicate, stock and sell → Independent inventory","tests/operations86.test.mjs:437 INT-52 pack variants inherit independently, start empty and sell from their own balance",pending,
 INT-53,"Reject, revise, approve and repeat → Publish approved selection only",tests/operations86.test.mjs:451 INT-53 optional review preserves prior link through rejection and publishes once,pending,
 INT-54,"Suspend current shift, attempt charge and reactivate → Deny inactive terminal",tests/operations86.test.mjs:195 INT-54 suspension blocks an existing shift and duplicate registration + tests/operations86.test.mjs:755 terminal reassignment requires closure and reconciliation with local timestamp,pending,
