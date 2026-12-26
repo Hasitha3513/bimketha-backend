@@ -1,0 +1,67 @@
+from datetime import datetime
+from decimal import Decimal
+from typing import Literal
+from uuid import UUID
+
+from pydantic import BaseModel, Field
+
+from app.features.catalog.schemas import Locale
+from app.features.customers.schemas import AddressView
+from app.features.governance.schemas import Key
+from app.features.identity.schemas import Input, Name
+
+
+class RequestQuote(Input):
+    outlet: Key
+    key: UUID
+    version: int = Field(ge=1)
+    locale: Locale = "en"
+    address_id: UUID | None = None
+
+
+class Line(BaseModel):
+    product: UUID
+    revision: UUID
+    slug: str
+    sku: str
+    name: str
+    size: int
+    unit: str
+    units: int
+    original: Decimal
+    promotion: str | None
+    price: Decimal
+    subtotal: Decimal
+
+
+class QuoteView(BaseModel, from_attributes=True):
+    id: UUID
+    outlet: str
+    version: int
+    locale: Locale
+    address: AddressView | None
+    lines: list[Line]
+    currency: Literal["LKR"] = "LKR"
+    total: Decimal
+    expires: datetime
+    sandbox: Literal[True] = True
+
+
+class Checkout(Input):
+    key: UUID
+    quote_id: UUID
+
+
+class Cancel(Input):
+    key: UUID
+    reason: Name
+
+
+class CustomerOrderView(BaseModel):
+    id: UUID
+    quote: QuoteView
+    state: Literal["pending", "cancelled", "expired"]
+    created: datetime
+    expires: datetime
+    closed: datetime | None
+    reason: str | None

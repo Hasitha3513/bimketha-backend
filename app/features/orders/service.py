@@ -1,0 +1,235 @@
+from datetime import UTC, datetime, timedelta
+from decimal import Decimal
+from uuid import UUID, uuid4
+
+from fastapi import HTTPException
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.features.cart import service as cart
+from app.features.catalog.service import listing
+from app.features.customers.schemas import AddressView
+from app.features.customers.service import owned
+from app.features.governance.audit import record
+from app.features.inventory import service as inventory
+
+from . import repository as repo
+from .models import Event, Order, Quote
+from .schemas import Cancel, Checkout, CustomerOrderView, Line, QuoteView, RequestQuote
+
+
+def now() -> datetime:
+    return datetime.now(UTC)
+
+
+def validate(condition: object) -> None:
+    if not condition:
+        raise HTTPException(409)
+
+
+def calculate(
+    db: Session, owner: UUID, data: RequestQuote, lock: bool = False
+) -> QuoteView:
+    basket = cart.read(db, owner, data.outlet)
+    validate(basket.version == data.version and basket.items)
+    address = (
+        AddressView.model_validate(owned(db, owner, data.address_id))
+        if data.address_id
+        else None
+    )
+    lines = []
+    expires = now() + timedelta(minutes=10)
+    for item in sorted(basket.items, key=lambda x: (x.slug, x.sku)):
+        page = listing(
+            db, data.outlet, data.locale, 1, slug=item.slug, for_checkout=lock
+        )
+        validate(page.items)
+        product = page.items[0]
+        pack = next((p for p in product.packs if p.sku == item.sku), None)
+        if not pack or pack.available < item.units:
+            raise HTTPException(409)
+        for boundary in (product.ends, pack.changes_at):
+            if boundary:
+                expires = min(expires, boundary)
+        lines.append(
+            Line(
+                product=product.id,
+                revision=product.revision,
+                slug=item.slug,
+                sku=item.sku,
+                name=product.name,
+                size=pack.size,
+                unit=pack.unit,
+                units=item.units,
+                original=pack.original,
+                promotion=pack.promotion,
+                price=pack.price,
+                subtotal=pack.price * item.units,
+            )
+        )
+    total = sum((line.subtotal for line in lines), Decimal(0)).quantize(Decimal("0.01"))
+    return QuoteView(
+        id=uuid4(),
+        outlet=data.outlet,
+        version=basket.version,
+        locale=data.locale,
+        address=address,
+        lines=lines,
+        total=total,
+        expires=expires,
+    )
+
+
+def quote(db: Session, owner: UUID, data: RequestQuote) -> QuoteView:
+    previous = db.scalar(
+        select(Quote).where(Quote.owner == owner, Quote.key == data.key)
+    )
+    if previous:
+        view = QuoteView.model_validate(previous)
+        validate(
+            (
+                view.outlet,
+                view.version,
+                view.locale,
+                view.address.id if view.address else None,
+            )
+            == (data.outlet, data.version, data.locale, data.address_id)
+        )
+        return view
+    view = calculate(db, owner, data)
+    db.add(
+        Quote(
+            id=view.id,
+            owner=owner,
+            key=data.key,
+            outlet=view.outlet,
+            version=view.version,
+            locale=view.locale,
+            address=view.address.model_dump(mode="json") if view.address else None,
+            lines=[line.model_dump(mode="json") for line in view.lines],
+            total=view.total,
+            expires=view.expires,
+        )
+    )
+    record(db, owner, "quote.created", view.id, view.outlet)
+    return view
+
+
+def render(row: Order, q: Quote) -> CustomerOrderView:
+    elapsed = row.state == "pending" and row.expires <= now()
+    return CustomerOrderView(
+        id=row.id,
+        quote=QuoteView.model_validate(q),
+        state="expired" if elapsed else row.state,
+        created=row.created,
+        expires=row.expires,
+        closed=row.expires if elapsed else row.closed,
+        reason=row.reason,
+    )
+
+
+def emit(db: Session, row: Order, q: Quote) -> None:
+    db.flush()
+    db.add(Event(order_id=row.id, state=row.state, created=now()))
+    record(db, row.owner, "order." + row.state, row.id, q.outlet, row.reason or "")
+
+
+def checkout(db: Session, owner: UUID, data: Checkout) -> CustomerOrderView:
+    previous = db.scalar(
+        select(Order).where(Order.owner == owner, Order.key == data.key)
+    )
+    if previous:
+        validate(previous.quote_id == data.quote_id)
+        return render(previous, repo.quote(db, owner, data.quote_id))
+    q = repo.quote(db, owner, data.quote_id)
+    validate(
+        q.expires > now()
+        and not db.scalar(select(Order.id).where(Order.quote_id == q.id))
+    )
+    inventory.begin_checkout(db, owner, q.outlet)
+    snapshot = QuoteView.model_validate(q)
+    fresh = calculate(
+        db,
+        owner,
+        RequestQuote(
+            key=q.key,
+            outlet=q.outlet,
+            version=q.version,
+            locale=snapshot.locale,
+            address_id=snapshot.address.id if snapshot.address else None,
+        ),
+        lock=True,
+    )
+    validate(
+        snapshot.lines == fresh.lines
+        and snapshot.address == fresh.address
+        and fresh.total == q.total
+    )
+    created = now()
+    row = Order(
+        id=uuid4(),
+        owner=owner,
+        key=data.key,
+        quote_id=q.id,
+        state="pending",
+        created=created,
+        expires=created + timedelta(minutes=15),
+    )
+    for line in fresh.lines:
+        inventory.allocate(
+            db, owner, q.outlet, line.slug, line.sku, line.units, row.id, row.expires
+        )
+    validate(q.expires > now())
+    cart.clear(db, owner, q.outlet, q.version)
+    db.add(row)
+    emit(db, row, q)
+    return render(row, q)
+
+
+def cancel(db: Session, owner: UUID, id: UUID, data: Cancel) -> CustomerOrderView:
+    row = repo.order(db, owner, id, write=True)
+    q = repo.quote(db, owner, row.quote_id)
+    if row.cancel_key == data.key:
+        validate(row.reason == data.reason)
+        return render(row, q)
+    validate(row.state == "pending" and row.expires > now())
+    validate(
+        not db.scalar(
+            select(Order.id).where(Order.owner == owner, Order.cancel_key == data.key)
+        )
+    )
+    inventory.release_order(db, owner, q.outlet, id, False)
+    validate(row.expires > now())
+    row.state = "cancelled"
+    row.cancel_key = data.key
+    row.reason = data.reason
+    row.closed = now()
+    emit(db, row, q)
+    return render(row, q)
+
+
+def expire_one(db: Session) -> bool:
+    row = db.scalar(
+        select(Order)
+        .where(Order.state == "pending", Order.expires <= now())
+        .order_by(Order.expires)
+        .limit(1)
+        .with_for_update(skip_locked=True)
+    )
+    if not row:
+        return False
+    q = repo.quote(db, row.owner, row.quote_id)
+    inventory.release_order(db, row.owner, q.outlet, row.id, True)
+    row.state = "expired"
+    row.closed = row.expires
+    emit(db, row, q)
+    return True
+
+
+def history(db: Session, owner: UUID) -> list[CustomerOrderView]:
+    return [render(row, q) for row, q in repo.history(db, owner)]
+
+
+def detail(db: Session, owner: UUID, id: UUID) -> CustomerOrderView:
+    row = repo.order(db, owner, id)
+    return render(row, repo.quote(db, owner, row.quote_id))

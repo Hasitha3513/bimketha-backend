@@ -30,6 +30,7 @@ def public(
     category: str | None = None,
     q: str = "",
     cursor: str | None = None,
+    for_checkout: bool = False,
 ) -> list[tuple[Product, Revision, Category]]:
     query = (
         select(Product, Revision, Category)
@@ -56,6 +57,8 @@ def public(
             or_(Revision.ends.is_(None), Revision.ends > at),
         )
     )
+    if for_checkout:
+        query = query.with_for_update(read=True)
     if slug:
         query = query.where(Product.slug == slug)
     if category:

@@ -9,12 +9,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import Settings
 from app.core.errors import ErrorResponse, install_handlers
 from app.db.database import build_engine
+from app.features.cart.router import router as cart
 from app.features.catalog.router import router as catalog
+from app.features.customers.router import router as customers
 from app.features.governance.router import router as governance
 from app.features.health.router import router
 from app.features.identity.dependencies import guard
 from app.features.identity.router import router as identity
 from app.features.inventory.router import router as inventory
+from app.features.orders.router import router as orders
 from app.features.packaging.router import public as passport
 from app.features.packaging.router import router as packaging
 from app.features.warehouse.router import router as warehouse
@@ -36,14 +39,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         finally:
             engine.dispose()
 
-    app = FastAPI(title="BIMKETHA API", version="0.4.0", lifespan=lifespan)
+    app = FastAPI(title="BIMKETHA API", version="0.5.0", lifespan=lifespan)
     install_handlers(app)
     app.state.config = config
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[config.browser_origin],
         allow_credentials=True,
-        allow_methods=["GET", "POST", "PATCH"],
+        allow_methods=["GET", "POST", "PATCH", "DELETE"],
         allow_headers=["Content-Type", "X-Bimketha-CSRF"],
     )
     for feature in (
@@ -54,6 +57,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         packaging,
         inventory,
         passport,
+        customers,
+        cart,
+        orders,
     ):
         app.include_router(
             feature,

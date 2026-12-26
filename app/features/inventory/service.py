@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import datetime, timedelta
 from uuid import UUID, uuid4
 
 from fastapi import HTTPException
@@ -53,11 +53,40 @@ def command(db: Session, actor: UUID, outlet: str, data: StockCommand) -> Result
 
 
 def reserve(db: Session, actor: UUID, outlet: str, data: Reserve) -> Result:
-    product, size = published_pack(db, outlet, data.slug, data.sku)
-    left = data.units
     group = uuid4()
-    expires = now() + timedelta(minutes=data.minutes)
-    for line, b in repo.rows(db, outlet, product=product, sku=data.sku, write=True):
+    allocate(
+        db,
+        actor,
+        outlet,
+        data.slug,
+        data.sku,
+        data.units,
+        group,
+        now() + timedelta(minutes=data.minutes),
+        "reservation",
+    )
+    return Result(id=group, state="reserved")
+
+
+def begin_checkout(db: Session, owner: UUID, outlet: str) -> None:
+    lock(db, "outlet:" + outlet)
+    repo.expire(db, owner, outlet)
+
+
+def allocate(
+    db: Session,
+    actor: UUID,
+    outlet: str,
+    slug: str,
+    sku: str,
+    units: int,
+    group: UUID,
+    expires: datetime,
+    kind: str = "order",
+) -> None:
+    product, size = published_pack(db, outlet, slug, sku)
+    left = units
+    for line, b in repo.rows(db, outlet, product=product, sku=sku, write=True):
         if not repo.usable(b) or b.size_g != size:
             continue
         take = min(left, line.units - line.reserved)
@@ -70,7 +99,7 @@ def reserve(db: Session, actor: UUID, outlet: str, data: Reserve) -> Result:
                     outlet=outlet,
                     batch=b.id,
                     units=take,
-                    kind="reservation",
+                    kind=kind,
                     state="reserved",
                     expires=expires,
                 )
@@ -80,14 +109,44 @@ def reserve(db: Session, actor: UUID, outlet: str, data: Reserve) -> Result:
         if not left:
             break
     check(left == 0)
-    return Result(id=group, state="reserved")
+
+
+def release_order(
+    db: Session, owner: UUID, outlet: str, order: UUID, expired: bool
+) -> None:
+    lock(db, "outlet:" + outlet)
+    allocations = list(
+        db.scalars(
+            select(Allocation)
+            .where(
+                Allocation.outlet == outlet,
+                Allocation.owner == owner,
+                Allocation.group_id == order,
+                Allocation.kind == "order",
+            )
+            .order_by(Allocation.batch)
+            .with_for_update()
+        )
+    )
+    check(allocations)
+    for item in allocations:
+        if expired and item.state == "expired":
+            continue
+        check(item.state == "reserved")
+        line, _ = repo.line_for(db, outlet, item.batch)
+        item.state = "expired" if expired else "cancelled"
+        repo.move(db, owner, line, 0, -item.units, order, item.state)
 
 
 def settle(db: Session, actor: UUID, outlet: str, data: ReservationDecision) -> Result:
     items = list(
         db.scalars(
             select(Allocation)
-            .where(Allocation.outlet == outlet, Allocation.group_id == data.group)
+            .where(
+                Allocation.outlet == outlet,
+                Allocation.group_id == data.group,
+                Allocation.kind == "reservation",
+            )
             .order_by(Allocation.batch)
             .with_for_update()
         )

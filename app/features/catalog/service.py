@@ -161,9 +161,12 @@ def listing(
     q: str = "",
     cursor: str | None = None,
     slug: str | None = None,
+    for_checkout: bool = False,
 ) -> Page:
     at = datetime.now(UTC)
-    rows = repo.public(db, outlet, at, limit + 1, slug, category, q, cursor)
+    rows = repo.public(
+        db, outlet, at, limit + 1, slug, category, q, cursor, for_checkout
+    )
     packs = repo.packs(db, [r.id for _, r, _ in rows[:limit]])
     items = [
         ProductView(
