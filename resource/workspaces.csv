@@ -1,311 +1,311 @@
 id,workspace,capability,backend_status,evidence
-UX-05-001,Agent overview,Lookup,verified,tests/test_partners.py test_agent passed in sandbox
-UX-05-002,Agent profile,Record,pending,
-UX-05-003,Digital agent ID,Record,pending,
-UX-05-004,Agreement,Record,verified,tests/test_partners.py test_agent passed in sandbox
-UX-05-005,Digital storefront,Record,verified,tests/test_partners.py test_agent passed in sandbox
-UX-05-006,Store customization,Record,pending,
-UX-05-007,Product catalog,Lookup,pending,
-UX-05-008,Commission rates,Record,verified,tests/test_partners.py test_agent passed in sandbox
-UX-05-009,Commission calculator,Record,pending,
-UX-05-010,My sales,Lookup,pending,
-UX-05-011,Assisted orders,Record,verified,tests/test_partners.py test_handoff passed in sandbox
-UX-05-012,Customers,Record,pending,
-UX-05-013,Leads & pipeline,Record,pending,
-UX-05-014,Follow-ups,Record,pending,
-UX-05-015,Sales calendar,Record,pending,
-UX-05-016,Earnings,Record,verified,tests/test_partners.py test_agent passed in sandbox
-UX-05-017,Commission ledger,Record,verified,tests/test_partners.py test_agent passed in sandbox
-UX-05-018,Pending commissions,Record,verified,tests/test_partners.py test_agent passed in sandbox
-UX-05-019,Withdrawal request,Lookup,verified,tests/test_partners.py test_agent passed in sandbox
-UX-05-020,Bank accounts,Record,pending,
-UX-05-021,Payout history,Record,pending,
-UX-05-022,Statements,Record,pending,
-UX-05-023,Sales targets,Record,pending,
-UX-05-024,Rank & leaderboard,Record,pending,
-UX-05-025,Bonuses,Record,pending,
-UX-05-026,Marketing center,Record,pending,
-UX-05-027,QR codes & tracking links,Record,pending,
-UX-05-028,Poster generator,Record,pending,
-UX-05-029,Campaigns,Record,pending,
-UX-05-030,Sample requests,Record,pending,
-UX-05-031,Corporate sales & quotations,Action,pending,
-UX-05-032,Territory,Record,pending,
-UX-05-033,Outlet opportunities,Record,pending,
-UX-05-034,Academy,Record,pending,
-UX-05-035,Certificates,Record,pending,
-UX-05-036,Agent support,Record,pending,
-UX-05-037,Sales analytics,Record,pending,
-UX-05-038,Expense tracker,Record,pending,
-UX-05-039,AI sales assistant,Record,pending,
-UX-06-001,Franchise overview,Record,pending,
-UX-06-002,Business profile,Record,pending,
-UX-06-003,Business verification,Record,pending,
-UX-06-004,Agreement & renewal,Record,pending,
-UX-06-005,My outlets,Record,pending,
-UX-06-006,New outlet application,Record,pending,
-UX-06-007,Territory & location,Record,pending,
-UX-06-008,Opening hours,Record,pending,
-UX-06-009,Staff & roles,Action,pending,
-UX-06-010,Attendance,Record,pending,
-UX-06-011,Product catalog,Lookup,pending,
-UX-06-012,Wholesale price list,Record,pending,
-UX-06-013,Retail pricing,Record,pending,
-UX-06-014,Margin calculator,Record,pending,
-UX-06-015,Stock order,Record,pending,
-UX-06-016,Purchase orders,Record,pending,
-UX-06-017,Goods received,Record,pending,
-UX-06-018,Outlet inventory,Record,pending,
-UX-06-019,Batch & expiry,Record,pending,
-UX-06-020,Stock adjustments,Record,pending,
-UX-06-021,Stock transfers,Record,pending,
-UX-06-022,Damage & returns,Record,pending,
-UX-06-023,POS launch,Record,pending,
-UX-06-024,Cashiers & shifts,Lookup,verified,tests/test_pos.py test_cashier_revoked passed in sandbox
-UX-06-025,Daily closing,Lookup,verified,tests/test_pos.py test_split_reverse_close passed in sandbox
-UX-06-026,Retail orders,Record,pending,
-UX-06-027,Click & collect,Record,pending,
-UX-06-028,Local fulfillment,Record,pending,
-UX-06-029,Outlet customers,Record,pending,
-UX-06-030,Loyalty & promotions,Record,pending,
-UX-06-031,Sales reports,Record,pending,
-UX-06-032,Expenses,Record,pending,
-UX-06-033,Profit & loss,Record,pending,
-UX-06-034,Invoices & payments,Record,pending,
-UX-06-035,Fees & royalties,Record,verified,tests/test_partners.py test_statement passed in sandbox
-UX-06-036,Settlements,Record,verified,tests/test_partners.py test_statement passed in sandbox
-UX-06-037,Credit limits & outstanding,Record,verified,tests/test_partners.py test_trade passed in sandbox
-UX-06-038,Marketing materials,Record,pending,
-UX-06-039,Brand guidelines,Record,pending,
-UX-06-040,Inspections & compliance,Record,pending,
-UX-06-041,Sales targets & incentives,Record,pending,
-UX-06-042,Training & certificates,Record,pending,
-UX-06-043,Support,Record,pending,
-UX-06-044,Document center,Record,pending,
-UX-06-045,Multi-outlet analytics,Record,pending,
-UX-06-046,Business planner,Record,pending,
-UX-06-047,AI business assistant,Record,pending,
-UX-07-001,POS login,Record,pending,
-UX-07-002,Outlet & terminal selection,Record,verified,tests/test_pos.py test_terminal_scope passed in sandbox
-UX-07-003,Open shift,Action,verified,tests/test_pos.py test_policy passed in sandbox
-UX-07-004,Billing terminal,Record,verified,tests/test_pos.py test_split_reverse_close passed in sandbox
-UX-07-005,Barcode & product lookup,Record,pending,
-UX-07-006,Customer identification,Record,pending,
-UX-07-007,Customer registration,Record,pending,
-UX-07-008,Loyalty redemption,Lookup,pending,
-UX-07-009,Agent attribution,Record,pending,
-UX-07-010,Discount approval,Record,pending,
-UX-07-011,Payment selection,Record,verified,tests/test_pos.py test_split_reference_and_limit passed in sandbox
-UX-07-012,Cash payment,Record,verified,tests/test_pos.py test_offline passed in sandbox
-UX-07-013,Card & QR payment,Record,pending,
-UX-07-014,Split payment,Record,verified,tests/test_pos.py test_split_reference_and_limit passed in sandbox
-UX-07-015,Hold & resume bills,Record,pending,
-UX-07-016,Receipt preview,Record,pending,
-UX-07-017,Payment success,Record,verified,tests/test_pos.py test_split_reverse_close passed in sandbox
-UX-07-018,Payment failure,Record,verified,tests/test_pos.py test_policy passed in sandbox
-UX-07-019,Returns & exchanges,Record,pending,
-UX-07-020,Manager approval,Record,verified,tests/test_pos.py test_partial passed in sandbox
-UX-07-021,Cash in & out,Lookup + Action,verified,tests/test_pos.py test_split_reverse_close passed in sandbox
-UX-07-022,Close shift,Lookup + Action,verified,tests/test_pos.py test_split_reverse_close passed in sandbox
-UX-07-023,Shift report,Record,verified,tests/test_pos.py test_split_reverse_close passed in sandbox
-UX-07-024,Stock availability,Lookup,verified,tests/test_pos.py test_recover_stock passed in sandbox
-UX-07-025,Offline mode & sync,Record,verified,tests/test_pos.py test_offline and tests/browser_catalog.py passed in sandbox
-UX-07-026,Customer display,Record,pending,
-UX-07-027,Sales history,Record,verified,tests/test_pos.py test_terminal_scope passed in sandbox
-UX-07-028,Click & collect,Record,pending,
-UX-07-029,Hardware settings,Record,pending,
-UX-07-030,Mobile POS,Record,pending,
-UX-07-031,Self checkout,Record,pending,
-UX-07-032,POS analytics,Record,pending,
-UX-07-033,Training mode,Record,pending,
-UX-08-001,Packaging overview,Record,pending,
-UX-08-002,Bulk product master,Record,pending,
-UX-08-003,Supplier batches,Record,pending,
-UX-08-004,Internal batch creation,Record,pending,
-UX-08-005,Batch genealogy,Record,pending,
-UX-08-006,Bulk stock,Record,pending,
-UX-08-007,Units of measure,Record,pending,
-UX-08-008,Packaging materials,Lookup,pending,
-UX-08-009,Packaging specifications & BOM,Record,pending,
-UX-08-010,Packaging order creation,Lookup,pending,
-UX-08-011,Packaging orders,Record,pending,
-UX-08-012,Planning & scheduling,Record,pending,
-UX-08-013,Bulk & material reservation,Lookup + Action,pending,
-UX-08-014,Staff assignments,Record,pending,
-UX-08-015,Packaging workbench,Record,pending,
-UX-08-016,Actual output & consumption,Record,pending,
-UX-08-017,Finished stock conversion,Record,pending,
-UX-08-018,Packaging costing,Record,pending,
-UX-08-019,Labour allocation,Record,pending,
-UX-08-020,Wastage & yield,Record,pending,
-UX-08-021,Variance management,Record,pending,
-UX-08-022,Quality inspection,Record,pending,
-UX-08-023,Batch release,Record,pending,
-UX-08-024,Quarantine,Record,pending,
-UX-08-025,Shelf life,Record,pending,
-UX-08-026,Product recall,Record,pending,
-UX-08-027,Barcode & QR labels,Record,pending,
-UX-08-028,Label designer,Record,pending,
-UX-08-029,Label print history,Record,pending,
-UX-08-030,Capacity calculator,Lookup,pending,
-UX-08-031,Material requirements,Record,pending,
-UX-08-032,Demand forecast,Record,pending,
-UX-08-033,Packaging analytics,Record,pending,
-UX-08-034,Packaging audit,Record,pending,
-UX-09-001,Warehouse overview,Record,pending,
-UX-09-002,Suppliers,Action,pending,
-UX-09-003,Supplier agreements,Record,pending,
-UX-09-004,Purchase requisition,Record,pending,
-UX-09-005,Quotation comparison,Record,pending,
-UX-09-006,Purchase order,Action,pending,
-UX-09-007,GRN receiving,Lookup + Action,pending,
-UX-09-008,Quality receiving,Lookup + Action,pending,
-UX-09-009,Bulk zones & bins,Record,pending,
-UX-09-010,Finished goods,Record,pending,
-UX-09-011,Stock reservation,Lookup,pending,
-UX-09-012,Stock transfer,Lookup,pending,
-UX-09-013,Pick pack dispatch,Record,verified,tests/test_delivery.py test_route passed in sandbox
-UX-09-014,Cycle count,Lookup,pending,
-UX-09-015,Stock adjustment,Record,pending,
-UX-09-016,Inventory valuation,Record,pending,
-UX-09-017,Expiry & FEFO,Record,pending,
-UX-09-018,Supplier returns,Record,pending,
-UX-09-019,Supplier scorecards,Record,pending,
-UX-09-020,Reorder suggestions,Lookup,pending,
-UX-09-021,Warehouse sensors,Record,pending,
-UX-09-022,Equipment & calibration,Record,pending,
-UX-10-001,Business overview,Record,pending,
-UX-10-002,Business onboarding,Record,pending,
-UX-10-003,Wholesale catalog,Record,pending,
-UX-10-004,Bulk ordering,Record,verified,tests/test_partners.py test_trade passed in sandbox
-UX-10-005,Quotation requests,Action,pending,
-UX-10-006,Credit accounts,Record,verified,tests/test_partners.py test_trade passed in sandbox
-UX-10-007,Distributor territories,Record,pending,
-UX-10-008,Distributor orders,Record,pending,
-UX-10-009,Reseller management,Record,pending,
-UX-10-010,Corporate gifts,Record,pending,
-UX-10-011,Route planning,Record,pending,
-UX-10-012,Distribution settlements,Record,pending,
-UX-10-013,Performance analytics,Record,pending,
-UX-11-001,Dispatch overview,Record,verified,tests/test_delivery.py test_route passed in sandbox
-UX-11-002,Order routing,Record,verified,tests/test_delivery.py test_route passed in sandbox
-UX-11-003,Delivery zones,Record,pending,
-UX-11-004,Courier management,Record,verified,tests/test_delivery.py test_route passed in sandbox
-UX-11-005,Driver assignments,Record,pending,
-UX-11-006,Live tracking,Record,pending,
-UX-11-007,Proof of delivery,Lookup,verified,tests/test_delivery.py test_route passed in sandbox
-UX-11-008,Failed delivery,Record,verified,tests/test_delivery.py test_failure passed in sandbox
-UX-11-009,COD reconciliation,Record,pending,
-UX-11-010,Return to origin,Record,verified,tests/test_delivery.py test_failure passed in sandbox
-UX-12-001,Executive overview,Record,pending,
-UX-12-002,Universal approval center,Record,pending,
-UX-12-003,Business targets,Record,pending,
-UX-12-004,Customer 360,Record,pending,
-UX-12-005,Users & roles,Record,pending,
-UX-12-006,Identity reviews,Record,pending,
-UX-12-007,Products & variants,Record,pending,
-UX-12-008,Pricing & price lists,Lookup,pending,
-UX-12-009,Product profitability,Record,pending,
-UX-12-010,Orders command center,Record,pending,
-UX-12-011,Manual payment review,Lookup,verified,tests/test_payments.py test_transfer and test_cash passed in sandbox
-UX-12-012,Online payment transactions,Record,verified,tests/test_payments.py test_callback and test_decline_retry_and_recall passed in sandbox
-UX-12-013,Returns & refund approvals,Lookup,verified,tests/test_delivery.py test_return and test_independent_inspection passed in sandbox
-UX-12-014,Subscriptions,Record,pending,
-UX-12-015,Loyalty rule builder,Record,pending,
-UX-12-016,Membership tiers,Record,pending,
-UX-12-017,Referral rule builder,Record,pending,
-UX-12-018,Wallet & gift cards,Record,pending,
-UX-12-019,Agent applications,Record,pending,
-UX-12-020,Agent network,Record,pending,
-UX-12-021,Agent agreement,Record,verified,tests/test_partners.py test_agent passed in sandbox
-UX-12-022,Agent storefront moderation,Record,pending,
-UX-12-023,Sales attribution,Record,pending,
-UX-12-024,Commission rule builder,Record,pending,
-UX-12-025,Commission simulator,Record,pending,
-UX-12-026,Withdrawals & payouts,Lookup,verified,tests/test_partners.py test_refund_blocks_withdrawal passed in sandbox
-UX-12-027,Agent performance,Record,pending,
-UX-12-028,Affiliate management,Record,pending,
-UX-12-029,Franchise applications,Record,pending,
-UX-12-030,Franchise network,Record,pending,
-UX-12-031,Outlet control,Record,pending,
-UX-12-032,Franchise settlement,Record,verified,tests/test_partners.py test_statement passed in sandbox
-UX-12-033,Fees & royalties,Record,verified,tests/test_partners.py test_previews passed in sandbox
-UX-12-034,Compliance inspection,Record,pending,
-UX-12-035,POS command center,Record,pending,
-UX-12-036,POS terminal devices,Record,verified,tests/test_pos.py test_policy passed in sandbox
-UX-12-037,POS cash variance,Lookup,verified,tests/test_pos.py test_split_reverse_close passed in sandbox
-UX-12-038,POS refund review,Record,verified,tests/test_pos.py test_recalled_reversal passed in sandbox
-UX-12-039,Inventory control,Lookup,pending,
-UX-12-040,Supplier procurement,Record,pending,
-UX-12-041,Delivery control,Record,pending,
-UX-12-042,Business expansion map,Record,pending,
-UX-12-043,Marketing campaigns,Record,pending,
-UX-12-044,Visual CMS builder,Record,pending,
-UX-12-045,Marketing asset library,Record,pending,
-UX-12-046,Academy administration,Record,pending,
-UX-12-047,HR & payroll,Record,pending,
-UX-12-048,Document vault,Record,pending,
-UX-12-049,Workflow automation,Record,pending,
-UX-12-050,Fraud & risk cases,Record,pending,
-UX-12-051,Audit log,Record,pending,
-UX-12-052,Integration health,Record,pending,
-UX-12-053,System settings,Record,pending,
-UX-12-054,Security & backup,Record,pending,
-UX-12-055,Custom reports,Record,pending,
-UX-12-056,Data quality center,Record,pending,
-UX-12-057,AI executive assistant,Record,pending,
-UX-12-058,Business simulator,Record,pending,
-UX-12-059,Digital twin,Record,pending,
-UX-13-001,Finance overview,Record,pending,
-UX-13-002,Chart of accounts,Record,pending,
-UX-13-003,General ledger,Record,pending,
-UX-13-004,Journal entries,Action,pending,
-UX-13-005,Accounts receivable,Lookup + Action,pending,
-UX-13-006,Accounts payable,Lookup + Action,pending,
-UX-13-007,Bank reconciliation,Record,pending,
-UX-13-008,Payment allocation,Lookup + Action,verified,tests/test_partners.py test_trade passed in sandbox
-UX-13-009,Expenses & petty cash,Record,pending,
-UX-13-010,Fixed assets & depreciation,Action,pending,
-UX-13-011,Tax management,Record,pending,
-UX-13-012,Budget vs actual,Action,pending,
-UX-13-013,Trial balance,Lookup,pending,
-UX-13-014,Profit & loss,Lookup,pending,
-UX-13-015,Balance sheet,Lookup,pending,
-UX-13-016,Cash flow,Record,pending,
-UX-13-017,Period closing,Lookup,pending,
-UX-13-018,Agent commission payout,Record,pending,
-UX-13-019,Franchise settlement,Record,verified,tests/test_partners.py test_statement passed in sandbox
-UX-13-020,Loyalty & referral liability,Record,pending,
-UX-13-021,Gift card & credit liability,Record,pending,
-UX-13-022,Settlement disputes,Record,pending,
-UX-13-023,Cost center analytics,Record,pending,
-UX-14-001,Marketing overview,Record,pending,
-UX-14-002,Campaign builder,Record,pending,
-UX-14-003,Promotions & coupons,Record,pending,
-UX-14-004,Campaign calendar,Record,pending,
-UX-14-005,Customer segmentation,Record,pending,
-UX-14-006,Email SMS push messaging,Record,pending,
-UX-14-007,Asset library,Record,pending,
-UX-14-008,Personalized poster generator,Record,pending,
-UX-14-009,SEO & analytics,Record,pending,
-UX-14-010,CMS homepage,Record,pending,
-UX-14-011,Content preview & publish,Record,pending,
-UX-14-012,Course builder,Action,pending,
-UX-14-013,Training library,Record,pending,
-UX-14-014,Quiz builder,Action,pending,
-UX-14-015,Certificate management,Record,pending,
-UX-14-016,Training analytics,Record,pending,
-UX-15-001,Support inbox,Record,pending,
-UX-15-002,Ticket details,Lookup + Action,pending,
-UX-15-003,Knowledge base,Record,pending,
-UX-15-004,Privacy requests,Record,pending,
-UX-15-005,Risk case review,Record,pending,
-UX-15-006,Role & permissions,Record,pending,
-UX-15-007,Approval policies,Record,pending,
-UX-15-008,Feature flags,Record,pending,
-UX-15-009,Configuration versions,Record,pending,
-UX-15-010,Notification templates,Record,pending,
-UX-15-011,Device management,Record,pending,
-UX-15-012,System health,Record,pending,
-UX-15-013,Backup & recovery,Record,pending,
-UX-15-014,Business continuity,Record,pending,
+UX-05-001,Agent overview,Lookup,verified,tests/test_partners.py test_agent passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-05-002,Agent profile,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-05-003,Digital agent ID,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-05-004,Agreement,Record,verified,tests/test_partners.py test_agent passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-05-005,Digital storefront,Record,verified,tests/test_partners.py test_agent passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-05-006,Store customization,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-05-007,Product catalog,Lookup,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-05-008,Commission rates,Record,verified,tests/test_partners.py test_agent passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-05-009,Commission calculator,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-05-010,My sales,Lookup,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-05-011,Assisted orders,Record,verified,tests/test_partners.py test_handoff passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-05-012,Customers,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-05-013,Leads & pipeline,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-05-014,Follow-ups,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-05-015,Sales calendar,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-05-016,Earnings,Record,verified,tests/test_partners.py test_agent passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-05-017,Commission ledger,Record,verified,tests/test_partners.py test_agent passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-05-018,Pending commissions,Record,verified,tests/test_partners.py test_agent passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-05-019,Withdrawal request,Lookup,verified,tests/test_partners.py test_agent passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-05-020,Bank accounts,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-05-021,Payout history,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-05-022,Statements,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-05-023,Sales targets,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-05-024,Rank & leaderboard,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-05-025,Bonuses,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-05-026,Marketing center,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-05-027,QR codes & tracking links,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-05-028,Poster generator,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-05-029,Campaigns,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-05-030,Sample requests,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-05-031,Corporate sales & quotations,Action,verified,tests/test_records.py test_directory and test_all_manual_drafts and test_drafts_and_revocation passed in sandbox
+UX-05-032,Territory,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-05-033,Outlet opportunities,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-05-034,Academy,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-05-035,Certificates,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-05-036,Agent support,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-05-037,Sales analytics,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-05-038,Expense tracker,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-05-039,AI sales assistant,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-001,Franchise overview,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-002,Business profile,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-003,Business verification,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-004,Agreement & renewal,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-005,My outlets,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-006,New outlet application,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-007,Territory & location,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-008,Opening hours,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-009,Staff & roles,Action,verified,tests/test_records.py test_directory and test_all_manual_drafts and test_people passed in sandbox
+UX-06-010,Attendance,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-011,Product catalog,Lookup,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-012,Wholesale price list,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-013,Retail pricing,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-014,Margin calculator,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-015,Stock order,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-016,Purchase orders,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-017,Goods received,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-018,Outlet inventory,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-019,Batch & expiry,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-020,Stock adjustments,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-021,Stock transfers,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-022,Damage & returns,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-023,POS launch,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-024,Cashiers & shifts,Lookup,verified,tests/test_pos.py test_cashier_revoked passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-025,Daily closing,Lookup,verified,tests/test_pos.py test_split_reverse_close passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-026,Retail orders,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-027,Click & collect,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-028,Local fulfillment,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-029,Outlet customers,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-030,Loyalty & promotions,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-031,Sales reports,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-032,Expenses,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-033,Profit & loss,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-034,Invoices & payments,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-035,Fees & royalties,Record,verified,tests/test_partners.py test_statement passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-036,Settlements,Record,verified,tests/test_partners.py test_statement passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-037,Credit limits & outstanding,Record,verified,tests/test_partners.py test_trade passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-038,Marketing materials,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-039,Brand guidelines,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-040,Inspections & compliance,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-041,Sales targets & incentives,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-042,Training & certificates,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-043,Support,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-044,Document center,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-045,Multi-outlet analytics,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-046,Business planner,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-047,AI business assistant,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-07-001,POS login,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-07-002,Outlet & terminal selection,Record,verified,tests/test_pos.py test_terminal_scope passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-07-003,Open shift,Action,verified,tests/test_pos.py test_policy passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts and test_drawer passed in sandbox
+UX-07-004,Billing terminal,Record,verified,tests/test_pos.py test_split_reverse_close passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-07-005,Barcode & product lookup,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-07-006,Customer identification,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-07-007,Customer registration,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-07-008,Loyalty redemption,Lookup,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-07-009,Agent attribution,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-07-010,Discount approval,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-07-011,Payment selection,Record,verified,tests/test_pos.py test_split_reference_and_limit passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-07-012,Cash payment,Record,verified,tests/test_pos.py test_offline passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-07-013,Card & QR payment,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-07-014,Split payment,Record,verified,tests/test_pos.py test_split_reference_and_limit passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-07-015,Hold & resume bills,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-07-016,Receipt preview,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-07-017,Payment success,Record,verified,tests/test_pos.py test_split_reverse_close passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-07-018,Payment failure,Record,verified,tests/test_pos.py test_policy passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-07-019,Returns & exchanges,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-07-020,Manager approval,Record,verified,tests/test_pos.py test_partial passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-07-021,Cash in & out,Lookup + Action,verified,tests/test_pos.py test_split_reverse_close passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts and test_drawer passed in sandbox
+UX-07-022,Close shift,Lookup + Action,verified,tests/test_pos.py test_split_reverse_close passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts and test_drawer passed in sandbox
+UX-07-023,Shift report,Record,verified,tests/test_pos.py test_split_reverse_close passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-07-024,Stock availability,Lookup,verified,tests/test_pos.py test_recover_stock passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-07-025,Offline mode & sync,Record,verified,tests/test_pos.py test_offline and tests/browser_catalog.py passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-07-026,Customer display,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-07-027,Sales history,Record,verified,tests/test_pos.py test_terminal_scope passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-07-028,Click & collect,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-07-029,Hardware settings,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-07-030,Mobile POS,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-07-031,Self checkout,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-07-032,POS analytics,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-07-033,Training mode,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-08-001,Packaging overview,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-08-002,Bulk product master,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-08-003,Supplier batches,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-08-004,Internal batch creation,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-08-005,Batch genealogy,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-08-006,Bulk stock,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-08-007,Units of measure,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-08-008,Packaging materials,Lookup,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-08-009,Packaging specifications & BOM,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-08-010,Packaging order creation,Lookup,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-08-011,Packaging orders,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-08-012,Planning & scheduling,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-08-013,Bulk & material reservation,Lookup + Action,verified,tests/test_records.py test_directory and test_all_manual_drafts and test_supply_actions passed in sandbox
+UX-08-014,Staff assignments,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-08-015,Packaging workbench,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-08-016,Actual output & consumption,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-08-017,Finished stock conversion,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-08-018,Packaging costing,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-08-019,Labour allocation,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-08-020,Wastage & yield,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-08-021,Variance management,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-08-022,Quality inspection,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-08-023,Batch release,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-08-024,Quarantine,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-08-025,Shelf life,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-08-026,Product recall,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-08-027,Barcode & QR labels,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-08-028,Label designer,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-08-029,Label print history,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-08-030,Capacity calculator,Lookup,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-08-031,Material requirements,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-08-032,Demand forecast,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-08-033,Packaging analytics,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-08-034,Packaging audit,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-09-001,Warehouse overview,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-09-002,Suppliers,Action,verified,tests/test_records.py test_directory and test_all_manual_drafts and test_supply_actions passed in sandbox
+UX-09-003,Supplier agreements,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-09-004,Purchase requisition,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-09-005,Quotation comparison,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-09-006,Purchase order,Action,verified,tests/test_records.py test_directory and test_all_manual_drafts and test_supply_actions passed in sandbox
+UX-09-007,GRN receiving,Lookup + Action,verified,tests/test_records.py test_directory and test_all_manual_drafts and test_supply_actions passed in sandbox
+UX-09-008,Quality receiving,Lookup + Action,verified,tests/test_records.py test_directory and test_all_manual_drafts and test_supply_actions passed in sandbox
+UX-09-009,Bulk zones & bins,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-09-010,Finished goods,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-09-011,Stock reservation,Lookup,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-09-012,Stock transfer,Lookup,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-09-013,Pick pack dispatch,Record,verified,tests/test_delivery.py test_route passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-09-014,Cycle count,Lookup,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-09-015,Stock adjustment,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-09-016,Inventory valuation,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-09-017,Expiry & FEFO,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-09-018,Supplier returns,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-09-019,Supplier scorecards,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-09-020,Reorder suggestions,Lookup,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-09-021,Warehouse sensors,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-09-022,Equipment & calibration,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-10-001,Business overview,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-10-002,Business onboarding,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-10-003,Wholesale catalog,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-10-004,Bulk ordering,Record,verified,tests/test_partners.py test_trade passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-10-005,Quotation requests,Action,verified,tests/test_records.py test_directory and test_all_manual_drafts and test_drafts_and_revocation passed in sandbox
+UX-10-006,Credit accounts,Record,verified,tests/test_partners.py test_trade passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-10-007,Distributor territories,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-10-008,Distributor orders,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-10-009,Reseller management,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-10-010,Corporate gifts,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-10-011,Route planning,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-10-012,Distribution settlements,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-10-013,Performance analytics,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-11-001,Dispatch overview,Record,verified,tests/test_delivery.py test_route passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-11-002,Order routing,Record,verified,tests/test_delivery.py test_route passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-11-003,Delivery zones,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-11-004,Courier management,Record,verified,tests/test_delivery.py test_route passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-11-005,Driver assignments,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-11-006,Live tracking,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-11-007,Proof of delivery,Lookup,verified,tests/test_delivery.py test_route passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-11-008,Failed delivery,Record,verified,tests/test_delivery.py test_failure passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-11-009,COD reconciliation,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-11-010,Return to origin,Record,verified,tests/test_delivery.py test_failure passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-001,Executive overview,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-002,Universal approval center,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-003,Business targets,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-004,Customer 360,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-005,Users & roles,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-006,Identity reviews,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-007,Products & variants,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-008,Pricing & price lists,Lookup,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-009,Product profitability,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-010,Orders command center,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-011,Manual payment review,Lookup,verified,tests/test_payments.py test_transfer and test_cash passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-012,Online payment transactions,Record,verified,tests/test_payments.py test_callback and test_decline_retry_and_recall passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-013,Returns & refund approvals,Lookup,verified,tests/test_delivery.py test_return and test_independent_inspection passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-014,Subscriptions,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-015,Loyalty rule builder,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-016,Membership tiers,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-017,Referral rule builder,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-018,Wallet & gift cards,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-019,Agent applications,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-020,Agent network,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-021,Agent agreement,Record,verified,tests/test_partners.py test_agent passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-022,Agent storefront moderation,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-023,Sales attribution,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-024,Commission rule builder,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-025,Commission simulator,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-026,Withdrawals & payouts,Lookup,verified,tests/test_partners.py test_refund_blocks_withdrawal passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-027,Agent performance,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-028,Affiliate management,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-029,Franchise applications,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-030,Franchise network,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-031,Outlet control,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-032,Franchise settlement,Record,verified,tests/test_partners.py test_statement passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-033,Fees & royalties,Record,verified,tests/test_partners.py test_previews passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-034,Compliance inspection,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-035,POS command center,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-036,POS terminal devices,Record,verified,tests/test_pos.py test_policy passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-037,POS cash variance,Lookup,verified,tests/test_pos.py test_split_reverse_close passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-038,POS refund review,Record,verified,tests/test_pos.py test_recalled_reversal passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-039,Inventory control,Lookup,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-040,Supplier procurement,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-041,Delivery control,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-042,Business expansion map,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-043,Marketing campaigns,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-044,Visual CMS builder,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-045,Marketing asset library,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-046,Academy administration,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-047,HR & payroll,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-048,Document vault,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-049,Workflow automation,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-050,Fraud & risk cases,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-051,Audit log,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-052,Integration health,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-053,System settings,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-054,Security & backup,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-055,Custom reports,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-056,Data quality center,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-057,AI executive assistant,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-058,Business simulator,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-059,Digital twin,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-13-001,Finance overview,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-13-002,Chart of accounts,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-13-003,General ledger,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-13-004,Journal entries,Action,verified,tests/test_records.py test_directory and test_all_manual_drafts and test_books passed in sandbox
+UX-13-005,Accounts receivable,Lookup + Action,verified,tests/test_records.py test_directory and test_all_manual_drafts and test_books passed in sandbox
+UX-13-006,Accounts payable,Lookup + Action,verified,tests/test_records.py test_directory and test_all_manual_drafts and test_books passed in sandbox
+UX-13-007,Bank reconciliation,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-13-008,Payment allocation,Lookup + Action,verified,tests/test_partners.py test_trade passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts and test_books passed in sandbox
+UX-13-009,Expenses & petty cash,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-13-010,Fixed assets & depreciation,Action,verified,tests/test_records.py test_directory and test_all_manual_drafts and test_books passed in sandbox
+UX-13-011,Tax management,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-13-012,Budget vs actual,Action,verified,tests/test_records.py test_directory and test_all_manual_drafts and test_books passed in sandbox
+UX-13-013,Trial balance,Lookup,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-13-014,Profit & loss,Lookup,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-13-015,Balance sheet,Lookup,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-13-016,Cash flow,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-13-017,Period closing,Lookup,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-13-018,Agent commission payout,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-13-019,Franchise settlement,Record,verified,tests/test_partners.py test_statement passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-13-020,Loyalty & referral liability,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-13-021,Gift card & credit liability,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-13-022,Settlement disputes,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-13-023,Cost center analytics,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-14-001,Marketing overview,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-14-002,Campaign builder,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-14-003,Promotions & coupons,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-14-004,Campaign calendar,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-14-005,Customer segmentation,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-14-006,Email SMS push messaging,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-14-007,Asset library,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-14-008,Personalized poster generator,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-14-009,SEO & analytics,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-14-010,CMS homepage,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-14-011,Content preview & publish,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-14-012,Course builder,Action,verified,tests/test_records.py test_directory and test_all_manual_drafts and test_drafts_and_revocation passed in sandbox
+UX-14-013,Training library,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-14-014,Quiz builder,Action,verified,tests/test_records.py test_directory and test_all_manual_drafts and test_drafts_and_revocation passed in sandbox
+UX-14-015,Certificate management,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-14-016,Training analytics,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-15-001,Support inbox,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-15-002,Ticket details,Lookup + Action,verified,tests/test_records.py test_directory and test_all_manual_drafts and test_support passed in sandbox
+UX-15-003,Knowledge base,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-15-004,Privacy requests,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-15-005,Risk case review,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-15-006,Role & permissions,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-15-007,Approval policies,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-15-008,Feature flags,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-15-009,Configuration versions,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-15-010,Notification templates,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-15-011,Device management,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-15-012,System health,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-15-013,Backup & recovery,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-15-014,Business continuity,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox

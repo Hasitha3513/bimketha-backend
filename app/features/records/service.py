@@ -1,0 +1,222 @@
+import csv
+import io
+from decimal import DecimalException
+from uuid import UUID
+
+from fastapi import HTTPException
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.features.governance.service import require
+from app.features.identity.service import active_account
+from app.features.inventory.commands import REVIEWERS, check, lock, today
+
+from . import actions, policy
+from . import repository as repo
+from .models import Revision, WorkspaceRecord
+from .schemas import (
+    History,
+    RecordView,
+    ReviewRecord,
+    SaveRecord,
+    Source,
+    Versioned,
+)
+from .sources import sources
+
+
+def fresh(db: Session, row: WorkspaceRecord) -> None:
+    source = Source.model_validate(row.source) if row.source else None
+    if source:
+        check(source in sources(db, row.outlet, row.code))
+    check(row.evidence and row.assessment["allowed"])
+    check(policy.assess(row.code, row.fields, source) == row.assessment)
+    if policy.spec(row.code)["action"]:
+        check(set(row.options) == set(policy.ACTIONS[row.code[3:]].split()), 422)
+        check(source or not policy.spec(row.code)["lookup"], 422)
+    for user in {row.maker, row.assignee}:
+        active_account(db, user)
+        require(
+            db, user, row.outlet, *(("manager",) if user == row.maker else REVIEWERS)
+        )
+
+
+def distinct(db: Session, row: WorkspaceRecord) -> None:
+    for existing in repo.records(db, row.outlet, row.code):
+        if existing.id == row.id or existing.state in (
+            "archived",
+            "rejected",
+            "applied",
+            "approved",
+        ):
+            continue
+        check(
+            (
+                existing.assignee,
+                existing.due,
+                existing.source,
+                existing.fields,
+                existing.options,
+            )
+            != (row.assignee, row.due, row.source, row.fields, row.options)
+        )
+
+
+def command(
+    db: Session,
+    actor: UUID,
+    action: str,
+    data: SaveRecord | Versioned,
+    outlet: str = "",
+    id: UUID | None = None,
+) -> RecordView:
+    if id:
+        outlet = repo.current(db, id).outlet
+    cmd, old = repo.begin(db, actor, outlet, action, data, id)
+    if id:
+        row = repo.current(db, id)
+        db.refresh(row)
+    else:
+        assert isinstance(data, SaveRecord)
+        row = WorkspaceRecord(outlet=outlet, code=data.code, maker=actor)
+    if row.code[3:] in ("07-003", "07-021", "07-022", "06-024", "06-025", "12-037"):
+        lock(db, "pos:" + outlet)
+    require(
+        db,
+        actor,
+        outlet,
+        *(
+            REVIEWERS
+            if action == "review" or (action == "apply" and row.code == "UX-09-008")
+            else ("manager",)
+        ),
+    )
+    if old:
+        return RecordView.model_validate(old.snapshot)
+    if id:
+        check(isinstance(data, Versioned) and row.version == data.version)
+        row.version += 1
+    if isinstance(data, SaveRecord):
+        check(row.maker == actor, 403)
+        check(not id or (row.state in ("draft", "rejected") and data.code == row.code))
+        metadata = policy.spec(data.code)
+        check(set(data.options) <= set(metadata["options"]), 422)
+        if data.source:
+            check(metadata["lookup"] and data.source in sources(db, outlet, data.code))
+        row.fields = data.fields
+        row.assessment = policy.assess(data.code, data.fields, data.source)
+        row.source = data.source.model_dump() if data.source else None
+        row.options = data.options
+        row.assignee = data.assignee or actor
+        require(db, row.assignee, outlet, *REVIEWERS)
+        active_account(db, row.assignee)
+        check(data.due >= today(), 422)
+        row.due = data.due
+        row.evidence = data.evidence
+        row.reviewer = None
+        row.state = "draft"
+        distinct(db, row)
+        db.add(row)
+    elif action == "submit":
+        check(row.maker == actor, 403)
+        check(row.state == "draft")
+        fresh(db, row)
+        row.state = "submitted"
+    elif isinstance(data, ReviewRecord):
+        check(row.maker != actor and row.assignee in (row.maker, actor), 403)
+        check(row.state == "submitted")
+        if data.decision == "approve":
+            fresh(db, row)
+        row.reviewer = actor
+        row.state = "approved" if data.decision == "approve" else "rejected"
+    elif action == "apply":
+        check(
+            row.state == "approved" and row.reviewer and policy.spec(row.code)["action"]
+        )
+        check(actor == (row.reviewer if row.code == "UX-09-008" else row.maker), 403)
+        assert row.reviewer
+        active_account(db, row.reviewer)
+        require(db, row.reviewer, outlet, *REVIEWERS)
+        fresh(db, row)
+        try:
+            row.result = actions.apply(db, actor, row, data.reason)
+        except (ValueError, DecimalException, OverflowError) as error:
+            raise HTTPException(422) from error
+        row.state = "applied"
+    elif action == "withdraw":
+        check(row.maker == actor, 403)
+        check(row.state == "submitted")
+        row.state = "draft"
+    elif action == "archive":
+        check(
+            row.maker == actor
+            and row.state in ("draft", "rejected", "approved", "applied")
+        )
+        row.archived_from = row.state
+        row.state = "archived"
+    else:
+        check(action == "restore" and row.maker == actor and row.state == "archived")
+        assert row.archived_from
+        row.state = row.archived_from
+        row.archived_from = None
+        distinct(db, row)
+    db.flush()
+    view = RecordView.model_validate(row)
+    repo.finish(db, actor, cmd, view)
+    return view
+
+
+def history(db: Session, actor: UUID, id: UUID) -> list[History]:
+    require(db, actor, repo.current(db, id).outlet, *REVIEWERS)
+    return [
+        History(
+            actor=r.actor,
+            at=r.at,
+            action=r.command["action"],
+            reason=r.command["data"]["reason"],
+            snapshot=RecordView.model_validate(r.snapshot),
+        )
+        for r in db.scalars(
+            select(Revision).where(Revision.target == id).order_by(Revision.version)
+        )
+    ]
+
+
+def export(rows: list[WorkspaceRecord]) -> str:
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow(
+        [
+            "id",
+            "code",
+            "version",
+            "state",
+            "assignee",
+            "due",
+            "evidence",
+            "field",
+            "value",
+            "result",
+        ]
+    )
+
+    def safe(value: str) -> str:
+        return "'" + value if value.lstrip().startswith(("=", "+", "-", "@")) else value
+
+    for row in rows:
+        for name, value in row.fields.items():
+            writer.writerow(
+                [
+                    row.id,
+                    row.code,
+                    row.version,
+                    row.state,
+                    row.assignee,
+                    row.due,
+                    safe(row.evidence),
+                    safe(name),
+                    safe(value),
+                    row.result,
+                ]
+            )
+    return output.getvalue()

@@ -21,14 +21,14 @@ INT-19,Compare end minus 1 ms to exact end → End exclusive,tests/sales.test.mj
 INT-20,"Publish Island test with media, conflict saved drafts, cancel publish → Use published revision only",e2e/startup.spec.ts + e2e/business.spec.ts,pending,
 INT-21,"Save sample address, choose A. Sample, submit transfer → Recipient preserved",e2e/flows.spec.ts,verified,tests/test_payments.py test_transfer passed in sandbox
 INT-22,"Prepare twice, switch, return, explicitly collect → One due item for owner without automatic order",tests/operations.test.mjs + tests/flows.test.mjs:191 + e2e/flows.spec.ts,pending,
-INT-23,"Reply Ready, repeat → Single answer",tests/operations.test.mjs:355,pending,
+INT-23,"Reply Ready, repeat → Single answer",tests/operations.test.mjs:355,verified,tests/test_records.py test_support passed in sandbox
 INT-24,"Reject card, charge cash, attempt offline reconcile, reconnect twice → One debit, one reconciliation",tests/bimketha-frontend-flows.test.mjs:151 + e2e/flows.spec.ts,verified,tests/test_pos.py test_offline and tests/browser_catalog.py passed in sandbox
 INT-25,"Hold, recall, lift temporary hold, try allocation → Recall still blocks sale",tests/bimketha-frontend-flows.test.mjs:195,verified,tests/test_inventory.py test_transfer_recall_and_hold passed
 INT-26,"Switch, read saved bag and favourites and partner view → No cross-member records",e2e/completion.spec.ts + tests/flows.test.mjs:90 + tests/operations.test.mjs:414 + tests/ui.test.mjs + tests/partner-boundaries.test.mjs,pending,
 INT-27,"Try excess issue under hold, release hold, record one damaged → Prevent negative stock and retain lot",tests/bimketha-frontend-flows.test.mjs:195,verified,tests/test_inventory.py test_hold_damage_and_rejected_receipt passed
 INT-28,"Approve return, refund with and without restock → Restock only when selected",tests/bimketha-frontend-flows.test.mjs:75 + tests/bimketha-frontend-flows.test.mjs:96,verified,tests/test_delivery.py test_return passed in sandbox
 INT-29,"Change language and open offline pages → Correct language, names and price notice",e2e/shelf.spec.ts,pending,
-INT-30,"Explicitly post, try maker approval, switch to Accounts, approve and replay → Separate review, one journal",tests/decisions.test.mjs:228,pending,
+INT-30,"Explicitly post, try maker approval, switch to Accounts, approve and replay → Separate review, one journal",tests/decisions.test.mjs:228,verified,tests/test_records.py test_books passed in sandbox
 INT-31,"Apply −2, stale and fresh +1 → Independent approval with movement","tests/operations86.test.mjs:71 INT-31 independent lot count, stale review, surplus and shortage",verified,tests/test_inventory.py test_counts_and_damage passed
 INT-32,Attempt allocation of two → Quarantine unavailable,"tests/operations86.test.mjs:89 INT-32/33 damaged units unavailable through return and inspection, explicit release once",verified,tests/test_inventory.py test_counts_and_damage passed
 INT-33,"Return, receive and explicitly release → No automatic availability","tests/operations86.test.mjs:89 INT-32/33 damaged units unavailable through return and inspection, explicit release once",verified,tests/test_inventory.py test_counts_and_damage passed

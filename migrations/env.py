@@ -15,6 +15,7 @@ from app.features.packaging import models as packaging_models  # noqa: F401
 from app.features.partners import models as partner_models  # noqa: F401
 from app.features.payments import models as payment_models  # noqa: F401
 from app.features.pos import models as pos_models  # noqa: F401
+from app.features.records import models as record_models  # noqa: F401
 from app.features.warehouse import models as warehouse_models  # noqa: F401
 
 settings = Settings()

@@ -52,6 +52,34 @@ try {
     await visit(agent,portal)
     await expect(page.locator('.balances')).toContainText('80.00')
     assert(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth))
+  } else if(mode==='operations'){
+    const [manager,reviewer]=readFileSync(0,'utf8').split(' ')
+    async function visit(value){
+      await page.context().addCookies([{url:origin+'/',name:'__Host-bimketha',value,secure:true,httpOnly:true,sameSite:'Strict'}])
+      await page.goto(origin+'/operations.html?outlet='+outlet+'&code=UX-09-002')
+      await expect(page.getByRole('status')).toHaveText('Ready')
+    }
+    async function perform(action,expected){
+      await page.getByLabel('Reason',{exact:true}).fill('Test supplier')
+      await page.getByRole('button',{name:new RegExp('^'+action+'$','i')}).click()
+      await expect(page.getByRole('status')).toHaveText('Saved · '+expected)
+      await expect(page.locator('summary').first()).toContainText(expected)
+    }
+    await visit(manager)
+    for(const [name,value] of Object.entries({Supplier:'Fictional market',Category:'Tea','Quality score':'90','Required score':'70',contact:'Sample','Due date':'2099-01-01','Evidence · Supplier ID':'Demo'}))
+      await page.getByLabel(name,{exact:true}).fill(value)
+    await perform('Save draft','draft')
+    await page.locator('summary').first().click()
+    await perform('Submit','submitted')
+    await visit(reviewer)
+    await page.locator('summary').first().click()
+    await perform('Approve','approved')
+    await visit(manager)
+    await page.locator('summary').first().click()
+    await perform('Apply','applied')
+    await page.getByText('History',{exact:true}).click()
+    await expect(page.locator('details details')).toHaveCount(4)
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth))
   } else if (mode === 'pos') {
     await page.context().addCookies([{url:origin+'/',name:'__Host-bimketha',value:readFileSync(0,'utf8'),secure:true,httpOnly:true,sameSite:'Strict'}])
     await page.goto(origin+'/pos.html?outlet='+outlet)

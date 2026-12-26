@@ -1,6 +1,6 @@
 # BIMKETHA backend architecture
 
-Proposed design for the [development plan](resource/roadmap.md). The [P01 foundation](resource/foundation.md) implements infrastructure and health checks. [P02](resource/identity.md) adds identity and governance. [P03](resource/catalog.md) adds catalog publication and public reads. [P04](resource/inventory.md) adds supply, lot traceability and stock controls. [P05](resource/orders.md) adds carts and unpaid order transactions. [P06](resource/payments.md) adds sandbox settlement, invoices, refunds and cash reconciliation. [P07](resource/fulfillment.md) adds fulfillment, proof, collection sites and inspected returns. [P08](resource/pos.md) adds outlet registers, cashier shifts, offline reconciliation and daily close. [P09](resource/partners.md) adds partner agreements, attribution, benefits, statements and wholesale credit. The frontend reference is BIMKETHA-FRONTEND at 6b3cef5. Remaining business features are planned.
+Proposed design for the [development plan](resource/roadmap.md). The [P01 foundation](resource/foundation.md) implements infrastructure and health checks. [P02](resource/identity.md) adds identity and governance. [P03](resource/catalog.md) adds catalog publication and public reads. [P04](resource/inventory.md) adds supply, lot traceability and stock controls. [P05](resource/orders.md) adds carts and unpaid order transactions. [P06](resource/payments.md) adds sandbox settlement, invoices, refunds and cash reconciliation. [P07](resource/fulfillment.md) adds fulfillment, proof, collection sites and inspected returns. [P08](resource/pos.md) adds outlet registers, cashier shifts, offline reconciliation and daily close. [P09](resource/partners.md) adds partner agreements, attribution, benefits, statements and wholesale credit. [P10](resource/records.md) adds versioned workspaces, operations, workforce and member support. The frontend reference is BIMKETHA-FRONTEND at 3f500b2. Remaining business features are planned.
 
 ## Deployment and structure
 
@@ -61,6 +61,10 @@ Use secure HttpOnly browser sessions, CSRF checks for writes and explicit allowe
 - Offline POS retains a durable client receipt ID scoped to outlet and device. Revalidate cashier authority, policy and stock on sync. Preserve rejected receipts for review. A replay must never duplicate stock, cash, points or commission.
 - Freeze partner attribution at checkout. Record benefits at handover and linked reversals at refund in the same transaction as stock and payment changes. Serialize credit commitments, invoice conversion and payments within each outlet.
 - Store effective policy versions on transactions. Separate draft, review, approval and application. Capture actor, scope, reason, revision and timestamp. Retry outbox events with bounded backoff and surface exhausted jobs for review.
+
+## Workspace decisions
+
+The records feature owns draft and revision storage, ticket replies, workforce items and supplementary sandbox books. The API evaluates a pinned policy snapshot using Node 24 with JSON over standard input. The snapshot is generated offline. Its digest is stored with each assessment. Clients submit named fields, evidence and source snapshots. Python validates permissions, versions and live source values, calculates financial amounts with Decimal and delegates stock and drawer commands to their existing services. The action, record version, audit and replay result share one database transaction. [P10 operations](resource/records.md) describes the lifecycle and runtime.
 
 ## Client migration
 

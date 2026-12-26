@@ -1,0 +1,110 @@
+import json
+import shutil
+import subprocess
+from hashlib import sha256
+from pathlib import Path
+from typing import Any
+
+from fastapi import HTTPException
+
+from app.features.inventory.commands import check, today
+
+from .schemas import Source
+
+ROOT = Path(__file__).parent
+VERSION = sha256((ROOT / "rules.cjs").read_bytes()).hexdigest()
+DIRECTORY: dict[str, dict[str, Any]] = json.loads((ROOT / "directory.json").read_text())
+LOOKUPS = {
+    **dict.fromkeys(["05-001", "05-019", "07-008", "12-026"], "member"),
+    **dict.fromkeys(
+        [
+            "05-007",
+            "06-011",
+            "07-024",
+            "09-011",
+            "09-012",
+            "09-014",
+            "09-020",
+            "12-008",
+            "12-039",
+        ],
+        "stock",
+    ),
+    **dict.fromkeys(["05-010", "11-007", "12-011", "12-013"], "payment"),
+    **dict.fromkeys(["06-024", "06-025", "07-021", "07-022", "12-037"], "drawer"),
+    **dict.fromkeys(
+        ["08-008", "08-010", "08-013", "08-030", "09-007", "09-008"], "supply"
+    ),
+    **dict.fromkeys(["13-005", "13-006", "13-008"], "document"),
+    **dict.fromkeys(["13-013", "13-014", "13-015", "13-017"], "books"),
+    "15-002": "ticket",
+}
+ACTIONS = {
+    "05-031": "slug sku valid discount freight consent",
+    "10-005": "slug sku valid discount freight consent",
+    "06-009": "rate",
+    "07-003": "",
+    "07-021": "",
+    "07-022": "",
+    "08-013": "batch sku waste rejects",
+    "09-002": "contact",
+    "09-006": "supplier slug grams reference",
+    "09-007": "bin",
+    "09-008": "",
+    "13-004": "",
+    "13-005": "",
+    "13-006": "",
+    "13-008": "",
+    "13-010": "month centre",
+    "13-012": "month centre",
+    "14-012": "question answer",
+    "14-014": "title content",
+    "15-002": "",
+}
+
+
+def spec(code: str) -> dict[str, Any]:
+    check(code in DIRECTORY, 404)
+    short = code[3:]
+    return dict(
+        DIRECTORY[code],
+        code=code,
+        lookup=LOOKUPS.get(short),
+        action=short in ACTIONS,
+        options=ACTIONS.get(short, "").split(),
+    )
+
+
+def evaluate(
+    items: list[tuple[str, list[str], str | None]],
+) -> list[dict[str, Any] | None]:
+    try:
+        process = subprocess.run(
+            [shutil.which("node") or "node", str(ROOT / "rules.cjs")],
+            input=json.dumps({"day": str(today()), "items": items}),
+            text=True,
+            capture_output=True,
+            check=True,
+            timeout=5,
+            env={},
+        )
+        result: list[dict[str, Any] | None] = json.loads(process.stdout)
+        return result
+    except (OSError, subprocess.SubprocessError, ValueError) as error:
+        raise HTTPException(503) from error
+
+
+def assess(code: str, fields: dict[str, str], source: Source | None) -> dict[str, Any]:
+    names = [i["label"] for i in spec(code)["fields"]]
+    check(set(fields) == set(names), 422)
+    if source:
+        check(all(fields[k] == v for k, v in source.fields.items()))
+    result = evaluate(
+        [(code, [fields[k] for k in names], source.id if source else None)]
+    )[0]
+    if result is None:
+        raise HTTPException(422)
+    result["policy_version"] = VERSION
+    if "amount" in result:
+        result["amount"] = str(result["amount"])
+    return result
