@@ -1,0 +1,65 @@
+# BIMKETHA backend architecture
+
+Proposed design for the [development plan](resource/roadmap.md). This repository currently contains planning material. The reference client is BIMKETHA-FRONTEND at eef135a.
+
+## Deployment and structure
+
+Start with one feature-based FastAPI application and one PostgreSQL database. This allows orders, reservations and audit records to commit together. Use Pydantic v2, SQLAlchemy 2 and Alembic. A separate worker process reads a durable PostgreSQL outbox for notifications and provider retries. Add caching only when measurements justify it.
+
+    app/
+      main.py                     application factory and router registration
+      core/                       settings, auth dependencies, errors, logging
+      db/                         engine, session and transaction helpers
+      features/
+        orders/
+          router.py               HTTP parameters, dependencies and responses
+          schemas.py              request and response contracts
+          service.py              use cases and transaction boundaries
+          domain.py               state transitions and calculations
+          models.py               SQLAlchemy mappings
+          repository.py           scoped queries and persistence
+        inventory/                same pattern as needed
+      workers/                    outbox dispatcher and scheduled tasks
+    migrations/                   Alembic revisions
+    tests/                        unit, integration, contract and journey suites
+
+Routers call services. Services use repositories and public operations of other features. Only the owning feature writes its tables. The outer use case controls commit and rollback. Nested services share the session. Keep core free of commercial rules.
+
+## Ownership
+
+| Features | Authoritative data and responsibilities |
+|---|---|
+| identity, people, governance, records | Accounts, staff, outlet grants, delegations, versioned policies, review history and audit |
+| catalog, promotions, content | Products, packs, translations, publication, seasonal pages, guides and price rules |
+| warehouse, packaging, inventory | Procurement, bulk lots, yields, waste, quarantine, stock movements and reservations |
+| customers, cart, orders, delivery | Addresses, quotes, order snapshots, collection, routing, cancellations and returns |
+| payments, finance | Provider events, refunds, balanced journals, invoices and reconciliation |
+| pos, partners, trade, rewards | Shifts, receipts, attribution, franchises, wholesale credit, points and commissions |
+| engagement, subscriptions, reporting | Gifts, recurring orders, community, notifications, analytics and read models |
+
+## API contract
+
+Use /api/v1 and publish OpenAPI for a typed frontend client. Return stable IDs, UTC timestamps, currency codes and decimal strings for money. Use Decimal internally and NUMERIC in PostgreSQL. Record units explicitly and normalize quantities before comparison. Keep EN, SI and TA content separate from stable error codes.
+
+| Proposed route | Contract |
+|---|---|
+| GET /health/live and GET /health/ready | Process health and dependency readiness |
+| GET /api/v1/products | Published, enabled products with locale, filters and cursor pagination |
+| POST /api/v1/quotes | Validate cart, delivery and promotions. Return total, revision and expiry |
+| POST /api/v1/orders | Accept quote ID and idempotency key. Return order snapshot or conflict |
+| POST /api/v1/pos/receipts/sync | Return accepted, already processed or review required per receipt |
+| POST /api/v1/records/{id}/review | Check version, evidence and reviewer independence |
+| POST /api/v1/records/{id}/apply | Recheck permission and source version before explicit action |
+
+Use secure HttpOnly browser sessions, CSRF checks for writes and explicit allowed origins. Scope every query to the authorized account and location. Return errors with code, message, field_errors and request_id. Distinguish unauthenticated (401), forbidden (403), missing (404), stale or conflicting (409) and invalid input (422). Version editable records and reject stale writes.
+
+## Critical transactions
+
+- Checkout locks relevant stock rows in a consistent order, revalidates the quote, checks free stock and writes the order, reservation, audit and outbox together. Enforce a unique operation key per actor and command. Replay the saved result for matching input and reject changed input under the same key. Cancellation or expiry releases the reservation once. Handover consumes the original reservation.
+- Call payment providers outside database transactions. Verify callback signatures, amounts, currency and order references. Deduplicate provider event IDs. Resolve late payments after expiry through reconciliation. Keep journal entries immutable and reverse with linked entries.
+- Offline POS retains a durable client receipt ID scoped to outlet and device. Revalidate cashier authority, policy and stock on sync. Preserve rejected receipts for review. A replay must never duplicate stock, cash, points or commission.
+- Store effective policy versions on transactions. Separate draft, review, approval and application. Capture actor, scope, reason, revision and timestamp. Retry outbox events with bounded backoff and surface exhausted jobs for review.
+
+## Client migration
+
+Replace synchronous writes in the frontend's src/shared/storage.ts one feature at a time through asynchronous adapters. Start with public catalog reads, then authenticated commands. Use one write authority per feature. Keep demo mode isolated and never silently fall back to local success on API failure. Preserve intentional offline queues. Import only reviewed data through a validated dry run with duplicate checks and reconciliation.
