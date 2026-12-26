@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.features.governance.audit import record
 from app.features.governance.service import require
+from app.features.inventory.availability import available
 
 from . import repository as repo
 from .domain import priced
@@ -178,6 +179,11 @@ def listing(
         )
         for p, r, c in rows[:limit]
     ]
+    totals = available(db, outlet, [item.id for item in items])
+    for item in items:
+        for variant in item.packs:
+            grams = variant.size * {"kg": 1000, "g": 1}.get(variant.unit, 0)
+            variant.available = totals.get((item.id, variant.sku, grams), 0)
     return Page(items=items, next_cursor=items[-1].slug if len(rows) > limit else None)
 
 
@@ -189,3 +195,19 @@ def category_list(db: Session, actor: UUID, outlet: str) -> list[CategoryState]:
             select(Category).where(Category.outlet == outlet).order_by(Category.slug)
         )
     ]
+
+
+def published_pack(
+    db: Session, outlet: str, slug: str, sku: str | None = None
+) -> tuple[UUID, int]:
+    """Resolve a live catalog identity and normalize a mass variant to grams."""
+    rows = repo.public(db, outlet, datetime.now(UTC), 1, slug=slug)
+    if not rows:
+        raise HTTPException(404)
+    product, revision, _ = rows[0]
+    if sku is None:
+        return product.id, 0
+    pack = db.get(Pack, (revision.id, sku))
+    if not pack or pack.unit not in ("g", "kg"):
+        raise HTTPException(409)
+    return product.id, pack.size * (1000 if pack.unit == "kg" else 1)

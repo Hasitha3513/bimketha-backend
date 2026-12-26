@@ -1,0 +1,32 @@
+from datetime import date
+from uuid import UUID, uuid4
+
+from sqlalchemy import CheckConstraint, ForeignKey
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.db.database import Base
+
+
+class Batch(Base):
+    __tablename__ = "packaging_batches"
+    __table_args__ = (
+        CheckConstraint("units > 0 AND rejects >= 0 AND waste >= 0 AND size_g > 0"),
+    )
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    outlet: Mapped[str] = mapped_column(index=True)
+    source: Mapped[UUID] = mapped_column(ForeignKey("purchase_orders.id"), index=True)
+    maker: Mapped[UUID] = mapped_column(ForeignKey("accounts.id"))
+    code: Mapped[str] = mapped_column(unique=True)
+    sku: Mapped[str]
+    size_g: Mapped[int]
+    units: Mapped[int]
+    rejects: Mapped[int]
+    waste: Mapped[int]
+    expiry: Mapped[date]
+    state: Mapped[str] = mapped_column(default="reserved")
+    held: Mapped[bool] = mapped_column(default=False)
+    recalled: Mapped[bool] = mapped_column(default=False)
+
+    @property
+    def used_g(self) -> int:
+        return self.size_g * (self.units + self.rejects) + self.waste

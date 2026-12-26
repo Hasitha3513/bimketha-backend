@@ -1,0 +1,31 @@
+from fastapi import APIRouter
+
+from app.db.session import DB
+from app.features.governance.schemas import Key
+from app.features.identity.dependencies import User
+from app.features.inventory.schemas import Code, Result
+
+from . import service
+from .schemas import BatchView, PackagingCommand, Passport
+
+router = APIRouter(prefix="/outlets/{outlet}/packaging", tags=["packaging"])
+
+
+@router.post("")
+def packaging_command(
+    db: DB, user: User, outlet: Key, data: PackagingCommand
+) -> Result:
+    return service.command(db, user.id, outlet, data)
+
+
+@router.get("")
+def packaging(db: DB, user: User, outlet: Key) -> list[BatchView]:
+    return service.view(db, user.id, outlet)
+
+
+public = APIRouter(tags=["passport"])
+
+
+@public.get("/passport/{code}")
+def passport(db: DB, code: Code) -> Passport:
+    return service.passport(db, code)

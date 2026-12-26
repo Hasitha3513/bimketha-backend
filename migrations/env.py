@@ -5,6 +5,9 @@ from app.db.database import Base, build_engine
 from app.features.catalog import models as catalog_models  # noqa: F401
 from app.features.governance import models as governance_models  # noqa: F401
 from app.features.identity import models as identity_models  # noqa: F401
+from app.features.inventory import models as inventory_models  # noqa: F401
+from app.features.packaging import models as packaging_models  # noqa: F401
+from app.features.warehouse import models as warehouse_models  # noqa: F401
 
 settings = Settings()
 if context.is_offline_mode():

@@ -13,6 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 from test_catalog import CAT, Shop
 from test_catalog import shop as shop  # noqa: PLC0414 -- pytest fixture registration
+from test_inventory import Flow
 
 from app.core.config import Settings
 from app.db.database import build_engine
@@ -77,6 +78,8 @@ def test_storefront(
         thread = Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)
         thread.start()
 
+        flow = Flow(shop)
+
         def check(mode: str) -> None:
             subprocess.run(
                 [
@@ -87,6 +90,8 @@ def test_storefront(
                     mode,
                     customer,
                     str(code),
+                    flow.code,
+                    flow.source,
                 ],
                 cwd=frontend,
                 timeout=40,
@@ -105,7 +110,14 @@ def test_storefront(
             shop.release()
             check("paused")
             assert shop.c.post(shop.cat, json={**CAT, "version": 1}).status_code == 200
+            flow.setup()
+            batch = flow.pack()
+            flow.post("packaging", "review", batch=batch)
+            check("review")
+            flow.post("packaging", "release", who=1, batch=batch)
             check("open")
+            flow.post("warehouse", "recall_source", who=1, order=flow.order)
+            check("recalled")
             assert (
                 shop.c.post(
                     shop.product + "/unpublish",

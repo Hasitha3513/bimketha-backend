@@ -1,0 +1,139 @@
+from uuid import UUID
+
+from fastapi import HTTPException
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.features.catalog.service import published_pack
+from app.features.governance.service import require
+from app.features.inventory.commands import OPERATORS, REVIEWERS, check, execute, today
+from app.features.inventory.schemas import Result
+from app.features.inventory.service import release_stock
+from app.features.warehouse import inputs
+from app.features.warehouse.models import Purchase
+
+from .models import Batch
+from .schemas import BatchView, PackagingCommand, PackRun, Passport
+
+
+def recall_source(db: Session, source: UUID) -> None:
+    for b in db.scalars(
+        select(Batch).where(Batch.source == source).order_by(Batch.id).with_for_update()
+    ):
+        b.recalled = True
+
+
+def command(db: Session, actor: UUID, outlet: str, data: PackagingCommand) -> Result:
+    roles = (
+        REVIEWERS
+        if data.action in ("release", "reject", "recall", "lift_hold")
+        else OPERATORS
+    )
+    return execute(
+        db,
+        actor,
+        outlet,
+        data.action,
+        data,
+        roles,
+        lambda: apply(db, actor, outlet, data),
+    )
+
+
+def apply(db: Session, actor: UUID, outlet: str, data: PackagingCommand) -> Result:
+    if isinstance(data, PackRun):
+        source_product, slug, expiry = inputs.source(db, outlet, data.order)
+        product, size = published_pack(db, outlet, slug, data.sku)
+        check(product == source_product)
+        b = Batch(
+            outlet=outlet,
+            source=data.order,
+            maker=actor,
+            code=data.code,
+            sku=data.sku,
+            size_g=size,
+            units=data.units,
+            rejects=data.rejects,
+            waste=data.waste,
+            expiry=expiry,
+        )
+        inputs.reserve_inputs(
+            db, outlet, data.order, b.code, b.used_g, b.units + b.rejects
+        )
+        db.add(b)
+        db.flush()
+        return Result(id=b.id, state=b.state)
+    batch = db.scalar(
+        select(Batch)
+        .where(Batch.outlet == outlet, Batch.id == data.batch)
+        .with_for_update()
+    )
+    if not batch:
+        raise HTTPException(404)
+    if data.action == "cancel_pack":
+        check(batch.state == "reserved")
+        inputs.restore_inputs(
+            db, outlet, batch.source, batch.used_g, batch.units + batch.rejects
+        )
+        batch.state = "cancelled"
+    elif data.action == "review":
+        check(batch.state == "reserved" and not batch.recalled)
+        batch.state = "review"
+    elif data.action in ("release", "reject"):
+        check(batch.state == "review")
+        check(batch.maker != actor, 403)
+        if data.action == "release":
+            check(not batch.recalled and not batch.held and batch.expiry >= today())
+            product, slug, _ = inputs.source(db, outlet, batch.source)
+            check(
+                published_pack(db, outlet, slug, batch.sku) == (product, batch.size_g)
+            )
+            batch.state = "released"
+            release_stock(db, actor, outlet, batch.id, product, batch.units)
+        else:
+            batch.state = "rejected"
+    else:
+        check(batch.state == "released")
+        if data.action == "recall":
+            check(not batch.recalled)
+            batch.recalled = True
+        else:
+            check(batch.held != (data.action == "hold"))
+            batch.held = data.action == "hold"
+        return Result(
+            id=batch.id,
+            state="recalled"
+            if batch.recalled
+            else "held"
+            if batch.held
+            else batch.state,
+        )
+    return Result(id=batch.id, state=batch.state)
+
+
+def view(db: Session, actor: UUID, outlet: str) -> list[BatchView]:
+    require(db, actor, outlet, *OPERATORS, "reviewer")
+    return [
+        BatchView.model_validate(b)
+        for b in db.scalars(select(Batch).where(Batch.outlet == outlet))
+    ]
+
+
+def passport(db: Session, code: str) -> Passport:
+    row = db.execute(
+        select(Batch, Purchase)
+        .join(Purchase, Purchase.id == Batch.source)
+        .where(Batch.code == code, Batch.state == "released")
+    ).first()
+    if not row or not row[1].code:
+        raise HTTPException(404)
+    batch, source = row
+    return Passport(
+        code=batch.code,
+        source=source.code,
+        sku=batch.sku,
+        expiry=batch.expiry,
+        size_g=batch.size_g,
+        blocked=batch.held or batch.recalled or batch.expiry < today(),
+        recalled=batch.recalled,
+    )

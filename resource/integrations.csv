@@ -2,9 +2,9 @@ id,frontend_scenario,frontend_reference,backend_status,evidence
 INT-01,"Create while paused, publish, enable, reopen → Only released products listed",e2e/availability.spec.ts,verified,tests/test_catalog.py test_publication_and_saved_path and tests/browser_catalog.py passed
 INT-02,"Disable, publish, follow saved path → No bypass",e2e/availability.spec.ts + e2e/routing.spec.ts,verified,tests/test_catalog.py test_publication_and_saved_path and tests/browser_catalog.py passed
 INT-03,"Publish 2000, open, add, sign in → Active 20% applies throughout",e2e/business.spec.ts,verified,tests/test_catalog.py test_packs_and_prices and tests/browser_catalog.py passed
-INT-04,Receive BULK-84 twice and inspect → Single usable receipt,tests/bimketha-frontend-flows.test.mjs:195,pending,
-INT-05,"Reserve nine 100 g packs, one reject, 30 g waste, review and release → 1030 g committed, nine sellable only on release",tests/bimketha-frontend-flows.test.mjs:195,pending,
-INT-06,"Quote five, accept, dispatch, receive → Preserve lot and avoid duplicate receipt",tests/bimketha-frontend-flows.test.mjs:195 + tests/bimketha-frontend-flows.test.mjs:116,pending,
+INT-04,Receive BULK-84 twice and inspect → Single usable receipt,tests/bimketha-frontend-flows.test.mjs:195,verified,tests/test_inventory.py test_receipt_and_qc passed
+INT-05,"Reserve nine 100 g packs, one reject, 30 g waste, review and release → 1030 g committed, nine sellable only on release",tests/bimketha-frontend-flows.test.mjs:195,verified,tests/test_inventory.py test_receipt_and_qc passed
+INT-06,"Quote five, accept, dispatch, receive → Preserve lot and avoid duplicate receipt",tests/bimketha-frontend-flows.test.mjs:195 + tests/bimketha-frontend-flows.test.mjs:116,verified,tests/test_inventory.py test_transfer_recall_and_hold passed
 INT-07,"Sell two at 600, tender 1000 cash and 400 electronic → Total 1200, change 200",tests/bimketha-frontend-flows.test.mjs:116,pending,
 INT-08,Reverse twice and close → Restore once,tests/bimketha-frontend-flows.test.mjs:116,pending,
 INT-09,Submit BK-A and stale submission → One reservation,tests/bimketha-frontend-flows.test.mjs:44,pending,
@@ -23,15 +23,15 @@ INT-21,"Save sample address, choose A. Sample, submit transfer → Recipient pre
 INT-22,"Prepare twice, switch, return, explicitly collect → One due item for owner without automatic order",tests/operations.test.mjs + tests/flows.test.mjs:191 + e2e/flows.spec.ts,pending,
 INT-23,"Reply Ready, repeat → Single answer",tests/operations.test.mjs:355,pending,
 INT-24,"Reject card, charge cash, attempt offline reconcile, reconnect twice → One debit, one reconciliation",tests/bimketha-frontend-flows.test.mjs:151 + e2e/flows.spec.ts,pending,
-INT-25,"Hold, recall, lift temporary hold, try allocation → Recall still blocks sale",tests/bimketha-frontend-flows.test.mjs:195,pending,
+INT-25,"Hold, recall, lift temporary hold, try allocation → Recall still blocks sale",tests/bimketha-frontend-flows.test.mjs:195,verified,tests/test_inventory.py test_transfer_recall_and_hold passed
 INT-26,"Switch, read saved bag and favourites and partner view → No cross-member records",e2e/completion.spec.ts + tests/flows.test.mjs:90 + tests/operations.test.mjs:414 + tests/ui.test.mjs + tests/partner-boundaries.test.mjs,pending,
-INT-27,"Try excess issue under hold, release hold, record one damaged → Prevent negative stock and retain lot",tests/bimketha-frontend-flows.test.mjs:195,pending,
+INT-27,"Try excess issue under hold, release hold, record one damaged → Prevent negative stock and retain lot",tests/bimketha-frontend-flows.test.mjs:195,verified,tests/test_inventory.py test_hold_damage_and_rejected_receipt passed
 INT-28,"Approve return, refund with and without restock → Restock only when selected",tests/bimketha-frontend-flows.test.mjs:75 + tests/bimketha-frontend-flows.test.mjs:96,pending,
 INT-29,"Change language and open offline pages → Correct language, names and price notice",e2e/shelf.spec.ts,pending,
 INT-30,"Explicitly post, try maker approval, switch to Accounts, approve and replay → Separate review, one journal",tests/decisions.test.mjs:228,pending,
-INT-31,"Apply −2, stale and fresh +1 → Independent approval with movement","tests/operations86.test.mjs:71 INT-31 independent lot count, stale review, surplus and shortage",pending,
-INT-32,Attempt allocation of two → Quarantine unavailable,"tests/operations86.test.mjs:89 INT-32/33 damaged units unavailable through return and inspection, explicit release once",pending,
-INT-33,"Return, receive and explicitly release → No automatic availability","tests/operations86.test.mjs:89 INT-32/33 damaged units unavailable through return and inspection, explicit release once",pending,
+INT-31,"Apply −2, stale and fresh +1 → Independent approval with movement","tests/operations86.test.mjs:71 INT-31 independent lot count, stale review, surplus and shortage",verified,tests/test_inventory.py test_counts_and_damage passed
+INT-32,Attempt allocation of two → Quarantine unavailable,"tests/operations86.test.mjs:89 INT-32/33 damaged units unavailable through return and inspection, explicit release once",verified,tests/test_inventory.py test_counts_and_damage passed
+INT-33,"Return, receive and explicitly release → No automatic availability","tests/operations86.test.mjs:89 INT-32/33 damaged units unavailable through return and inspection, explicit release once",verified,tests/test_inventory.py test_counts_and_damage passed
 INT-34,"Try checkout, enable site, collect two → Correct desk only, one reservation",tests/operations86.test.mjs:130 INT-34 optional branch handover holds HQ units once,pending,
 INT-35,"Assign Fast, retire, add two stops and deliver → Retain rate, protect route","tests/operations86.test.mjs:142 INT-35 courier snapshot, two checkpoints and delivery + tests/operations86.test.mjs:778 assigned outlet only after courier reassignment, checkpoint and proof",pending,
 INT-36,"Fail, receive return and inspect → Hold until inspection",tests/operations86.test.mjs:161 INT-36 failed route is isolated until inspected and refunded,pending,

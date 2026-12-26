@@ -1,6 +1,126 @@
 {
   "components": {
     "schemas": {
+      "AllocationView": {
+        "properties": {
+          "batch": {
+            "format": "uuid",
+            "title": "Batch",
+            "type": "string"
+          },
+          "counted": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Counted"
+          },
+          "destination": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination"
+          },
+          "expires": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires"
+          },
+          "group_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "outlet": {
+            "title": "Outlet",
+            "type": "string"
+          },
+          "owner": {
+            "format": "uuid",
+            "title": "Owner",
+            "type": "string"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          },
+          "units": {
+            "title": "Units",
+            "type": "integer"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "required": [
+          "id",
+          "outlet",
+          "batch",
+          "units",
+          "kind",
+          "state",
+          "destination",
+          "quote",
+          "owner",
+          "version",
+          "counted",
+          "expires",
+          "group_id"
+        ],
+        "title": "AllocationView",
+        "type": "object"
+      },
       "Assignment": {
         "additionalProperties": false,
         "properties": {
@@ -25,7 +145,8 @@
             "enum": [
               "cashier",
               "reviewer",
-              "editor"
+              "editor",
+              "warehouse"
             ],
             "title": "Role",
             "type": "string"
@@ -38,6 +159,185 @@
           "expires"
         ],
         "title": "Assignment",
+        "type": "object"
+      },
+      "BatchDecision": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "review",
+              "release",
+              "reject",
+              "cancel_pack",
+              "hold",
+              "lift_hold",
+              "recall"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "batch": {
+            "format": "uuid",
+            "title": "Batch",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "batch"
+        ],
+        "title": "BatchDecision",
+        "type": "object"
+      },
+      "BatchView": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "expiry": {
+            "format": "date",
+            "title": "Expiry",
+            "type": "string"
+          },
+          "held": {
+            "title": "Held",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "recalled": {
+            "title": "Recalled",
+            "type": "boolean"
+          },
+          "rejects": {
+            "title": "Rejects",
+            "type": "integer"
+          },
+          "size_g": {
+            "title": "Size G",
+            "type": "integer"
+          },
+          "sku": {
+            "title": "Sku",
+            "type": "string"
+          },
+          "source": {
+            "format": "uuid",
+            "title": "Source",
+            "type": "string"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          },
+          "units": {
+            "title": "Units",
+            "type": "integer"
+          },
+          "used_g": {
+            "title": "Used G",
+            "type": "integer"
+          },
+          "waste": {
+            "title": "Waste",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "code",
+          "sku",
+          "size_g",
+          "units",
+          "rejects",
+          "waste",
+          "used_g",
+          "expiry",
+          "state",
+          "held",
+          "recalled"
+        ],
+        "title": "BatchView",
+        "type": "object"
+      },
+      "Bin": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "bin",
+            "title": "Action",
+            "type": "string"
+          },
+          "capacity": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 100000000.0,
+            "title": "Capacity",
+            "type": "integer"
+          },
+          "code": {
+            "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+            "title": "Code",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "code",
+          "capacity"
+        ],
+        "title": "Bin",
+        "type": "object"
+      },
+      "BinView": {
+        "properties": {
+          "capacity": {
+            "title": "Capacity",
+            "type": "integer"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "capacity"
+        ],
+        "title": "BinView",
         "type": "object"
       },
       "CategoryEdit": {
@@ -138,6 +438,143 @@
           "reason"
         ],
         "title": "Change",
+        "type": "object"
+      },
+      "Count": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "count",
+            "title": "Action",
+            "type": "string"
+          },
+          "batch": {
+            "format": "uuid",
+            "title": "Batch",
+            "type": "string"
+          },
+          "counted": {
+            "maximum": 100000000.0,
+            "minimum": 0.0,
+            "title": "Counted",
+            "type": "integer"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "version": {
+            "maximum": 100000000.0,
+            "minimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "batch",
+          "version",
+          "counted"
+        ],
+        "title": "Count",
+        "type": "object"
+      },
+      "Damage": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "damage",
+            "title": "Action",
+            "type": "string"
+          },
+          "batch": {
+            "format": "uuid",
+            "title": "Batch",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "units": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 100000000.0,
+            "title": "Units",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "batch",
+          "units"
+        ],
+        "title": "Damage",
+        "type": "object"
+      },
+      "Decision": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "accept",
+              "dispatch",
+              "receive_transfer",
+              "cancel_transfer",
+              "approve_count",
+              "reject_count",
+              "return_damage",
+              "receive_damage",
+              "release_damage",
+              "discard_damage"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "allocation": {
+            "format": "uuid",
+            "title": "Allocation",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "allocation"
+        ],
+        "title": "Decision",
         "type": "object"
       },
       "Delegation": {
@@ -354,6 +791,69 @@
         "title": "EditView",
         "type": "object"
       },
+      "Entry": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "actor": {
+            "format": "uuid",
+            "title": "Actor",
+            "type": "string"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "balance": {
+            "title": "Balance",
+            "type": "integer"
+          },
+          "batch": {
+            "format": "uuid",
+            "title": "Batch",
+            "type": "string"
+          },
+          "delta": {
+            "title": "Delta",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "reference": {
+            "format": "uuid",
+            "title": "Reference",
+            "type": "string"
+          },
+          "reserved": {
+            "title": "Reserved",
+            "type": "integer"
+          },
+          "reserved_delta": {
+            "title": "Reserved Delta",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "actor",
+          "action",
+          "batch",
+          "delta",
+          "reserved_delta",
+          "balance",
+          "reserved",
+          "reference",
+          "at"
+        ],
+        "title": "Entry",
+        "type": "object"
+      },
       "ErrorResponse": {
         "properties": {
           "code": {
@@ -437,6 +937,78 @@
           }
         },
         "title": "Health",
+        "type": "object"
+      },
+      "Inspect": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "approve_receipt",
+              "reject_receipt",
+              "return_supplier",
+              "recall_source"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "order": {
+            "format": "uuid",
+            "title": "Order",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "order"
+        ],
+        "title": "Inspect",
+        "type": "object"
+      },
+      "InventoryView": {
+        "properties": {
+          "allocations": {
+            "items": {
+              "$ref": "#/components/schemas/AllocationView"
+            },
+            "title": "Allocations",
+            "type": "array"
+          },
+          "movements": {
+            "items": {
+              "$ref": "#/components/schemas/Entry"
+            },
+            "title": "Movements",
+            "type": "array"
+          },
+          "stock": {
+            "items": {
+              "$ref": "#/components/schemas/StockLine"
+            },
+            "title": "Stock",
+            "type": "array"
+          }
+        },
+        "required": [
+          "stock",
+          "allocations",
+          "movements"
+        ],
+        "title": "InventoryView",
         "type": "object"
       },
       "Membership": {
@@ -542,6 +1114,166 @@
         "title": "Offer",
         "type": "object"
       },
+      "Order": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "order",
+            "title": "Action",
+            "type": "string"
+          },
+          "cost": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Cost"
+          },
+          "grams": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 100000000.0,
+            "title": "Grams",
+            "type": "integer"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "reference": {
+            "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+            "title": "Reference",
+            "type": "string"
+          },
+          "slug": {
+            "maxLength": 80,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "title": "Slug",
+            "type": "string"
+          },
+          "supplier": {
+            "format": "uuid",
+            "title": "Supplier",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "reference",
+          "supplier",
+          "slug",
+          "grams",
+          "cost"
+        ],
+        "title": "Order",
+        "type": "object"
+      },
+      "OrderView": {
+        "properties": {
+          "bin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bin"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "cost": {
+            "title": "Cost",
+            "type": "string"
+          },
+          "expiry": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expiry"
+          },
+          "grams": {
+            "title": "Grams",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "recalled": {
+            "title": "Recalled",
+            "type": "boolean"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "remaining": {
+            "title": "Remaining",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          },
+          "supplier": {
+            "format": "uuid",
+            "title": "Supplier",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "supplier",
+          "slug",
+          "reference",
+          "cost",
+          "grams",
+          "remaining",
+          "state",
+          "code",
+          "bin",
+          "expiry",
+          "recalled"
+        ],
+        "title": "OrderView",
+        "type": "object"
+      },
       "PackEdit-Input": {
         "additionalProperties": false,
         "properties": {
@@ -644,8 +1376,81 @@
         "title": "PackEdit",
         "type": "object"
       },
+      "PackRun": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "pack",
+            "title": "Action",
+            "type": "string"
+          },
+          "code": {
+            "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+            "title": "Code",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "order": {
+            "format": "uuid",
+            "title": "Order",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "rejects": {
+            "default": 0,
+            "maximum": 100000000.0,
+            "minimum": 0.0,
+            "title": "Rejects",
+            "type": "integer"
+          },
+          "sku": {
+            "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+            "title": "Sku",
+            "type": "string"
+          },
+          "units": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 100000000.0,
+            "title": "Units",
+            "type": "integer"
+          },
+          "waste": {
+            "default": 0,
+            "maximum": 100000000.0,
+            "minimum": 0.0,
+            "title": "Waste",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "order",
+          "code",
+          "sku",
+          "units"
+        ],
+        "title": "PackRun",
+        "type": "object"
+      },
       "PackView": {
         "properties": {
+          "available": {
+            "default": 0,
+            "title": "Available",
+            "type": "integer"
+          },
           "changes_at": {
             "anyOf": [
               {
@@ -728,6 +1533,86 @@
           "next_cursor"
         ],
         "title": "Page",
+        "type": "object"
+      },
+      "Passport": {
+        "properties": {
+          "blocked": {
+            "title": "Blocked",
+            "type": "boolean"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "expiry": {
+            "format": "date",
+            "title": "Expiry",
+            "type": "string"
+          },
+          "recalled": {
+            "title": "Recalled",
+            "type": "boolean"
+          },
+          "size_g": {
+            "title": "Size G",
+            "type": "integer"
+          },
+          "sku": {
+            "title": "Sku",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "source",
+          "expiry",
+          "size_g",
+          "sku",
+          "blocked",
+          "recalled"
+        ],
+        "title": "Passport",
+        "type": "object"
+      },
+      "Pouches": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "materials",
+            "title": "Action",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "pouches": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 100000000.0,
+            "title": "Pouches",
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "pouches"
+        ],
+        "title": "Pouches",
         "type": "object"
       },
       "ProductDraft": {
@@ -942,6 +1827,172 @@
         "title": "Reason",
         "type": "object"
       },
+      "Receive": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "receive",
+            "title": "Action",
+            "type": "string"
+          },
+          "bin": {
+            "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+            "title": "Bin",
+            "type": "string"
+          },
+          "code": {
+            "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+            "title": "Code",
+            "type": "string"
+          },
+          "expiry": {
+            "format": "date",
+            "title": "Expiry",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "order": {
+            "format": "uuid",
+            "title": "Order",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "order",
+          "code",
+          "bin",
+          "expiry"
+        ],
+        "title": "Receive",
+        "type": "object"
+      },
+      "ReservationDecision": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "consume",
+              "cancel_reservation"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "group": {
+            "format": "uuid",
+            "title": "Group",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "group"
+        ],
+        "title": "ReservationDecision",
+        "type": "object"
+      },
+      "Reserve": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "reserve",
+            "title": "Action",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "minutes": {
+            "default": 15,
+            "maximum": 1440.0,
+            "minimum": 1.0,
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "sku": {
+            "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+            "title": "Sku",
+            "type": "string"
+          },
+          "slug": {
+            "maxLength": 80,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "title": "Slug",
+            "type": "string"
+          },
+          "units": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 100000000.0,
+            "title": "Units",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "slug",
+          "sku",
+          "units"
+        ],
+        "title": "Reserve",
+        "type": "object"
+      },
+      "Result": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "state"
+        ],
+        "title": "Result",
+        "type": "object"
+      },
       "Revision": {
         "properties": {
           "approved_by": {
@@ -1134,6 +2185,212 @@
         "title": "State",
         "type": "object"
       },
+      "StockLine": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "integer"
+          },
+          "batch": {
+            "format": "uuid",
+            "title": "Batch",
+            "type": "string"
+          },
+          "blocked": {
+            "title": "Blocked",
+            "type": "boolean"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "expiry": {
+            "format": "date",
+            "title": "Expiry",
+            "type": "string"
+          },
+          "held": {
+            "title": "Held",
+            "type": "boolean"
+          },
+          "product": {
+            "format": "uuid",
+            "title": "Product",
+            "type": "string"
+          },
+          "recalled": {
+            "title": "Recalled",
+            "type": "boolean"
+          },
+          "reserved": {
+            "title": "Reserved",
+            "type": "integer"
+          },
+          "size_g": {
+            "title": "Size G",
+            "type": "integer"
+          },
+          "sku": {
+            "title": "Sku",
+            "type": "string"
+          },
+          "units": {
+            "title": "Units",
+            "type": "integer"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "batch",
+          "product",
+          "code",
+          "expiry",
+          "size_g",
+          "recalled",
+          "held",
+          "sku",
+          "units",
+          "reserved",
+          "available",
+          "version",
+          "blocked"
+        ],
+        "title": "StockLine",
+        "type": "object"
+      },
+      "SupplierView": {
+        "properties": {
+          "contact": {
+            "title": "Contact",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "contact"
+        ],
+        "title": "SupplierView",
+        "type": "object"
+      },
+      "Transfer": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "transfer",
+            "title": "Action",
+            "type": "string"
+          },
+          "batch": {
+            "format": "uuid",
+            "title": "Batch",
+            "type": "string"
+          },
+          "destination": {
+            "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+            "title": "Destination",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Quote"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "units": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 100000000.0,
+            "title": "Units",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "batch",
+          "destination",
+          "units",
+          "quote"
+        ],
+        "title": "Transfer",
+        "type": "object"
+      },
+      "Vendor": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "supplier",
+            "title": "Action",
+            "type": "string"
+          },
+          "contact": {
+            "maxLength": 160,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Contact",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 160,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Name",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "name",
+          "contact"
+        ],
+        "title": "Vendor",
+        "type": "object"
+      },
       "Verify": {
         "additionalProperties": false,
         "properties": {
@@ -1156,12 +2413,49 @@
         ],
         "title": "Verify",
         "type": "object"
+      },
+      "WarehouseView": {
+        "properties": {
+          "bins": {
+            "items": {
+              "$ref": "#/components/schemas/BinView"
+            },
+            "title": "Bins",
+            "type": "array"
+          },
+          "pouches": {
+            "title": "Pouches",
+            "type": "integer"
+          },
+          "purchases": {
+            "items": {
+              "$ref": "#/components/schemas/OrderView"
+            },
+            "title": "Purchases",
+            "type": "array"
+          },
+          "suppliers": {
+            "items": {
+              "$ref": "#/components/schemas/SupplierView"
+            },
+            "title": "Suppliers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "suppliers",
+          "purchases",
+          "bins",
+          "pouches"
+        ],
+        "title": "WarehouseView",
+        "type": "object"
       }
     }
   },
   "info": {
     "title": "BIMKETHA API",
-    "version": "0.3.0"
+    "version": "0.4.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -2472,6 +3766,500 @@
         ]
       }
     },
+    "/api/v1/outlets/{outlet}/inventory": {
+      "get": {
+        "operationId": "inventory_api_v1_outlets__outlet__inventory_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Inventory",
+        "tags": [
+          "inventory"
+        ]
+      },
+      "post": {
+        "operationId": "inventory_command_api_v1_outlets__outlet__inventory_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "discriminator": {
+                  "mapping": {
+                    "accept": "#/components/schemas/Decision",
+                    "approve_count": "#/components/schemas/Decision",
+                    "cancel_reservation": "#/components/schemas/ReservationDecision",
+                    "cancel_transfer": "#/components/schemas/Decision",
+                    "consume": "#/components/schemas/ReservationDecision",
+                    "count": "#/components/schemas/Count",
+                    "damage": "#/components/schemas/Damage",
+                    "discard_damage": "#/components/schemas/Decision",
+                    "dispatch": "#/components/schemas/Decision",
+                    "receive_damage": "#/components/schemas/Decision",
+                    "receive_transfer": "#/components/schemas/Decision",
+                    "reject_count": "#/components/schemas/Decision",
+                    "release_damage": "#/components/schemas/Decision",
+                    "reserve": "#/components/schemas/Reserve",
+                    "return_damage": "#/components/schemas/Decision",
+                    "transfer": "#/components/schemas/Transfer"
+                  },
+                  "propertyName": "action"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Reserve"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ReservationDecision"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Transfer"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Count"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Damage"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Decision"
+                  }
+                ],
+                "title": "Data"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Inventory Command",
+        "tags": [
+          "inventory"
+        ]
+      }
+    },
+    "/api/v1/outlets/{outlet}/packaging": {
+      "get": {
+        "operationId": "packaging_api_v1_outlets__outlet__packaging_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BatchView"
+                  },
+                  "title": "Response Packaging Api V1 Outlets  Outlet  Packaging Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Packaging",
+        "tags": [
+          "packaging"
+        ]
+      },
+      "post": {
+        "operationId": "packaging_command_api_v1_outlets__outlet__packaging_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "discriminator": {
+                  "mapping": {
+                    "cancel_pack": "#/components/schemas/BatchDecision",
+                    "hold": "#/components/schemas/BatchDecision",
+                    "lift_hold": "#/components/schemas/BatchDecision",
+                    "pack": "#/components/schemas/PackRun",
+                    "recall": "#/components/schemas/BatchDecision",
+                    "reject": "#/components/schemas/BatchDecision",
+                    "release": "#/components/schemas/BatchDecision",
+                    "review": "#/components/schemas/BatchDecision"
+                  },
+                  "propertyName": "action"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/PackRun"
+                  },
+                  {
+                    "$ref": "#/components/schemas/BatchDecision"
+                  }
+                ],
+                "title": "Data"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Packaging Command",
+        "tags": [
+          "packaging"
+        ]
+      }
+    },
     "/api/v1/outlets/{outlet}/policies/{key}": {
       "get": {
         "operationId": "history_api_v1_outlets__outlet__policies__key__get",
@@ -3307,6 +5095,357 @@
         "summary": "Revoke",
         "tags": [
           "governance"
+        ]
+      }
+    },
+    "/api/v1/outlets/{outlet}/warehouse": {
+      "get": {
+        "operationId": "warehouse_api_v1_outlets__outlet__warehouse_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarehouseView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Warehouse",
+        "tags": [
+          "warehouse"
+        ]
+      },
+      "post": {
+        "operationId": "warehouse_command_api_v1_outlets__outlet__warehouse_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "discriminator": {
+                  "mapping": {
+                    "approve_receipt": "#/components/schemas/Inspect",
+                    "bin": "#/components/schemas/Bin",
+                    "materials": "#/components/schemas/Pouches",
+                    "order": "#/components/schemas/Order",
+                    "recall_source": "#/components/schemas/Inspect",
+                    "receive": "#/components/schemas/Receive",
+                    "reject_receipt": "#/components/schemas/Inspect",
+                    "return_supplier": "#/components/schemas/Inspect",
+                    "supplier": "#/components/schemas/Vendor"
+                  },
+                  "propertyName": "action"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Vendor"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Order"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Bin"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Receive"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Inspect"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Pouches"
+                  }
+                ],
+                "title": "Data"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Warehouse Command",
+        "tags": [
+          "warehouse"
+        ]
+      }
+    },
+    "/api/v1/passport/{code}": {
+      "get": {
+        "operationId": "passport_api_v1_passport__code__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Passport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Passport",
+        "tags": [
+          "passport"
         ]
       }
     },

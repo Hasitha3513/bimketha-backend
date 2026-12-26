@@ -14,6 +14,10 @@ from app.features.governance.router import router as governance
 from app.features.health.router import router
 from app.features.identity.dependencies import guard
 from app.features.identity.router import router as identity
+from app.features.inventory.router import router as inventory
+from app.features.packaging.router import public as passport
+from app.features.packaging.router import router as packaging
+from app.features.warehouse.router import router as warehouse
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -32,7 +36,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         finally:
             engine.dispose()
 
-    app = FastAPI(title="BIMKETHA API", version="0.3.0", lifespan=lifespan)
+    app = FastAPI(title="BIMKETHA API", version="0.4.0", lifespan=lifespan)
     install_handlers(app)
     app.state.config = config
     app.add_middleware(
@@ -42,7 +46,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_methods=["GET", "POST", "PATCH"],
         allow_headers=["Content-Type", "X-Bimketha-CSRF"],
     )
-    for feature in (identity, governance, catalog):
+    for feature in (
+        identity,
+        governance,
+        catalog,
+        warehouse,
+        packaging,
+        inventory,
+        passport,
+    ):
         app.include_router(
             feature,
             prefix="/api/v1",

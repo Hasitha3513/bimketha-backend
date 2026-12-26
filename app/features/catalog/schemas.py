@@ -135,6 +135,7 @@ class CategoryView(BaseModel):
 
 
 class PackView(BaseModel):
+    available: int = 0
     sku: str
     size: int
     unit: str
