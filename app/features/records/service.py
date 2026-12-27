@@ -11,7 +11,7 @@ from app.features.governance.service import require
 from app.features.identity.service import active_account
 from app.features.inventory.commands import REVIEWERS, check, lock, today
 
-from . import actions, corrections, policy, routing
+from . import actions, corrections, decisions, policy, routing
 from . import repository as repo
 from .models import Revision, WorkspaceRecord
 from .schemas import (
@@ -144,6 +144,7 @@ def command(
         check(row.state == "submitted")
         if data.decision == "approve":
             fresh(db, row)
+        decisions.sign_off(row, data, policy.spec(row.code))
         row.reviewer = actor
         row.state = "approved" if data.decision == "approve" else "rejected"
     elif action == "apply":

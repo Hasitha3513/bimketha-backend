@@ -153,7 +153,14 @@ def test_records(flow: Flow) -> None:
     r = step(f, r, "review", 1, decision="reject")
     r = step(f, r, "edit", **data)
     r = step(f, r, "submit")
-    r = step(f, r, "review", 1, decision="approve")
+    r = step(
+        f,
+        r,
+        "review",
+        1,
+        decision="approve",
+        verification={"evidence": r["evidence"], "summary": r["assessment"]["summary"]},
+    )
     step(f, r, "apply", status=409)
     r = step(f, step(f, r, "archive"), "restore")
     history = get(f, "records/" + r["id"] + "/history")

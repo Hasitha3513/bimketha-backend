@@ -33,7 +33,17 @@ def test_nonposting_paths(flow: Flow) -> None:
         else:
             row = step(flow, row, "submit")
             step(flow, row, "review", status=403, decision="approve")
-            row = step(flow, row, "review", 1, decision="approve")
+            row = step(
+                flow,
+                row,
+                "review",
+                1,
+                decision="approve",
+                verification={
+                    "evidence": row["evidence"],
+                    "summary": row["assessment"]["summary"],
+                },
+            )
             assert row["state"] == "approved", code
         step(flow, row, "apply", status=409)
         expected[code] = (

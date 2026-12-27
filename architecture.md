@@ -169,3 +169,9 @@ The [opening data rehearsal](resource/opening-map.md) creates a transactional ve
 ## Stage C · Linked review boundaries
 
 [Stage C](resource/stage-c.md) uses manager-only outlet choices for 101 reference-based workspaces. Records resolves the selected domain identity again at save, submission and approval. It validates the projected fields and version, and preserves evidence in the existing JSON revisions. Orders derive their outlet from checkout quotes. The reviewer sees the authorized snapshot and cannot enumerate staff or domain records through the picker. Approval records a decision without issuing a domain command. Session authentication locks account and session rows with PostgreSQL FOR NO KEY UPDATE to allow concurrent foreign key checks during refresh.
+
+## Stage D · Manual evidence and review receipts
+
+[Stage D](resource/stage-d.md) covers 162 worksheets with no lookup, reference or Apply. The records service rechecks the submitted version, independent reviewer, grants and current assessment. Approval requires the reviewer to confirm the exact evidence and summary. A mismatch aborts the transaction. The existing revision stores the verification, reviewer, reason, timestamp and assessed snapshot together. History retains the original decision after archival. Earlier approvals receive no retroactive verification.
+
+The manual evidence may refer to a document outside the system. A match confirms what the reviewer saw and attested to. It cannot establish authenticity of that document. Proposal receipts identify the next action in the owning process. No receipt authorizes a payment, changes consent, activates a commercial term or runs recovery.

@@ -129,7 +129,7 @@ def test_business_register() -> None:
         "Business effect": 20,
         "Verified read": 27,
         "Verified reference": 101,
-        "Review only": 162,
+        "Verified review": 162,
     }
     for row in rows:
         spec = policy.spec(row["ID"])
@@ -142,7 +142,15 @@ def test_business_register() -> None:
         assert spec["action"] == (kind == "Business effect")
         assert bool(spec["reference"]) == (kind == "Verified reference")
         assert bool(spec["lookup"] and not spec["action"]) == (kind == "Verified read")
-        complete = kind in ("Business effect", "Verified read", "Verified reference")
+        assert (kind == "Verified review") == (
+            not (spec["reference"] or spec["lookup"] or spec["action"])
+        )
+        complete = kind in (
+            "Business effect",
+            "Verified read",
+            "Verified reference",
+            "Verified review",
+        )
         assert row["Complete"] == ("✓" if complete else "")
         assert bool(row["Next check"]) != complete
         for location in row["Test"].split(" + "):

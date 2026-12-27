@@ -10,7 +10,7 @@ from app.features.inventory.commands import check, lock, now
 from app.features.inventory.schemas import Command
 
 from .models import Revision, WorkItem, WorkspaceRecord
-from .schemas import RecordView, WorkView
+from .schemas import RecordView, ReviewRecord, WorkView
 
 
 def begin(
@@ -23,12 +23,14 @@ def begin(
 ) -> tuple[dict[str, Any], Revision | None]:
     lock(db, "records:" + outlet)
     lock(db, f"record-key:{actor}:{data.key}")
-    cmd = {
+    cmd: dict[str, Any] = {
         "action": action,
         "outlet": outlet,
         "target": str(target),
         "data": data.model_dump(mode="json"),
     }
+    if isinstance(data, ReviewRecord) and data.verification is None:
+        cmd["data"].pop("verification")  # Preserve pre-verification retry payloads.
     old = db.get(Revision, (actor, data.key))
     check(not old or old.command == cmd)
     return cmd, old
