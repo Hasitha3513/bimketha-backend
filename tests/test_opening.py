@@ -104,3 +104,18 @@ def test_acceptance_index() -> None:
                 assert Path(location.removeprefix("backend/")).is_file()
         if screens[code]["Draft SQL"]:
             assert code in row["Expected SQL or UI result"]
+
+    from screen_proofs import CHECKS
+
+    checked = {code for cases in CHECKS.values() for code in cases}
+    assert checked == {
+        code
+        for code, row in evidence.items()
+        if row["Technical sign-off scope"] == "Browser and SQL checkpoint"
+    }
+    for code in checked:
+        modes = [mode for mode, cases in CHECKS.items() if code in cases]
+        assert evidence[code]["Technical result"] == "Passed · " + ", ".join(modes)
+        assert "backend/tests/screen_proofs.py" in evidence[code]["Evidence"].split(
+            " + "
+        )

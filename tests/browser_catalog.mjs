@@ -13,7 +13,41 @@ try {
   const apiBuild = process.env.BIMKETHA_API_BUILD === '1'
   const url = origin + (apiBuild ? '/?outlet=' : '/catalog.html?outlet=') + outlet
   await page.goto(url)
-  if(mode==='club'){
+  if(mode==='collections'){
+    const heading=name=>page.getByRole('heading',{level:2,name,exact:true})
+    for(const [category,title] of [['tea','Tea'],['pepper','Black pepper'],['cinnamon','Cinnamon'],['gifts','Gift box']]){
+      await page.goto(url+'&category='+category)
+      await expect(page.getByRole('link',{name:title,exact:true})).toHaveAttribute('aria-current','true')
+      await expect(page.locator('article')).toHaveCount(1)
+      await heading(title).click()
+      await expect(page.getByText('Add to bag')).toBeVisible()
+      await page.goBack()
+      await expect(heading(title)).toBeVisible()
+      await expect(page.locator('article')).toHaveCount(1)
+    }
+    await page.goto(url)
+    await page.getByRole('search').getByRole('textbox').fill('Cinnamon')
+    await page.getByRole('button',{name:'Search',exact:true}).click()
+    await expect(page.locator('article')).toHaveCount(1)
+    await heading('Cinnamon').click()
+    await expect(page.getByText('Add to bag')).toBeVisible()
+  }else if(['silver','gold','downgrade'].includes(mode)){
+    const value=readFileSync(0,'utf8').split(' ')[2]
+    await page.context().addCookies([{url:origin+'/',name:'__Host-bimketha',value,secure:true,httpOnly:true,sameSite:'Strict'}])
+    await page.goto(url+'&account')
+    await expect(page.locator('.memberTotals strong').first()).toHaveText(mode==='gold'?'Gold':'Silver')
+    await expect(page.locator('.memberTotals')).toContainText('Loyalty '+(mode==='gold'?'1000':'250'))
+  }else if(mode==='earned'||mode==='reversed'){
+    const tokens=readFileSync(0,'utf8').split(' ')
+    for(const who of [0,2]){
+      await page.context().addCookies([{url:origin+'/',name:'__Host-bimketha',value:tokens[who],secure:true,httpOnly:true,sameSite:'Strict'}])
+      await page.goto(url+'&account')
+      const totals=page.locator('.memberTotals')
+      await expect(totals).toContainText('Green')
+      const earned=mode==='earned'
+      await expect(totals).toContainText(new RegExp('Loyalty '+(earned&&who===0?16:0)+'(?:[.]00)? · Referral '+(earned&&who===2?50:0)+'(?:[.]00)?(?![0-9])'))
+    }
+  }else if(mode==='club'){
     const {club}=await import('./browser_club.mjs')
     await club({page,origin,outlet,expect,tokens:readFileSync(0,'utf8').split(' ')})
   }else if(mode==='workspaces'){

@@ -29,16 +29,16 @@ export async function club({page,origin,outlet,expect,tokens}){
   await act('Submit answer')
   await expect(entry('certificate')).toContainText('Certificate ID')
   const date=await page.evaluate(()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Colombo'}).format(new Date()))
-  for(const kind of ['plan','gift','community_recipe']){
+  for(const kind of ['plan','gift','community_recipe','review']){
     await label('Activity').selectOption(kind)
-    await label('Published product').selectOption(kind==='community_recipe'?'black':'black/TEA1')
+    await label('Published product').selectOption(['community_recipe','review'].includes(kind)?'black':'black/TEA1')
     await label('title').fill('Tea '+kind)
     if(kind==='plan')await page.locator('[name=due]').fill(date)
     if(kind==='gift'){
       await label('recipient').fill('Demo')
       await label('message').fill('For you')
     }
-    if(kind==='community_recipe')await label('body').fill('Brew in water')
+    if(['community_recipe','review'].includes(kind))await label('body').fill('Brew in water')
     await act('Save '+kind)
     await expect(entry(kind)).toBeVisible()
   }
@@ -49,7 +49,14 @@ export async function club({page,origin,outlet,expect,tokens}){
   await page.locator('[name=enabled]').selectOption('Yes')
   await act('Save consent')
   await expect(entry('consent')).toContainText('enabled')
+  await expect(entry('review','public')).toHaveCount(0)
+  await visit(1)
+  await label('Decision reason').fill('Moderated sample')
+  await act('approve',entry('review','staff'))
   await visit(0)
+  await expect(entry('review','public')).toHaveCount(0)
+  await label('Decision reason').fill('Reviewed sample')
+  await act('publish',entry('review','staff'))
   await click('Run report')
   const download=page.waitForEvent('download')
   await page.getByRole('link',{name:'Export period CSV'}).click()
@@ -69,6 +76,7 @@ export async function club({page,origin,outlet,expect,tokens}){
   await label('Decision reason').fill('Reviewed stock')
   await act('resolve',entry('task','staff'))
   await visit(2)
+  await expect(entry('review','public')).toContainText('Tea review')
   await act('read',entry('message'))
   await click('Marketing preferences')
   await page.locator('[name=enabled]').selectOption('No')

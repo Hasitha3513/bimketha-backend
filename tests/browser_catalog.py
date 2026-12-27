@@ -14,6 +14,7 @@ from uuid import uuid4
 import pytest
 import uvicorn
 from fastapi.staticfiles import StaticFiles
+from screen_proofs import verify
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from test_catalog import CAT, Shop
@@ -39,6 +40,8 @@ from app.workers.notifications import drain
 @pytest.mark.parametrize(
     ("browser", "item"),
     [
+        pytest.param("chromium", -7, id="collections"),
+        pytest.param("chromium", -6, id="rewards"),
         pytest.param("chromium", -5, id="club"),
         pytest.param("chromium", -4, id="workspaces"),
         pytest.param("chromium", -3, id="network"),
@@ -168,6 +171,11 @@ def test_storefront(
                         "network",
                         "workspaces",
                         "club",
+                        "earned",
+                        "reversed",
+                        "silver",
+                        "gold",
+                        "downgrade",
                         "register",
                         "supply",
                     )
@@ -179,6 +187,8 @@ def test_storefront(
                 timeout=900 if mode == "workspaces" else 90,
                 check=True,
             )
+            if api_build:
+                verify(flow, mode, customer)
 
         try:
             for _ in range(100):
@@ -199,6 +209,67 @@ def test_storefront(
                         )
                     )
                 check("identity")
+            if item == -7:
+                if not api_build:
+                    pytest.skip("Requires API storefront")
+                from test_catalog import PACK
+
+                shop.c.post(shop.cat, json=CAT).raise_for_status()
+                shop.release()
+                for slug, title in [
+                    ("pepper", "Black pepper"),
+                    ("cinnamon", "Cinnamon"),
+                    ("gifts", "Gift box"),
+                ]:
+                    names = dict.fromkeys(("en", "si", "ta"), title)
+                    shop.c.post(
+                        shop.admin + "/categories/" + slug, json={**CAT, "name": names}
+                    ).raise_for_status()
+                    shop.release(
+                        slug,
+                        category=slug,
+                        name=names,
+                        packs=[{**PACK, "sku": slug.upper() + "1"}],
+                    )
+                check("collections")
+                return
+            if item == -6:
+                if not api_build:
+                    pytest.skip("Requires API storefront")
+                from decimal import Decimal
+
+                from test_partners import activate, handover, reverse, sale
+
+                from app.features.partners import rewards
+
+                shop.c.post(shop.cat, json=CAT).raise_for_status()
+                shop.release()
+                flow.setup()
+                flow.release()
+                referral = activate(flow, "referrer")
+                purchase = sale(flow, referral)
+                handover(flow, purchase)
+                check("earned")
+                reverse(flow, purchase)
+                check("reversed")
+                for label, points in [("silver", 250), ("gold", 750)]:
+                    source = uuid4()
+                    with Session(flow.engine) as db, db.begin():
+                        member = db.get_one(BrowserSession, digest(flow.tokens[2]))
+                        rewards.append(
+                            db,
+                            flow.src,
+                            member.account,
+                            source,
+                            "loyalty",
+                            Decimal(points),
+                            1,
+                        )
+                    check(label)
+                with Session(flow.engine) as db, db.begin():
+                    rewards.reverse(db, flow.src, source)
+                check("downgrade")
+                return
             if item == -5:
                 if not api_build:
                     pytest.skip("Requires API storefront")

@@ -56,7 +56,7 @@ jobs:
         env:
           FRONTEND_DIR: frontend
           BIMKETHA_API_BUILD: "1"
-        run: uv run --locked pytest -q 'tests/browser_catalog.py::test_storefront[chromium-None]' 'tests/browser_catalog.py::test_storefront[chromium-0]' 'tests/browser_catalog.py::test_storefront[delivery]' 'tests/browser_catalog.py::test_storefront[register]' 'tests/browser_catalog.py::test_storefront[network]' 'tests/browser_catalog.py::test_storefront[workspaces]' 'tests/browser_catalog.py::test_storefront[club]'
+        run: uv run --locked pytest -q 'tests/browser_catalog.py::test_storefront[chromium-None]' 'tests/browser_catalog.py::test_storefront[chromium-0]' 'tests/browser_catalog.py::test_storefront[delivery]' 'tests/browser_catalog.py::test_storefront[register]' 'tests/browser_catalog.py::test_storefront[network]' 'tests/browser_catalog.py::test_storefront[workspaces]' 'tests/browser_catalog.py::test_storefront[club]' 'tests/browser_catalog.py::test_storefront[rewards]' 'tests/browser_catalog.py::test_storefront[collections]'
 
   staging-test:
     runs-on: ubuntu-24.04

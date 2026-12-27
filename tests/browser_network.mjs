@@ -49,10 +49,11 @@ export async function network({page,origin,outlet,expect,tokens}){
     await visit(0)
     await detail('Propose agreement')
     await page.getByLabel('Verified application').selectOption(a.id)
-    const fields=kind==='agent'?{rate:'5'}:{slug:'black',sku:'TEA1',credit:'3500',price:'400',minimum:'5',days:'7'}
+    const fields=kind!=='trade'?{rate:'5'}:{slug:'black',sku:'TEA1',credit:'3500',price:'400',minimum:'5',days:'7'}
     await request('Submit for review',{starts:'2020-01-01',ends:'2099-12-31',...fields})
     await review('agreement')
     await visit(2)
+    await expect(page.getByText(kind+' · Revision 1 · Enabled',{exact:true})).toBeVisible()
   }
   await visit(3)
   const buyer=(await page.getByText(/^Account ID/).innerText()).split(' · ')[1]
@@ -93,5 +94,6 @@ export async function network({page,origin,outlet,expect,tokens}){
   await review('payment')
   await visit(2)
   await expect(page.getByText(/2200.00 due/)).toBeVisible()
+  await apply('franchise')
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
 }
