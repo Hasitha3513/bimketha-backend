@@ -24,7 +24,8 @@ from app.core.config import Settings
 from app.db.database import build_engine
 from app.features.engagement.models import Entry
 from app.features.identity import delivery
-from app.features.identity.models import Account
+from app.features.identity.models import Account, BrowserSession
+from app.features.identity.service import digest
 from app.features.orders.models import Event as OrderEvent
 from app.features.orders.models import MailAttempt, MailJob, Order, Quote
 from app.features.records.models import Revision, WorkspaceRecord
@@ -83,10 +84,21 @@ def test_storefront(
     customer = f"{uuid4()}@example.com"
 
     def send(config: Settings, email: str, purpose: str, value: str) -> None:
-        assert customer == email and purpose == "login"
+        assert email.endswith("@example.com") and purpose in (
+            "login",
+            "register",
+            "recover",
+            "link",
+        )
         code.write_text(value)
 
     monkeypatch.setattr(delivery, "send", send)
+
+    def sms(config: Settings, phone: str, value: str) -> None:
+        assert phone.startswith("+1")
+        code.write_text(value)
+
+    monkeypatch.setattr(delivery, "sms", sms)
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         origin = f"https://127.0.0.1:{sock.getsockname()[1]}"
@@ -94,6 +106,7 @@ def test_storefront(
         engine = build_engine(config)
         with Session(engine) as db, db.begin():
             db.add(Account(name="Shopper", email=customer))
+            db.add(Account(name="Recovered", email="recover-" + customer))
         engine.dispose()
         app = create_app(config)
         api_build = os.getenv("BIMKETHA_API_BUILD") == "1"
@@ -135,7 +148,7 @@ def test_storefront(
                     if mode
                     in ("partners", "operations", "engagement", "project", "import")
                     else flow.tokens[0]
-                    if mode == "pos"
+                    if mode in ("pos", "identity")
                     else flow.tokens[3] + " " + flow.tokens[2]
                 ).encode(),
                 cwd=frontend,
@@ -149,6 +162,19 @@ def test_storefront(
                     break
                 sleep(0.05)
             assert server.started
+            if api_build and item is None and browser == "chromium":
+                with Session(flow.engine) as db, db.begin():
+                    manager = db.get(BrowserSession, digest(flow.tokens[0]))
+                    assert manager
+                    db.add(
+                        BrowserSession(
+                            digest=digest(uuid4().hex),
+                            account=manager.account,
+                            expires=manager.expires,
+                            device="Other device",
+                        )
+                    )
+                check("identity")
             if item is not None:
                 product = json.loads(
                     subprocess.check_output(

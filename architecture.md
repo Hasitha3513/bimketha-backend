@@ -105,3 +105,7 @@ Orders owns an append-only per-outlet template history. The preview and sandbox 
 ## Catalog import
 
 Catalog owns CSV parsing, validation, immutable batch decisions and draft creation. An outlet lock serializes import application with ordinary product saves. Draft creation uses the existing catalog service and shared transaction. The import never publishes a product. See [review, reconciliation and recovery](resource/catalog-import.md).
+
+## Account and staff access
+
+[Steps 02.03–02.06](resource/account-access.md) keep identity responsible for proofs, contact bindings, device sessions and privacy review cases. Governance owns outlet permissions, policy revisions and audit. A verified contact never supplies a staff grant. Device identifiers are separate from session credentials. The browser uses a fresh authentication after switching. Identity reviews record decisions only. No documents, production KYC decisions, automatic erasure or new payment permissions are introduced.

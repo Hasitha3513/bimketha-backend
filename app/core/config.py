@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     postgres_user: str = "bimketha"
     postgres_db: str = "bimketha"
     browser_origin: str = "https://localhost:5173"
+    sms_gateway: str | None = None
+    sms_token: SecretStr | None = None
     smtp_host: str | None = None
     smtp_user: str | None = None
     smtp_password: SecretStr | None = None

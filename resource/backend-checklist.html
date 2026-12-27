@@ -3,12 +3,12 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f6ee;color:#183831;font:15px/1.65 system-ui,sans-serif}header{background:#103e35;color:white;padding:32px 5vw}b{color:#d3e590;letter-spacing:2px;font-size:13px}h1{font-size:clamp(24px,4vw,40px);margin:8px 0}main{margin:22px 5vw}nav,section{display:flex;gap:10px;align-items:center;flex-wrap:wrap}button,select,input{font:inherit;background:white;border:1px solid #bdccc2;color:inherit;border-radius:7px;padding:8px 14px;max-width:100%}input{flex:1 1 240px}button,select,summary{cursor:pointer}[aria-pressed=true]{background:#125845;color:white}article{overflow:auto;border:1px solid #d6dfd8;border-radius:10px;background:white;margin:16px 0;max-height:66vh}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:12px;vertical-align:top;border-bottom:1px solid #e3ebe6;overflow-wrap:anywhere}th{background:#e4ede5;position:sticky;top:0;z-index:1;font-size:14px}tr:hover{background:#fafbee}.mark{color:#00744e;font-size:18px;text-align:center;font-weight:700}.id{white-space:nowrap;font:14px/2 monospace}strong,summary,a{color:#12634c}summary{font-weight:650}details div{margin:10px 0}p{max-width:1000px}output{font-weight:700}td:last-child{min-width:230px}td:nth-child(4){min-width:120px}table{min-width:790px}table.s td:nth-child(3){min-width:300px}
 </style>
-<header><b>BIMKETHA &nbsp; / &nbsp; ENGINEERING</b><h1>Backend වැඩ ලැයිස්තුව</h1>29 / 77 (37.66%) පියවර තහවුරු කර ඇත &nbsp; · &nbsp; Frontend 0e466ee &nbsp; · &nbsp; API 9931240 &nbsp; · &nbsp; DB 0022</header>
-<main><nav><button>01 &nbsp; Steps · 77</button><button>02 &nbsp; Requirements · 391</button><button>03 &nbsp; API · 116</button></nav>
+<header><b>BIMKETHA &nbsp; / &nbsp; ENGINEERING</b><h1>Backend වැඩ ලැයිස්තුව</h1>33 / 77 (42.86%) පියවර තහවුරු කර ඇත &nbsp; · &nbsp; Frontend 5d6f55d &nbsp; · &nbsp; API 0.20.0 &nbsp; · &nbsp; DB 0023</header>
+<main><nav><button>01 &nbsp; Steps · 77</button><button>02 &nbsp; Requirements · 391</button><button>03 &nbsp; API · 126</button></nav>
 <p id="note"></p>
 <section><input type="search" placeholder="Search · ID, screen, API, task…" aria-label="Search"><select id="field" aria-label="Evidence"></select><select id="state" aria-label="Status"><option>All</option><option>✓ Verified</option><option>Remaining</option></select><select id="group" aria-label="Group"></select><output></output><a download id="csv">Full CSV</a></section>
 <article><table><thead></thead><tbody></tbody></table></article>
-හිස් කොටු සඳහා වැඩ අවසන් කිරීමට හෝ තහවුරු කිරීමට තිබේ. &nbsp; <a href="api-foundation.md">01.03–01.05 evidence</a> · <a href="backend-checklist.md">Guide</a> · <a href="audit.html">Audit</a>
+හිස් කොටු සඳහා වැඩ අවසන් කිරීමට හෝ තහවුරු කිරීමට තිබේ. &nbsp; <a href="account-access.md">02.03–02.06 evidence</a> · <a href="api-foundation.md">01.03–01.05 evidence</a> · <a href="backend-checklist.md">Guide</a> · <a href="audit.html">Audit</a>
 </main><script>
 const data=[
  [
@@ -69,32 +69,32 @@ const data=[
    "resource/identity.md, tests/test_identity.py"
   ],
   [
-   "",
+   "✓",
    "02.03",
    "Accounts, staff සහ permissions",
    "මුල් login, register, email verification සහ recovery forms auth endpoints වලට සම්බන්ධ කරන්න",
-   "නව account එකක් හදා code එක දෙවරක් භාවිත කළ නොහැකි බව සහ expiry පරීක්ෂා කරන්න."
+   "නව account එකක් හදා code එක දෙවරක් භාවිත කළ නොහැකි බව සහ expiry පරීක්ෂා කරන්න. · account-access.md"
   ],
   [
-   "",
+   "✓",
    "02.04",
    "Accounts, staff සහ permissions",
    "Profile edit හා account switching සඳහා වත්මන් user, memberships සහ version භාවිත කරන්න",
-   "වෙනත් user කෙනෙකුගේ cart, addresses, orders පරණ session එකෙන් නොපෙන්වන්න."
+   "වෙනත් user කෙනෙකුගේ cart, addresses, orders පරණ session එකෙන් නොපෙන්වන්න. · account-access.md"
   ],
   [
-   "",
+   "✓",
    "02.05",
    "Accounts, staff සහ permissions",
    "Mobile OTP, linked accounts, device/session list සහ identity verification සඳහා අනුමත ක්‍රමය හඳුනාගෙන missing contracts හදන්න",
-   "ප්‍රවේශය revoke කිරීම, වැරදි code, duplicate identity සහ privacy requests පරීක්ෂා කරන්න."
+   "ප්‍රවේශය revoke කිරීම, වැරදි code, duplicate identity සහ privacy requests පරීක්ෂා කරන්න. · account-access.md"
   ],
   [
-   "",
+   "✓",
    "02.06",
    "Accounts, staff සහ permissions",
    "Staff grant, revoke, audit සහ approval policy screens server roles වලට මාරු කරන්න",
-   "Browser demo role එක වෙනස් කිරීමෙන් permissions නොලැබිය යුතුයි. Self-approval සහ revoked grant අවහිර කරන්න."
+   "Browser demo role එක වෙනස් කිරීමෙන් permissions නොලැබිය යුතුයි. Self-approval සහ revoked grant අවහිර කරන්න. · account-access.md"
   ],
   [
    "✓",
@@ -933,7 +933,7 @@ const data=[
    "Fictional email, demo OTP and fresh sign-in for simulated recovery",
    "Email challenge and login tested. Replace the original demo session with the API session.",
    "Verify Login from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/account/SignIn.tsx"
+   "src/features/account/SignIn.tsx · API build: src/features/identity/Login.tsx, Security.tsx"
   ],
   [
    "UX-02-002",
@@ -948,7 +948,7 @@ const data=[
    "Fictional email, demo OTP and fresh sign-in for simulated recovery",
    "Register and recover purposes exist on the server. The API catalog sign-in UI requests login only. Define recovery for passwordless access.",
    "Verify Register from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/account/SignIn.tsx"
+   "src/features/account/SignIn.tsx · API build: src/features/identity/Login.tsx, Security.tsx"
   ],
   [
    "UX-02-003",
@@ -963,7 +963,7 @@ const data=[
    "Fictional email, demo OTP and fresh sign-in for simulated recovery",
    "Email challenge and login tested. Replace the original demo session with the API session.",
    "Verify Email verification from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/account/SignIn.tsx"
+   "src/features/account/SignIn.tsx · API build: src/features/identity/Login.tsx, Security.tsx"
   ],
   [
    "UX-02-004",
@@ -978,7 +978,7 @@ const data=[
    "Fictional email, demo OTP and fresh sign-in for simulated recovery",
    "Register and recover purposes exist on the server. The API catalog sign-in UI requests login only. Define recovery for passwordless access.",
    "Verify Forgot password from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/account/SignIn.tsx"
+   "src/features/account/SignIn.tsx · API build: src/features/identity/Login.tsx, Security.tsx"
   ],
   [
    "UX-02-005",
@@ -993,7 +993,7 @@ const data=[
    "Fictional email, demo OTP and fresh sign-in for simulated recovery",
    "Register and recover purposes exist on the server. The API catalog sign-in UI requests login only. Define recovery for passwordless access.",
    "Verify Reset password from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/account/SignIn.tsx"
+   "src/features/account/SignIn.tsx · API build: src/features/identity/Login.tsx, Security.tsx"
   ],
   [
    "UX-02-006",
@@ -1004,11 +1004,11 @@ const data=[
    "",
    "",
    "02",
-   "mobile challenge, expiry, send limit and provider verification",
+   "auth/links/challenge and verify · mobile ownership",
    "Fictional contact and demo verification, no real provider",
    "No dedicated end-to-end API flow verified. Confirm this requirement before implementing external identity or device services.",
    "Verify Mobile OTP from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/account/SignIn.tsx"
+   "src/features/account/SignIn.tsx · API build: src/features/identity/Login.tsx, Security.tsx"
   ],
   [
    "UX-02-007",
@@ -1023,7 +1023,7 @@ const data=[
    "Fictional contact and demo verification, no real provider",
    "No dedicated end-to-end API flow verified. Confirm this requirement before implementing external identity or device services.",
    "Verify Account switcher from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/account/SignIn.tsx"
+   "src/features/account/SignIn.tsx · API build: src/features/identity/Login.tsx, Security.tsx"
   ],
   [
    "UX-02-008",
@@ -1034,11 +1034,11 @@ const data=[
    "",
    "",
    "02",
-   "external identity linking, proof of ownership and unlink",
+   "auth/links · secondary email proof and unlink",
    "Restrict demo identity and privacy operations to owner",
    "No dedicated end-to-end API flow verified. Confirm this requirement before implementing external identity or device services.",
    "Verify Linked accounts from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/account/MemberTools.tsx"
+   "src/features/account/MemberTools.tsx · API build: src/features/identity/Login.tsx, Security.tsx"
   ],
   [
    "UX-02-009",
@@ -1049,11 +1049,11 @@ const data=[
    "",
    "",
    "02",
-   "session inventory, device revocation and recovery tokens",
+   "auth/sessions · inventory and remote revocation",
    "Device scope and one-time recovery codes",
    "No dedicated end-to-end API flow verified. Confirm this requirement before implementing external identity or device services.",
    "Verify Security and devices from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/account/profiles.ts"
+   "src/features/account/profiles.ts · API build: src/features/identity/Login.tsx, Security.tsx"
   ],
   [
    "UX-02-010",
@@ -1064,11 +1064,11 @@ const data=[
    "",
    "",
    "02",
-   "identity evidence, restricted storage and reviewer decision",
+   "auth/requests and auth/reviews · independent review",
    "Restrict demo identity and privacy operations to owner",
    "No dedicated end-to-end API flow verified. Confirm this requirement before implementing external identity or device services.",
    "Verify Identity verification from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/account/MemberTools.tsx"
+   "src/features/account/MemberTools.tsx · API build: src/features/identity/Login.tsx, Security.tsx"
   ],
   [
    "UX-02-011",
@@ -1083,7 +1083,7 @@ const data=[
    "Device scope and one-time recovery codes",
    "Register and recover purposes exist on the server. The API catalog sign-in UI requests login only. Define recovery for passwordless access.",
    "Verify Account recovery from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/account/profiles.ts"
+   "src/features/account/profiles.ts · API build: src/features/identity/Login.tsx, Security.tsx"
   ],
   [
    "UX-02-012",
@@ -1094,11 +1094,11 @@ const data=[
    "",
    "",
    "02",
-   "controls and engagement consent · owner-only preferences",
+   "auth/requests · privacy cases, separate from consent",
    "Restrict demo identity and privacy operations to owner",
    "Check account preferences, marketing consent and order mail consent separately.",
    "Verify Privacy preferences from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/account/MemberTools.tsx"
+   "src/features/account/MemberTools.tsx · API build: src/features/identity/Login.tsx, Security.tsx"
   ],
   [
    "UX-03-001",
@@ -6482,35 +6482,105 @@ const data=[
    "✓",
    "POST",
    "/api/v1/auth/challenge",
-   "Retain regression. Check authorization, payload and business result."
+   "Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
   ],
   [
    "✓",
-   "",
+   "✓",
+   "GET",
+   "/api/v1/auth/links",
+   "Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
+  ],
+  [
+   "✓",
+   "✓",
+   "POST",
+   "/api/v1/auth/links/challenge",
+   "Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
+  ],
+  [
+   "✓",
+   "✓",
+   "POST",
+   "/api/v1/auth/links/verify",
+   "Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
+  ],
+  [
+   "✓",
+   "✓",
+   "DELETE",
+   "/api/v1/auth/links/{target}",
+   "Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
+  ],
+  [
+   "✓",
+   "✓",
    "POST",
    "/api/v1/auth/logout",
-   "Exercise the existing link or adapter with the relevant role."
+   "Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
   ],
   [
    "✓",
    "✓",
    "GET",
    "/api/v1/auth/me",
-   "Retain regression. Check authorization, payload and business result."
+   "Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
   ],
   [
    "✓",
-   "",
+   "✓",
    "PATCH",
    "/api/v1/auth/me",
-   "Check indirect calls. Wire operator controls where required."
+   "Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
+  ],
+  [
+   "✓",
+   "✓",
+   "GET",
+   "/api/v1/auth/requests",
+   "Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
+  ],
+  [
+   "✓",
+   "✓",
+   "POST",
+   "/api/v1/auth/requests",
+   "Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
+  ],
+  [
+   "✓",
+   "✓",
+   "GET",
+   "/api/v1/auth/reviews/{outlet}",
+   "Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
+  ],
+  [
+   "✓",
+   "✓",
+   "POST",
+   "/api/v1/auth/reviews/{outlet}/{target}",
+   "Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
+  ],
+  [
+   "✓",
+   "✓",
+   "GET",
+   "/api/v1/auth/sessions",
+   "Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
+  ],
+  [
+   "✓",
+   "✓",
+   "DELETE",
+   "/api/v1/auth/sessions/{session_id}",
+   "Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
   ],
   [
    "✓",
    "✓",
    "POST",
    "/api/v1/auth/verify",
-   "Retain regression. Check authorization, payload and business result."
+   "Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
   ],
   [
    "✓",
@@ -6591,10 +6661,10 @@ const data=[
   ],
   [
    "✓",
-   "",
+   "✓",
    "GET",
    "/api/v1/outlets/{outlet}/audit",
-   "Check indirect calls. Wire operator controls where required."
+   "Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
   ],
   [
    "✓",
@@ -6969,31 +7039,31 @@ const data=[
   ],
   [
    "✓",
-   "",
+   "✓",
    "GET",
    "/api/v1/outlets/{outlet}/policies/{key}",
-   "Check indirect calls. Wire operator controls where required."
+   "Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
   ],
   [
    "✓",
-   "",
+   "✓",
    "POST",
    "/api/v1/outlets/{outlet}/policies/{key}",
-   "Check indirect calls. Wire operator controls where required."
+   "Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
   ],
   [
    "✓",
-   "",
+   "✓",
    "POST",
    "/api/v1/outlets/{outlet}/policies/{key}/{revision}/approve",
-   "Check indirect calls. Wire operator controls where required."
+   "Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
   ],
   [
    "✓",
-   "",
+   "✓",
    "POST",
    "/api/v1/outlets/{outlet}/policies/{key}/{revision}/delegate",
-   "Check indirect calls. Wire operator controls where required."
+   "Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
   ],
   [
    "✓",
@@ -7042,21 +7112,21 @@ const data=[
    "✓",
    "GET",
    "/api/v1/outlets/{outlet}/staff",
-   "Retain regression. Check authorization, payload and business result."
+   "Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
   ],
   [
    "✓",
-   "",
+   "✓",
    "POST",
    "/api/v1/outlets/{outlet}/staff",
-   "Check indirect calls. Wire operator controls where required."
+   "Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
   ],
   [
    "✓",
-   "",
+   "✓",
    "POST",
    "/api/v1/outlets/{outlet}/staff/{grant_id}/revoke",
-   "Check indirect calls. Wire operator controls where required."
+   "Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
   ],
   [
    "✓",

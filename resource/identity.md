@@ -1,12 +1,12 @@
 # P02 identity and governance
 
-The [foundation guide](foundation.md) covers installation and database startup. Run `uv sync --locked` and `uv run alembic upgrade head`. Revision 0002 adds accounts, email challenges, browser sessions, outlet grants, policy revisions and audit events. The API is version 0.2.0 under /api/v1. See the [contract](openapi.json).
+The [foundation guide](foundation.md) covers installation and database startup. Run `uv sync --locked` and `uv run alembic upgrade head`. Revision 0002 adds accounts, email challenges, browser sessions, outlet grants, policy revisions and audit events. The original P02 release used 0.2.0. The [account and staff update](account-access.md) uses 0.20.0 under /api/v1 and revision 0023. See the [contract](openapi.json).
 
 ## Browser access
 
 Use HTTPS on the same site for the UI and API. Set BROWSER_ORIGIN to the exact frontend origin including scheme and port without a trailing slash. Configure SMTP_HOST and MAIL_SENDER for an authorized TLS relay on port 465. Set SMTP_USER and SMTP_PASSWORD together when required. Store these in the environment or the ignored .env file. Requests fail with 503 when delivery is unavailable. The API has no demo-code fallback.
 
-The [browser adapter](identity-client.mjs) is ready for frontend integration. The separate frontend's SignIn.tsx still uses browser simulation. Do not pass browser demo roles or simulated social, SMS or backup codes to this API.
+The [browser adapter](identity-client.mjs) is ready for frontend integration. The separate demo still uses browser simulation. The API build mounts Login, Security and Staff through the shared authenticated client. Do not pass browser demo roles or simulated social, SMS or backup codes to this API.
 
 1. Instantiate identityClient with the API origin. Call register(email, name), login(email) or recover(email). Each sends a challenge request with a distinct purpose. The same address can request one code per minute. Only the latest code is valid.
 2. Call verify(email, code) within ten minutes. Verification creates a customer on registration. Login requires an existing active account. Passwordless recovery revokes all prior sessions and starts a new one. A verified code is consumed once.

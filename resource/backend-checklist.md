@@ -2,9 +2,9 @@
 
 Baseline frontend [751fdd3](https://github.com/Hasitha3513/bimketha-frontend/tree/751fdd3474babe25eb6da2b35590065d47cc6c2b) · Backend 9931240 · [Audit 192b3ab](completion-audit.md) · PostgreSQL / Alembic 0022
 
-**✓** ලකුණ අදාළ පියවරට පමණයි. හිස් තැනක් කියන්නේ තවම සම්පූර්ණ කළ යුතු හෝ ක්‍රියාකාරී බව තහවුරු කළ යුතු වැඩක්. කොටස් 13 අලුත් phase අංක නොවේ. පියවර 77න් 29ක් සඳහා සාක්ෂි ඇත. ඉතිරි 48 සඳහා acceptance checks දක්වා ඇත. මේ ගණන්වලින් system completion ප්‍රතිශතයක් ගණනය නොකරන්න.
+**✓** ලකුණ අදාළ පියවරට පමණයි. හිස් තැනක් කියන්නේ තවම සම්පූර්ණ කළ යුතු හෝ ක්‍රියාකාරී බව තහවුරු කළ යුතු වැඩක්. කොටස් 13 අලුත් phase අංක නොවේ. පියවර 77න් 33ක් සඳහා සාක්ෂි ඇත. ඉතිරි 44 සඳහා acceptance checks දක්වා ඇත. මේ ගණන්වලින් system completion ප්‍රතිශතයක් ගණනය නොකරන්න.
 
-[Searchable checklist](backend-checklist.html) · [77 steps](backend-steps.csv) · [391 requirements](backend-by-screen.csv) · [116 API operations](backend-api-checks.csv) · [149 page checks](audit-pages.csv) · [60 integration fixtures](integrations.csv) · [14 owner decisions](decisions.md)
+[Searchable checklist](backend-checklist.html) · [77 steps](backend-steps.csv) · [391 requirements](backend-by-screen.csv) · [126 API operations](backend-api-checks.csv) · [149 page checks](audit-pages.csv) · [60 integration fixtures](integrations.csv) · [14 owner decisions](decisions.md)
 
 ## භාවිත කරන පිළිවෙළ
 
@@ -17,12 +17,12 @@ Baseline frontend [751fdd3](https://github.com/Hasitha3513/bimketha-frontend/tre
 
 Original admin review flows 310ම browser storage භාවිත කළා. වෙනම operations.html client එකෙන් drafts 310ම SQL සමඟ ගැළපුණා. ඒ නිසා screen CSV එකේ draft, lookup සහ apply mapping සඳහා පමණක් අදාළ ✓ තියෙනවා. මුල් screen එක හරහා සම්පූර්ණ ක්‍රියාව තහවුරු කළ බවට එයින් අදහස් නොවේ. UI-only දෙයකට අනවශ්‍ය table එකක් හදන්න එපා.
 
-API CSV එකේ Contract යනු OpenAPI තුළ ඇති method + path එකයි. Browser 2xx යනු Chromium trace එකේ success response එකක් ලැබුණු operation එකයි. හිස් Browser 2xx යනු එම trace එකේ evidence නැති බවයි. Provider callback server-to-server පරීක්ෂා කරන්න.
+API CSV එකේ Contract යනු OpenAPI තුළ ඇති method + path එකයි. Browser 2xx යනු Chromium audit හෝ account workflow එකේ success response එකක් ලැබුණු operation එකයි. හිස් Browser 2xx යනු එම trace එකේ evidence නැති බවයි. Provider callback server-to-server පරීක්ෂා කරන්න.
 
 
 ## 01 · Data ownership සහ FastAPI පදනම
 
-[01.03–01.05 API build evidence](api-foundation.md) · 5/5 ✓ · Checklist 29/77 (37.66%). මුල් audit එකේ demo screens සහ API build එකේ routes වෙන් කර ඇත.
+[01.03–01.05 API build evidence](api-foundation.md) · 5/5 ✓ ·  මුල් audit එකේ demo screens සහ API build එකේ routes වෙන් කර ඇත.
 
 | ✓ | ID | වැඩේ | සාක්ෂිය හෝ පරීක්ෂණය |
 |---|---|---|---|
@@ -34,14 +34,16 @@ API CSV එකේ Contract යනු OpenAPI තුළ ඇති method + path �
 
 ## 02 · Accounts, staff සහ permissions
 
+[02.03–02.06 evidence](account-access.md) · API 0.20.0 · Alembic 0023 · 6/6 ✓ · Checklist 33/77 (42.86%).
+
 | ✓ | ID | වැඩේ | සාක්ෂිය හෝ පරීක්ෂණය |
 |---|---|---|---|
 | ✓ | 02.01 | Email challenge, register, login, recovery, profile update සහ logout API පරීක්ෂා කිරීම | tests/test_identity.py |
 | ✓ | 02.02 | Outlet grants, scoped policy review සහ delegation සඳහා backend පදනම | resource/identity.md, tests/test_identity.py |
-|  | 02.03 | මුල් login, register, email verification සහ recovery forms auth endpoints වලට සම්බන්ධ කරන්න | නව account එකක් හදා code එක දෙවරක් භාවිත කළ නොහැකි බව සහ expiry පරීක්ෂා කරන්න. |
-|  | 02.04 | Profile edit හා account switching සඳහා වත්මන් user, memberships සහ version භාවිත කරන්න | වෙනත් user කෙනෙකුගේ cart, addresses, orders පරණ session එකෙන් නොපෙන්වන්න. |
-|  | 02.05 | Mobile OTP, linked accounts, device/session list සහ identity verification සඳහා අනුමත ක්‍රමය හඳුනාගෙන missing contracts හදන්න | ප්‍රවේශය revoke කිරීම, වැරදි code, duplicate identity සහ privacy requests පරීක්ෂා කරන්න. |
-|  | 02.06 | Staff grant, revoke, audit සහ approval policy screens server roles වලට මාරු කරන්න | Browser demo role එක වෙනස් කිරීමෙන් permissions නොලැබිය යුතුයි. Self-approval සහ revoked grant අවහිර කරන්න. |
+| ✓ | 02.03 | මුල් login, register, email verification සහ recovery forms auth endpoints වලට සම්බන්ධ කරන්න | නව account එකක් හදා code එක දෙවරක් භාවිත කළ නොහැකි බව සහ expiry පරීක්ෂා කරන්න. [Evidence](account-access.md) |
+| ✓ | 02.04 | Profile edit හා account switching සඳහා වත්මන් user, memberships සහ version භාවිත කරන්න | වෙනත් user කෙනෙකුගේ cart, addresses, orders පරණ session එකෙන් නොපෙන්වන්න. [Evidence](account-access.md) |
+| ✓ | 02.05 | Mobile OTP, linked accounts, device/session list සහ identity verification සඳහා අනුමත ක්‍රමය හඳුනාගෙන missing contracts හදන්න | ප්‍රවේශය revoke කිරීම, වැරදි code, duplicate identity සහ privacy requests පරීක්ෂා කරන්න. [Evidence](account-access.md) |
+| ✓ | 02.06 | Staff grant, revoke, audit සහ approval policy screens server roles වලට මාරු කරන්න | Browser demo role එක වෙනස් කිරීමෙන් permissions නොලැබිය යුතුයි. Self-approval සහ revoked grant අවහිර කරන්න. [Evidence](account-access.md) |
 
 ## 03 · Catalog, storefront සහ website editor
 

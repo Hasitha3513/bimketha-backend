@@ -19,7 +19,7 @@ def send(settings: Settings, email: str, purpose: str, code: str) -> None:
     message["To"] = email
     message["Subject"] = "BIMKETHA account verification"
     message.set_content(
-        f"Action: {purpose}\nOne-time code: {code}\nExpires in 10 minutes. Do not share this code."
+        f"Action: {purpose}\nOne-time code: {code}\nExpires in {5 if purpose == 'link' else 10} minutes. Do not share this code."
     )
     try:
         with smtplib.SMTP_SSL(
@@ -32,3 +32,40 @@ def send(settings: Settings, email: str, purpose: str, code: str) -> None:
             client.send_message(message)
     except OSError:
         raise HTTPException(503) from None
+
+
+def sms(settings: Settings, phone: str, code: str) -> None:
+    """Optional server-configured HTTPS relay. Never follow redirects or expose codes."""
+    import json
+    from http.client import HTTPException as TransportError
+    from http.client import HTTPSConnection
+    from urllib.parse import urlsplit
+
+    if not settings.sms_gateway or not settings.sms_token:
+        raise HTTPException(503)
+    url = urlsplit(settings.sms_gateway)
+    if (
+        url.scheme != "https"
+        or not url.hostname
+        or url.username
+        or url.query
+        or url.fragment
+    ):
+        raise HTTPException(503)
+    client = HTTPSConnection(url.hostname, url.port, timeout=5)
+    try:
+        client.request(
+            "POST",
+            url.path or "/",
+            json.dumps({"to": phone, "code": code, "expires_seconds": 300}),
+            {
+                "Authorization": "Bearer " + settings.sms_token.get_secret_value(),
+                "Content-Type": "application/json",
+            },
+        )
+        if client.getresponse().status not in (200, 201, 202, 204):
+            raise HTTPException(503)
+    except OSError, TransportError:
+        raise HTTPException(503) from None
+    finally:
+        client.close()

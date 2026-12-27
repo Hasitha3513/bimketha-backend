@@ -11,7 +11,7 @@ from app.core.config import Settings
 from app.features.governance.audit import record
 
 from . import delivery
-from .models import Account, BrowserSession, Challenge
+from .models import Account, BrowserSession, Challenge, LinkChallenge
 from .repository import reserve_challenge
 from .schemas import Edit, Start, Verify
 
@@ -32,7 +32,7 @@ def issue(db: Session, settings: Settings, data: Start) -> None:
     delivery.send(settings, email, data.purpose, code)
 
 
-def verify(db: Session, data: Verify) -> tuple[Account, str]:
+def verify(db: Session, data: Verify, device: str = "Browser") -> tuple[Account, str]:
     email = data.email.lower()
     challenge = db.get(Challenge, email, with_for_update=True)
     if (
@@ -52,12 +52,16 @@ def verify(db: Session, data: Verify) -> tuple[Account, str]:
     if not user or not user.active:
         raise HTTPException(401)
     if challenge.purpose == "recover":
+        db.execute(delete(LinkChallenge).where(LinkChallenge.account == user.id))
         db.execute(delete(BrowserSession).where(BrowserSession.account == user.id))
     challenge.consumed = True
     token = secrets.token_urlsafe(32)
     db.add(
         BrowserSession(
-            digest=digest(token), account=user.id, expires=datetime.now(UTC) + TTL
+            digest=digest(token),
+            device=device,
+            account=user.id,
+            expires=datetime.now(UTC) + TTL,
         )
     )
     record(db, user.id, challenge.purpose, user.id)

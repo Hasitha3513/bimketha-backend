@@ -1,9 +1,11 @@
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
+from uuid import UUID
 
+from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from .models import Challenge
+from .models import BrowserSession, Challenge, IdentityCase, Link
 from .schemas import Start
 
 
@@ -29,3 +31,32 @@ def reserve_challenge(
         .returning(Challenge.email)
     )
     return db.scalar(statement) is not None
+
+
+def linked(db: Session, account: UUID) -> list[Link]:
+    return list(db.scalars(select(Link).filter_by(account=account)))
+
+
+def devices(db: Session, account: UUID) -> list[BrowserSession]:
+    return list(
+        db.scalars(
+            select(BrowserSession)
+            .where(
+                BrowserSession.account == account,
+                BrowserSession.expires > datetime.now(UTC),
+            )
+            .order_by(BrowserSession.expires.desc())
+        )
+    )
+
+
+def cases(db: Session, account: UUID, outlet: str | None) -> list[IdentityCase]:
+    scope = IdentityCase.outlet == outlet if outlet else IdentityCase.account == account
+    return list(
+        db.scalars(
+            select(IdentityCase)
+            .where(scope)
+            .order_by(IdentityCase.created.desc())
+            .limit(100)
+        )
+    )

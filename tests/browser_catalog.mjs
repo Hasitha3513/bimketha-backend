@@ -13,7 +13,10 @@ try {
   const apiBuild = process.env.BIMKETHA_API_BUILD === '1'
   const url = origin + (apiBuild ? '/?outlet=' : '/catalog.html?outlet=') + outlet
   await page.goto(url)
-  if(mode==='import'){
+  if(mode==='identity'){
+    const {identity}=await import('./browser_identity.mjs')
+    await identity({browser,page,origin,outlet,email,code,expect,token:readFileSync(0,'utf8')})
+  }else if(mode==='import'){
     const p=JSON.parse(process.argv[12])
     const [manager,reviewer]=readFileSync(0,'utf8').split(' ')
     async function openAs(token){

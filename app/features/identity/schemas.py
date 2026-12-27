@@ -57,3 +57,49 @@ class Profile(BaseModel):
     email: str
     version: int
     memberships: list[Membership]
+
+
+class Device(BaseModel):
+    id: UUID
+    device: str
+    current: bool
+    expires: datetime
+
+
+class LinkStart(Input):
+    destination: EmailStr | Annotated[str, Field(pattern=r"^\+[1-9][0-9]{7,14}$")]
+
+
+class LinkVerify(Input):
+    code: str = Field(pattern="^[0-9]{10}$")
+
+
+class Contact(BaseModel):
+    id: UUID
+    kind: str
+    masked: str
+    verified: datetime
+
+
+class CaseStart(Input):
+    outlet: str = Field(pattern="^[a-zA-Z0-9_-]{1,64}$")
+    kind: Literal[
+        "verification", "privacy-access", "privacy-correction", "privacy-erasure"
+    ]
+    reference: UUID
+
+
+class IdentityCaseView(BaseModel, from_attributes=True):
+    id: UUID
+    account: UUID
+    outlet: str
+    kind: str
+    state: str
+    reference: UUID
+    created: datetime
+    reviewer: UUID | None
+
+
+class IdentityDecision(Input):
+    decision: Literal["approve", "reject"]
+    reason: Name

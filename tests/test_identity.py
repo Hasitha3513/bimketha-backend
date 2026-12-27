@@ -251,3 +251,139 @@ def test_suspension(browser: Browser) -> None:
     assert (
         browser.c.post(AUTH + "/verify", json=browser.issue("login")).status_code == 401
     )
+
+
+def test_device_inventory_and_revocation(browser: Browser) -> None:
+    c = browser.c
+    browser.connect()
+    token = c.cookies[COOKIE]
+    path = AUTH + "/sessions"
+    row = c.get(path).json()[0]
+    assert row["current"] and "digest" not in row
+    assert c.delete(path + "/" + row["id"]).status_code == 409
+    browser.age(2)
+    browser.connect("login")
+    assert len(c.get(path).json()) == 2
+    assert c.delete(path + "/" + row["id"]).status_code == 204
+    assert (
+        c.get(AUTH + "/me", headers={"cookie": f"{COOKIE}={token}"}).status_code == 401
+    )
+    other = c.get(path).json()[0]
+    browser.email = f"{uuid4()}@example.com"
+    browser.connect()
+    assert c.delete(path + "/" + other["id"]).status_code == 404
+
+
+def test_mobile_proof_limits_and_replay(
+    browser: Browser, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from app.features.identity.models import LinkChallenge
+
+    c = browser.c
+    uid = UUID(browser.connect())
+    path = AUTH + "/links"
+    phone = "+1" + str(uuid4().int)[:10]
+    data = {"destination": phone}
+    messages: list[str] = []
+    monkeypatch.setattr(
+        delivery, "sms", lambda settings, number, code: messages.append(code)
+    )
+
+    def age(minutes: int) -> None:
+        with Session(browser.engine) as db, db.begin():
+            db.execute(
+                update(LinkChallenge)
+                .where(LinkChallenge.account == uid)
+                .values(issued=datetime.now(UTC) - timedelta(minutes=minutes))
+            )
+
+    def confirm(value: str) -> int:
+        return c.post(path + "/verify", json={"code": value}).status_code
+
+    assert c.post(path + "/challenge", json={"destination": "bad"}).status_code == 422
+    assert c.post(path + "/challenge", json=data).status_code == 202
+    assert c.post(path + "/challenge", json=data).status_code == 429
+    wrong = str((int(messages[0]) + 1) % 10**10).zfill(10)
+    for _ in range(5):
+        assert confirm(wrong) == 401
+    assert confirm(messages[0]) == 401
+    age(2)
+    assert c.post(path + "/challenge", json=data).status_code == 202
+    age(6)
+    assert confirm(messages[-1]) == 401
+    assert c.post(path + "/challenge", json=data).status_code == 202
+    assert confirm(messages[-1]) == 204
+    assert confirm(messages[-1]) == 401
+    result = c.get(path)
+    assert phone not in result.text and result.json()[0]["kind"] == "mobile"
+    assert c.delete(path + "/" + result.json()[0]["id"]).status_code == 204
+    assert not c.get(path).json()
+
+
+def test_contact_ownership_and_duplicate(browser: Browser) -> None:
+    c = browser.c
+    browser.connect()
+    path = AUTH + "/links"
+    secondary = f"{uuid4()}@example.com"
+
+    def link() -> int:
+        assert (
+            c.post(path + "/challenge", json={"destination": secondary}).status_code
+            == 202
+        )
+        return c.post(
+            path + "/verify", json={"code": browser.mail[secondary]}
+        ).status_code
+
+    assert link() == 204
+    row = c.get(path).json()[0]
+    browser.email = f"{uuid4()}@example.com"
+    browser.connect()
+    assert not c.get(path).json()
+    assert c.delete(path + "/" + row["id"]).status_code == 404
+    assert link() == 409
+
+
+def test_missing_sms_transport_rolls_back(
+    browser: Browser, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    browser.connect()
+    config = browser.c.app.state.config  # type: ignore[attr-defined]
+    monkeypatch.setattr(config, "sms_gateway", None)
+    for _ in range(2):
+        assert (
+            browser.c.post(
+                AUTH + "/links/challenge", json={"destination": "+15550123456"}
+            ).status_code
+            == 503
+        )
+
+
+@pytest.mark.parametrize(
+    "kind", ["verification", "privacy-access", "privacy-correction", "privacy-erasure"]
+)
+def test_independent_request_review(browser: Browser, kind: str) -> None:
+    c = browser.c
+    owner = browser.connect()
+    outlet = uuid4().hex
+    data = {"outlet": outlet, "reference": str(uuid4()), "kind": kind}
+    path = AUTH + "/requests"
+    queue = AUTH + "/reviews/" + outlet
+    result = c.post(path, json=data)
+    assert result.status_code == 201
+    assert c.post(path, json={**data, "reference": str(uuid4())}).status_code == 409
+    route = queue + "/" + result.json()["id"]
+    assert c.get(queue).status_code == 403
+    decision = {**REASON, "decision": "approve"}
+    with Session(browser.engine) as db, db.begin():
+        provision(db, UUID(owner), outlet, datetime.now(UTC) + timedelta(days=2))
+    assert c.post(route, json=decision).status_code == 403
+    browser.email = f"{uuid4()}@example.com"
+    manager = browser.connect()
+    assert not c.get(path).json()
+    with Session(browser.engine) as db, db.begin():
+        provision(db, UUID(manager), outlet, datetime.now(UTC) + timedelta(days=2))
+    assert c.get(queue).json()[0]["account"] == owner
+    assert c.get(queue + "other").status_code == 403
+    assert c.post(route, json=decision).json()["state"] == "approved"
+    assert c.post(route, json=decision).status_code == 409

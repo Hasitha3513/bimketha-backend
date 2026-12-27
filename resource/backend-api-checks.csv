@@ -3,11 +3,21 @@ Contract,Browser 2xx,Method,Path,Next verification
 ✓,✓,POST,/api/v1/addresses,"Retain regression. Check authorization, payload and business result."
 ✓,✓,DELETE,/api/v1/addresses/{id},"Retain regression. Check authorization, payload and business result."
 ✓,✓,PATCH,/api/v1/addresses/{id},"Retain regression. Check authorization, payload and business result."
-✓,✓,POST,/api/v1/auth/challenge,"Retain regression. Check authorization, payload and business result."
-✓,,POST,/api/v1/auth/logout,Exercise the existing link or adapter with the relevant role.
-✓,✓,GET,/api/v1/auth/me,"Retain regression. Check authorization, payload and business result."
-✓,,PATCH,/api/v1/auth/me,Check indirect calls. Wire operator controls where required.
-✓,✓,POST,/api/v1/auth/verify,"Retain regression. Check authorization, payload and business result."
+✓,✓,POST,/api/v1/auth/challenge,"Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
+✓,✓,GET,/api/v1/auth/links,"Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
+✓,✓,POST,/api/v1/auth/links/challenge,"Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
+✓,✓,POST,/api/v1/auth/links/verify,"Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
+✓,✓,DELETE,/api/v1/auth/links/{target},"Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
+✓,✓,POST,/api/v1/auth/logout,"Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
+✓,✓,GET,/api/v1/auth/me,"Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
+✓,✓,PATCH,/api/v1/auth/me,"Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
+✓,✓,GET,/api/v1/auth/requests,"Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
+✓,✓,POST,/api/v1/auth/requests,"Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
+✓,✓,GET,/api/v1/auth/reviews/{outlet},"Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
+✓,✓,POST,/api/v1/auth/reviews/{outlet}/{target},"Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
+✓,✓,GET,/api/v1/auth/sessions,"Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
+✓,✓,DELETE,/api/v1/auth/sessions/{session_id},"Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
+✓,✓,POST,/api/v1/auth/verify,"Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
 ✓,✓,GET,/api/v1/cart,"Retain regression. Check authorization, payload and business result."
 ✓,✓,POST,/api/v1/cart/line,"Retain regression. Check authorization, payload and business result."
 ✓,✓,POST,/api/v1/cart/merge,"Retain regression. Check authorization, payload and business result."
@@ -19,7 +29,7 @@ Contract,Browser 2xx,Method,Path,Next verification
 ✓,,GET,/api/v1/orders/{id},Confirm whether list and detail need separate calls.
 ✓,✓,POST,/api/v1/orders/{id}/cancel,"Retain regression. Check authorization, payload and business result."
 ✓,✓,POST,/api/v1/orders/{id}/returns,"Retain regression. Check authorization, payload and business result."
-✓,,GET,/api/v1/outlets/{outlet}/audit,Check indirect calls. Wire operator controls where required.
+✓,✓,GET,/api/v1/outlets/{outlet}/audit,"Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
 ✓,,GET,/api/v1/outlets/{outlet}/catalog/categories,Check indirect calls. Wire operator controls where required.
 ✓,,POST,/api/v1/outlets/{outlet}/catalog/categories/{slug},Check indirect calls. Wire operator controls where required.
 ✓,✓,GET,/api/v1/outlets/{outlet}/catalog/imports,"Retain regression. Check authorization, payload and business result."
@@ -73,19 +83,19 @@ Contract,Browser 2xx,Method,Path,Next verification
 ✓,,GET,/api/v1/outlets/{outlet}/payments,Check indirect calls. Wire operator controls where required.
 ✓,,GET,/api/v1/outlets/{outlet}/payments/events,Check indirect calls. Wire operator controls where required.
 ✓,,POST,/api/v1/outlets/{outlet}/payments/{id}/review,Check indirect calls. Wire operator controls where required.
-✓,,GET,/api/v1/outlets/{outlet}/policies/{key},Check indirect calls. Wire operator controls where required.
-✓,,POST,/api/v1/outlets/{outlet}/policies/{key},Check indirect calls. Wire operator controls where required.
-✓,,POST,/api/v1/outlets/{outlet}/policies/{key}/{revision}/approve,Check indirect calls. Wire operator controls where required.
-✓,,POST,/api/v1/outlets/{outlet}/policies/{key}/{revision}/delegate,Check indirect calls. Wire operator controls where required.
+✓,✓,GET,/api/v1/outlets/{outlet}/policies/{key},"Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
+✓,✓,POST,/api/v1/outlets/{outlet}/policies/{key},"Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
+✓,✓,POST,/api/v1/outlets/{outlet}/policies/{key}/{revision}/approve,"Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
+✓,✓,POST,/api/v1/outlets/{outlet}/policies/{key}/{revision}/delegate,"Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
 ✓,✓,GET,/api/v1/outlets/{outlet}/pos,"Retain regression. Check authorization, payload and business result."
 ✓,✓,POST,/api/v1/outlets/{outlet}/pos,"Retain regression. Check authorization, payload and business result."
 ✓,✓,POST,/api/v1/outlets/{outlet}/pos/receipts,"Retain regression. Check authorization, payload and business result."
 ✓,✓,GET,/api/v1/outlets/{outlet}/records,"Retain regression. Check authorization, payload and business result."
 ✓,✓,POST,/api/v1/outlets/{outlet}/records,"Retain regression. Check authorization, payload and business result."
 ✓,,GET,/api/v1/outlets/{outlet}/records.csv,Exercise the existing link or adapter with the relevant role.
-✓,✓,GET,/api/v1/outlets/{outlet}/staff,"Retain regression. Check authorization, payload and business result."
-✓,,POST,/api/v1/outlets/{outlet}/staff,Check indirect calls. Wire operator controls where required.
-✓,,POST,/api/v1/outlets/{outlet}/staff/{grant_id}/revoke,Check indirect calls. Wire operator controls where required.
+✓,✓,GET,/api/v1/outlets/{outlet}/staff,"Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
+✓,✓,POST,/api/v1/outlets/{outlet}/staff,"Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
+✓,✓,POST,/api/v1/outlets/{outlet}/staff/{grant_id}/revoke,"Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
 ✓,✓,GET,/api/v1/outlets/{outlet}/tickets,"Retain regression. Check authorization, payload and business result."
 ✓,,POST,/api/v1/outlets/{outlet}/tickets,Exercise the existing link or adapter with the relevant role.
 ✓,✓,GET,/api/v1/outlets/{outlet}/warehouse,"Retain regression. Check authorization, payload and business result."
