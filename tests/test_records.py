@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from sqlalchemy import update
+from sqlalchemy import select, update
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 from test_catalog import shop as shop  # noqa: PLC0414
@@ -20,7 +20,7 @@ from test_payments import checkout, get
 from app.features.governance.models import Grant
 from app.features.inventory.commands import today
 from app.features.records import policy
-from app.features.records.models import Revision, WorkItem
+from app.features.records.models import Revision, WorkItem, WorkspaceRecord
 
 Row = dict[str, Any]
 VECTORS: dict[str, list[str]] = json.loads(Path("tests/workspaces.json").read_text())
@@ -288,6 +288,18 @@ def test_books(flow: Flow) -> None:
     options = {"month": "2026-01", "centre": "A"}
     approve(f, find(f, post(f, "13-010", options)))
     post(f, "13-012", options)
+    with Session(f.engine) as db:
+        effects = db.execute(
+            select(WorkspaceRecord.code, WorkItem.state)
+            .join(WorkItem, WorkItem.origin == WorkspaceRecord.id)
+            .where(
+                WorkspaceRecord.outlet == f.src, WorkspaceRecord.result == WorkItem.id
+            )
+        ).all()
+        assert sorted(effects) == [
+            ("UX-13-" + number, "active" if number == "012" else "posted")
+            for number in ("004", "005", "006", "008", "010", "012")
+        ]
     assert get(f, base(f) + "finance/statements")["totals"]["Debit"] == "30.00"
     assert lookup(f, "13-013")[0]["fields"] == {
         "Debit total": "30",
@@ -305,6 +317,8 @@ def test_people(flow: Flow) -> None:
         **fields_map({"Assigned outlet": f.src}),
     )
     op(f, "hire", find(f, emp))
+    with Session(f.engine) as db:
+        assert db.get_one(WorkItem, emp).state == "active"
     day = str(today())
     shift = op(f, "shift", employee=emp, day=day)
     op(f, "leave", status=409, employee=emp, day=day)

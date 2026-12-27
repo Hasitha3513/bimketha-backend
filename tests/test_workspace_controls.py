@@ -1,7 +1,7 @@
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import update
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 from test_catalog import shop as shop  # noqa: PLC0414
 from test_inventory import Flow
@@ -23,8 +23,85 @@ from test_records import (
 
 from app.features.governance.models import Grant
 from app.features.inventory.commands import today
+from app.features.packaging.models import Batch
+from app.features.pos.models import Shift
 from app.features.records import policy, routing
-from app.features.records.models import WorkspaceRecord
+from app.features.records.models import Revision, WorkItem, WorkspaceRecord
+from app.features.warehouse.models import Purchase, Supplier
+
+
+def check_effect(db: Session, record: WorkspaceRecord) -> None:
+    """Verify committed domain state before testing any reversal."""
+    code = record.code[3:]
+    target = record.result
+    assert target and record.state == "applied"
+    assert record.reviewer and record.reviewer != record.maker
+    history = list(
+        db.scalars(
+            select(Revision).filter_by(target=record.id).order_by(Revision.version)
+        )
+    )
+    assert [r.snapshot["state"] for r in history] == [
+        "draft",
+        "submitted",
+        "approved",
+        "applied",
+    ]
+    assert history[-1].snapshot["result"] == str(target)
+    if code.startswith("07-"):
+        shift = db.get_one(Shift, target)
+        assert shift.opening == 10
+        if code == "07-022":
+            assert shift.closed and shift.counted == shift.expected == 10
+        else:
+            assert shift.closed is None
+            assert shift.expected == (20 if code == "07-021" else 10)
+    elif code == "08-013":
+        batch = db.get_one(Batch, target)
+        assert batch.state == "reserved" and batch.units == 4 and batch.size_g == 100
+        assert batch.sku == "TEA1" and batch.code == record.options["batch"].upper()
+    elif code == "09-002":
+        supplier = db.get_one(Supplier, target)
+        assert (
+            supplier.name == record.fields["Supplier"] and supplier.contact == "Office"
+        )
+    elif code.startswith("09-"):
+        purchase = db.get_one(Purchase, target)
+        assert purchase.grams == 500 and purchase.cost == 100
+        assert (
+            purchase.state
+            == {"09-006": "ordered", "09-007": "inspection", "09-008": "available"}[
+                code
+            ]
+        )
+        if code == "09-007":
+            assert (
+                purchase.code == record.fields["Supplier batch"].upper()
+                and purchase.bin == "A"
+            )
+        if code == "09-008":
+            assert purchase.remaining == 500
+    else:
+        item = db.get_one(WorkItem, target)
+        assert (
+            item.state
+            == {
+                "quote": "draft",
+                "employee": "pending",
+                "journal": "pending",
+                "allocation": "pending",
+                "budget": "active",
+                "asset": "pending",
+                "lesson": "draft",
+                "quiz": "draft",
+                "ticket": "resolved",
+            }[item.kind]
+        )
+        if item.kind == "ticket":
+            assert item.details["response"] == record.fields["Response"]
+            assert item.details["response_record"] == str(record.id)
+        else:
+            assert item.origin == record.id
 
 
 def apply_record(
@@ -45,6 +122,7 @@ def apply_record(
         actual = db.get_one(WorkspaceRecord, UUID(result["id"]))
         assert actual.result == UUID(result["result"])
         assert routing.verify_effect(db, f.src, actual.code, actual.result, actual.id)
+        check_effect(db, actual)
     return result
 
 

@@ -30,3 +30,5 @@ The original frontend and API build have separate entry points. Use the same fro
 ### Reading the evidence register
 
 The 310 workspace rows cover original local review and separate API draft persistence. They do not certify 310 distinct business postings. [Action tests](../tests/test_workspace_controls.py) cover the 20 explicit effects. Nine presentation checks have UI outcomes. The [individual audit](individual-acceptance.md) adds paired browser and SQL checkpoints for all 72 remaining rows, including [eight storefront journeys](storefront-information.md). The owner column is reserved for human acceptance. No physical device, live provider or production availability claim is made.
+
+[Admin business audit](admin-business-audit.md) · [310 workflow results](backend-business.csv). The separate business checklist distinguishes domain effects, verified reads and open evidence.

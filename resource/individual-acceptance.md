@@ -44,3 +44,5 @@ The earlier baseline suite passed 234 tests including OpenAPI compatibility. Ruf
 The password recovery scenarios use the existing passwordless email flow. Partner applications start with authenticated synthetic accounts. Reward tests create a sale and return via API helpers, verify balances in the browser and read the ledger. Threshold checks additionally seed loyalty entries for Silver and Gold. The assistant search uses published guides. The confirmation case simulates a lost response and checks that retry creates one order. Read the expected result per ID before accepting broader criteria such as public role introductions, voucher redemption, invalid transfer inputs and multiple bag lines.
 
 The [77-step checklist](backend-checklist.md) stays at 74/77 (96.10%). Physical receipt print and reprint (09.05), decisions D01–D14 (13.03) and explicit rollout authority (13.06) remain open. Owner signatures are blank.
+
+[Admin business audit](admin-business-audit.md) · [310 workflow results](backend-business.csv). The separate business checklist distinguishes domain effects, verified reads and open evidence.

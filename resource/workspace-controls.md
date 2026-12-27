@@ -34,3 +34,5 @@ Build the paired frontend with `npm run build:api`. In a disposable PostgreSQL e
 - [Selector and browser actions](../tests/browser_workspaces.mjs) and [database comparisons](../tests/browser_catalog.py)
 - [All 20 action outcomes, references and HR scope](../tests/test_workspace_controls.py) and [duplicate and rejection cases](../tests/test_records.py)
 - [API contract](openapi.json) and [checklist](backend-checklist.md)
+
+[Admin business audit](admin-business-audit.md) · [310 workflow results](backend-business.csv). The separate business checklist distinguishes domain effects, verified reads and open evidence.

@@ -4,7 +4,7 @@ Baseline frontend [751fdd3](https://github.com/Hasitha3513/bimketha-frontend/tre
 
 **✓** ලකුණ අදාළ පියවරට පමණයි. හිස් තැනක් කියන්නේ තවම සම්පූර්ණ කළ යුතු හෝ ක්‍රියාකාරී බව තහවුරු කළ යුතු වැඩක්. කොටස් 13 අලුත් phase අංක නොවේ. පියවර 77න් 74ක් සඳහා සාක්ෂි ඇත. ඉතිරි 3 සඳහා acceptance checks දක්වා ඇත. මේ ගණන්වලින් system completion ප්‍රතිශතයක් ගණනය නොකරන්න.
 
-[Storefront ✓ 8/8 · Individual screen audit](individual-acceptance.md) · [Searchable checklist](backend-checklist.html) · [77 steps](backend-steps.csv) · [391 requirements](backend-by-screen.csv) · [152 API operations](backend-api-checks.csv) · [149 page checks](audit-pages.csv) · [60 integration fixtures](integrations.csv) · [14 owner decisions](decisions.md)
+[Admin business audit · 23/310](admin-business-audit.md) · [310 workflows CSV](backend-business.csv) · [Storefront ✓ 8/8 · Individual screen audit](individual-acceptance.md) · [Searchable checklist](backend-checklist.html) · [77 steps](backend-steps.csv) · [391 requirements](backend-by-screen.csv) · [152 API operations](backend-api-checks.csv) · [149 page checks](audit-pages.csv) · [60 integration fixtures](integrations.csv) · [14 owner decisions](decisions.md)
 
 ## භාවිත කරන පිළිවෙළ
 
@@ -149,6 +149,8 @@ API CSV එකේ Contract යනු OpenAPI තුළ ඇති method + path �
 | ✓ | 10.06 | Wholesale quote, approval, credit limit, allocation, aging, distributor orders සහ settlements සම්බන්ධ කරන්න | එකවර orders දෙකක් දමා credit limit ඉක්මවීම අවහිර කරන්න. Partial payment balance බලන්න. [Evidence](partner-network.md) |
 
 ## 11 · Admin workspaces, HR සහ approvals
+
+[Business · 310](backend-checklist.html) සඳහා ✓ සලකුණ යොදා ඇත්තේ business effect 15 සහ verified read 8 සඳහායි. ඉතිරි 287 සඳහා වෙනම සාක්ෂි අවශ්‍යයි. පියවර 11.01–11.08 මගින් තහවුරු කළ draft, mapping සහ review controls වල ප්‍රතිඵල පහත දැක්වේ. [Audit report](admin-business-audit.md)
 
 [11.04–11.08 evidence](workspace-controls.md) · API 0.29.0 · Alembic 0029 · 8/8 ✓.
 
