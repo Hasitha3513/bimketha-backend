@@ -39,6 +39,7 @@ from app.workers.notifications import drain
 @pytest.mark.parametrize(
     ("browser", "item"),
     [
+        pytest.param("chromium", -2, id="register"),
         pytest.param("chromium", -1, id="delivery"),
         ("chromium", None),
         ("firefox", None),
@@ -161,6 +162,7 @@ def test_storefront(
                         "checkout",
                         "finance",
                         "deliverydesk",
+                        "register",
                         "supply",
                     )
                     else flow.tokens[0]
@@ -191,14 +193,14 @@ def test_storefront(
                         )
                     )
                 check("identity")
-            if item == -1:
+            if item in (-1, -2):
                 if not api_build:
                     pytest.skip("Requires API storefront")
                 shop.c.post(shop.cat, json=CAT).raise_for_status()
                 shop.release()
                 flow.setup()
                 flow.release()
-                check("deliverydesk")
+                check("deliverydesk" if item == -1 else "register")
                 assert flow.free() == 9
                 return
             if item is not None:

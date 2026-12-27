@@ -11,8 +11,9 @@ from app.features.catalog.service import listing
 from app.features.finance import service as finance
 from app.features.governance.audit import record
 from app.features.governance.service import require
+from app.features.identity.service import active_account
 from app.features.inventory import service as stock
-from app.features.inventory.commands import check, lock, now
+from app.features.inventory.commands import REVIEWERS, check, lock, now
 from app.features.partners import rewards
 
 from . import repository as repo
@@ -36,7 +37,10 @@ def price(
         pack = next((p for p in product.packs if p.sku == item.sku), None)
         if not pack or pack.available < item.units:
             raise HTTPException(409, "stock")
-        if isinstance(item, SaleItem) and item.price != pack.price:
+        if isinstance(item, SaleItem) and (
+            item.price != pack.price
+            or (item.revision and item.revision != product.revision)
+        ):
             raise HTTPException(409, "price")
         subtotal = pack.price * item.units
         total += subtotal
@@ -80,19 +84,52 @@ def issue(db: Session, s: Shift, b: Bill, offline: bool) -> Receipt:
         raise HTTPException(409, "policy_changed")
     stock.begin_checkout(db, s.cashier, s.outlet)
     lines, total = price(db, s.outlet, list(b.items))
-    if offline and (b.electronic or total > 25000):
+    if offline and (
+        b.electronic or total > 25000 or b.member or b.discount or b.redemption
+    ):
         raise HTTPException(409, "offline_limit")
+    check(bool(b.discount) == bool(b.saving) and bool(b.redemption) == bool(b.points))
+    check(not b.method or b.electronic > 0)
+    approval = None
+    if b.discount:
+        approval = db.get(Review, b.discount, with_for_update=True)
+        if (
+            not approval
+            or approval.shift != s.id
+            or approval.kind != "discount"
+            or approval.state != "approved"
+            or not approval.reviewer
+        ):
+            raise HTTPException(409)
+        require(db, approval.reviewer, s.outlet, *REVIEWERS)
+        check(
+            approval.estimate
+            and approval.estimate["lines"] == lines
+            and Decimal(approval.payload["amount"]) == b.saving
+        )
+    check(not b.redemption or b.member)
+    if b.member:
+        check(s.cashier != b.member and (not b.buyer or b.buyer == b.member), 403)
+        active_account(db, b.member)
+    total -= b.saving + b.points
     if total <= 0 or b.electronic > total or b.electronic + b.cash < total:
         raise HTTPException(409, "tender")
     cash = total - b.electronic
     check(not b.buyer or b.agent, 422)
     check(not b.agent or store.referrals)
+    receipt_id = uuid4()
+    if b.redemption and b.member:
+        rewards.pos_points(
+            db, s.outlet, b.member, receipt_id, b.redemption, b.points, s.cashier
+        )
     row = Receipt(
         agent=b.agent,
-        estimate=rewards.pos_estimate(db, s.outlet, s.cashier, b.buyer, b.agent, total)
+        estimate=rewards.pos_estimate(
+            db, s.outlet, s.cashier, b.member or b.buyer, b.agent, total
+        )
         if b.agent
         else None,
-        id=uuid4(),
+        id=receipt_id,
         outlet=s.outlet,
         shift=s.id,
         device=s.device,
@@ -108,13 +145,18 @@ def issue(db: Session, s: Shift, b: Bill, offline: bool) -> Receipt:
         at=now(),
     )
     for line in lines:
-        stock.till_issue(
+        line["lots"] = stock.till_issue(
             db, s.cashier, s.outlet, row.id, line["slug"], line["sku"], line["units"]
         )
     s.expected += cash
     s.version += 1
     db.add(row)
     db.flush()
+    if approval:
+        approval.receipt = row.id
+        approval.state = "posted"
+    if b.member:
+        rewards.earn(db, s.outlet, b.member, row.id, total)
     finance.till_sale(db, s.id, row.id, cash, b.electronic)
     rewards.turnover(db, s.outlet, row.id, total)
     record(db, s.cashier, "pos.sync" if offline else "pos.sale", row.id, s.outlet)

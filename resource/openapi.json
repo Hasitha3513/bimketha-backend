@@ -708,6 +708,67 @@
         "title": "BankMatch",
         "type": "object"
       },
+      "Basket": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "hold",
+              "discount"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "default": "0",
+            "title": "Amount"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SaleItem"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "shift": {
+            "format": "uuid",
+            "title": "Shift",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "shift",
+          "items"
+        ],
+        "title": "Basket",
+        "type": "object"
+      },
       "BatchDecision": {
         "additionalProperties": false,
         "properties": {
@@ -941,6 +1002,18 @@
             "title": "Device Version",
             "type": "integer"
           },
+          "discount": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Discount"
+          },
           "electronic": {
             "anyOf": [
               {
@@ -963,10 +1036,75 @@
             "title": "Items",
             "type": "array"
           },
+          "member": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Member"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "enum": [
+                  "card",
+                  "qr"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method"
+          },
           "outlet_version": {
             "minimum": 0.0,
             "title": "Outlet Version",
             "type": "integer"
+          },
+          "points": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "default": "0",
+            "title": "Points"
+          },
+          "redemption": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Redemption"
+          },
+          "saving": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "default": "0",
+            "title": "Saving"
           },
           "shift": {
             "format": "uuid",
@@ -6269,6 +6407,27 @@
         "title": "LinkVerify",
         "type": "object"
       },
+      "Lookup": {
+        "additionalProperties": false,
+        "properties": {
+          "member": {
+            "format": "uuid",
+            "title": "Member",
+            "type": "string"
+          },
+          "shift": {
+            "format": "uuid",
+            "title": "Shift",
+            "type": "string"
+          }
+        },
+        "required": [
+          "shift",
+          "member"
+        ],
+        "title": "Lookup",
+        "type": "object"
+      },
       "MailCopy": {
         "additionalProperties": false,
         "properties": {
@@ -9555,6 +9714,44 @@
         "title": "RegisterView",
         "type": "object"
       },
+      "Release": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "resume",
+              "discard"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "review": {
+            "format": "uuid",
+            "title": "Review",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "review"
+        ],
+        "title": "Release",
+        "type": "object"
+      },
       "Relocate": {
         "additionalProperties": false,
         "properties": {
@@ -10608,6 +10805,18 @@
             ],
             "title": "Price"
           },
+          "revision": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
+          },
           "sku": {
             "pattern": "^[a-zA-Z0-9_-]{1,64}$",
             "title": "Sku",
@@ -10710,6 +10919,17 @@
             "title": "Lines",
             "type": "array"
           },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method"
+          },
           "offline": {
             "title": "Offline",
             "type": "boolean"
@@ -10718,11 +10938,21 @@
             "title": "Outlet",
             "type": "string"
           },
+          "points": {
+            "default": "0",
+            "title": "Points",
+            "type": "string"
+          },
           "sandbox": {
             "const": true,
             "default": true,
             "title": "Sandbox",
             "type": "boolean"
+          },
+          "saving": {
+            "default": "0",
+            "title": "Saving",
+            "type": "string"
           },
           "shift": {
             "format": "uuid",
@@ -12783,6 +13013,64 @@
         "title": "Ticket",
         "type": "object"
       },
+      "TillLot": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "integer"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "expiry": {
+            "format": "date",
+            "title": "Expiry",
+            "type": "string"
+          },
+          "product": {
+            "format": "uuid",
+            "title": "Product",
+            "type": "string"
+          },
+          "size_g": {
+            "title": "Size G",
+            "type": "integer"
+          },
+          "sku": {
+            "title": "Sku",
+            "type": "string"
+          }
+        },
+        "required": [
+          "product",
+          "sku",
+          "code",
+          "available",
+          "expiry",
+          "size_g"
+        ],
+        "title": "TillLot",
+        "type": "object"
+      },
+      "TillMemberView": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "available"
+        ],
+        "title": "TillMemberView",
+        "type": "object"
+      },
       "TillPosting": {
         "properties": {
           "amount": {
@@ -12925,6 +13213,13 @@
             "format": "date",
             "title": "Day",
             "type": "string"
+          },
+          "lots": {
+            "items": {
+              "$ref": "#/components/schemas/TillLot"
+            },
+            "title": "Lots",
+            "type": "array"
           },
           "movements": {
             "items": {
@@ -13732,7 +14027,7 @@
   },
   "info": {
     "title": "BIMKETHA API",
-    "version": "0.26.0"
+    "version": "0.27.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -25953,10 +26248,14 @@
                     "close": "#/components/schemas/Drawer",
                     "close_day": "#/components/schemas/CloseDay",
                     "configure": "#/components/schemas/Setup",
+                    "discard": "#/components/schemas/Release",
+                    "discount": "#/components/schemas/Basket",
+                    "hold": "#/components/schemas/Basket",
                     "open": "#/components/schemas/OpenShift",
                     "partial": "#/components/schemas/Estimate",
                     "post": "#/components/schemas/Decide",
                     "reject": "#/components/schemas/Decide",
+                    "resume": "#/components/schemas/Release",
                     "reverse": "#/components/schemas/RequestReversal"
                   },
                   "propertyName": "action"
@@ -25982,6 +26281,12 @@
                   },
                   {
                     "$ref": "#/components/schemas/CloseDay"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Basket"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Release"
                   }
                 ],
                 "title": "Data"
@@ -26073,6 +26378,119 @@
           }
         },
         "summary": "Operate",
+        "tags": [
+          "pos"
+        ]
+      }
+    },
+    "/api/v1/outlets/{outlet}/pos/member": {
+      "post": {
+        "operationId": "member_api_v1_outlets__outlet__pos_member_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Lookup"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TillMemberView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Member",
         "tags": [
           "pos"
         ]

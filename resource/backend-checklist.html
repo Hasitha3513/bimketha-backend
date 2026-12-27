@@ -3,12 +3,12 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f6ee;color:#183831;font:15px/1.65 system-ui,sans-serif}header{background:#103e35;color:white;padding:32px 5vw}b{color:#d3e590;letter-spacing:2px;font-size:13px}h1{font-size:clamp(24px,4vw,40px);margin:8px 0}main{margin:22px 5vw}nav,section{display:flex;gap:10px;align-items:center;flex-wrap:wrap}button,select,input{font:inherit;background:white;border:1px solid #bdccc2;color:inherit;border-radius:7px;padding:8px 14px;max-width:100%}input{flex:1 1 240px}button,select,summary{cursor:pointer}[aria-pressed=true]{background:#125845;color:white}article{overflow:auto;border:1px solid #d6dfd8;border-radius:10px;background:white;margin:16px 0;max-height:66vh}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:12px;vertical-align:top;border-bottom:1px solid #e3ebe6;overflow-wrap:anywhere}th{background:#e4ede5;position:sticky;top:0;z-index:1;font-size:14px}tr:hover{background:#fafbee}.mark{color:#00744e;font-size:18px;text-align:center;font-weight:700}.id{white-space:nowrap;font:14px/2 monospace}strong,summary,a{color:#12634c}summary{font-weight:650}details div{margin:10px 0}p{max-width:1000px}output{font-weight:700}td:last-child{min-width:230px}td:nth-child(4){min-width:120px}table{min-width:790px}table.s td:nth-child(3){min-width:300px}
 </style>
-<header><b>BIMKETHA &nbsp; / &nbsp; ENGINEERING</b><h1>Backend වැඩ ලැයිස්තුව</h1>56 / 77 (72.73%) පියවර තහවුරු කර ඇත &nbsp; · &nbsp; Frontend beae78b &nbsp; · &nbsp; API 0.26.0 &nbsp; · &nbsp; DB 0029</header>
-<main><nav><button>01 &nbsp; Steps · 77</button><button>02 &nbsp; Requirements · 391</button><button>03 &nbsp; API · 146</button></nav>
+<header><b>BIMKETHA &nbsp; / &nbsp; ENGINEERING</b><h1>Backend වැඩ ලැයිස්තුව</h1>59 / 77 (76.62%) පියවර තහවුරු කර ඇත &nbsp; · &nbsp; Frontend fa3589b &nbsp; · &nbsp; API 0.27.0 &nbsp; · &nbsp; DB 0029</header>
+<main><nav><button>01 &nbsp; Steps · 77</button><button>02 &nbsp; Requirements · 391</button><button>03 &nbsp; API · 147</button></nav>
 <p id="note"></p>
 <section><input type="search" placeholder="Search · ID, screen, API, task…" aria-label="Search"><select id="field" aria-label="Evidence"></select><select id="state" aria-label="Status"><option>All</option><option>✓ Verified</option><option>Remaining</option></select><select id="group" aria-label="Group"></select><output></output><a download id="csv">Full CSV</a></section>
 <article><table><thead></thead><tbody></tbody></table></article>
-හිස් කොටු සඳහා වැඩ අවසන් කිරීමට හෝ තහවුරු කිරීමට තිබේ. &nbsp; <a href="delivery-desk.md">08.02–08.04 evidence</a> · <a href="supply-desk.md">07.03–07.06 evidence</a> · <a href="finance-desk.md">06.03–06.07 evidence</a> · <a href="checkout-center.md">05.04–05.06 evidence</a> · <a href="customer-account.md">04.03–04.06 evidence</a> · <a href="catalog-editor.md">03.04–03.07 evidence</a> · <a href="account-access.md">02.03–02.06 evidence</a> · <a href="api-foundation.md">01.03–01.05 evidence</a> · <a href="backend-checklist.md">Guide</a> · <a href="audit.html">Audit</a>
+හිස් කොටු සඳහා වැඩ අවසන් කිරීමට හෝ තහවුරු කිරීමට තිබේ. &nbsp; <a href="register.md">09.02–09.05 evidence</a> · <a href="delivery-desk.md">08.02–08.04 evidence</a> · <a href="supply-desk.md">07.03–07.06 evidence</a> · <a href="finance-desk.md">06.03–06.07 evidence</a> · <a href="checkout-center.md">05.04–05.06 evidence</a> · <a href="customer-account.md">04.03–04.06 evidence</a> · <a href="catalog-editor.md">03.04–03.07 evidence</a> · <a href="account-access.md">02.03–02.06 evidence</a> · <a href="api-foundation.md">01.03–01.05 evidence</a> · <a href="backend-checklist.md">Guide</a> · <a href="audit.html">Audit</a>
 </main><script>
 const data=[
  [
@@ -356,32 +356,32 @@ const data=[
    "tests/test_pos.py, tests/browser_catalog.mjs"
   ],
   [
-   "",
+   "✓",
    "09.02",
    "POS සහ devices",
    "මුල් POS terminal එක server cashier, terminal, shift, barcode, available lots සහ price revisions වලට සම්බන්ධ කරන්න",
-   "Expired cashier access, unknown terminal, wrong outlet සහ unavailable pack block කරන්න."
+   "Expired cashier access, unknown terminal, wrong outlet සහ unavailable pack block කරන්න. · register.md"
   ],
   [
-   "",
+   "✓",
    "09.03",
    "POS සහ devices",
    "Hold/resume, discounts, customer lookup, points, card/QR, split tender සහ refund approval හිඩැස් පුරවන්න",
-   "Tender sum receipt එකට ගැළපිය යුතුයි. Posting එකකට එක් stock issue එකක් පමණයි."
+   "Tender sum receipt එකට ගැළපිය යුතුයි. Posting එකකට එක් stock issue එකක් පමණයි. · register.md"
   ],
   [
-   "",
+   "✓",
    "09.04",
    "POS සහ devices",
    "Offline queue, conflict resolution, drawer movements, shift/day close සහ reports මුල් UI එකට සම්බන්ධ කරන්න",
-   "Offline sale එක reconnect දෙවරක් කළ පසු එක් receipt එකක් සහ එක් cash movement එකක් පමණක් තිබිය යුතුයි."
+   "Offline sale එක reconnect දෙවරක් කළ පසු එක් receipt එකක් සහ එක් cash movement එකක් පමණක් තිබිය යුතුයි. · register.md"
   ],
   [
    "",
    "09.05",
    "POS සහ devices",
    "Printer, scanner, customer display, mobile POS සහ training mode වෙනම පරීක්ෂා කරන්න",
-   "Real device එකෙන් receipt print හා reprint කරන්න. Training records business totals වලට නොගන්න."
+   "Real device එකෙන් receipt print හා reprint කරන්න. Training records business totals වලට නොගන්න. · Browser checks passed · physical printer pending · register.md"
   ],
   [
    "✓",
@@ -2943,7 +2943,7 @@ const data=[
    "Terminal, Operator alias, Cashier session",
    "Confirm cashier identity. Use server sessions, role expiry and outlet grants. Test logout and revoked access.",
    "Verify Operator alias. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/pos.ts#L27; src/features/records/directory.ts"
+   "src/features/records/policies/pos.ts#L27; src/features/records/directory.ts · API build: src/features/pos/ApiRegister.tsx and src/features/pos/ApiStation.tsx · register.md"
   ],
   [
    "UX-07-002",
@@ -2958,7 +2958,7 @@ const data=[
    "Outlet, Terminal, Cashier (optional), Paired terminal",
    "Verify terminal assignment. Bind named fields to validated commands. Persist an owner, outlet, version and audit evidence.",
    "Verify Outlet and device. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/pos.ts#L29; src/features/records/directory.ts"
+   "src/features/records/policies/pos.ts#L29; src/features/records/directory.ts · API build: src/features/pos/ApiRegister.tsx and src/features/pos/ApiStation.tsx · register.md"
   ],
   [
    "UX-07-003",
@@ -2973,7 +2973,7 @@ const data=[
    "Terminal, Opening cash, Notes (optional), Float counted",
    "Count the opening float. Bind named fields to validated commands. Persist an owner, outlet, version and audit evidence. Apply once after review → open shift.",
    "Verify Opening amount. Check the result ID in the owning service and repeat safely.",
-   "src/features/records/policies/pos.ts#L31; src/features/records/directory.ts"
+   "src/features/records/policies/pos.ts#L31; src/features/records/directory.ts · API build: src/features/pos/ApiRegister.tsx and src/features/pos/ApiStation.tsx · register.md"
   ],
   [
    "UX-07-004",
@@ -2988,7 +2988,7 @@ const data=[
    "Outlet, Terminal, Operator (optional), Basket units, Unit price",
    "Check basket totals. Resolve current prices, ownership and server state. Check retries against a single transaction ID.",
    "Verify Bill reference. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/pos.ts#L33; src/features/records/directory.ts"
+   "src/features/records/policies/pos.ts#L33; src/features/records/directory.ts · API build: src/features/pos/ApiRegister.tsx and src/features/pos/ApiStation.tsx · register.md"
   ],
   [
    "UX-07-005",
@@ -3003,7 +3003,7 @@ const data=[
    "Outlet, Terminal, Operator (optional), Scanned code, SKU barcode",
    "Test product identification. Resolve current prices, ownership and server state. Check retries against a single transaction ID.",
    "Verify Scanned SKU. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/pos.ts#L35; src/features/records/directory.ts"
+   "src/features/records/policies/pos.ts#L35; src/features/records/directory.ts · API build: src/features/pos/ApiRegister.tsx and src/features/pos/ApiStation.tsx · register.md"
   ],
   [
    "UX-07-006",
@@ -3018,7 +3018,7 @@ const data=[
    "Mobile number, Membership ID, QR code (optional), Scanned member",
    "Match a membership. Bind named fields to validated commands. Persist an owner, outlet, version and audit evidence.",
    "Verify Member alias. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/pos.ts#L37; src/features/records/directory.ts"
+   "src/features/records/policies/pos.ts#L37; src/features/records/directory.ts · API build: src/features/pos/ApiRegister.tsx and src/features/pos/ApiStation.tsx · register.md"
   ],
   [
    "UX-07-007",
@@ -3048,7 +3048,7 @@ const data=[
    "Member, Programme, Points (optional), Available points, Redeemed points",
    "Verify available points. Verify eligibility and evidence against the member. Reject duplicate grants or completion. Load member sources and reject stale versions.",
    "Verify Points used. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/pos.ts#L41; src/features/records/directory.ts"
+   "src/features/records/policies/pos.ts#L41; src/features/records/directory.ts · API build: src/features/pos/ApiRegister.tsx and src/features/pos/ApiStation.tsx · register.md"
   ],
   [
    "UX-07-009",
@@ -3078,7 +3078,7 @@ const data=[
    "Discount amount, Reason, Manager PIN (optional), Permitted discount",
    "Check discount authority. Bind named fields to validated commands. Persist an owner, outlet, version and audit evidence.",
    "Verify Manager reference. Confirm whether the record is sufficient. Verify any required effect separately. Distinguish the two Reason controls.",
-   "src/features/records/policies/pos.ts#L45; src/features/records/directory.ts"
+   "src/features/records/policies/pos.ts#L45; src/features/records/directory.ts · API build: src/features/pos/ApiRegister.tsx and src/features/pos/ApiStation.tsx · register.md"
   ],
   [
    "UX-07-011",
@@ -3093,7 +3093,7 @@ const data=[
    "Bill, Amount, Payment type (optional), Connection, Payment method",
    "Confirm tender method. Resolve current prices, ownership and server state. Check retries against a single transaction ID.",
    "Verify Tender type. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/pos.ts#L47; src/features/records/directory.ts"
+   "src/features/records/policies/pos.ts#L47; src/features/records/directory.ts · API build: src/features/pos/ApiRegister.tsx and src/features/pos/ApiStation.tsx · register.md"
   ],
   [
    "UX-07-012",
@@ -3108,7 +3108,7 @@ const data=[
    "Receipt, Amount, Payment method (optional), Cash tendered",
    "Verify cash and change. Reconcile source documents and amounts. Use unique operation keys for writes and linked reversals for corrections.",
    "Verify Cash receipt. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/pos.ts#L53; src/features/records/directory.ts"
+   "src/features/records/policies/pos.ts#L53; src/features/records/directory.ts · API build: src/features/pos/ApiRegister.tsx and src/features/pos/ApiStation.tsx · register.md"
   ],
   [
    "UX-07-013",
@@ -3123,7 +3123,7 @@ const data=[
    "Receipt, Amount, Payment method (optional), Terminal response amount",
    "Review simulated authorization. Reconcile source documents and amounts. Use unique operation keys for writes and linked reversals for corrections.",
    "Verify Payment reference. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/pos.ts#L55; src/features/records/directory.ts"
+   "src/features/records/policies/pos.ts#L55; src/features/records/directory.ts · API build: src/features/pos/ApiRegister.tsx and src/features/pos/ApiStation.tsx · register.md"
   ],
   [
    "UX-07-014",
@@ -3138,7 +3138,7 @@ const data=[
    "Receipt, Amount, Payment method (optional), Bill total, Cash portion, Card portion, QR portion",
    "Reconcile both tender amounts. Reconcile source documents and amounts. Use unique operation keys for writes and linked reversals for corrections.",
    "Verify Split receipt. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/pos.ts#L57; src/features/records/directory.ts"
+   "src/features/records/policies/pos.ts#L57; src/features/records/directory.ts · API build: src/features/pos/ApiRegister.tsx and src/features/pos/ApiStation.tsx · register.md"
   ],
   [
    "UX-07-015",
@@ -3153,7 +3153,7 @@ const data=[
    "Bill, Cashier, Items (optional), Total (optional), Status (optional), Hold minutes, Hold limit",
    "Check parked items. Read scoped authoritative records with filters and paging. Verify totals and last-change history.",
    "Verify Bill ID. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/pos.ts#L69; src/features/records/directory.ts"
+   "src/features/records/policies/pos.ts#L69; src/features/records/directory.ts · API build: src/features/pos/ApiRegister.tsx and src/features/pos/ApiStation.tsx · register.md"
   ],
   [
    "UX-07-016",
@@ -3168,7 +3168,7 @@ const data=[
    "Reference, Amount, Issued date (optional), Net purchases, Receipt tax",
    "Verify receipt lines. Reconcile source documents and amounts. Use unique operation keys for writes and linked reversals for corrections.",
    "Verify Receipt ID. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/pos.ts#L71; src/features/records/directory.ts"
+   "src/features/records/policies/pos.ts#L71; src/features/records/directory.ts · API build: src/features/pos/ApiRegister.tsx and src/features/pos/ApiStation.tsx · register.md"
   ],
   [
    "UX-07-017",
@@ -3183,7 +3183,7 @@ const data=[
    "Reference, Result, Authorization reference, Capture reference",
    "Confirm completed sale. Resolve current prices, ownership and server state. Check retries against a single transaction ID.",
    "Verify Sale reference. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/pos.ts#L73; src/features/records/directory.ts"
+   "src/features/records/policies/pos.ts#L73; src/features/records/directory.ts · API build: src/features/pos/ApiRegister.tsx and src/features/pos/ApiStation.tsx · register.md"
   ],
   [
    "UX-07-018",
@@ -3198,7 +3198,7 @@ const data=[
    "Reference, Reason, Retry date (optional), Retry count, Retry limit",
    "Check unsuccessful payment. Resolve current prices, ownership and server state. Check retries against a single transaction ID.",
    "Verify Retry result. Confirm whether the record is sufficient. Verify any required effect separately. Distinguish the two Reason controls.",
-   "src/features/records/policies/pos.ts#L75; src/features/records/directory.ts"
+   "src/features/records/policies/pos.ts#L75; src/features/records/directory.ts · API build: src/features/pos/ApiRegister.tsx and src/features/pos/ApiStation.tsx · register.md"
   ],
   [
    "UX-07-019",
@@ -3213,7 +3213,7 @@ const data=[
    "Receipt, Product, Quantity, Reason (optional), Returnable quantity",
    "Check original sale. Bind named fields to validated commands. Persist an owner, outlet, version and audit evidence.",
    "Verify Reversal ID. Confirm whether the record is sufficient. Verify any required effect separately. Distinguish the two Reason controls.",
-   "src/features/records/policies/pos.ts#L77; src/features/records/directory.ts"
+   "src/features/records/policies/pos.ts#L77; src/features/records/directory.ts · API build: src/features/pos/ApiRegister.tsx and src/features/pos/ApiStation.tsx · register.md"
   ],
   [
    "UX-07-020",
@@ -3228,7 +3228,7 @@ const data=[
    "Request, Amount, Reason (optional), Approval (optional), Requesting cashier, Approving manager",
    "Review till exception. Bind named fields to validated commands. Persist an owner, outlet, version and audit evidence.",
    "Verify Review decision. Confirm whether the record is sufficient. Verify any required effect separately. Distinguish the two Reason controls.",
-   "src/features/records/policies/pos.ts#L79; src/features/records/directory.ts"
+   "src/features/records/policies/pos.ts#L79; src/features/records/directory.ts · API build: src/features/pos/ApiRegister.tsx and src/features/pos/ApiStation.tsx · register.md"
   ],
   [
    "UX-07-021",
@@ -3243,7 +3243,7 @@ const data=[
    "Shift, Type, Amount, Reason (optional), Drawer before",
    "Reconcile drawer movements. Bind named fields to validated commands. Persist an owner, outlet, version and audit evidence. Load drawer sources and reject stale versions. Apply once after review → drawer movement.",
    "Verify Drawer reason. Check the result ID in the owning service and repeat safely. Distinguish the two Reason controls.",
-   "src/features/records/policies/pos.ts#L81; src/features/records/directory.ts"
+   "src/features/records/policies/pos.ts#L81; src/features/records/directory.ts · API build: src/features/pos/ApiRegister.tsx and src/features/pos/ApiStation.tsx · register.md"
   ],
   [
    "UX-07-022",
@@ -3258,7 +3258,7 @@ const data=[
    "Opening cash, Expected cash, Counted cash, Variance (optional)",
    "Count closing cash. Bind named fields to validated commands. Persist an owner, outlet, version and audit evidence. Load drawer sources and reject stale versions. Apply once after review → close shift.",
    "Verify Closing variance. Check the result ID in the owning service and repeat safely.",
-   "src/features/records/policies/pos.ts#L89; src/features/records/directory.ts"
+   "src/features/records/policies/pos.ts#L89; src/features/records/directory.ts · API build: src/features/pos/ApiRegister.tsx and src/features/pos/ApiStation.tsx · register.md"
   ],
   [
    "UX-07-023",
@@ -3273,7 +3273,7 @@ const data=[
    "Reference, Amount, Date (optional), Notes (optional), Gross takings, Returns",
    "Sign off the shift report. Reconcile source documents and amounts. Use unique operation keys for writes and linked reversals for corrections.",
    "Verify Report period. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/pos.ts#L91; src/features/records/directory.ts"
+   "src/features/records/policies/pos.ts#L91; src/features/records/directory.ts · API build: src/features/pos/ApiRegister.tsx and src/features/pos/ApiStation.tsx · register.md"
   ],
   [
    "UX-07-024",
@@ -3288,7 +3288,7 @@ const data=[
    "SKU, Units, Location (optional), Reason (optional), Shelf quantity, Requested units",
    "Check sellable quantity. Link source lots, units and quantities. Check availability and QC state before any movement. Test reversal and traceability. Load stock sources and reject stale versions.",
    "Verify Available packs. Confirm whether the record is sufficient. Verify any required effect separately. Distinguish the two Reason controls.",
-   "src/features/records/policies/pos.ts#L93; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
+   "src/features/records/policies/pos.ts#L93; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md · API build: src/features/pos/ApiRegister.tsx and src/features/pos/ApiStation.tsx · register.md"
   ],
   [
    "UX-07-025",
@@ -3303,7 +3303,7 @@ const data=[
    "Transaction, Terminal, Created (optional), Attempts (optional), Status (optional), Unresolved conflicts",
    "Review offline queue. Read scoped authoritative records with filters and paging. Verify totals and last-change history.",
    "Verify Reconciliation result. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/pos.ts#L95; src/features/records/directory.ts"
+   "src/features/records/policies/pos.ts#L95; src/features/records/directory.ts · API build: src/features/pos/ApiRegister.tsx and src/features/pos/ApiStation.tsx · register.md"
   ],
   [
    "UX-07-026",
@@ -3318,7 +3318,7 @@ const data=[
    "Reference, Amount, Issued date (optional), Basket subtotal, Display discount",
    "Confirm screen pairing. Reconcile source documents and amounts. Use unique operation keys for writes and linked reversals for corrections.",
    "Verify Display terminal. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/pos.ts#L97; src/features/records/directory.ts"
+   "src/features/records/policies/pos.ts#L97; src/features/records/directory.ts · API build: src/features/pos/ApiRegister.tsx and src/features/pos/ApiStation.tsx · register.md"
   ],
   [
    "UX-07-027",
@@ -3333,7 +3333,7 @@ const data=[
    "Receipt, Cashier, Date (optional), Total, Status (optional), Refunded to date",
    "Trace a sale. Read scoped authoritative records with filters and paging. Verify totals and last-change history.",
    "Verify Receipt reference. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/pos.ts#L99; src/features/records/directory.ts"
+   "src/features/records/policies/pos.ts#L99; src/features/records/directory.ts · API build: src/features/pos/ApiRegister.tsx and src/features/pos/ApiStation.tsx · register.md"
   ],
   [
    "UX-07-028",
@@ -3363,7 +3363,7 @@ const data=[
    "Printer, Scanner, Cash drawer (optional), Customer display (optional), Peripheral self-test",
    "Check print and scanner settings. Bind named fields to validated commands. Persist an owner, outlet, version and audit evidence.",
    "Verify Device result. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/pos.ts#L103; src/features/records/directory.ts"
+   "src/features/records/policies/pos.ts#L103; src/features/records/directory.ts · API build: src/features/pos/ApiRegister.tsx and src/features/pos/ApiStation.tsx · register.md"
   ],
   [
    "UX-07-030",
@@ -3378,7 +3378,7 @@ const data=[
    "Outlet, Terminal, Operator (optional), Offline basket, Mobile transaction limit",
    "Verify mobile till. Resolve current prices, ownership and server state. Check retries against a single transaction ID.",
    "Verify Mobile terminal. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/pos.ts#L105; src/features/records/directory.ts"
+   "src/features/records/policies/pos.ts#L105; src/features/records/directory.ts · API build: src/features/pos/ApiRegister.tsx and src/features/pos/ApiStation.tsx · register.md"
   ],
   [
    "UX-07-031",
@@ -3423,7 +3423,7 @@ const data=[
    "Outlet, Terminal, Operator (optional), Training isolation",
    "Complete a practice basket. Resolve current prices, ownership and server state. Check retries against a single transaction ID.",
    "Verify Training result. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/pos.ts#L111; src/features/records/directory.ts"
+   "src/features/records/policies/pos.ts#L111; src/features/records/directory.ts · API build: src/features/pos/ApiRegister.tsx and src/features/pos/ApiStation.tsx · register.md"
   ],
   [
    "UX-08-001",
@@ -7189,21 +7189,28 @@ const data=[
    "✓",
    "GET",
    "/api/v1/outlets/{outlet}/pos",
-   "Retain regression. Check authorization, payload and business result."
+   "Paired sandbox · tests/browser_register.mjs and tests/test_register.py"
   ],
   [
    "✓",
    "✓",
    "POST",
    "/api/v1/outlets/{outlet}/pos",
-   "Retain regression. Check authorization, payload and business result."
+   "Paired sandbox · tests/browser_register.mjs and tests/test_register.py"
+  ],
+  [
+   "✓",
+   "✓",
+   "POST",
+   "/api/v1/outlets/{outlet}/pos/member",
+   "Paired sandbox · tests/browser_register.mjs and tests/test_register.py"
   ],
   [
    "✓",
    "✓",
    "POST",
    "/api/v1/outlets/{outlet}/pos/receipts",
-   "Retain regression. Check authorization, payload and business result."
+   "Paired sandbox · tests/browser_register.mjs and tests/test_register.py"
   ],
   [
    "✓",

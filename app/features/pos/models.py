@@ -80,6 +80,19 @@ class Receipt(Base):
     total: Mapped[Decimal] = mapped_column(Numeric(18, 2))
     change: Mapped[Decimal] = mapped_column(Numeric(18, 2))
 
+    @property
+    def method(self) -> str | None:
+        value = self.payload.get("method")
+        return str(value) if value else None
+
+    @property
+    def saving(self) -> Decimal:
+        return Decimal(self.payload.get("saving", "0"))
+
+    @property
+    def points(self) -> Decimal:
+        return Decimal(self.payload.get("points", "0"))
+
 
 class Review(Base):
     __tablename__ = "pos_reviews"

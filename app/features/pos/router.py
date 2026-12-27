@@ -5,7 +5,16 @@ from app.features.governance.schemas import Key
 from app.features.identity.dependencies import User
 
 from . import sales, service
-from .schemas import Bill, SyncBatch, SyncResult, TillCommand, TillResult, TillView
+from .schemas import (
+    Bill,
+    Lookup,
+    SyncBatch,
+    SyncResult,
+    TillCommand,
+    TillMemberView,
+    TillResult,
+    TillView,
+)
 
 router = APIRouter(tags=["pos"])
 
@@ -45,3 +54,8 @@ def sync(db: DB, user: User, data: SyncBatch) -> list[SyncResult]:
                 )
             )
     return results
+
+
+@router.post("/outlets/{outlet}/pos/member")
+def member(db: DB, user: User, outlet: Key, data: Lookup) -> TillMemberView:
+    return service.lookup(db, user.id, outlet, data)

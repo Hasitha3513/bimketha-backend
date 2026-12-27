@@ -6,7 +6,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.features.governance.audit import record
-from app.features.inventory.commands import check, lock, now
+from app.features.governance.service import require
+from app.features.inventory.commands import REVIEWERS, check, lock, now
 from app.features.orders.models import Order, Quote
 
 from . import repository as repo
@@ -105,9 +106,13 @@ def append(
         )
 
 
-def deliver(db: Session, outlet: str, buyer: UUID, order: UUID, total: Decimal) -> None:
+def earn(db: Session, outlet: str, buyer: UUID, order: UUID, total: Decimal) -> None:
     lock(db, "partners:" + outlet)
     append(db, outlet, buyer, order, "loyalty", total // 100, 1)
+
+
+def deliver(db: Session, outlet: str, buyer: UUID, order: UUID, total: Decimal) -> None:
+    earn(db, outlet, buyer, order, total)
     link = db.get(Attribution, order)
     if not link:
         return
@@ -242,3 +247,39 @@ def pos_estimate(
         active_account(db, buyer)
     check(a.owner not in (buyer, actor), 403)
     return money(total * Decimal(a.terms["rate"]) / 100)
+
+
+def pos_points(
+    db: Session,
+    outlet: str,
+    member: UUID,
+    receipt: UUID,
+    request_id: UUID,
+    amount: Decimal,
+    cashier: UUID,
+) -> None:
+    """Consume an independently approved member reservation exactly once."""
+    row = repo.request(db, outlet, request_id)
+    check(
+        row.kind == "redeem"
+        and row.owner == member
+        and row.maker == member
+        and row.state == "approved"
+        and row.reviewer
+        and row.reviewer != cashier
+    )
+    assert row.reviewer
+    reviewer = row.reviewer
+    require(db, reviewer, outlet, *REVIEWERS)
+    lock(db, "partners:" + outlet)
+    db.refresh(row)
+    check(row.state == "approved" and row.reviewer == reviewer)
+    check(
+        row.amount == amount
+        and amount > 0
+        and balance(db, outlet, member, "redeem", row.id) >= amount
+    )
+    append(db, outlet, member, receipt, "redeem", -amount, 1)
+    row.state = "posted"
+    row.posted = now()
+    record(db, cashier, "pos.redeem", receipt, outlet, str(row.id))

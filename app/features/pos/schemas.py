@@ -61,17 +61,63 @@ class CloseDay(Command):
     day: date
 
 
+class SaleItem(Item):
+    price: Money
+    revision: UUID | None = None
+
+
+class Basket(Command):
+    action: Literal["hold", "discount"]
+    shift: UUID
+    items: list[SaleItem] = Field(min_length=1, max_length=50)
+    amount: Money = Decimal(0)
+
+
+class Release(Command):
+    action: Literal["resume", "discard"]
+    review: UUID
+
+
+class Lookup(Input):
+    shift: UUID
+    member: UUID
+
+
+class TillMemberView(BaseModel):
+    name: str
+    available: Decimal
+
+
+class TillLot(BaseModel):
+    product: UUID
+    sku: str
+    code: str
+    available: int
+    expiry: date
+    size_g: int
+
+
 TillCommand = Annotated[
-    Setup | OpenShift | Drawer | RequestReversal | Estimate | Decide | CloseDay,
+    Setup
+    | OpenShift
+    | Drawer
+    | RequestReversal
+    | Estimate
+    | Decide
+    | CloseDay
+    | Basket
+    | Release,
     Field(discriminator="action"),
 ]
 
 
-class SaleItem(Item):
-    price: Money
-
-
 class Bill(Input):
+    method: Literal["card", "qr"] | None = None
+    member: UUID | None = None
+    redemption: UUID | None = None
+    points: Money = Decimal(0)
+    discount: UUID | None = None
+    saving: Money = Decimal(0)
     agent: UUID | None = None
     buyer: UUID | None = None
     client_id: UUID
@@ -90,6 +136,9 @@ class SyncBatch(Input):
 
 
 class SaleView(BaseModel, from_attributes=True):
+    method: str | None = None
+    saving: Decimal = Decimal(0)
+    points: Decimal = Decimal(0)
     agent: UUID | None = None
     estimate: Decimal | None = None
     id: UUID
@@ -180,6 +229,7 @@ class DrawerEvent(BaseModel):
 
 
 class TillView(BaseModel):
+    lots: list[TillLot] = Field(default_factory=list)
     movements: list[DrawerEvent]
     outlet: str
     role: str

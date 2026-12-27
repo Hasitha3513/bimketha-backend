@@ -13,7 +13,10 @@ try {
   const apiBuild = process.env.BIMKETHA_API_BUILD === '1'
   const url = origin + (apiBuild ? '/?outlet=' : '/catalog.html?outlet=') + outlet
   await page.goto(url)
-  if(mode==='deliverydesk'){
+  if(mode==='register'){
+    const {register}=await import('./browser_register.mjs')
+    await register({page,origin,outlet,batch,expect,tokens:readFileSync(0,'utf8').split(' ')})
+  }else if(mode==='deliverydesk'){
     const {deliveryDesk}=await import('./browser_delivery.mjs')
     await deliveryDesk({page,origin,outlet,desk,expect,tokens:readFileSync(0,'utf8').split(' ')})
   }else if(mode==='supply'){
@@ -399,9 +402,24 @@ try {
     await page.context().setOffline(false)
     await page.reload()
     await expect(page.getByText('Connected · 1 saved')).toBeVisible()
+    if(engine==='chromium'){
+      // Commit the first sync but lose the response, then reconnect and retry.
+      await page.route('**/pos/receipts/sync',async route=>{
+        const accepted=await route.fetch()
+        assert.equal((await accepted.json())[0].status,'accepted')
+        await route.abort()
+      },{times:1})
+      await click('Sync saved tickets')
+      await expect(page.getByRole('status')).toContainText('Could not confirm')
+      await page.context().setOffline(true)
+      await page.context().setOffline(false)
+      await page.reload()
+      await expect(page.getByText('Connected · 1 saved')).toBeVisible()
+    }
     await click('Sync saved tickets')
     await expect(page.getByText('Drawer · LKR 1600.00')).toBeVisible()
     await expect(page.getByText('Connected · 0 saved')).toBeVisible()
+    await expect(page.locator('.api-ticket')).toHaveCount(1)
     await expect(tea).toContainText('6 available')
     await tea.click()
     await page.getByLabel('Cash tendered').fill('1400')
@@ -416,6 +434,10 @@ try {
     })
     await receipt.getByRole('button',{name:'Print receipt'}).click()
     assert.match(await page.evaluate(()=>window.printed),/TEA1/)
+    const first=await page.evaluate(()=>window.printed)
+    await page.evaluate(()=>{window.printed=null})
+    await receipt.getByRole('button',{name:'Reprint receipt'}).click()
+    assert.equal(await page.evaluate(()=>window.printed),first)
     await expect(page.locator('[data-print]')).toHaveCount(0)
     if(engine==='chromium'){
       const ticket=receipt.locator('.api-ticket')

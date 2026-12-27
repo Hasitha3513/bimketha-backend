@@ -69,7 +69,7 @@ def pending(db: Session, ids: list[UUID]) -> bool:
         db.scalar(
             select(Review.id).where(
                 Review.shift.in_(ids),
-                Review.state.in_(["pending", "approved"]),
+                Review.state.in_(["held", "pending", "approved"]),
                 Review.kind != "partial",
             )
         )

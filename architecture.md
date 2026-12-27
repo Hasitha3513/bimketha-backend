@@ -133,3 +133,7 @@ Catalog owns CSV parsing, validation, immutable batch decisions and draft creati
 ## Delivery and collection controls
 
 [Steps 08.02–08.04](resource/delivery-desk.md) extend versioned delivery options with capacity and locality matching. Orders freezes the fee and zone revision and rechecks eligibility before reserving stock. Delivery owns assignment, proof and return transitions. A COD commitment retains the original lots until handover or inspected cancellation. Payments and finance capture only upon receipt. Settlement and refunds use POS shift locks and append linked ledger entries in the same transaction. Customer tracking excludes proof and staff notes.
+
+### POS terminal and benefits
+
+[Section 09](resource/register.md) uses the server register at the admin POS route. POS owns shift-bound holds and independent discount reviews. Catalog controls revisions, inventory issues lots by expiry and finance records net tenders. Partners serializes approved redemptions and earnings by outlet, keyed to the receipt for reversal. A failed command rolls back the whole sale. Offline cash uses the existing device-scoped receipt identity. Training stays outside all write paths.

@@ -40,7 +40,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: Hasitha3513/bimketha-frontend
-          ref: beae78b1f0831dc1b48bcb525e042e96940b1518
+          ref: fa3589bd7a3704b1eddc1023b3fe9ab744cdd528
           path: frontend
           persist-credentials: false
       - name: Build and test isolated API views
@@ -56,7 +56,7 @@ jobs:
         env:
           FRONTEND_DIR: frontend
           BIMKETHA_API_BUILD: "1"
-        run: uv run --locked pytest -q 'tests/browser_catalog.py::test_storefront[chromium-None]' 'tests/browser_catalog.py::test_storefront[chromium-0]' 'tests/browser_catalog.py::test_storefront[delivery]'
+        run: uv run --locked pytest -q 'tests/browser_catalog.py::test_storefront[chromium-None]' 'tests/browser_catalog.py::test_storefront[chromium-0]' 'tests/browser_catalog.py::test_storefront[delivery]' 'tests/browser_catalog.py::test_storefront[register]'
 
   staging-test:
     runs-on: ubuntu-24.04
@@ -69,7 +69,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: Hasitha3513/bimketha-frontend
-          ref: beae78b1f0831dc1b48bcb525e042e96940b1518
+          ref: fa3589bd7a3704b1eddc1023b3fe9ab744cdd528
           path: frontend
           persist-credentials: false
       - uses: actions/setup-node@v5

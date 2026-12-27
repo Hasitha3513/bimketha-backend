@@ -2,9 +2,9 @@
 
 Baseline frontend [751fdd3](https://github.com/Hasitha3513/bimketha-frontend/tree/751fdd3474babe25eb6da2b35590065d47cc6c2b) · Backend 9931240 · [Audit 192b3ab](completion-audit.md) · PostgreSQL / Alembic 0022
 
-**✓** ලකුණ අදාළ පියවරට පමණයි. හිස් තැනක් කියන්නේ තවම සම්පූර්ණ කළ යුතු හෝ ක්‍රියාකාරී බව තහවුරු කළ යුතු වැඩක්. කොටස් 13 අලුත් phase අංක නොවේ. පියවර 77න් 56ක් සඳහා සාක්ෂි ඇත. ඉතිරි 21 සඳහා acceptance checks දක්වා ඇත. මේ ගණන්වලින් system completion ප්‍රතිශතයක් ගණනය නොකරන්න.
+**✓** ලකුණ අදාළ පියවරට පමණයි. හිස් තැනක් කියන්නේ තවම සම්පූර්ණ කළ යුතු හෝ ක්‍රියාකාරී බව තහවුරු කළ යුතු වැඩක්. කොටස් 13 අලුත් phase අංක නොවේ. පියවර 77න් 59ක් සඳහා සාක්ෂි ඇත. ඉතිරි 18 සඳහා acceptance checks දක්වා ඇත. මේ ගණන්වලින් system completion ප්‍රතිශතයක් ගණනය නොකරන්න.
 
-[Searchable checklist](backend-checklist.html) · [77 steps](backend-steps.csv) · [391 requirements](backend-by-screen.csv) · [146 API operations](backend-api-checks.csv) · [149 page checks](audit-pages.csv) · [60 integration fixtures](integrations.csv) · [14 owner decisions](decisions.md)
+[Searchable checklist](backend-checklist.html) · [77 steps](backend-steps.csv) · [391 requirements](backend-by-screen.csv) · [147 API operations](backend-api-checks.csv) · [149 page checks](audit-pages.csv) · [60 integration fixtures](integrations.csv) · [14 owner decisions](decisions.md)
 
 ## භාවිත කරන පිළිවෙළ
 
@@ -114,7 +114,7 @@ API CSV එකේ Contract යනු OpenAPI තුළ ඇති method + path �
 
 ## 08 · Delivery සහ collection
 
-[08.02–08.04 evidence](delivery-desk.md) · API 0.26.0 · Alembic 0029 · 4/4 ✓ · Checklist 56/77 (72.73%).
+[08.02–08.04 evidence](delivery-desk.md) · API 0.26.0 · Alembic 0029 · 4/4 ✓.
 
 | ✓ | ID | වැඩේ | සාක්ෂිය හෝ පරීක්ෂණය |
 |---|---|---|---|
@@ -125,13 +125,15 @@ API CSV එකේ Contract යනු OpenAPI තුළ ඇති method + path �
 
 ## 09 · POS සහ devices
 
+[09.02–09.05 evidence](register.md) · API 0.27.0 · Alembic 0029 · 4/5 ✓ · 09.05 physical printer pending · Checklist 59/77 (76.62%).
+
 | ✓ | ID | වැඩේ | සාක්ෂිය හෝ පරීක්ෂණය |
 |---|---|---|---|
 | ✓ | 09.01 | Outlet register, shifts, split sales, receipts, offline sync සහ reversal backend | tests/test_pos.py, tests/browser_catalog.mjs |
-|  | 09.02 | මුල් POS terminal එක server cashier, terminal, shift, barcode, available lots සහ price revisions වලට සම්බන්ධ කරන්න | Expired cashier access, unknown terminal, wrong outlet සහ unavailable pack block කරන්න. |
-|  | 09.03 | Hold/resume, discounts, customer lookup, points, card/QR, split tender සහ refund approval හිඩැස් පුරවන්න | Tender sum receipt එකට ගැළපිය යුතුයි. Posting එකකට එක් stock issue එකක් පමණයි. |
-|  | 09.04 | Offline queue, conflict resolution, drawer movements, shift/day close සහ reports මුල් UI එකට සම්බන්ධ කරන්න | Offline sale එක reconnect දෙවරක් කළ පසු එක් receipt එකක් සහ එක් cash movement එකක් පමණක් තිබිය යුතුයි. |
-|  | 09.05 | Printer, scanner, customer display, mobile POS සහ training mode වෙනම පරීක්ෂා කරන්න | Real device එකෙන් receipt print හා reprint කරන්න. Training records business totals වලට නොගන්න. |
+| ✓ | 09.02 | මුල් POS terminal එක server cashier, terminal, shift, barcode, available lots සහ price revisions වලට සම්බන්ධ කරන්න | Expired cashier access, unknown terminal, wrong outlet සහ unavailable pack block කරන්න. [Evidence](register.md) |
+| ✓ | 09.03 | Hold/resume, discounts, customer lookup, points, card/QR, split tender සහ refund approval හිඩැස් පුරවන්න | Tender sum receipt එකට ගැළපිය යුතුයි. Posting එකකට එක් stock issue එකක් පමණයි. [Evidence](register.md) |
+| ✓ | 09.04 | Offline queue, conflict resolution, drawer movements, shift/day close සහ reports මුල් UI එකට සම්බන්ධ කරන්න | Offline sale එක reconnect දෙවරක් කළ පසු එක් receipt එකක් සහ එක් cash movement එකක් පමණක් තිබිය යුතුයි. [Evidence](register.md) |
+|  | 09.05 | Printer, scanner, customer display, mobile POS සහ training mode වෙනම පරීක්ෂා කරන්න | Real device එකෙන් receipt print හා reprint කරන්න. Training records business totals වලට නොගන්න. [Browser checks passed · physical printer pending](register.md) |
 
 ## 10 · Agent, franchise සහ wholesale
 

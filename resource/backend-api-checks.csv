@@ -104,9 +104,10 @@ Contract,Browser 2xx,Method,Path,Next verification
 ✓,✓,POST,/api/v1/outlets/{outlet}/policies/{key},"Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
 ✓,✓,POST,/api/v1/outlets/{outlet}/policies/{key}/{revision}/approve,"Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
 ✓,✓,POST,/api/v1/outlets/{outlet}/policies/{key}/{revision}/delegate,"Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
-✓,✓,GET,/api/v1/outlets/{outlet}/pos,"Retain regression. Check authorization, payload and business result."
-✓,✓,POST,/api/v1/outlets/{outlet}/pos,"Retain regression. Check authorization, payload and business result."
-✓,✓,POST,/api/v1/outlets/{outlet}/pos/receipts,"Retain regression. Check authorization, payload and business result."
+✓,✓,GET,/api/v1/outlets/{outlet}/pos,Paired sandbox · tests/browser_register.mjs and tests/test_register.py
+✓,✓,POST,/api/v1/outlets/{outlet}/pos,Paired sandbox · tests/browser_register.mjs and tests/test_register.py
+✓,✓,POST,/api/v1/outlets/{outlet}/pos/member,Paired sandbox · tests/browser_register.mjs and tests/test_register.py
+✓,✓,POST,/api/v1/outlets/{outlet}/pos/receipts,Paired sandbox · tests/browser_register.mjs and tests/test_register.py
 ✓,✓,GET,/api/v1/outlets/{outlet}/records,"Retain regression. Check authorization, payload and business result."
 ✓,✓,POST,/api/v1/outlets/{outlet}/records,"Retain regression. Check authorization, payload and business result."
 ✓,,GET,/api/v1/outlets/{outlet}/records.csv,Exercise the existing link or adapter with the relevant role.

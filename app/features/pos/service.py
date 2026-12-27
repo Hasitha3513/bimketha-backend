@@ -9,6 +9,8 @@ from sqlalchemy.orm import Session
 from app.features.finance import service as finance
 from app.features.governance.audit import record
 from app.features.governance.service import require
+from app.features.identity.service import active_account
+from app.features.inventory import repository as lots
 from app.features.inventory.commands import REVIEWERS, check, lock, now, today
 from app.features.inventory.service import till_reverse
 from app.features.partners import rewards
@@ -17,23 +19,41 @@ from . import repository as repo
 from . import sales
 from .models import Action, DayClose, Receipt, Register, Review, Shift
 from .schemas import (
+    Basket,
     Bill,
     DailyTotals,
     Decide,
     Drawer,
     DrawerEvent,
     Estimate,
+    Lookup,
     OpenShift,
     RegisterView,
+    Release,
     RequestReversal,
     ReviewView,
     SaleView,
     Setup,
     ShiftView,
     TillCommand,
+    TillLot,
+    TillMemberView,
     TillResult,
     TillView,
 )
+
+
+def lookup(db: Session, actor: UUID, outlet: str, data: Lookup) -> TillMemberView:
+    lock(db, "pos:" + outlet)
+    require(db, actor, outlet, *sales.CASHIERS)
+    shift = repo.shift(db, outlet, data.shift)
+    check(shift.cashier == actor and actor != data.member, 403)
+    repo.active(db, shift)
+    user = active_account(db, data.member)
+    record(db, actor, "pos.lookup", user.id, outlet)
+    return TillMemberView(
+        name=user.name, available=rewards.balance(db, outlet, user.id, "redeem")
+    )
 
 
 def read(db: Session, actor: UUID, outlet: str) -> TillView:
@@ -44,6 +64,20 @@ def read(db: Session, actor: UUID, outlet: str) -> TillView:
     shifts = repo.shifts(db, outlet, actor=actor if cashier else None)
     ids = [s.id for s in shifts]
     return TillView(
+        lots=[
+            TillLot(
+                product=line.product,
+                sku=batch.sku,
+                code=batch.code,
+                available=line.units - line.reserved,
+                expiry=batch.expiry,
+                size_g=batch.size_g,
+            )
+            for line, batch in lots.rows(db, outlet)
+            if lots.usable(batch) and line.units > line.reserved
+        ]
+        if any(not s.closed and s.cashier == actor for s in shifts)
+        else [],
         outlet=outlet,
         role=grant.role,
         day=today(),
@@ -136,6 +170,44 @@ def command(db: Session, actor: UUID, outlet: str, data: TillCommand) -> TillRes
 
 
 def apply(db: Session, actor: UUID, outlet: str, data: TillCommand) -> TillResult:
+    if isinstance(data, Basket):
+        s = repo.shift(db, outlet, data.shift)
+        check(s.cashier == actor, 403)
+        repo.active(db, s)
+        lines, total = sales.price(db, outlet, list(data.items))
+        held = data.action == "hold"
+        check(data.amount == 0 if held else 0 < data.amount < total)
+        basket = Review(
+            id=uuid4(),
+            shift=s.id,
+            device=s.device,
+            actor=actor,
+            outlet=outlet,
+            kind=data.action,
+            state="held" if held else "pending",
+            reason=data.reason,
+            payload=data.model_dump(mode="json"),
+            estimate={"lines": lines, "total": str(total)},
+            created=now(),
+        )
+        db.add(basket)
+        return TillResult(
+            id=basket.id, state=basket.state, review=ReviewView.model_validate(basket)
+        )
+    if isinstance(data, Release):
+        saved = db.get(Review, data.review, with_for_update=True)
+        if not saved or saved.outlet != outlet or saved.actor != actor:
+            raise HTTPException(404)
+        check(saved.state == "held" and saved.kind == "hold")
+        if data.action == "resume":
+            repo.active(db, repo.shift(db, outlet, saved.shift))
+            original = Basket.model_validate(saved.payload)
+            fresh, _ = sales.price(db, outlet, list(original.items))
+            check(saved.estimate and fresh == saved.estimate["lines"])
+        saved.state = "resumed" if data.action == "resume" else "discarded"
+        return TillResult(
+            id=saved.id, state=saved.state, review=ReviewView.model_validate(saved)
+        )
     if isinstance(data, Setup):
         device = data.device or ""
         if device:
@@ -272,7 +344,7 @@ def decide(db: Session, actor: UUID, outlet: str, data: Decide) -> TillResult:
             r.state = "approved"
         r.reviewer = actor
     else:
-        check(r.state == "approved" and r.reviewer)
+        check(r.state == "approved" and r.reviewer and r.kind in ("sync", "reverse"))
         s = repo.shift(db, outlet, r.shift)
         repo.active(db, s)
         if r.kind == "sync":
