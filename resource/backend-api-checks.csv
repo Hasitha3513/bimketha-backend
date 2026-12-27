@@ -1,0 +1,117 @@
+Contract,Browser 2xx,Method,Path,Next verification
+✓,✓,GET,/api/v1/addresses,"Retain regression. Check authorization, payload and business result."
+✓,✓,POST,/api/v1/addresses,"Retain regression. Check authorization, payload and business result."
+✓,✓,DELETE,/api/v1/addresses/{id},"Retain regression. Check authorization, payload and business result."
+✓,✓,PATCH,/api/v1/addresses/{id},"Retain regression. Check authorization, payload and business result."
+✓,✓,POST,/api/v1/auth/challenge,"Retain regression. Check authorization, payload and business result."
+✓,,POST,/api/v1/auth/logout,Exercise the existing link or adapter with the relevant role.
+✓,✓,GET,/api/v1/auth/me,"Retain regression. Check authorization, payload and business result."
+✓,,PATCH,/api/v1/auth/me,Check indirect calls. Wire operator controls where required.
+✓,✓,POST,/api/v1/auth/verify,"Retain regression. Check authorization, payload and business result."
+✓,✓,GET,/api/v1/cart,"Retain regression. Check authorization, payload and business result."
+✓,✓,POST,/api/v1/cart/line,"Retain regression. Check authorization, payload and business result."
+✓,✓,POST,/api/v1/cart/merge,"Retain regression. Check authorization, payload and business result."
+✓,✓,GET,/api/v1/categories,"Retain regression. Check authorization, payload and business result."
+✓,✓,GET,/api/v1/collection-sites,"Retain regression. Check authorization, payload and business result."
+✓,✓,GET,/api/v1/deliveries,"Retain regression. Check authorization, payload and business result."
+✓,✓,GET,/api/v1/orders,"Retain regression. Check authorization, payload and business result."
+✓,✓,POST,/api/v1/orders,"Retain regression. Check authorization, payload and business result."
+✓,,GET,/api/v1/orders/{id},Confirm whether list and detail need separate calls.
+✓,✓,POST,/api/v1/orders/{id}/cancel,"Retain regression. Check authorization, payload and business result."
+✓,✓,POST,/api/v1/orders/{id}/returns,"Retain regression. Check authorization, payload and business result."
+✓,,GET,/api/v1/outlets/{outlet}/audit,Check indirect calls. Wire operator controls where required.
+✓,,GET,/api/v1/outlets/{outlet}/catalog/categories,Check indirect calls. Wire operator controls where required.
+✓,,POST,/api/v1/outlets/{outlet}/catalog/categories/{slug},Check indirect calls. Wire operator controls where required.
+✓,✓,GET,/api/v1/outlets/{outlet}/catalog/imports,"Retain regression. Check authorization, payload and business result."
+✓,✓,POST,/api/v1/outlets/{outlet}/catalog/imports,"Retain regression. Check authorization, payload and business result."
+✓,✓,POST,/api/v1/outlets/{outlet}/catalog/imports/preview,"Retain regression. Check authorization, payload and business result."
+✓,✓,GET,/api/v1/outlets/{outlet}/catalog/imports/{batch},"Retain regression. Check authorization, payload and business result."
+✓,,GET,/api/v1/outlets/{outlet}/catalog/products/{slug},Check indirect calls. Wire operator controls where required.
+✓,,POST,/api/v1/outlets/{outlet}/catalog/products/{slug},Check indirect calls. Wire operator controls where required.
+✓,,POST,/api/v1/outlets/{outlet}/catalog/products/{slug}/{action},Check indirect calls. Wire operator controls where required.
+✓,✓,GET,/api/v1/outlets/{outlet}/commercial/{decision},"Retain regression. Check authorization, payload and business result."
+✓,✓,POST,/api/v1/outlets/{outlet}/commercial/{decision},"Retain regression. Check authorization, payload and business result."
+✓,,GET,/api/v1/outlets/{outlet}/commercial/{decision}/mine,Exercise the existing link or adapter with the relevant role.
+✓,✓,POST,/api/v1/outlets/{outlet}/commercial/{decision}/preview,"Retain regression. Check authorization, payload and business result."
+✓,,POST,/api/v1/outlets/{outlet}/commercial/{decision}/{target}/adjustment,Exercise the existing link or adapter with the relevant role.
+✓,✓,GET,/api/v1/outlets/{outlet}/controls,"Retain regression. Check authorization, payload and business result."
+✓,✓,POST,/api/v1/outlets/{outlet}/controls,"Retain regression. Check authorization, payload and business result."
+✓,✓,GET,/api/v1/outlets/{outlet}/delivery,"Retain regression. Check authorization, payload and business result."
+✓,,GET,/api/v1/outlets/{outlet}/delivery/options,Check indirect calls. Wire operator controls where required.
+✓,,POST,/api/v1/outlets/{outlet}/delivery/options,Check indirect calls. Wire operator controls where required.
+✓,✓,POST,/api/v1/outlets/{outlet}/delivery/{id},"Retain regression. Check authorization, payload and business result."
+✓,,GET,/api/v1/outlets/{outlet}/engagement/assistant,Exercise the existing link or adapter with the relevant role.
+✓,✓,GET,/api/v1/outlets/{outlet}/engagement/mine,"Retain regression. Check authorization, payload and business result."
+✓,,POST,/api/v1/outlets/{outlet}/engagement/mine,Exercise the existing link or adapter with the relevant role.
+✓,✓,GET,/api/v1/outlets/{outlet}/engagement/published,"Retain regression. Check authorization, payload and business result."
+✓,✓,GET,/api/v1/outlets/{outlet}/engagement/report,"Retain regression. Check authorization, payload and business result."
+✓,✓,GET,/api/v1/outlets/{outlet}/engagement/staff,"Retain regression. Check authorization, payload and business result."
+✓,✓,POST,/api/v1/outlets/{outlet}/engagement/staff,"Retain regression. Check authorization, payload and business result."
+✓,,GET,/api/v1/outlets/{outlet}/finance,Check indirect calls. Wire operator controls where required.
+✓,,POST,/api/v1/outlets/{outlet}/finance/cases/{id}/resolve,Check indirect calls. Wire operator controls where required.
+✓,,POST,/api/v1/outlets/{outlet}/finance/cash,Check indirect calls. Wire operator controls where required.
+✓,,GET,/api/v1/outlets/{outlet}/inventory,Check indirect calls. Wire operator controls where required.
+✓,,POST,/api/v1/outlets/{outlet}/inventory,Check indirect calls. Wire operator controls where required.
+✓,✓,GET,/api/v1/outlets/{outlet}/operations,"Retain regression. Check authorization, payload and business result."
+✓,,POST,/api/v1/outlets/{outlet}/operations,Exercise the existing link or adapter with the relevant role.
+✓,✓,GET,/api/v1/outlets/{outlet}/order-notices,"Retain regression. Check authorization, payload and business result."
+✓,✓,GET,/api/v1/outlets/{outlet}/order-notices/email,"Retain regression. Check authorization, payload and business result."
+✓,✓,POST,/api/v1/outlets/{outlet}/order-notices/email,"Retain regression. Check authorization, payload and business result."
+✓,✓,GET,/api/v1/outlets/{outlet}/order-notices/email/history,"Retain regression. Check authorization, payload and business result."
+✓,✓,GET,/api/v1/outlets/{outlet}/order-notices/email/templates,"Retain regression. Check authorization, payload and business result."
+✓,✓,POST,/api/v1/outlets/{outlet}/order-notices/email/templates,"Retain regression. Check authorization, payload and business result."
+✓,✓,POST,/api/v1/outlets/{outlet}/order-notices/email/templates/preview,"Retain regression. Check authorization, payload and business result."
+✓,✓,GET,/api/v1/outlets/{outlet}/order-notices/failed,"Retain regression. Check authorization, payload and business result."
+✓,✓,POST,/api/v1/outlets/{outlet}/order-notices/{event}/read,"Retain regression. Check authorization, payload and business result."
+✓,,POST,/api/v1/outlets/{outlet}/order-notices/{event}/retry,Exercise the existing link or adapter with the relevant role.
+✓,✓,GET,/api/v1/outlets/{outlet}/packaging,"Retain regression. Check authorization, payload and business result."
+✓,,POST,/api/v1/outlets/{outlet}/packaging,Check indirect calls. Wire operator controls where required.
+✓,✓,GET,/api/v1/outlets/{outlet}/packaging/schedule,"Retain regression. Check authorization, payload and business result."
+✓,✓,POST,/api/v1/outlets/{outlet}/packaging/schedule,"Retain regression. Check authorization, payload and business result."
+✓,✓,GET,/api/v1/outlets/{outlet}/partners,"Retain regression. Check authorization, payload and business result."
+✓,✓,POST,/api/v1/outlets/{outlet}/partners,"Retain regression. Check authorization, payload and business result."
+✓,,GET,/api/v1/outlets/{outlet}/payments,Check indirect calls. Wire operator controls where required.
+✓,,GET,/api/v1/outlets/{outlet}/payments/events,Check indirect calls. Wire operator controls where required.
+✓,,POST,/api/v1/outlets/{outlet}/payments/{id}/review,Check indirect calls. Wire operator controls where required.
+✓,,GET,/api/v1/outlets/{outlet}/policies/{key},Check indirect calls. Wire operator controls where required.
+✓,,POST,/api/v1/outlets/{outlet}/policies/{key},Check indirect calls. Wire operator controls where required.
+✓,,POST,/api/v1/outlets/{outlet}/policies/{key}/{revision}/approve,Check indirect calls. Wire operator controls where required.
+✓,,POST,/api/v1/outlets/{outlet}/policies/{key}/{revision}/delegate,Check indirect calls. Wire operator controls where required.
+✓,✓,GET,/api/v1/outlets/{outlet}/pos,"Retain regression. Check authorization, payload and business result."
+✓,✓,POST,/api/v1/outlets/{outlet}/pos,"Retain regression. Check authorization, payload and business result."
+✓,✓,POST,/api/v1/outlets/{outlet}/pos/receipts,"Retain regression. Check authorization, payload and business result."
+✓,✓,GET,/api/v1/outlets/{outlet}/records,"Retain regression. Check authorization, payload and business result."
+✓,✓,POST,/api/v1/outlets/{outlet}/records,"Retain regression. Check authorization, payload and business result."
+✓,,GET,/api/v1/outlets/{outlet}/records.csv,Exercise the existing link or adapter with the relevant role.
+✓,✓,GET,/api/v1/outlets/{outlet}/staff,"Retain regression. Check authorization, payload and business result."
+✓,,POST,/api/v1/outlets/{outlet}/staff,Check indirect calls. Wire operator controls where required.
+✓,,POST,/api/v1/outlets/{outlet}/staff/{grant_id}/revoke,Check indirect calls. Wire operator controls where required.
+✓,✓,GET,/api/v1/outlets/{outlet}/tickets,"Retain regression. Check authorization, payload and business result."
+✓,,POST,/api/v1/outlets/{outlet}/tickets,Exercise the existing link or adapter with the relevant role.
+✓,✓,GET,/api/v1/outlets/{outlet}/warehouse,"Retain regression. Check authorization, payload and business result."
+✓,,POST,/api/v1/outlets/{outlet}/warehouse,Check indirect calls. Wire operator controls where required.
+✓,✓,POST,/api/v1/outlets/{outlet}/warehouse/relocate,"Retain regression. Check authorization, payload and business result."
+✓,✓,GET,/api/v1/outlets/{outlet}/workspaces,"Retain regression. Check authorization, payload and business result."
+✓,,GET,/api/v1/outlets/{outlet}/workspaces/{code}/sources,Exercise the existing link or adapter with the relevant role.
+✓,✓,GET,/api/v1/partners,"Retain regression. Check authorization, payload and business result."
+✓,✓,GET,/api/v1/passport/{code},"Retain regression. Check authorization, payload and business result."
+✓,✓,GET,/api/v1/payments,"Retain regression. Check authorization, payload and business result."
+✓,✓,POST,/api/v1/payments,"Retain regression. Check authorization, payload and business result."
+✓,,POST,/api/v1/payments/callback,Verify signed server callback and replay handling.
+✓,✓,GET,/api/v1/payments/{id}/invoice,"Retain regression. Check authorization, payload and business result."
+✓,✓,POST,/api/v1/payments/{id}/refunds,"Retain regression. Check authorization, payload and business result."
+✓,✓,POST,/api/v1/payments/{id}/simulate,"Retain regression. Check authorization, payload and business result."
+✓,✓,POST,/api/v1/pos/receipts/sync,"Retain regression. Check authorization, payload and business result."
+✓,✓,GET,/api/v1/products,"Retain regression. Check authorization, payload and business result."
+✓,✓,GET,/api/v1/products/{slug},"Retain regression. Check authorization, payload and business result."
+✓,✓,POST,/api/v1/quotes,"Retain regression. Check authorization, payload and business result."
+✓,✓,POST,/api/v1/records/{id}/apply,"Retain regression. Check authorization, payload and business result."
+✓,,POST,/api/v1/records/{id}/edit,Exercise the existing link or adapter with the relevant role.
+✓,✓,GET,/api/v1/records/{id}/history,"Retain regression. Check authorization, payload and business result."
+✓,✓,POST,/api/v1/records/{id}/review,"Retain regression. Check authorization, payload and business result."
+✓,✓,POST,/api/v1/records/{id}/{transition},"Retain regression. Check authorization, payload and business result."
+✓,✓,GET,/api/v1/saved,"Retain regression. Check authorization, payload and business result."
+✓,✓,POST,/api/v1/saved,"Retain regression. Check authorization, payload and business result."
+✓,✓,GET,/api/v1/shelf,"Retain regression. Check authorization, payload and business result."
+✓,✓,GET,/api/v1/storefronts/{code},"Retain regression. Check authorization, payload and business result."
+✓,✓,GET,/api/v1/storefronts/{code}/spotlight,"Retain regression. Check authorization, payload and business result."
