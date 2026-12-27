@@ -2,7 +2,7 @@
 
 Baseline frontend [751fdd3](https://github.com/Hasitha3513/bimketha-frontend/tree/751fdd3474babe25eb6da2b35590065d47cc6c2b) · Backend 9931240 · [Audit 192b3ab](completion-audit.md) · PostgreSQL / Alembic 0022
 
-**✓** ලකුණ අදාළ පියවරට පමණයි. හිස් තැනක් කියන්නේ තවම සම්පූර්ණ කළ යුතු හෝ ක්‍රියාකාරී බව තහවුරු කළ යුතු වැඩක්. කොටස් 13 අලුත් phase අංක නොවේ. පියවර 77න් 72ක් සඳහා සාක්ෂි ඇත. ඉතිරි 5 සඳහා acceptance checks දක්වා ඇත. මේ ගණන්වලින් system completion ප්‍රතිශතයක් ගණනය නොකරන්න.
+**✓** ලකුණ අදාළ පියවරට පමණයි. හිස් තැනක් කියන්නේ තවම සම්පූර්ණ කළ යුතු හෝ ක්‍රියාකාරී බව තහවුරු කළ යුතු වැඩක්. කොටස් 13 අලුත් phase අංක නොවේ. පියවර 77න් 74ක් සඳහා සාක්ෂි ඇත. ඉතිරි 3 සඳහා acceptance checks දක්වා ඇත. මේ ගණන්වලින් system completion ප්‍රතිශතයක් ගණනය නොකරන්න.
 
 [Searchable checklist](backend-checklist.html) · [77 steps](backend-steps.csv) · [391 requirements](backend-by-screen.csv) · [152 API operations](backend-api-checks.csv) · [149 page checks](audit-pages.csv) · [60 integration fixtures](integrations.csv) · [14 owner decisions](decisions.md)
 
@@ -165,7 +165,7 @@ API CSV එකේ Contract යනු OpenAPI තුළ ඇති method + path �
 
 ## 12 · Engagement, reports සහ automation
 
-[12.02–12.05 evidence](engagement-operations.md) · API 0.30.0 · Alembic 0030 · 5/5 ✓ · Checklist 72/77 (93.51%).
+[12.02–12.05 evidence](engagement-operations.md) · API 0.30.0 · Alembic 0030 · 5/5 ✓.
 
 Sandbox inbox delivery තහවුරු කර ඇත. Live email, SMS සහ push provider delivery තවම පරීක්ෂා කර නැත.
 
@@ -179,11 +179,15 @@ Sandbox inbox delivery තහවුරු කර ඇත. Live email, SMS සහ 
 
 ## 13 · Final acceptance සහ data migration
 
+[13.03–13.06 evidence](final-acceptance.md) · API 0.30.0 · Alembic 0030 · 4/6 ✓ · Checklist 74/77 (96.10%).
+
+13.05 සලකුණ automated regression සහ emulated devices සඳහා පමණයි. Physical printer check 09.05, owner approvals 13.03 සහ live rollout authorization 13.06 තවම විවෘතයි.
+
 | ✓ | ID | වැඩේ | සාක්ෂිය හෝ පරීක්ෂණය |
 |---|---|---|---|
 | ✓ | 13.01 | Disposable PostgreSQL migration rehearsal, backup restore සහ rollback checks | scripts/rehearse.sh, backend CI |
 | ✓ | 13.02 | Local audit baseline සහ sandbox browser journeys සටහන් කිරීම | resource/completion-audit.md |
-|  | 13.03 | D01–D14 owner decisions සඳහා scope, approver, evidence, effective date සහ policy revision ලේඛනගත කරන්න | අනුමැතිය නැති live commercial rules disabled තබන්න. |
-|  | 13.04 | CSV import හැර ඉතිරි master data, opening balances, inventory, users සහ relationships සඳහා migration mapping සකසන්න | Dry run, duplicate report, foreign keys, totals සහ restore test සම්පූර්ණ කරන්න. දැන් demo data මකන්න එපා. |
-|  | 13.05 | මුල් frontend මත end-to-end regression, concurrency, network failure, localization සහ device acceptance නැවත run කරන්න | Requirement ID එකකට evidence, expected SQL result සහ sign-off සටහන් කරන්න. Presentation-only features සඳහා UI checks භාවිත කරන්න. |
-|  | 13.06 | Live rollout සඳහා වෙනම අවසර සහ rollback plan ලබාගන්න | Deployment අනුමැතිය ලැබෙන තුරු production resources හෝ real data වෙනස් නොකරන්න. |
+|  | 13.03 | D01–D14 owner decisions සඳහා scope, approver, evidence, effective date සහ policy revision ලේඛනගත කරන්න | අනුමැතිය නැති live commercial rules disabled තබන්න. [Evidence](production-decisions.csv) |
+| ✓ | 13.04 | CSV import හැර ඉතිරි master data, opening balances, inventory, users සහ relationships සඳහා migration mapping සකසන්න | Dry run, duplicate report, foreign keys, totals සහ restore test සම්පූර්ණ කරන්න. දැන් demo data මකන්න එපා. [Evidence](opening-map.md) |
+| ✓ | 13.05 | මුල් frontend මත end-to-end regression, concurrency, network failure, localization සහ device acceptance නැවත run කරන්න | Requirement ID එකකට evidence, expected SQL result සහ sign-off සටහන් කරන්න. Presentation-only features සඳහා UI checks භාවිත කරන්න. [Evidence](acceptance-evidence.csv) |
+|  | 13.06 | Live rollout සඳහා වෙනම අවසර සහ rollback plan ලබාගන්න | Deployment අනුමැතිය ලැබෙන තුරු production resources හෝ real data වෙනස් නොකරන්න. [Evidence](rollout-hold.md) |

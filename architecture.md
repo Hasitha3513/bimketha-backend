@@ -149,3 +149,9 @@ Catalog owns CSV parsing, validation, immutable batch decisions and draft creati
 ## Scheduled engagement and reporting
 
 [Steps 12.02–12.05](resource/engagement-operations.md) reuse engagement entries for one-shot jobs with indexed due times and sealed, revision-specific consent snapshots. The worker and operator share the outlet transaction lock and the same execution logic. Templates use the existing local inbox and rules use the existing alert slot. Orders keeps separate transactional consent. Customers owns gift card balance redemption and cart owns bundle collection. Aggregate reports read posted journals, inventory movements, staff revisions and partner ledger entries for one authorized outlet. The UI forecast never enters those queries.
+
+## Final acceptance and opening data
+
+[Section 13](resource/final-acceptance.md) keeps production decisions outside simulation history. The API reports the live gate as disabled. The paired frontend must confirm both sandbox mode and the disabled gate before presenting the commercial editor. Only explicit owner evidence can support a future production change.
+
+The [opening data rehearsal](resource/opening-map.md) creates a transactional verification schema on local PostgreSQL. No API writes, Alembic application tables, background workers or live import routes are added. Only the disposable recovery drill persists synthetic rows in a separate database. Activation and rollback are governed separately by the [release plan](resource/rollout-hold.md).

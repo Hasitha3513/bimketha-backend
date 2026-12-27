@@ -52,7 +52,7 @@ Contract,Browser 2xx,Method,Path,Next verification
 ✓,✓,POST,/api/v1/outlets/{outlet}/commercial/{decision},"Retain regression. Check authorization, payload and business result."
 ✓,,GET,/api/v1/outlets/{outlet}/commercial/{decision}/mine,Exercise the existing link or adapter with the relevant role.
 ✓,✓,POST,/api/v1/outlets/{outlet}/commercial/{decision}/preview,"Retain regression. Check authorization, payload and business result."
-✓,,POST,/api/v1/outlets/{outlet}/commercial/{decision}/{target}/adjustment,Exercise the existing link or adapter with the relevant role.
+✓,✓,POST,/api/v1/outlets/{outlet}/commercial/{decision}/{target}/adjustment,"Paired sandbox · tests/browser_catalog.mjs · revised refund preview, frozen snapshot unchanged"
 ✓,✓,GET,/api/v1/outlets/{outlet}/controls,"Retain regression. Check authorization, payload and business result."
 ✓,✓,POST,/api/v1/outlets/{outlet}/controls,"Retain regression. Check authorization, payload and business result."
 ✓,✓,GET,/api/v1/outlets/{outlet}/delivery,"Retain regression. Check authorization, payload and business result."

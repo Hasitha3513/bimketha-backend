@@ -20,3 +20,9 @@ Phase 15 provides [sandbox review and evidence](commercial.md). Applying a simul
 | D12 | Agree responsible stock location, uncollected goods, liability and release timing. | Open |
 | D13 | Confirm online and offline eligibility, commission basis, self-referral rules and clearance. | Open |
 | D14 | Approve credit terms, aging, enforcement and override authority. | Open |
+
+## Section 13 decision evidence
+
+The [live decision register](production-decisions.csv) records the scope and required evidence for every decision in the table. Blank approver, evidence, effective date and revision cells mean no signed decision has been supplied. The designated business owner must provide the approver identity, evidence reference, precise scope, effective date and immutable policy revision together. Record a new revision for a change. Keep sensitive documents outside Git.
+
+The sandbox Commercial policies view shows required fields and scope options. Its signed-in maker and checker, simulation dates and sandbox revision IDs have no production authority. [Register checks](../tests/test_commercial.py) compare all fourteen entries with the permission-scoped API and verify live execution stays disabled. A future signed decision requires separate review of enforcement and rollout authorization.

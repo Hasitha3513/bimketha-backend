@@ -254,6 +254,15 @@ try {
       await page.getByLabel('Decision evidence').fill('Fictional document')
     }
     await policies(manager)
+    const production=page.getByRole('region',{name:'Production decision'})
+    for(const n of [1,2,4,5,6,7,8,9,10,11,12,13,14,3]){
+      const decision='D'+String(n).padStart(2,'0')
+      await page.getByLabel('Policy decision').selectOption(decision)
+      await expect(production).toContainText(decision+' · Live policy disabled')
+      await expect(production).toContainText('Owner approval pending')
+    }
+    await page.getByLabel('Reason',{exact:true}).fill('Sandbox')
+    await page.getByLabel('Decision evidence').fill('Fictional document')
     await page.getByLabel('Calculation mode').selectOption('exclusive')
     const editor=page.locator('.editor')
     for(const [label,value] of Object.entries({'Plan name':'Sample tax',Reference:'Demo-01',Starts:'2026-01-01',Ends:'2026-12-31',
@@ -276,6 +285,10 @@ try {
     await submit('Save snapshot','Saved · freeze')
     await page.getByText(/#5 · freeze/).click()
     await expect(page.locator('details[open] .amounts')).toContainText('Amount 50.00')
+    await page.getByLabel('Revised refund LKR').fill('200')
+    await submit('Preview adjustment','Preview calculated')
+    await expect(page.locator('.commercial > .amounts')).toContainText('Amount 40.00')
+    await expect(production).toContainText('D03 · Live policy disabled')
     assert(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth))
     assert(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth))
     await visit(buyer,url+'&product=black')

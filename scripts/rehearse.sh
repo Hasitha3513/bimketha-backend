@@ -70,3 +70,21 @@ alembic upgrade head
 test "$before" = "$(digest bimketha)"
 probe "$PWD" 0.30.0 smoke
 echo "Rollout, rollback and re-upgrade verified"
+
+# The opening snapshot lives only in dedicated databases in this disposable project.
+python -m scripts.opening > "$work/expected"
+test "$("${sql[@]}" -d bimketha -c "SELECT to_regnamespace('opening_check') IS NULL")" = t
+"${db[@]}" createdb -U bimketha opening_seed
+POSTGRES_DB=opening_seed python -m scripts.opening --drill seed > "$work/staged"
+cmp "$work/expected" "$work/staged"
+"${db[@]}" pg_dump -U bimketha -Fc -d opening_seed > "$work/opening"
+"${db[@]}" createdb -U bimketha opening_verify
+"${db[@]}" pg_restore --exit-on-error --single-transaction -U bimketha -d opening_verify < "$work/opening"
+POSTGRES_DB=opening_verify python -m scripts.opening --drill verify > "$work/readback"
+cmp "$work/expected" "$work/readback"
+opening_digest() {
+    "${sql[@]}" -d "$1" -c "SELECT format('SELECT %L, to_jsonb(t) FROM opening_check.%I t ORDER BY to_jsonb(t)',tablename,tablename) FROM pg_tables WHERE schemaname='opening_check' ORDER BY tablename" |
+      while IFS= read -r statement; do "${sql[@]}" -d "$1" -c "$statement"; done | sha256sum
+}
+test "$(opening_digest opening_seed)" = "$(opening_digest opening_verify)"
+echo "Opening dry run rolled back, restored rows and controls match"

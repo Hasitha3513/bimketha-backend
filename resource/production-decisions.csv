@@ -1,0 +1,15 @@
+Decision,Subject,Proposed scope,Required evidence,Designated approver,Approval evidence,Effective date,Policy revision,Owner decision,Live enabled
+D01,Agent bonus,"Outlet · all, agent",Eligible sales | Return window | Reversals,,,,,Open,No
+D02,Franchise royalty,"Outlet · all, franchise, outlet",Turnover basis | Exclusions and refunds | Settlement and offsets,,,,,Open,No
+D03,Tax,"Outlet · all, category, product, invoice",Jurisdiction | Taxable items and exemptions | Disclosure and returns,,,,,Open,No
+D04,Commission payout,Outlet · outlet guidance,Clearing delay | Holds | Payout approval | Reversals,,,,,Open,No
+D05,Settlement,Outlet · outlet guidance,Cycle | Deductions | Dispute authority,,,,,Open,No
+D06,Delivery and returns,Outlet · outlet guidance,Service areas | Timing and charges | Cancellation | Returns | Customer copy,,,,,Open,No
+D07,Batch provenance,Outlet · outlet guidance,Batch reference | Verification | Provenance rights,,,,,Open,No
+D08,Refunds,Outlet · outlet guidance,Tender allocation | Discounts and rewards | Restock | Differences | Approval threshold,,,,,Open,No
+D09,Loyalty,Outlet · outlet guidance,Eligibility and exclusions | Expiry | Clawbacks | Prospective changes,,,,,Open,No
+D10,Access,Outlet · outlet guidance,Permissions | Separation of duties | Delegation period,,,,,Open,No
+D11,Offline exposure,Outlet · outlet guidance,Tender restrictions | Receipt limit | Queue limit | Exception process,,,,,Open,No
+D12,Collection,Outlet · outlet guidance,Stock location | Uncollected goods | Liability | Release timing,,,,,Open,No
+D13,Referrals,Outlet · outlet guidance,Online and offline eligibility | Commission basis | Self referral | Clearance,,,,,Open,No
+D14,Wholesale credit,Outlet · outlet guidance,Credit terms | Aging | Enforcement | Overrides,,,,,Open,No

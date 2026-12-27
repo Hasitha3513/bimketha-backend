@@ -3,8 +3,17 @@ import assert from 'node:assert/strict'
 export async function network({page,origin,outlet,expect,tokens}){
   const visit=async who=>{
     await page.context().addCookies([{url:origin+'/',name:'__Host-bimketha',value:tokens[who],secure:true,httpOnly:true,sameSite:'Strict'}])
-    await page.goto(origin+'/partners.html?outlet='+outlet+(who<2?'&staff=1':''))
-    await expect(page.getByText(/^Account ID/)).toBeVisible()
+    const api=origin+'/api/v1/'
+    const endpoint=who<2?'outlets/'+outlet+'/partners':'partners?outlet='+outlet
+    const [profile,desk]=await Promise.all([
+      page.waitForResponse(api+'auth/me'),
+      page.waitForResponse(api+endpoint),
+      page.goto(origin+'/partners.html?outlet='+outlet+(who<2?'&staff=1':''))
+    ])
+    assert.equal(profile.status(),200)
+    assert.equal(desk.status(),200)
+    const actor=await profile.json()
+    await expect(page.getByText('Account ID · '+actor.id,{exact:true})).toBeVisible()
   }
   const button=(name,scope=page)=>scope.getByRole('button',{name,exact:true})
   const request=async(name,fields={},scope=page)=>{

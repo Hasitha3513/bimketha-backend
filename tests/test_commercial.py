@@ -237,3 +237,34 @@ def test_concurrent_draft(flow: Flow) -> None:
 
     with ThreadPoolExecutor(2) as pool:
         assert sorted(pool.map(submit, [10, 20])) == [200, 409]
+
+
+def test_production_register(flow: Flow) -> None:
+    import csv
+    from pathlib import Path
+
+    from app.features.commercial.schemas import SCOPES
+
+    with Path("resource/production-decisions.csv").open() as source:
+        rows = list(csv.DictReader(source))
+    assert [r["Decision"] for r in rows] == list(SUBJECTS)
+    for row in rows:
+        code = row["Decision"]
+        desk = get(flow, path(flow, code))
+        assert desk["sandbox"] and not desk["live_enabled"]
+        assert row["Subject"] == desk["title"]
+        assert row["Required evidence"].split(" | ") == desk["fields"]
+        assert row["Proposed scope"] == "Outlet · " + ", ".join(
+            SCOPES.get(code, ["outlet guidance"])
+        )
+        assert row["Live enabled"] == "No" and row["Owner decision"] == "Open"
+        assert not any(
+            row[k]
+            for k in (
+                "Designated approver",
+                "Approval evidence",
+                "Effective date",
+                "Policy revision",
+            )
+        )
+        get(flow, path(flow, code), 2, 403)
