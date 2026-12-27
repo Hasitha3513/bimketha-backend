@@ -1,9 +1,9 @@
 Done,Step,Workstream,Task,Evidence or acceptance check
 ✓,01.01,Data ownership සහ FastAPI පදනම,"FastAPI, PostgreSQL, Alembic 0022 සහ health checks සකස් කිරීම","tests/test_foundation.py, completion-audit.md"
 ✓,01.02,Data ownership සහ FastAPI පදනම,"Frontend requirements 391, page checks 149 සහ API operations 116 ලැයිස්තුගත කිරීම","audit-screens.csv, audit-pages.csv, audit-api.csv"
-,01.03,Data ownership සහ FastAPI පදනම,"මුල් shop, admin සහ editor routes සඳහා භාවිත කරන API client එක සහ data හිමිකාර feature එක තීරණය කරන්න",එක් business action එකකට ලිවීමේ මාර්ගයක් පමණක් තිබිය යුතුයි. Demo mode වෙනම තබන්න.
-,01.04,Data ownership සහ FastAPI පදනම,"Shared API client එකට session, CSRF, 401, 403, 409, 422 සහ retry handling සම්බන්ධ කරන්න",Network එක නැති විට තහවුරු නොකළ write එකකට success නොපෙන්වන්න. එකම key එකෙන් retry කළ විට duplicate නොවිය යුතුයි.
-,01.05,Data ownership සහ FastAPI පදනම,Browser storage writes එකින් එක ඉවත් කර server data නැවත කියවන්න,Browser A එකෙන් create කර Browser B එකෙන් බලන්න. අනෙක් outlet එකට ප්‍රවේශය ප්‍රතික්ෂේප කළ යුතුයි.
+✓,01.03,Data ownership සහ FastAPI පදනම,"මුල් shop, admin සහ editor routes සඳහා භාවිත කරන API client එක සහ data හිමිකාර feature එක තීරණය කරන්න",එක් business action එකකට ලිවීමේ මාර්ගයක් පමණක් තිබිය යුතුයි. Demo mode වෙනම තබන්න. · api-foundation.md
+✓,01.04,Data ownership සහ FastAPI පදනම,"Shared API client එකට session, CSRF, 401, 403, 409, 422 සහ retry handling සම්බන්ධ කරන්න",Network එක නැති විට තහවුරු නොකළ write එකකට success නොපෙන්වන්න. එකම key එකෙන් retry කළ විට duplicate නොවිය යුතුයි. · api-foundation.md
+✓,01.05,Data ownership සහ FastAPI පදනම,Browser storage writes එකින් එක ඉවත් කර server data නැවත කියවන්න,Browser A එකෙන් create කර Browser B එකෙන් බලන්න. අනෙක් outlet එකට ප්‍රවේශය ප්‍රතික්ෂේප කළ යුතුයි. · api-foundation.md
 ✓,02.01,"Accounts, staff සහ permissions","Email challenge, register, login, recovery, profile update සහ logout API පරීක්ෂා කිරීම",tests/test_identity.py
 ✓,02.02,"Accounts, staff සහ permissions","Outlet grants, scoped policy review සහ delegation සඳහා backend පදනම","resource/identity.md, tests/test_identity.py"
 ,02.03,"Accounts, staff සහ permissions","මුල් login, register, email verification සහ recovery forms auth endpoints වලට සම්බන්ධ කරන්න",නව account එකක් හදා code එක දෙවරක් භාවිත කළ නොහැකි බව සහ expiry පරීක්ෂා කරන්න.

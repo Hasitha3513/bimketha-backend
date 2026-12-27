@@ -1,8 +1,8 @@
 # BIMKETHA · Frontend අනුව backend වැඩ ලැයිස්තුව
 
-Frontend [751fdd3](https://github.com/Hasitha3513/bimketha-frontend/tree/751fdd3474babe25eb6da2b35590065d47cc6c2b) · Backend 9931240 · [Audit 192b3ab](completion-audit.md) · PostgreSQL / Alembic 0022
+Baseline frontend [751fdd3](https://github.com/Hasitha3513/bimketha-frontend/tree/751fdd3474babe25eb6da2b35590065d47cc6c2b) · Backend 9931240 · [Audit 192b3ab](completion-audit.md) · PostgreSQL / Alembic 0022
 
-**✓** ලකුණ අදාළ පියවරට පමණයි. හිස් තැනක් කියන්නේ තවම සම්පූර්ණ කළ යුතු හෝ ක්‍රියාකාරී බව තහවුරු කළ යුතු වැඩක්. කොටස් 13 අලුත් phase අංක නොවේ. පියවර 77න් 26ක් සඳහා සාක්ෂි ඇත. ඉතිරි 51 සඳහා acceptance checks දක්වා ඇත. මේ ගණන්වලින් system completion ප්‍රතිශතයක් ගණනය නොකරන්න.
+**✓** ලකුණ අදාළ පියවරට පමණයි. හිස් තැනක් කියන්නේ තවම සම්පූර්ණ කළ යුතු හෝ ක්‍රියාකාරී බව තහවුරු කළ යුතු වැඩක්. කොටස් 13 අලුත් phase අංක නොවේ. පියවර 77න් 29ක් සඳහා සාක්ෂි ඇත. ඉතිරි 48 සඳහා acceptance checks දක්වා ඇත. මේ ගණන්වලින් system completion ප්‍රතිශතයක් ගණනය නොකරන්න.
 
 [Searchable checklist](backend-checklist.html) · [77 steps](backend-steps.csv) · [391 requirements](backend-by-screen.csv) · [116 API operations](backend-api-checks.csv) · [149 page checks](audit-pages.csv) · [60 integration fixtures](integrations.csv) · [14 owner decisions](decisions.md)
 
@@ -22,13 +22,15 @@ API CSV එකේ Contract යනු OpenAPI තුළ ඇති method + path �
 
 ## 01 · Data ownership සහ FastAPI පදනම
 
+[01.03–01.05 API build evidence](api-foundation.md) · 5/5 ✓ · Checklist 29/77 (37.66%). මුල් audit එකේ demo screens සහ API build එකේ routes වෙන් කර ඇත.
+
 | ✓ | ID | වැඩේ | සාක්ෂිය හෝ පරීක්ෂණය |
 |---|---|---|---|
 | ✓ | 01.01 | FastAPI, PostgreSQL, Alembic 0022 සහ health checks සකස් කිරීම | tests/test_foundation.py, completion-audit.md |
 | ✓ | 01.02 | Frontend requirements 391, page checks 149 සහ API operations 116 ලැයිස්තුගත කිරීම | audit-screens.csv, audit-pages.csv, audit-api.csv |
-|  | 01.03 | මුල් shop, admin සහ editor routes සඳහා භාවිත කරන API client එක සහ data හිමිකාර feature එක තීරණය කරන්න | එක් business action එකකට ලිවීමේ මාර්ගයක් පමණක් තිබිය යුතුයි. Demo mode වෙනම තබන්න. |
-|  | 01.04 | Shared API client එකට session, CSRF, 401, 403, 409, 422 සහ retry handling සම්බන්ධ කරන්න | Network එක නැති විට තහවුරු නොකළ write එකකට success නොපෙන්වන්න. එකම key එකෙන් retry කළ විට duplicate නොවිය යුතුයි. |
-|  | 01.05 | Browser storage writes එකින් එක ඉවත් කර server data නැවත කියවන්න | Browser A එකෙන් create කර Browser B එකෙන් බලන්න. අනෙක් outlet එකට ප්‍රවේශය ප්‍රතික්ෂේප කළ යුතුයි. |
+| ✓ | 01.03 | මුල් shop, admin සහ editor routes සඳහා භාවිත කරන API client එක සහ data හිමිකාර feature එක තීරණය කරන්න | එක් business action එකකට ලිවීමේ මාර්ගයක් පමණක් තිබිය යුතුයි. Demo mode වෙනම තබන්න. [Evidence](api-foundation.md) |
+| ✓ | 01.04 | Shared API client එකට session, CSRF, 401, 403, 409, 422 සහ retry handling සම්බන්ධ කරන්න | Network එක නැති විට තහවුරු නොකළ write එකකට success නොපෙන්වන්න. එකම key එකෙන් retry කළ විට duplicate නොවිය යුතුයි. [Evidence](api-foundation.md) |
+| ✓ | 01.05 | Browser storage writes එකින් එක ඉවත් කර server data නැවත කියවන්න | Browser A එකෙන් create කර Browser B එකෙන් බලන්න. අනෙක් outlet එකට ප්‍රවේශය ප්‍රතික්ෂේප කළ යුතුයි. [Evidence](api-foundation.md) |
 
 ## 02 · Accounts, staff සහ permissions
 

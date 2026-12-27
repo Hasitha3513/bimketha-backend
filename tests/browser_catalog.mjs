@@ -10,7 +10,8 @@ const browser = await ({chromium,firefox,webkit})[engine].launch({args})
 try {
   const page = await browser.newPage({ignoreHTTPSErrors:true, viewport:{width:390,height:844}})
   page.setDefaultTimeout(12000)
-  const url = origin + '/catalog.html?outlet=' + outlet
+  const apiBuild = process.env.BIMKETHA_API_BUILD === '1'
+  const url = origin + (apiBuild ? '/?outlet=' : '/catalog.html?outlet=') + outlet
   await page.goto(url)
   if(mode==='import'){
     const p=JSON.parse(process.argv[12])
@@ -237,7 +238,7 @@ try {
     assert(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth))
   } else if(mode==='engagement'){
     const [manager,reviewer]=readFileSync(0,'utf8').split(' ')
-    const club=origin+'/engagement.html?outlet='+outlet
+    const club=origin+(apiBuild?'/admin.html?studio&outlet=':'/engagement.html?outlet=')+outlet
     async function visit(value){
       await page.context().clearCookies()
       if(value)await page.context().addCookies([{url:origin+'/',name:'__Host-bimketha',value,secure:true,httpOnly:true,sameSite:'Strict'}])
@@ -266,9 +267,11 @@ try {
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   } else if(mode==='operations'){
     const [manager,reviewer]=readFileSync(0,'utf8').split(' ')
+    const workspace=origin+(apiBuild?'/admin.html':'/operations.html')+'?outlet='+outlet+'&code=UX-09-002'
+    const cookie=value=>({url:origin+'/',name:'__Host-bimketha',value,secure:true,httpOnly:true,sameSite:'Strict'})
     async function visit(value){
-      await page.context().addCookies([{url:origin+'/',name:'__Host-bimketha',value,secure:true,httpOnly:true,sameSite:'Strict'}])
-      await page.goto(origin+'/operations.html?outlet='+outlet+'&code=UX-09-002')
+      await page.context().addCookies([cookie(value)])
+      await page.goto(workspace)
       await expect(page.getByRole('status')).toHaveText('Ready')
     }
     async function perform(action,expected){
@@ -280,7 +283,49 @@ try {
     await visit(manager)
     for(const [name,value] of Object.entries({Supplier:'Fictional market',Category:'Tea','Quality score':'90','Required score':'70',contact:'Sample','Due date':'2099-01-01','Evidence · Supplier ID':'Demo'}))
       await page.getByLabel(name,{exact:true}).fill(value)
+    const endpoint=origin+'/api/v1/outlets/'+outlet+'/records'
+    const attempts=[]
+    if(apiBuild){
+      if(engine==='chromium'){
+        // Reject both attempts before delivery. Keep form values without a local save.
+        await page.route(endpoint,route=>route.abort())
+        await page.getByLabel('Reason',{exact:true}).fill('Test supplier')
+        await page.getByRole('button',{name:'Save draft',exact:true}).click()
+        await expect(page.getByRole('status')).toContainText('Connection interrupted')
+        await expect(page.getByText('No records for this workspace.')).toBeVisible()
+        assert.equal(await page.evaluate(()=>localStorage.getItem('bimketha.web.1.operations')),null)
+        await page.unroute(endpoint)
+      }
+      // Lose the first reply after PostgreSQL commits, then replay the identical request.
+      await page.route(endpoint,async route=>{
+        attempts.push(route.request().postData())
+        if(attempts.length===1){
+          assert.equal((await route.fetch()).status(),200)
+          return route.abort()
+        }
+        return route.continue()
+      })
+    }
     await perform('Save draft','draft')
+    if(apiBuild){
+      assert.equal(attempts.length,2)
+      assert.equal(attempts[0],attempts[1])
+      await page.reload()
+      await expect(page.locator('summary').first()).toContainText('draft')
+      const second=await browser.newPage({ignoreHTTPSErrors:true})
+      await second.context().addCookies([cookie(reviewer)])
+      await second.goto(workspace)
+      await second.locator('summary').first().click()
+      await expect(second.getByText('Fictional market',{exact:true})).toBeVisible()
+      const other=origin+'/api/v1/outlets/'+desk+'/records'
+      assert.equal((await second.request.get(other+'?code=UX-09-002')).status(),403)
+      const headers={Origin:origin,'X-Bimketha-CSRF':'1'}
+      assert.equal((await page.request.post(other,{headers,data:{...JSON.parse(attempts[0]),key:crypto.randomUUID()}})).status(),403)
+      assert.equal((await page.request.post(endpoint,{headers,data:{...JSON.parse(attempts[0]),reason:'Changed'}})).status(),409)
+      assert.equal((await page.request.post(endpoint,{headers,data:{}})).status(),422)
+      for(const tab of [page,second])assert.equal(await tab.evaluate(()=>localStorage.getItem('bimketha.web.1.operations')),null)
+      await second.close()
+    }
     await page.locator('summary').first().click()
     await perform('Submit','submitted')
     await visit(reviewer)

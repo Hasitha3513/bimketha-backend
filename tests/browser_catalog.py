@@ -3,6 +3,7 @@
 import base64
 import hashlib
 import json
+import os
 import socket
 import subprocess
 from pathlib import Path
@@ -21,10 +22,12 @@ from test_inventory import Flow
 
 from app.core.config import Settings
 from app.db.database import build_engine
+from app.features.engagement.models import Entry
 from app.features.identity import delivery
 from app.features.identity.models import Account
 from app.features.orders.models import Event as OrderEvent
 from app.features.orders.models import MailAttempt, MailJob, Order, Quote
+from app.features.records.models import Revision, WorkspaceRecord
 from app.main import create_app
 from app.workers.notifications import drain
 
@@ -46,7 +49,7 @@ def test_storefront(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    frontend = Path("../BIMKETHA-FRONTEND").resolve()
+    frontend = Path(os.getenv("FRONTEND_DIR", "../BIMKETHA-FRONTEND")).resolve()
     key = tmp_path / "key"
     cert = tmp_path / "cert"
     code = tmp_path / "code"
@@ -93,7 +96,9 @@ def test_storefront(
             db.add(Account(name="Shopper", email=customer))
         engine.dispose()
         app = create_app(config)
-        app.mount("/", StaticFiles(directory=frontend / "dist"))
+        api_build = os.getenv("BIMKETHA_API_BUILD") == "1"
+        output = "dist-api" if api_build else "dist"
+        app.mount("/", StaticFiles(directory=frontend / output, html=True))
         server = uvicorn.Server(
             uvicorn.Config(
                 app,
@@ -292,6 +297,23 @@ def test_storefront(
             )
             check("operations")
             check("engagement")
+            if api_build:
+                with Session(flow.engine) as db:
+                    row = db.scalars(
+                        select(WorkspaceRecord).filter_by(
+                            outlet=shop.outlet, code="UX-09-002"
+                        )
+                    ).one()
+                    assert row.fields["Supplier"] == "Fictional market"
+                    assert row.state == "applied"
+                    assert sorted(
+                        db.scalars(select(Revision.version).filter_by(target=row.id))
+                    ) == [1, 2, 3, 4]
+                    guide = db.scalars(
+                        select(Entry).filter_by(outlet=shop.outlet, kind="guide")
+                    ).one()
+                    assert guide.state == "published"
+                    assert guide.details["title"] == "Tea guide"
             flow.post("warehouse", "recall_source", who=1, order=flow.order)
             check("recalled")
             assert (
