@@ -4,7 +4,7 @@
 
 ## Boundaries
 
-The release pair uses [frontend 8a73912](https://github.com/Hasitha3513/bimketha-frontend/commit/8a739129050b02c5df3a40a8af9db78643d0083b) and the backend checkout. Both trees must be clean. Keep the frontend SHA pinned in CI. The frontend image builds the locked TypeScript project and serves the API pages and assets. The backend image packages Python 3.14, Node 24 for the pinned record policy, the locked runtime dependencies and Alembic. All base images are digest pinned.
+The release pair uses [frontend 8a73912](https://github.com/Hasitha3513/bimketha-frontend/commit/8a739129050b02c5df3a40a8af9db78643d0083b) and the backend checkout. Both trees must be clean. Keep the frontend SHA pinned in CI. The staging test uses Ubuntu 24.04 for the locked Playwright browser dependencies. The frontend image builds the locked TypeScript project and serves the API pages and assets. The backend image packages Python 3.14, Node 24 for the pinned record policy, the locked runtime dependencies and Alembic. All base images are digest pinned.
 
 [Compose](../compose.staging.yaml) isolates ingress, the API connection, PostgreSQL 17 and Mailpit. Only the web container publishes a host port, on IPv4 loopback. Nginx terminates HTTPS, redirects the root to the published catalog and proxies API and health requests. The local demo storefront, demo admin, Swagger and mail viewer have no public route. Nginx summary logs omit URL, IP, cookies and request body. API route events retain status, request ID and duration. Docker logs rotate at 10 MB with three files per service.
 
