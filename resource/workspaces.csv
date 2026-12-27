@@ -304,7 +304,7 @@ UX-15-006,Role & permissions,Record,verified,tests/test_records.py test_director
 UX-15-007,Approval policies,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
 UX-15-008,Feature flags,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
 UX-15-009,Configuration versions,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
-UX-15-010,Notification templates,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox / tests/test_engagement.py test_messages passed in sandbox
+UX-15-010,Notification templates,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox / tests/test_engagement.py test_messages passed in sandbox / tests/test_mail_templates.py test_review passed in sandbox
 UX-15-011,Device management,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
 UX-15-012,System health,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox / tests/test_foundation.py test_runtime_failure passed in sandbox
 UX-15-013,Backup & recovery,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox / scripts/rehearse.sh backup and restore passed in sandbox

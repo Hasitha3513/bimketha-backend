@@ -14,27 +14,21 @@ from app.features.identity.service import active_account
 from app.features.inventory.commands import check, lock, now
 
 from . import repository as repo
-from .models import Event, MailAttempt, MailJob, MailPreference
+from . import templates
+from .models import Event, MailAttempt, MailJob, MailPreference, MailTemplateEvent
 from .schemas import ChangeMail, MailHistory, MailResult, MailSettings
 
-SUBJECT = {"en": "Order update", "si": "ඇණවුමේ තත්ත්වය", "ta": "ஆர்டர் நிலை"}
-STATES = {
-    "pending": ("Pending payment", "ගෙවීම අපේක්ෂිතයි", "பணம் செலுத்தப்படவில்லை"),
-    "paid": ("Paid", "ගෙවා ඇත", "பணம் செலுத்தப்பட்டது"),
-    "cancelled": ("Cancelled", "අවලංගු කර ඇත", "ரத்து செய்யப்பட்டது"),
-    "expired": ("Expired", "කල් ඉකුත් වී ඇත", "காலாவதியானது"),
-    "refunded": ("Refunded", "මුදල් ආපසු ගෙවා ඇත", "பணம் திருப்பி வழங்கப்பட்டது"),
-}
 
-
-def render(event: Event, locale: str) -> str:
+def render(event: Event, locale: str, template: MailTemplateEvent | None = None) -> str:
     message = EmailMessage(policy=SMTP)
     message["Message-ID"] = f"<{event.id}@orders.example.invalid>"
     message["From"] = "orders@example.invalid"
     message["To"] = "sandbox@example.invalid"
-    message["Subject"] = SUBJECT[locale]
-    state = STATES[event.state][("en", "si", "ta").index(locale)]
-    message.set_content(f"{SUBJECT[locale]} #{event.order_id}\n{state}")
+    rendered = templates.preview(
+        templates.content(template), locale, event.state, event.order_id
+    )
+    message["Subject"] = rendered.subject
+    message.set_content(rendered.body)
     return message.as_string()
 
 
@@ -81,7 +75,15 @@ def change(db: Session, owner: UUID, outlet: str, data: ChangeMail) -> MailSetti
 def enqueue(db: Session, owner: UUID, outlet: str, event: Event) -> None:
     pref = repo.preference(db, owner, outlet)
     if pref and pref.enabled:
-        db.add(MailJob(event=event.id, preference=pref.id, due=event.created))
+        published = repo.published_template(db, outlet)
+        db.add(
+            MailJob(
+                event=event.id,
+                preference=pref.id,
+                due=event.created,
+                template_id=published.id if published else None,
+            )
+        )
 
 
 def dispatch(db: Session, outlet: str | None = None) -> bool:
@@ -99,7 +101,12 @@ def dispatch(db: Session, outlet: str | None = None) -> bool:
     else:
         try:
             active_account(db, pref.owner)
-            message = render(event, pref.locale)
+            template = (
+                db.get_one(MailTemplateEvent, job.template_id)
+                if job.template_id
+                else None
+            )
+            message = render(event, pref.locale, template)
         except HTTPException as exc:
             if exc.status_code != 404:
                 raise

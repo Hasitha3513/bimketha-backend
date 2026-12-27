@@ -1,9 +1,9 @@
 from datetime import datetime
 from decimal import Decimal
-from typing import Literal
+from typing import Literal, Self
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from app.features.catalog.schemas import Locale
 from app.features.customers.schemas import AddressView
@@ -131,3 +131,71 @@ class MailHistory(BaseModel):
     status: str
     next_attempt: datetime | None
     attempts: list[MailResult]
+
+
+class MailCopy(Input):
+    subject: Name
+    body: str = Field(min_length=1, max_length=1200)
+
+    @model_validator(mode="after")
+    def tokens(self) -> Self:
+        rest = self.body
+        for token in ("{order_id}", "{state}"):
+            if rest.count(token) != 1:
+                raise ValueError("Each order token is required exactly once")
+            rest = rest.replace(token, "")
+        if any(c in self.subject + rest for c in "{}") or any(
+            ord(c) < 32 and c != "\n" for c in self.body
+        ):
+            raise ValueError("Unsupported token or control character")
+        return self
+
+
+class MailTranslations(Input):
+    en: MailCopy
+    si: MailCopy
+    ta: MailCopy
+
+
+class MailTrial(Input):
+    content: MailTranslations
+    locale: Locale
+    state: Literal["pending", "paid", "cancelled", "expired", "refunded"]
+
+
+class MailPreview(BaseModel):
+    subject: str
+    body: str
+
+
+class TemplateCommand(Input):
+    key: UUID
+    version: int = Field(ge=0)
+    reason: Name
+    action: Literal["draft", "submit", "approve", "reject", "publish", "withdraw"]
+    content: MailTranslations | None = None
+
+    @model_validator(mode="after")
+    def draft_only(self) -> Self:
+        if (self.action == "draft") != (self.content is not None):
+            raise ValueError("Provide content only for drafts")
+        return self
+
+
+class TemplateEntry(BaseModel, from_attributes=True):
+    id: UUID
+    version: int
+    action: str
+    actor: UUID
+    draft_id: UUID
+    content: MailTranslations
+    reason: str
+    at: datetime
+
+
+class TemplateDesk(BaseModel):
+    actor: UUID
+    role: str
+    defaults: MailTranslations
+    published: TemplateEntry | None
+    history: list[TemplateEntry]

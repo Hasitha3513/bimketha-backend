@@ -4,7 +4,7 @@ from fastapi import HTTPException
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from .models import Event, MailJob, MailPreference, Order, Quote
+from .models import Event, MailJob, MailPreference, MailTemplateEvent, Order, Quote
 
 
 def quote(db: Session, owner: UUID, id: UUID) -> Quote:
@@ -147,3 +147,28 @@ def mail_history(
         .offset(page * 25)
     )
     return [(job, event) for job, event in db.execute(query)]
+
+
+def published_template(db: Session, outlet: str) -> MailTemplateEvent | None:
+    return db.scalar(
+        select(MailTemplateEvent)
+        .where(
+            MailTemplateEvent.outlet == outlet, MailTemplateEvent.action == "publish"
+        )
+        .order_by(MailTemplateEvent.version.desc())
+        .limit(1)
+    )
+
+
+def template_history(
+    db: Session, outlet: str, page: int = 0
+) -> list[MailTemplateEvent]:
+    return list(
+        db.scalars(
+            select(MailTemplateEvent)
+            .where(MailTemplateEvent.outlet == outlet)
+            .order_by(MailTemplateEvent.version.desc())
+            .offset(page * 25)
+            .limit(25)
+        )
+    )

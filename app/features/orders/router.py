@@ -4,9 +4,10 @@ from fastapi import APIRouter, Query
 
 from app.db.session import DB
 from app.features.governance.schemas import Key
+from app.features.governance.service import require
 from app.features.identity.dependencies import User
 
-from . import mail, notifications, service
+from . import mail, notifications, service, templates
 from .schemas import (
     Cancel,
     ChangeMail,
@@ -14,12 +15,17 @@ from .schemas import (
     CustomerOrderView,
     FailedNotice,
     MailHistory,
+    MailPreview,
     MailSettings,
+    MailTrial,
     OrderNotice,
     QuoteView,
     RequestQuote,
     RetryNotice,
     RetryReceipt,
+    TemplateCommand,
+    TemplateDesk,
+    TemplateEntry,
 )
 
 router = APIRouter(tags=["orders"])
@@ -96,3 +102,26 @@ def email_history(
     db: DB, user: User, outlet: Key, page: int = Query(0, ge=0, le=1000000)
 ) -> list[MailHistory]:
     return mail.history(db, user.id, outlet, page)
+
+
+TEMPLATES = NOTICES + "/email/templates"
+
+
+@router.get(TEMPLATES)
+def mail_templates(
+    db: DB, user: User, outlet: Key, page: int = Query(0, ge=0, le=1000000)
+) -> TemplateDesk:
+    return templates.desk(db, user.id, outlet, page)
+
+
+@router.post(TEMPLATES)
+def edit_template(
+    db: DB, user: User, outlet: Key, data: TemplateCommand
+) -> TemplateEntry:
+    return templates.command(db, user.id, outlet, data)
+
+
+@router.post(TEMPLATES + "/preview")
+def preview_template(db: DB, user: User, outlet: Key, data: MailTrial) -> MailPreview:
+    require(db, user.id, outlet, *templates.STAFF)
+    return templates.preview(data.content, data.locale, data.state)

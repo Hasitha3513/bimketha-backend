@@ -12,7 +12,49 @@ try {
   page.setDefaultTimeout(12000)
   const url = origin + '/catalog.html?outlet=' + outlet
   await page.goto(url)
-  if(mode==='shelf'){
+  if(mode==='project'){
+    const product=JSON.parse(process.argv[12])
+    const [manager,reviewer,,buyer]=readFileSync(0,'utf8').split(' ')
+    const controls=origin+'/controls.html?outlet='+outlet
+    async function visitAs(token,target){
+      await page.context().addCookies([{url:origin+'/',name:'__Host-bimketha',value:token,secure:true,httpOnly:true,sameSite:'Strict'}])
+      await page.goto(target)
+    }
+    async function act(label,action){
+      await page.getByLabel('Template reason').fill('Catalog check')
+      await page.getByRole('button',{name:label,exact:true}).click()
+      await expect(page.getByRole('status')).toHaveText('Saved · '+action)
+    }
+    await visitAs(manager,controls+'&staff=1')
+    await page.getByText('Order email templates').click()
+    await page.getByLabel('Subject (en)').fill('Sandbox order')
+    await page.getByLabel('Preview language').selectOption('si')
+    await page.getByText('Preview email').click()
+    await expect(page.locator('article pre')).toContainText('ගෙවා ඇත')
+    await act('Save draft','draft')
+    await act('Submit for review','submit')
+    await visitAs(reviewer,controls+'&templates=1')
+    await act('Approve template','approve')
+    await visitAs(manager,controls+'&templates=1')
+    await act('Publish to sandbox','publish')
+    await visitAs(buyer,controls+'&notices=1')
+    await page.getByText('Order emails · Sandbox').click()
+    await page.getByLabel('Capture order emails').check()
+    await page.getByText('Save email settings').click()
+    await expect(page.getByText('Email settings saved')).toBeVisible()
+    await page.goto(url)
+    await expect(page.locator('article strong')).toHaveText('LKR '+product.price)
+    await page.getByRole('heading',{name:product.name[0]}).click()
+    await page.getByText('Add to bag').click()
+    await page.getByText('Bag · 1',{exact:true}).click()
+    await page.getByText('Review order').click()
+    await expect(page.getByText('Subtotal · LKR '+product.price+'.00')).toBeVisible()
+    const response=page.waitForResponse(r=>r.url().endsWith('/api/v1/orders')&&r.request().method()==='POST')
+    await page.getByText('Place test order').click()
+    assert.equal((await (await response).json()).quote.total,product.price+'.00')
+    await page.getByText('Simulate payment').click()
+    await expect(page.getByText('paid',{exact:true})).toBeVisible()
+  } else if(mode==='shelf'){
     if(engine==='chromium'){
       await page.goto(url)
       await page.getByText('Save offline catalog').click()

@@ -2,6 +2,7 @@
 
 import base64
 import hashlib
+import json
 import socket
 import subprocess
 from pathlib import Path
@@ -12,6 +13,7 @@ from uuid import uuid4
 import pytest
 import uvicorn
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 from test_catalog import CAT, Shop
 from test_catalog import shop as shop  # noqa: PLC0414 -- pytest fixture registration
@@ -21,13 +23,28 @@ from app.core.config import Settings
 from app.db.database import build_engine
 from app.features.identity import delivery
 from app.features.identity.models import Account
+from app.features.orders.models import Event as OrderEvent
+from app.features.orders.models import MailAttempt, MailJob, Order, Quote
 from app.main import create_app
 from app.workers.notifications import drain
 
 
-@pytest.mark.parametrize("browser", ["chromium", "firefox", "webkit"])
+@pytest.mark.parametrize(
+    ("browser", "item"),
+    [
+        ("chromium", None),
+        ("firefox", None),
+        ("webkit", None),
+        ("chromium", 0),
+        ("chromium", 1),
+    ],
+)
 def test_storefront(
-    browser: str, shop: Shop, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    browser: str,
+    item: int | None,
+    shop: Shop,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     frontend = Path("../BIMKETHA-FRONTEND").resolve()
     key = tmp_path / "key"
@@ -106,10 +123,11 @@ def test_storefront(
                     flow.dest,
                     browser,
                     fingerprint if mode == "shelf" else "",
+                    json.dumps(product) if item is not None else "",
                 ],
                 input=(
                     " ".join(flow.tokens)
-                    if mode in ("partners", "operations", "engagement")
+                    if mode in ("partners", "operations", "engagement", "project")
                     else flow.tokens[0]
                     if mode == "pos"
                     else flow.tokens[3] + " " + flow.tokens[2]
@@ -125,6 +143,80 @@ def test_storefront(
                     break
                 sleep(0.05)
             assert server.started
+            if item is not None:
+                product = json.loads(
+                    subprocess.check_output(
+                        [
+                            "node",
+                            "--import",
+                            "tsx",
+                            "--input-type=module",
+                            "-e",
+                            "import {items,categories} from './src/features/catalog/defaults.ts';const p=items["
+                            + str(item)
+                            + "];console.log(JSON.stringify({...p,category:categories[p.cat]}))",
+                        ],
+                        cwd=frontend,
+                    )
+                )
+
+                def localized(values: list[str]) -> dict[str, str]:
+                    return dict(zip(("en", "si", "ta"), values, strict=True))
+
+                assert product["size"] == "100 g"
+                assert (
+                    shop.c.post(
+                        shop.cat, json={**CAT, "name": localized(product["category"])}
+                    ).status_code
+                    == 200
+                )
+                shop.release(
+                    name=localized(product["name"]),
+                    description=localized(product["desc"]),
+                    media=["/" + product["img"]],
+                    packs=[
+                        {
+                            "size": 100,
+                            "unit": "g",
+                            "price": product["price"],
+                            "sku": "TEA1",
+                        }
+                    ],
+                )
+                flow.setup()
+                flow.release()
+                check("project")
+                drain(flow.engine, outlet=shop.outlet)
+                with Session(flow.engine) as db:
+                    order, q = db.execute(
+                        select(Order, Quote)
+                        .join(Quote)
+                        .where(Quote.outlet == shop.outlet)
+                    ).one()
+                    assert order.state == "paid" and q.total == product["price"]
+                    emails = db.execute(
+                        select(
+                            OrderEvent.state, MailJob.template_id, MailAttempt.message
+                        )
+                        .select_from(OrderEvent)
+                        .join(MailJob)
+                        .join(MailAttempt)
+                        .where(OrderEvent.order_id == order.id)
+                    ).all()
+                    assert sorted(r.state for r in emails) == ["paid", "pending"]
+                    assert all(
+                        r.template_id and "Subject: Sandbox order" in r.message
+                        for r in emails
+                    )
+                    print(
+                        product["name"][0],
+                        product["size"],
+                        q.total,
+                        order.state,
+                        "two template captures",
+                    )
+                assert flow.free() == 8
+                return
             assert (
                 shop.c.post(shop.cat, json={**CAT, "enabled": False}).status_code == 200
             )

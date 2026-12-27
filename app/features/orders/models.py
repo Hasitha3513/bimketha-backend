@@ -110,6 +110,9 @@ class MailPreference(Base):
 
 
 class MailJob(Base):
+    template_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("order_mail_templates.id", name="fk_mail_template")
+    )
     __tablename__ = "order_mail_jobs"
     __table_args__ = (
         CheckConstraint(
@@ -132,3 +135,22 @@ class MailAttempt(Base):
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     outcome: Mapped[str]
     message: Mapped[str | None]
+
+
+class MailTemplateEvent(Base):
+    __tablename__ = "order_mail_templates"
+    __table_args__ = (
+        UniqueConstraint("actor", "key"),
+        UniqueConstraint("outlet", "version"),
+    )
+    id: Mapped[UUID] = mapped_column(primary_key=True)
+    outlet: Mapped[str]
+    version: Mapped[int]
+    key: Mapped[UUID]
+    actor: Mapped[UUID] = mapped_column(ForeignKey("accounts.id"))
+    grant_id: Mapped[UUID]
+    action: Mapped[str]
+    reason: Mapped[str]
+    draft_id: Mapped[UUID]
+    content: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

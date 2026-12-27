@@ -48,7 +48,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: Hasitha3513/bimketha-frontend
-          ref: b2418ec90f01d203b893dc4a4d3a45e7fd970fa9
+          ref: 063c0f37a0fed6105525a6c574d2a3ffe8079827
           path: frontend
           persist-credentials: false
       - uses: actions/setup-node@v5

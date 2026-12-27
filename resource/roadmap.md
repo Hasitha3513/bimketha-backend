@@ -22,6 +22,7 @@ P00 covers repository setup and planning. [P01 foundation](foundation.md) is imp
 | P15 Business policies and commercial configuration | [Sandbox policy review, calculations, dated guidance and snapshots](commercial.md) | Independent approval and explicit application. D01–D14 remain open for production |
 | P16 Order notifications | [Worker, customer inbox and exhausted delivery recovery](notifications.md) | Concurrent claims, read isolation, bounded retries and audited manager requeue. D10 remains open |
 | P17 Order email sandbox | [Preferences, localized capture, automatic retries and history](order-mail.md) | Consent withdrawal, scoped history and concurrent workers. No external delivery |
+| P18 Order email templates | [Localized preview, review, publication and history](order-templates.md) | Independent review, pinned jobs and demo checkout through PostgreSQL. No external delivery |
 
 ## First implementation milestone
 
