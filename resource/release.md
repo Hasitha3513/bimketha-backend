@@ -1,6 +1,6 @@
 # P12 release verification
 
-**Production decision — hold.** This is a local release candidate for FastAPI 0.12.0, PostgreSQL 17, Node 24 and Alembic 0015. External staging, real device acceptance and paper receipt verification have no evidence yet. [Business decisions D01–D14](decisions.md) remain open. No live policy, commercial service, external deployment, customer import or production database change is part of this rehearsal.
+**Production decision — hold.** This is a local release candidate for BIMKETHA API 0.12.0, PostgreSQL 17, Node 24 and Alembic 0015. External staging, real device acceptance and paper receipt verification have no evidence yet. [Business decisions D01–D14](decisions.md) remain open. No live policy, commercial service, external deployment, customer import or production database change is part of this rehearsal.
 
 ## Evidence
 
@@ -17,7 +17,7 @@ The [frontend candidate](https://github.com/Hasitha3513/bimketha-frontend/commit
 | [Recovery drill](../scripts/rehearse.sh) | Previous API 0.11.0 at 0013, candidate rejecting an old schema, migration to 0015, staged load, logical backup, conflict rollback, separate restored database, downgrade and re-upgrade |
 | [Load](../scripts/probe.py) | 240 loopback requests, 12 workers, 180 library reads and 60 readiness reads. One run measured 384.5 requests/s, median 30.9 ms, p95 45.0 ms and maximum 59.2 ms. All responses passed content and status assertions |
 
-Load figures are a local sample. The probe uses a single API process with 1,000 synthetic guide rows, ten published. It does not establish production capacity, latency objectives or write throughput. The concurrent PostgreSQL tests cover duplicate requests, last-stock competition, schedule collisions, credit and payment races separately.
+Load figures are a local sample. The probe uses a single API process with 1,000 synthetic guide rows, ten published. It does not establish production capacity, latency objectives or write throughput. The bin cancellation test checks both restored and unreceived purchase balances by order ID, independent of database row order. The concurrent PostgreSQL tests cover duplicate requests, last-stock competition, schedule collisions, credit and payment races separately.
 
 ### Client-only cases
 

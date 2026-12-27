@@ -180,7 +180,12 @@ def test_capacity_permissions_and_cancel(flow: Flow) -> None:
     b = f.pack()
     f.post(P, "cancel_pack", batch=b)
     f.post(P, "cancel_pack", batch=b, status=409)
-    assert f.get(W)["pouches"] == 12 and f.get(W)["purchases"][0]["remaining"] == 1200
+    warehouse = f.get(W)
+    assert warehouse["pouches"] == 12
+    assert {r["id"]: (r["state"], r["remaining"]) for r in warehouse["purchases"]} == {
+        f.order: ("available", 1200),
+        po: ("ordered", 0),
+    }
     f.post(P, "pack", order=f.order, sku="TEA1", units=13, code=uuid4().hex, status=409)
 
 
