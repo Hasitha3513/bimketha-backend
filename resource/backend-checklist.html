@@ -3,12 +3,12 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f6ee;color:#183831;font:15px/1.65 system-ui,sans-serif}header{background:#103e35;color:white;padding:32px 5vw}b{color:#d3e590;letter-spacing:2px;font-size:13px}h1{font-size:clamp(24px,4vw,40px);margin:8px 0}main{margin:22px 5vw}nav,section{display:flex;gap:10px;align-items:center;flex-wrap:wrap}button,select,input{font:inherit;background:white;border:1px solid #bdccc2;color:inherit;border-radius:7px;padding:8px 14px;max-width:100%}input{flex:1 1 240px}button,select,summary{cursor:pointer}[aria-pressed=true]{background:#125845;color:white}article{overflow:auto;border:1px solid #d6dfd8;border-radius:10px;background:white;margin:16px 0;max-height:66vh}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:12px;vertical-align:top;border-bottom:1px solid #e3ebe6;overflow-wrap:anywhere}th{background:#e4ede5;position:sticky;top:0;z-index:1;font-size:14px}tr:hover{background:#fafbee}.mark{color:#00744e;font-size:18px;text-align:center;font-weight:700}.id{white-space:nowrap;font:14px/2 monospace}strong,summary,a{color:#12634c}summary{font-weight:650}details div{margin:10px 0}p{max-width:1000px}output{font-weight:700}td:last-child{min-width:230px}td:nth-child(4){min-width:120px}table{min-width:790px}table.s td:nth-child(3){min-width:300px}
 </style>
-<header><b>BIMKETHA &nbsp; / &nbsp; ENGINEERING</b><h1>Backend වැඩ ලැයිස්තුව</h1>49 / 77 (63.64%) පියවර තහවුරු කර ඇත &nbsp; · &nbsp; Frontend 94b3016 &nbsp; · &nbsp; API 0.24.0 &nbsp; · &nbsp; DB 0027</header>
-<main><nav><button>01 &nbsp; Steps · 77</button><button>02 &nbsp; Requirements · 391</button><button>03 &nbsp; API · 143</button></nav>
+<header><b>BIMKETHA &nbsp; / &nbsp; ENGINEERING</b><h1>Backend වැඩ ලැයිස්තුව</h1>53 / 77 (68.83%) පියවර තහවුරු කර ඇත &nbsp; · &nbsp; Frontend 8121ba1 &nbsp; · &nbsp; API 0.25.0 &nbsp; · &nbsp; DB 0028</header>
+<main><nav><button>01 &nbsp; Steps · 77</button><button>02 &nbsp; Requirements · 391</button><button>03 &nbsp; API · 145</button></nav>
 <p id="note"></p>
 <section><input type="search" placeholder="Search · ID, screen, API, task…" aria-label="Search"><select id="field" aria-label="Evidence"></select><select id="state" aria-label="Status"><option>All</option><option>✓ Verified</option><option>Remaining</option></select><select id="group" aria-label="Group"></select><output></output><a download id="csv">Full CSV</a></section>
 <article><table><thead></thead><tbody></tbody></table></article>
-හිස් කොටු සඳහා වැඩ අවසන් කිරීමට හෝ තහවුරු කිරීමට තිබේ. &nbsp; <a href="finance-desk.md">06.03–06.07 evidence</a> · <a href="checkout-center.md">05.04–05.06 evidence</a> · <a href="customer-account.md">04.03–04.06 evidence</a> · <a href="catalog-editor.md">03.04–03.07 evidence</a> · <a href="account-access.md">02.03–02.06 evidence</a> · <a href="api-foundation.md">01.03–01.05 evidence</a> · <a href="backend-checklist.md">Guide</a> · <a href="audit.html">Audit</a>
+හිස් කොටු සඳහා වැඩ අවසන් කිරීමට හෝ තහවුරු කිරීමට තිබේ. &nbsp; <a href="supply-desk.md">07.03–07.06 evidence</a> · <a href="finance-desk.md">06.03–06.07 evidence</a> · <a href="checkout-center.md">05.04–05.06 evidence</a> · <a href="customer-account.md">04.03–04.06 evidence</a> · <a href="catalog-editor.md">03.04–03.07 evidence</a> · <a href="account-access.md">02.03–02.06 evidence</a> · <a href="api-foundation.md">01.03–01.05 evidence</a> · <a href="backend-checklist.md">Guide</a> · <a href="audit.html">Audit</a>
 </main><script>
 const data=[
  [
@@ -293,32 +293,32 @@ const data=[
    "tests/test_inventory.py, tests/test_release.py, tests/browser_catalog.mjs"
   ],
   [
-   "",
+   "✓",
    "07.03",
    "Warehouse, inventory සහ packaging",
    "Procurement screens වල supplier, quotations, PO, GRN, receiving inspection සහ supplier returns සම්බන්ධ කරන්න",
-   "Empty outlet එකකින් stock ලබාගන්න. Duplicate receipt, rejection සහ return quantity පරීක්ෂා කරන්න."
+   "Empty outlet එකකින් stock ලබාගන්න. Duplicate receipt, rejection සහ return quantity පරීක්ෂා කරන්න. · supply-desk.md"
   ],
   [
-   "",
+   "✓",
    "07.04",
    "Warehouse, inventory සහ packaging",
    "Lot, location, bin, hold, transfer, count, damage සහ adjustment සඳහා stock commands සම්බන්ධ කරන්න",
-   "Opening + receipts − issues ± adjustments = closing ලෙස lot අනුව ගැළපිය යුතුයි."
+   "Opening + receipts − issues ± adjustments = closing ලෙස lot අනුව ගැළපිය යුතුයි. · supply-desk.md"
   ],
   [
-   "",
+   "✓",
    "07.05",
    "Warehouse, inventory සහ packaging",
    "BOM, packaging material, reservation, worker schedule, yield, labour, waste, QC සහ finished lot release සම්පූර්ණ කරන්න",
-   "Bulk grams, output units, waste, rejected packs සහ remaining stock සසඳන්න."
+   "Bulk grams, output units, waste, rejected packs සහ remaining stock සසඳන්න. · supply-desk.md"
   ],
   [
-   "",
+   "✓",
    "07.06",
    "Warehouse, inventory සහ packaging",
    "Batch genealogy, expiry, recall සහ label history එකම lot reference එකට සම්බන්ධ කරන්න",
-   "Recalled lot එක checkout, POS සහ dispatch වලින් block විය යුතුයි. Public passport එකෙන් අවසර ඇති දත්ත පමණක් පෙන්වන්න."
+   "Recalled lot එක checkout, POS සහ dispatch වලින් block විය යුතුයි. Public passport එකෙන් අවසර ඇති දත්ත පමණක් පෙන්වන්න. · supply-desk.md"
   ],
   [
    "✓",
@@ -2448,7 +2448,7 @@ const data=[
    "Reference, Product, Units, Wholesale price",
    "Request replenishment. Resolve current prices, ownership and server state. Check retries against a single transaction ID.",
    "Verify Transfer reference. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/franchise.ts#L69; src/features/records/directory.ts"
+   "src/features/records/policies/franchise.ts#L69; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-06-016",
@@ -2463,7 +2463,7 @@ const data=[
    "PO, Supplier, Date (optional), Total, Status (optional), Open credit",
    "Approve purchase quantities. Read scoped authoritative records with filters and paging. Verify totals and last-change history.",
    "Verify PO reference. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/franchise.ts#L71; src/features/records/directory.ts"
+   "src/features/records/policies/franchise.ts#L71; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-06-017",
@@ -2478,7 +2478,7 @@ const data=[
    "PO, Batch, Received quantity, Condition (optional), Ordered quantity",
    "Verify delivered quantities. Bind named fields to validated commands. Persist an owner, outlet, version and audit evidence.",
    "Verify Receipt ID. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/franchise.ts#L73; src/features/records/directory.ts"
+   "src/features/records/policies/franchise.ts#L73; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-06-018",
@@ -2493,7 +2493,7 @@ const data=[
    "SKU, Units, Location (optional), Reason (optional), Physical count, Reserved units",
    "Compare shelf and book stock. Link source lots, units and quantities. Check availability and QC state before any movement. Test reversal and traceability.",
    "Verify Stock count. Confirm whether the record is sufficient. Verify any required effect separately. Distinguish the two Reason controls.",
-   "src/features/records/policies/franchise.ts#L75; src/features/records/directory.ts"
+   "src/features/records/policies/franchise.ts#L75; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-06-019",
@@ -2508,7 +2508,7 @@ const data=[
    "SKU, Units, Location (optional), Reason (optional), Expiry date",
    "Review expiring batches. Link source lots, units and quantities. Check availability and QC state before any movement. Test reversal and traceability.",
    "Verify Lot disposition. Confirm whether the record is sufficient. Verify any required effect separately. Distinguish the two Reason controls.",
-   "src/features/records/policies/franchise.ts#L77; src/features/records/directory.ts"
+   "src/features/records/policies/franchise.ts#L77; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-06-020",
@@ -2523,7 +2523,7 @@ const data=[
    "SKU, Batch, Quantity, Reason (optional), Batch units",
    "Explain the stock variance. Bind named fields to validated commands. Persist an owner, outlet, version and audit evidence.",
    "Verify Adjustment ID. Confirm whether the record is sufficient. Verify any required effect separately. Distinguish the two Reason controls.",
-   "src/features/records/policies/franchise.ts#L79; src/features/records/directory.ts"
+   "src/features/records/policies/franchise.ts#L79; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-06-021",
@@ -2538,7 +2538,7 @@ const data=[
    "Source, Destination, SKU (optional), Quantity, Free units",
    "Confirm transfer handover. Bind named fields to validated commands. Persist an owner, outlet, version and audit evidence.",
    "Verify Transfer ID. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/franchise.ts#L81; src/features/records/directory.ts"
+   "src/features/records/policies/franchise.ts#L81; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-06-022",
@@ -2553,7 +2553,7 @@ const data=[
    "Batch, Quantity, Reason (optional), Delivered units",
    "Review damaged units. Bind named fields to validated commands. Persist an owner, outlet, version and audit evidence.",
    "Verify Return disposition. Confirm whether the record is sufficient. Verify any required effect separately. Distinguish the two Reason controls.",
-   "src/features/records/policies/franchise.ts#L83; src/features/records/directory.ts"
+   "src/features/records/policies/franchise.ts#L83; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-06-023",
@@ -3288,7 +3288,7 @@ const data=[
    "SKU, Units, Location (optional), Reason (optional), Shelf quantity, Requested units",
    "Check sellable quantity. Link source lots, units and quantities. Check availability and QC state before any movement. Test reversal and traceability. Load stock sources and reject stale versions.",
    "Verify Available packs. Confirm whether the record is sufficient. Verify any required effect separately. Distinguish the two Reason controls.",
-   "src/features/records/policies/pos.ts#L93; src/features/records/directory.ts"
+   "src/features/records/policies/pos.ts#L93; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-07-025",
@@ -3438,7 +3438,7 @@ const data=[
    "Bulk stock, Packed today, Yield (optional), Pending QC (optional), Bulk input grams, Packed grams",
    "Review released output. Read scoped authoritative records with filters and paging. Verify totals and last-change history.",
    "Verify Production period. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/packaging.ts#L33; src/features/records/directory.ts"
+   "src/features/records/policies/packaging.ts#L33; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-08-002",
@@ -3468,7 +3468,7 @@ const data=[
    "Batch, Supplier, Weight (optional), Expiry date",
    "Trace supplier origin. Link source lots, units and quantities. Check availability and QC state before any movement. Test reversal and traceability.",
    "Verify Supplier lot. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/packaging.ts#L39; src/features/records/directory.ts"
+   "src/features/records/policies/packaging.ts#L39; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-08-004",
@@ -3483,7 +3483,7 @@ const data=[
    "Supplier batch, Product, Received kg, Expiry (optional), Rejected kg",
    "Assign the production lot. Bind named fields to validated commands. Persist an owner, outlet, version and audit evidence.",
    "Verify Internal lot. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/packaging.ts#L41; src/features/records/directory.ts"
+   "src/features/records/policies/packaging.ts#L41; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-08-005",
@@ -3498,7 +3498,7 @@ const data=[
    "Batch, Supplier, Weight (optional), Expiry date (optional), Parent batch, Child batch",
    "Verify parent and output lots. Link source lots, units and quantities. Check availability and QC state before any movement. Test reversal and traceability.",
    "Verify Trace result. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/packaging.ts#L45; src/features/records/directory.ts"
+   "src/features/records/policies/packaging.ts#L45; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-08-006",
@@ -3513,7 +3513,7 @@ const data=[
    "SKU, Units, Location (optional), Reason (optional), Bulk grams, Reserved grams",
    "Reconcile remaining weight. Link source lots, units and quantities. Check availability and QC state before any movement. Test reversal and traceability.",
    "Verify Weight on hand. Confirm whether the record is sufficient. Verify any required effect separately. Distinguish the two Reason controls.",
-   "src/features/records/policies/packaging.ts#L47; src/features/records/directory.ts"
+   "src/features/records/policies/packaging.ts#L47; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-08-007",
@@ -3543,7 +3543,7 @@ const data=[
    "SKU, Units, Location (optional), Reason (optional), Material on hand",
    "Count available pouches. Link source lots, units and quantities. Check availability and QC state before any movement. Test reversal and traceability. Load supply sources and reject stale versions.",
    "Verify Material receipt. Confirm whether the record is sufficient. Verify any required effect separately. Distinguish the two Reason controls.",
-   "src/features/records/policies/packaging.ts#L57; src/features/records/directory.ts"
+   "src/features/records/policies/packaging.ts#L57; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-08-009",
@@ -3558,7 +3558,7 @@ const data=[
    "Product, Grams per pack, Units, Material (optional)",
    "Validate pack requirements. Link source lots, units and quantities. Check availability and QC state before any movement. Test reversal and traceability.",
    "Verify BOM revision. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/packaging.ts#L59; src/features/records/directory.ts"
+   "src/features/records/policies/packaging.ts#L59; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-08-010",
@@ -3573,7 +3573,7 @@ const data=[
    "Source batch, Pack SKU, Planned units, Assigned team (optional), Fill grams",
    "Prepare a production order. Bind named fields to validated commands. Persist an owner, outlet, version and audit evidence. Load supply sources and reject stale versions.",
    "Verify Run number. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/packaging.ts#L61; src/features/records/directory.ts"
+   "src/features/records/policies/packaging.ts#L61; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-08-011",
@@ -3588,7 +3588,7 @@ const data=[
    "Order, Source batch, Pack size (optional), Planned units, Status (optional), Completed units",
    "Review queued runs. Read scoped authoritative records with filters and paging. Verify totals and last-change history.",
    "Verify Production status. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/packaging.ts#L63; src/features/records/directory.ts"
+   "src/features/records/policies/packaging.ts#L63; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-08-012",
@@ -3603,7 +3603,7 @@ const data=[
    "Event, Date, Owner (optional), Machine start, Machine stop",
    "Reserve a work slot. Check ownership, location or date overlap and permitted state changes before reassignment.",
    "Verify Planned start. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/packaging.ts#L65; src/features/records/directory.ts"
+   "src/features/records/policies/packaging.ts#L65; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-08-013",
@@ -3618,7 +3618,7 @@ const data=[
    "Product, Grams per pack, Units (optional), Material (optional), Planned packs, Unreserved grams, Free pouches | Options: batch, sku, waste, rejects",
    "Verify raw stock allocation. Link source lots, units and quantities. Check availability and QC state before any movement. Test reversal and traceability. Load supply sources and reject stale versions. Apply once after review → pack run.",
    "Verify Reserved weight. Check the result ID in the owning service and repeat safely.",
-   "src/features/records/policies/packaging.ts#L67; src/features/records/directory.ts"
+   "src/features/records/policies/packaging.ts#L67; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-08-014",
@@ -3648,7 +3648,7 @@ const data=[
    "Batch, Units, Waste (optional), Planned packs",
    "Start the packing run. Link source lots, units and quantities. Check availability and QC state before any movement. Test reversal and traceability.",
    "Verify Workbench reference. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/packaging.ts#L81; src/features/records/directory.ts"
+   "src/features/records/policies/packaging.ts#L81; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-08-016",
@@ -3663,7 +3663,7 @@ const data=[
    "Batch, Units, Waste (optional), Input grams, Good grams, Reject grams, Waste grams, Returned grams",
    "Compare consumption to output. Link source lots, units and quantities. Check availability and QC state before any movement. Test reversal and traceability.",
    "Verify Actual output. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/packaging.ts#L83; src/features/records/directory.ts"
+   "src/features/records/policies/packaging.ts#L83; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-08-017",
@@ -3678,7 +3678,7 @@ const data=[
    "Batch, Supplier, Weight (optional), Expiry date (optional), Packed units, Rejected units, Converted cost",
    "Confirm finished stock posting. Link source lots, units and quantities. Check availability and QC state before any movement. Test reversal and traceability.",
    "Verify Movement ID. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/packaging.ts#L97; src/features/records/directory.ts"
+   "src/features/records/policies/packaging.ts#L97; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-08-018",
@@ -3723,7 +3723,7 @@ const data=[
    "Batch, Units, Waste (optional), Input kg, Lost kg",
    "Measure good output. Link source lots, units and quantities. Check availability and QC state before any movement. Test reversal and traceability.",
    "Verify Yield percentage. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/packaging.ts#L114; src/features/records/directory.ts"
+   "src/features/records/policies/packaging.ts#L114; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-08-021",
@@ -3753,7 +3753,7 @@ const data=[
    "Batch, Inspection, Inspector (optional), Findings (optional), Defects found, Permitted defects",
    "Check pack quality. Link source lots, units and quantities. Check availability and QC state before any movement. Test reversal and traceability.",
    "Verify Inspection findings. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/packaging.ts#L128; src/features/records/directory.ts"
+   "src/features/records/policies/packaging.ts#L128; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-08-023",
@@ -3768,7 +3768,7 @@ const data=[
    "Batch, Inspection, Inspector (optional), Findings (optional), Quality disposition, Source expiry, Finished expiry",
    "Verify release criteria. Link source lots, units and quantities. Check availability and QC state before any movement. Test reversal and traceability.",
    "Verify Release ID. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/packaging.ts#L130; src/features/records/directory.ts"
+   "src/features/records/policies/packaging.ts#L130; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-08-024",
@@ -3783,7 +3783,7 @@ const data=[
    "SKU, Units, Location (optional), Reason (optional), Affected quantity, Isolated quantity",
    "Separate held stock. Link source lots, units and quantities. Check availability and QC state before any movement. Test reversal and traceability.",
    "Verify Quarantine location. Confirm whether the record is sufficient. Verify any required effect separately. Distinguish the two Reason controls.",
-   "src/features/records/policies/packaging.ts#L144; src/features/records/directory.ts"
+   "src/features/records/policies/packaging.ts#L144; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-08-025",
@@ -3798,7 +3798,7 @@ const data=[
    "SKU, Units, Location (optional), Reason (optional), Packed date, Use by",
    "Check shelf life. Link source lots, units and quantities. Check availability and QC state before any movement. Test reversal and traceability.",
    "Verify Best before. Confirm whether the record is sufficient. Verify any required effect separately. Distinguish the two Reason controls.",
-   "src/features/records/policies/packaging.ts#L146; src/features/records/directory.ts"
+   "src/features/records/policies/packaging.ts#L146; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-08-026",
@@ -3813,7 +3813,7 @@ const data=[
    "Lot, Reason, Owner (optional), Due date (optional), Traceable units, Accounted units",
    "Trace affected orders. Link source lots, units and quantities. Check availability and QC state before any movement. Test reversal and traceability.",
    "Verify Recall decision. Confirm whether the record is sufficient. Verify any required effect separately. Distinguish the two Reason controls.",
-   "src/features/records/policies/packaging.ts#L148; src/features/records/directory.ts"
+   "src/features/records/policies/packaging.ts#L148; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-08-027",
@@ -3828,7 +3828,7 @@ const data=[
    "Batch, Product, Pack size (optional), Expiry date (optional), QR batch payload",
    "Test a pack QR code. Validate media or content references, permissions and revision. Keep drafts out of published results.",
    "Verify Scanned lot. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/packaging.ts#L150; src/features/records/directory.ts"
+   "src/features/records/policies/packaging.ts#L150; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-08-028",
@@ -3843,7 +3843,7 @@ const data=[
    "Batch, Product, Pack size (optional), Expiry date (optional), Ingredients and batch details checked",
    "Proof the print layout. Validate media or content references, permissions and revision. Keep drafts out of published results.",
    "Verify Layout revision. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/packaging.ts#L152; src/features/records/directory.ts"
+   "src/features/records/policies/packaging.ts#L152; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-08-029",
@@ -3858,7 +3858,7 @@ const data=[
    "Batch, Template, Quantity, Printed by (optional), Status (optional), Approved print count",
    "Review copy counts. Read scoped authoritative records with filters and paging. Verify totals and last-change history.",
    "Verify Print reason. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/packaging.ts#L154; src/features/records/directory.ts"
+   "src/features/records/policies/packaging.ts#L154; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-08-030",
@@ -3948,7 +3948,7 @@ const data=[
    "Stock value, Available units, Pending receipts (optional), Expiry alerts (optional)",
    "Review warehouse exceptions. Read scoped authoritative records with filters and paging. Verify totals and last-change history.",
    "Verify Stock position. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/warehouse.ts#L29; src/features/records/directory.ts"
+   "src/features/records/policies/warehouse.ts#L29; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-09-002",
@@ -3963,7 +3963,7 @@ const data=[
    "Supplier, Category, Lead time (optional), Quality score, Status (optional), Required score | Options: contact",
    "Check supplier details. Read scoped authoritative records with filters and paging. Verify totals and last-change history. Apply once after review → supplier.",
    "Verify Supplier ID. Check the result ID in the owning service and repeat safely.",
-   "src/features/records/policies/warehouse.ts#L31; src/features/records/directory.ts"
+   "src/features/records/policies/warehouse.ts#L31; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-09-003",
@@ -4008,7 +4008,7 @@ const data=[
    "Supplier, Unit price, Quantity, Lead time (optional), Status (optional), Freight, Competing total",
    "Compare landed costs. Read scoped authoritative records with filters and paging. Verify totals and last-change history.",
    "Verify Chosen quotation. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/warehouse.ts#L37; src/features/records/directory.ts"
+   "src/features/records/policies/warehouse.ts#L37; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-09-006",
@@ -4023,7 +4023,7 @@ const data=[
    "Supplier, Product, Quantity, Unit cost | Options: supplier, slug, grams, reference",
    "Check PO quantities. Bind named fields to validated commands. Persist an owner, outlet, version and audit evidence. Apply once after review → purchase order.",
    "Verify PO number. Check the result ID in the owning service and repeat safely.",
-   "src/features/records/policies/warehouse.ts#L42; src/features/records/directory.ts"
+   "src/features/records/policies/warehouse.ts#L42; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-09-007",
@@ -4038,7 +4038,7 @@ const data=[
    "Purchase order, Supplier batch, Received kg, Expiry, Ordered kg | Options: bin",
    "Inspect delivered goods. Bind named fields to validated commands. Persist an owner, outlet, version and audit evidence. Load supply sources and reject stale versions. Apply once after review → receive stock.",
    "Verify GRN number. Check the result ID in the owning service and repeat safely.",
-   "src/features/records/policies/warehouse.ts#L44; src/features/records/directory.ts"
+   "src/features/records/policies/warehouse.ts#L44; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-09-008",
@@ -4053,7 +4053,7 @@ const data=[
    "Batch, Inspection, Inspector (optional), Findings (optional), Sampled units, Accepted units",
    "Decide incoming lot quality. Link source lots, units and quantities. Check availability and QC state before any movement. Test reversal and traceability. Load supply sources and reject stale versions. Apply once after review → receipt review.",
    "Verify Inspection result. Check the result ID in the owning service and repeat safely.",
-   "src/features/records/policies/warehouse.ts#L56; src/features/records/directory.ts"
+   "src/features/records/policies/warehouse.ts#L56; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-09-009",
@@ -4068,7 +4068,7 @@ const data=[
    "SKU, Units, Location (optional), Reason (optional), Bin capacity kg, Weight allocated kg",
    "Confirm putaway location. Link source lots, units and quantities. Check availability and QC state before any movement. Test reversal and traceability.",
    "Verify Zone and bin. Confirm whether the record is sufficient. Verify any required effect separately. Distinguish the two Reason controls.",
-   "src/features/records/policies/warehouse.ts#L58; src/features/records/directory.ts"
+   "src/features/records/policies/warehouse.ts#L58; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-09-010",
@@ -4083,7 +4083,7 @@ const data=[
    "SKU, Units, Location (optional), Reason (optional), Released units, Reserved units",
    "Count available finished packs. Link source lots, units and quantities. Check availability and QC state before any movement. Test reversal and traceability.",
    "Verify SKU count. Confirm whether the record is sufficient. Verify any required effect separately. Distinguish the two Reason controls.",
-   "src/features/records/policies/warehouse.ts#L60; src/features/records/directory.ts"
+   "src/features/records/policies/warehouse.ts#L60; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-09-011",
@@ -4098,7 +4098,7 @@ const data=[
    "SKU, Units, Location (optional), Reason (optional), Unreserved stock, Requested units",
    "Validate reserved units. Link source lots, units and quantities. Check availability and QC state before any movement. Test reversal and traceability. Load stock sources and reject stale versions.",
    "Verify Reservation ID. Confirm whether the record is sufficient. Verify any required effect separately. Distinguish the two Reason controls.",
-   "src/features/records/policies/warehouse.ts#L62; src/features/records/directory.ts"
+   "src/features/records/policies/warehouse.ts#L62; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-09-012",
@@ -4113,7 +4113,7 @@ const data=[
    "Source, Destination, SKU (optional), Batch (optional), Quantity, Free units",
    "Track stock in transit. Bind named fields to validated commands. Persist an owner, outlet, version and audit evidence. Load stock sources and reject stale versions.",
    "Verify Transfer ID. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/warehouse.ts#L64; src/features/records/directory.ts"
+   "src/features/records/policies/warehouse.ts#L64; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-09-013",
@@ -4143,7 +4143,7 @@ const data=[
    "Location, SKU, System qty, Counted qty",
    "Compare physical stock. Bind named fields to validated commands. Persist an owner, outlet, version and audit evidence. Load stock sources and reject stale versions.",
    "Verify Count variance. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/warehouse.ts#L68; src/features/records/directory.ts"
+   "src/features/records/policies/warehouse.ts#L68; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-09-015",
@@ -4158,7 +4158,7 @@ const data=[
    "Batch, Quantity, Reason (optional), Current quantity",
    "Approve quantity correction. Bind named fields to validated commands. Persist an owner, outlet, version and audit evidence.",
    "Verify Movement reason. Confirm whether the record is sufficient. Verify any required effect separately. Distinguish the two Reason controls.",
-   "src/features/records/policies/warehouse.ts#L70; src/features/records/directory.ts"
+   "src/features/records/policies/warehouse.ts#L70; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-09-016",
@@ -4188,7 +4188,7 @@ const data=[
    "SKU, Units, Location (optional), Reason (optional), Earliest eligible expiry, Picked expiry",
    "Prioritize earliest expiry. Link source lots, units and quantities. Check availability and QC state before any movement. Test reversal and traceability.",
    "Verify Chosen lot. Confirm whether the record is sufficient. Verify any required effect separately. Distinguish the two Reason controls.",
-   "src/features/records/policies/warehouse.ts#L74; src/features/records/directory.ts"
+   "src/features/records/policies/warehouse.ts#L74; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-09-018",
@@ -4203,7 +4203,7 @@ const data=[
    "Supplier, Batch, Quantity, Reason (optional), Receipt quantity",
    "Confirm supplier return. Bind named fields to validated commands. Persist an owner, outlet, version and audit evidence.",
    "Verify Return reference. Confirm whether the record is sufficient. Verify any required effect separately. Distinguish the two Reason controls.",
-   "src/features/records/policies/warehouse.ts#L82; src/features/records/directory.ts"
+   "src/features/records/policies/warehouse.ts#L82; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-09-019",
@@ -5193,7 +5193,7 @@ const data=[
    "SKU, Units, Location (optional), Reason (optional), Available units, Requested units",
    "Review stock exceptions. Link source lots, units and quantities. Check availability and QC state before any movement. Test reversal and traceability. Load stock sources and reject stale versions.",
    "Verify Control result. Confirm whether the record is sufficient. Verify any required effect separately. Distinguish the two Reason controls.",
-   "src/features/records/policies/office.ts#L129; src/features/records/directory.ts"
+   "src/features/records/policies/office.ts#L129; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-12-040",
@@ -5208,7 +5208,7 @@ const data=[
    "PO, Supplier, Amount, Delivery (optional), Status (optional), Procurement budget",
    "Review open procurement. Read scoped authoritative records with filters and paging. Verify totals and last-change history.",
    "Verify Purchase reference. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/office.ts#L131; src/features/records/directory.ts"
+   "src/features/records/policies/office.ts#L131; src/features/records/directory.ts · API build: src/features/supply/SupplyDesk.tsx · supply-desk.md"
   ],
   [
    "UX-12-041",
@@ -6962,17 +6962,17 @@ const data=[
   ],
   [
    "✓",
-   "",
+   "✓",
    "GET",
    "/api/v1/outlets/{outlet}/inventory",
-   "Check indirect calls. Wire operator controls where required."
+   "Paired sandbox · tests/browser_supply.mjs and tests/test_supply_desk.py"
   ],
   [
    "✓",
-   "",
+   "✓",
    "POST",
    "/api/v1/outlets/{outlet}/inventory",
-   "Check indirect calls. Wire operator controls where required."
+   "Paired sandbox · tests/browser_supply.mjs and tests/test_supply_desk.py"
   ],
   [
    "✓",
@@ -7091,28 +7091,28 @@ const data=[
    "✓",
    "GET",
    "/api/v1/outlets/{outlet}/packaging",
-   "Retain regression. Check authorization, payload and business result."
+   "Paired sandbox · tests/browser_supply.mjs and tests/test_supply_desk.py"
   ],
   [
    "✓",
-   "",
+   "✓",
    "POST",
    "/api/v1/outlets/{outlet}/packaging",
-   "Check indirect calls. Wire operator controls where required."
+   "Paired sandbox · tests/browser_supply.mjs and tests/test_supply_desk.py"
   ],
   [
    "✓",
    "✓",
    "GET",
    "/api/v1/outlets/{outlet}/packaging/schedule",
-   "Retain regression. Check authorization, payload and business result."
+   "Paired sandbox · tests/browser_supply.mjs and tests/test_supply_desk.py"
   ],
   [
    "✓",
    "✓",
    "POST",
    "/api/v1/outlets/{outlet}/packaging/schedule",
-   "Retain regression. Check authorization, payload and business result."
+   "Paired sandbox · tests/browser_supply.mjs and tests/test_supply_desk.py"
   ],
   [
    "✓",
@@ -7259,21 +7259,35 @@ const data=[
    "✓",
    "GET",
    "/api/v1/outlets/{outlet}/warehouse",
-   "Retain regression. Check authorization, payload and business result."
+   "Paired sandbox · tests/browser_supply.mjs and tests/test_supply_desk.py"
   ],
   [
    "✓",
-   "",
+   "✓",
    "POST",
    "/api/v1/outlets/{outlet}/warehouse",
-   "Check indirect calls. Wire operator controls where required."
+   "Paired sandbox · tests/browser_supply.mjs and tests/test_supply_desk.py"
+  ],
+  [
+   "✓",
+   "✓",
+   "GET",
+   "/api/v1/outlets/{outlet}/warehouse/desk",
+   "Paired sandbox · tests/browser_supply.mjs and tests/test_supply_desk.py"
+  ],
+  [
+   "✓",
+   "✓",
+   "POST",
+   "/api/v1/outlets/{outlet}/warehouse/desk",
+   "Paired sandbox · tests/browser_supply.mjs and tests/test_supply_desk.py"
   ],
   [
    "✓",
    "✓",
    "POST",
    "/api/v1/outlets/{outlet}/warehouse/relocate",
-   "Retain regression. Check authorization, payload and business result."
+   "Paired sandbox · tests/browser_supply.mjs and tests/test_supply_desk.py"
   ],
   [
    "✓",

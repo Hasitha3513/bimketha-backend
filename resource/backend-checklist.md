@@ -2,9 +2,9 @@
 
 Baseline frontend [751fdd3](https://github.com/Hasitha3513/bimketha-frontend/tree/751fdd3474babe25eb6da2b35590065d47cc6c2b) · Backend 9931240 · [Audit 192b3ab](completion-audit.md) · PostgreSQL / Alembic 0022
 
-**✓** ලකුණ අදාළ පියවරට පමණයි. හිස් තැනක් කියන්නේ තවම සම්පූර්ණ කළ යුතු හෝ ක්‍රියාකාරී බව තහවුරු කළ යුතු වැඩක්. කොටස් 13 අලුත් phase අංක නොවේ. පියවර 77න් 49ක් සඳහා සාක්ෂි ඇත. ඉතිරි 28 සඳහා acceptance checks දක්වා ඇත. මේ ගණන්වලින් system completion ප්‍රතිශතයක් ගණනය නොකරන්න.
+**✓** ලකුණ අදාළ පියවරට පමණයි. හිස් තැනක් කියන්නේ තවම සම්පූර්ණ කළ යුතු හෝ ක්‍රියාකාරී බව තහවුරු කළ යුතු වැඩක්. කොටස් 13 අලුත් phase අංක නොවේ. පියවර 77න් 53ක් සඳහා සාක්ෂි ඇත. ඉතිරි 24 සඳහා acceptance checks දක්වා ඇත. මේ ගණන්වලින් system completion ප්‍රතිශතයක් ගණනය නොකරන්න.
 
-[Searchable checklist](backend-checklist.html) · [77 steps](backend-steps.csv) · [391 requirements](backend-by-screen.csv) · [143 API operations](backend-api-checks.csv) · [149 page checks](audit-pages.csv) · [60 integration fixtures](integrations.csv) · [14 owner decisions](decisions.md)
+[Searchable checklist](backend-checklist.html) · [77 steps](backend-steps.csv) · [391 requirements](backend-by-screen.csv) · [145 API operations](backend-api-checks.csv) · [149 page checks](audit-pages.csv) · [60 integration fixtures](integrations.csv) · [14 owner decisions](decisions.md)
 
 ## භාවිත කරන පිළිවෙළ
 
@@ -87,7 +87,7 @@ API CSV එකේ Contract යනු OpenAPI තුළ ඇති method + path �
 
 ## 06 · Payments, refunds සහ finance
 
-[06.03–06.07 evidence](finance-desk.md) · API 0.24.0 · Alembic 0027 · 7/7 ✓ · Checklist 49/77 (63.64%).
+[06.03–06.07 evidence](finance-desk.md) · API 0.24.0 · Alembic 0027 · 7/7 ✓.
 
 | ✓ | ID | වැඩේ | සාක්ෂිය හෝ පරීක්ෂණය |
 |---|---|---|---|
@@ -101,14 +101,16 @@ API CSV එකේ Contract යනු OpenAPI තුළ ඇති method + path �
 
 ## 07 · Warehouse, inventory සහ packaging
 
+[07.03–07.06 evidence](supply-desk.md) · API 0.25.0 · Alembic 0028 · 6/6 ✓ · Checklist 53/77 (68.83%).
+
 | ✓ | ID | වැඩේ | සාක්ෂිය හෝ පරීක්ෂණය |
 |---|---|---|---|
 | ✓ | 07.01 | Supplier, purchase order, receiving, QC, reservation, FEFO, transfer, count, damage සහ recall backend | tests/test_inventory.py |
 | ✓ | 07.02 | Packaging run, release, schedule සහ bin relocation සඳහා backend සහ තෝරාගත් API controls | tests/test_inventory.py, tests/test_release.py, tests/browser_catalog.mjs |
-|  | 07.03 | Procurement screens වල supplier, quotations, PO, GRN, receiving inspection සහ supplier returns සම්බන්ධ කරන්න | Empty outlet එකකින් stock ලබාගන්න. Duplicate receipt, rejection සහ return quantity පරීක්ෂා කරන්න. |
-|  | 07.04 | Lot, location, bin, hold, transfer, count, damage සහ adjustment සඳහා stock commands සම්බන්ධ කරන්න | Opening + receipts − issues ± adjustments = closing ලෙස lot අනුව ගැළපිය යුතුයි. |
-|  | 07.05 | BOM, packaging material, reservation, worker schedule, yield, labour, waste, QC සහ finished lot release සම්පූර්ණ කරන්න | Bulk grams, output units, waste, rejected packs සහ remaining stock සසඳන්න. |
-|  | 07.06 | Batch genealogy, expiry, recall සහ label history එකම lot reference එකට සම්බන්ධ කරන්න | Recalled lot එක checkout, POS සහ dispatch වලින් block විය යුතුයි. Public passport එකෙන් අවසර ඇති දත්ත පමණක් පෙන්වන්න. |
+| ✓ | 07.03 | Procurement screens වල supplier, quotations, PO, GRN, receiving inspection සහ supplier returns සම්බන්ධ කරන්න | Empty outlet එකකින් stock ලබාගන්න. Duplicate receipt, rejection සහ return quantity පරීක්ෂා කරන්න. [Evidence](supply-desk.md) |
+| ✓ | 07.04 | Lot, location, bin, hold, transfer, count, damage සහ adjustment සඳහා stock commands සම්බන්ධ කරන්න | Opening + receipts − issues ± adjustments = closing ලෙස lot අනුව ගැළපිය යුතුයි. [Evidence](supply-desk.md) |
+| ✓ | 07.05 | BOM, packaging material, reservation, worker schedule, yield, labour, waste, QC සහ finished lot release සම්පූර්ණ කරන්න | Bulk grams, output units, waste, rejected packs සහ remaining stock සසඳන්න. [Evidence](supply-desk.md) |
+| ✓ | 07.06 | Batch genealogy, expiry, recall සහ label history එකම lot reference එකට සම්බන්ධ කරන්න | Recalled lot එක checkout, POS සහ dispatch වලින් block විය යුතුයි. Public passport එකෙන් අවසර ඇති දත්ත පමණක් පෙන්වන්න. [Evidence](supply-desk.md) |
 
 ## 08 · Delivery සහ collection
 

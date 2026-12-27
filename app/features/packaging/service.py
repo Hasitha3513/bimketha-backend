@@ -18,7 +18,7 @@ from app.features.inventory.commands import (
 from app.features.inventory.schemas import Result
 from app.features.inventory.service import release_stock
 from app.features.warehouse import inputs
-from app.features.warehouse.models import Purchase
+from app.features.warehouse.models import Purchase, SupplyEntry
 
 from .models import Batch, Slot
 from .schemas import (
@@ -85,7 +85,11 @@ def apply(db: Session, actor: UUID, outlet: str, data: PackagingCommand) -> Resu
     )
     if not batch:
         raise HTTPException(404)
+    worked = db.scalar(
+        select(SupplyEntry.id).filter_by(outlet=outlet, slot="labour:" + str(batch.id))
+    )
     if data.action == "cancel_pack":
+        check(not worked)
         check(batch.state == "reserved")
         inputs.restore_inputs(
             db, outlet, batch.source, batch.used_g, batch.units + batch.rejects
@@ -95,7 +99,15 @@ def apply(db: Session, actor: UUID, outlet: str, data: PackagingCommand) -> Resu
         check(batch.state == "reserved" and not batch.recalled)
         batch.state = "review"
     elif data.action in ("release", "reject"):
-        check(batch.state == "review")
+        check(
+            batch.state == "review"
+            or (
+                data.action == "reject"
+                and batch.state == "reserved"
+                and batch.recalled
+                and worked
+            )
+        )
         check(batch.maker != actor, 403)
         if data.action == "release":
             check(not batch.recalled and not batch.held and batch.expiry >= today())
@@ -186,6 +198,13 @@ def schedule(db: Session, actor: UUID, outlet: str, data: ScheduleBatch) -> Resu
             batch.state == "reserved"
             and not batch.recalled
             and today() <= data.day <= batch.expiry
+        )
+        check(
+            not db.scalar(
+                select(SupplyEntry.id).filter_by(
+                    outlet=outlet, slot="labour:" + str(batch.id)
+                )
+            )
         )
         slot = db.get(Slot, batch.id)
         check((slot.version if slot else 0) == data.version)

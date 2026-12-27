@@ -72,8 +72,8 @@ Contract,Browser 2xx,Method,Path,Next verification
 ✓,✓,POST,/api/v1/outlets/{outlet}/finance/statements,Paired sandbox · tests/browser_finance.mjs and tests/test_finance_desk.py
 ✓,✓,GET,/api/v1/outlets/{outlet}/interests,"Paired sandbox · tests/browser_members.mjs, tests/test_members.py and tests/test_records.py"
 ✓,✓,POST,/api/v1/outlets/{outlet}/interests,"Paired sandbox · tests/browser_members.mjs, tests/test_members.py and tests/test_records.py"
-✓,,GET,/api/v1/outlets/{outlet}/inventory,Check indirect calls. Wire operator controls where required.
-✓,,POST,/api/v1/outlets/{outlet}/inventory,Check indirect calls. Wire operator controls where required.
+✓,✓,GET,/api/v1/outlets/{outlet}/inventory,Paired sandbox · tests/browser_supply.mjs and tests/test_supply_desk.py
+✓,✓,POST,/api/v1/outlets/{outlet}/inventory,Paired sandbox · tests/browser_supply.mjs and tests/test_supply_desk.py
 ✓,✓,GET,/api/v1/outlets/{outlet}/membership,"Paired sandbox · tests/browser_members.mjs, tests/test_members.py and tests/test_records.py"
 ✓,✓,POST,/api/v1/outlets/{outlet}/membership,"Paired sandbox · tests/browser_members.mjs, tests/test_members.py and tests/test_records.py"
 ✓,✓,GET,/api/v1/outlets/{outlet}/operations,"Retain regression. Check authorization, payload and business result."
@@ -90,10 +90,10 @@ Contract,Browser 2xx,Method,Path,Next verification
 ✓,✓,GET,/api/v1/outlets/{outlet}/order-notices/failed,"Retain regression. Check authorization, payload and business result."
 ✓,✓,POST,/api/v1/outlets/{outlet}/order-notices/{event}/read,"Retain regression. Check authorization, payload and business result."
 ✓,,POST,/api/v1/outlets/{outlet}/order-notices/{event}/retry,Exercise the existing link or adapter with the relevant role.
-✓,✓,GET,/api/v1/outlets/{outlet}/packaging,"Retain regression. Check authorization, payload and business result."
-✓,,POST,/api/v1/outlets/{outlet}/packaging,Check indirect calls. Wire operator controls where required.
-✓,✓,GET,/api/v1/outlets/{outlet}/packaging/schedule,"Retain regression. Check authorization, payload and business result."
-✓,✓,POST,/api/v1/outlets/{outlet}/packaging/schedule,"Retain regression. Check authorization, payload and business result."
+✓,✓,GET,/api/v1/outlets/{outlet}/packaging,Paired sandbox · tests/browser_supply.mjs and tests/test_supply_desk.py
+✓,✓,POST,/api/v1/outlets/{outlet}/packaging,Paired sandbox · tests/browser_supply.mjs and tests/test_supply_desk.py
+✓,✓,GET,/api/v1/outlets/{outlet}/packaging/schedule,Paired sandbox · tests/browser_supply.mjs and tests/test_supply_desk.py
+✓,✓,POST,/api/v1/outlets/{outlet}/packaging/schedule,Paired sandbox · tests/browser_supply.mjs and tests/test_supply_desk.py
 ✓,✓,GET,/api/v1/outlets/{outlet}/partners,"Retain regression. Check authorization, payload and business result."
 ✓,✓,POST,/api/v1/outlets/{outlet}/partners,"Retain regression. Check authorization, payload and business result."
 ✓,✓,GET,/api/v1/outlets/{outlet}/payments,Paired sandbox · tests/browser_finance.mjs and tests/test_finance_desk.py
@@ -114,9 +114,11 @@ Contract,Browser 2xx,Method,Path,Next verification
 ✓,✓,POST,/api/v1/outlets/{outlet}/staff/{grant_id}/revoke,"Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
 ✓,✓,GET,/api/v1/outlets/{outlet}/tickets,"Paired sandbox · tests/browser_members.mjs, tests/test_members.py and tests/test_records.py"
 ✓,✓,POST,/api/v1/outlets/{outlet}/tickets,"Paired sandbox · tests/browser_members.mjs, tests/test_members.py and tests/test_records.py"
-✓,✓,GET,/api/v1/outlets/{outlet}/warehouse,"Retain regression. Check authorization, payload and business result."
-✓,,POST,/api/v1/outlets/{outlet}/warehouse,Check indirect calls. Wire operator controls where required.
-✓,✓,POST,/api/v1/outlets/{outlet}/warehouse/relocate,"Retain regression. Check authorization, payload and business result."
+✓,✓,GET,/api/v1/outlets/{outlet}/warehouse,Paired sandbox · tests/browser_supply.mjs and tests/test_supply_desk.py
+✓,✓,POST,/api/v1/outlets/{outlet}/warehouse,Paired sandbox · tests/browser_supply.mjs and tests/test_supply_desk.py
+✓,✓,GET,/api/v1/outlets/{outlet}/warehouse/desk,Paired sandbox · tests/browser_supply.mjs and tests/test_supply_desk.py
+✓,✓,POST,/api/v1/outlets/{outlet}/warehouse/desk,Paired sandbox · tests/browser_supply.mjs and tests/test_supply_desk.py
+✓,✓,POST,/api/v1/outlets/{outlet}/warehouse/relocate,Paired sandbox · tests/browser_supply.mjs and tests/test_supply_desk.py
 ✓,✓,GET,/api/v1/outlets/{outlet}/workspaces,"Retain regression. Check authorization, payload and business result."
 ✓,,GET,/api/v1/outlets/{outlet}/workspaces/{code}/sources,Exercise the existing link or adapter with the relevant role.
 ✓,✓,GET,/api/v1/partners,"Retain regression. Check authorization, payload and business result."

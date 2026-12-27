@@ -1,8 +1,10 @@
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
+from typing import Any
 from uuid import UUID, uuid4
 
-from sqlalchemy import CheckConstraint, ForeignKey, Numeric, UniqueConstraint
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Numeric, UniqueConstraint
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.database import Base
@@ -22,6 +24,9 @@ class Purchase(Base):
     __tablename__ = "purchase_orders"
     __table_args__ = (
         UniqueConstraint("outlet", "reference"),
+        CheckConstraint(
+            "returned_g>=0 AND returned_g+remaining<=grams", name="valid_bulk_return"
+        ),
         CheckConstraint("grams>0 AND remaining BETWEEN 0 AND grams AND cost>0"),
     )
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
@@ -32,6 +37,7 @@ class Purchase(Base):
     slug: Mapped[str]
     grams: Mapped[int]
     cost: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    returned_g: Mapped[int] = mapped_column(server_default="0")
     remaining: Mapped[int] = mapped_column(default=0)
     state: Mapped[str] = mapped_column(default="ordered")
     code: Mapped[str | None] = mapped_column(unique=True)
@@ -53,3 +59,16 @@ class StorageBin(Base):
     outlet: Mapped[str] = mapped_column(primary_key=True)
     code: Mapped[str] = mapped_column(primary_key=True)
     capacity: Mapped[int]
+
+
+class SupplyEntry(Base):
+    __tablename__ = "supply_entries"
+    __table_args__ = (UniqueConstraint("outlet", "slot"),)
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    outlet: Mapped[str] = mapped_column(index=True)
+    actor: Mapped[UUID] = mapped_column(ForeignKey("accounts.id"))
+    action: Mapped[str]
+    target: Mapped[UUID]
+    slot: Mapped[str | None]
+    details: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

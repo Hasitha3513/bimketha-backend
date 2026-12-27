@@ -40,7 +40,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: Hasitha3513/bimketha-frontend
-          ref: 94b30167e17b086142ee5eaced357229997fd5e8
+          ref: 8121ba161809e7da399af6ab3bdfad4f873df946
           path: frontend
           persist-credentials: false
       - name: Build and test isolated API views
@@ -69,7 +69,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: Hasitha3513/bimketha-frontend
-          ref: 94b30167e17b086142ee5eaced357229997fd5e8
+          ref: 8121ba161809e7da399af6ab3bdfad4f873df946
           path: frontend
           persist-credentials: false
       - uses: actions/setup-node@v5

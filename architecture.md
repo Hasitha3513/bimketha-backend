@@ -125,3 +125,7 @@ Catalog owns CSV parsing, validation, immutable batch decisions and draft creati
 ## Payment evidence and financial statements
 
 [Steps 06.03–06.07](resource/finance-desk.md) keep evidence, decisions and credit requests in payments. Inventory adjusts the reserved lots under the order lock. Finance posts immutable linked reversals, recognizes net sales at handover and combines web, till and posted workspace entries. Period close captures an independently reviewed set of entries, with server posting time as the cutoff. The API storefront and operations desk use the same outlet data.
+
+## Supply desk
+
+[Steps 07.03–07.06](resource/supply-desk.md) use warehouse for quotations, purchase orders, receipts, quantity returns and bin capacity. Packaging owns the SKU bill of materials, input reservations, worker slots, QC and release. Inventory owns FEFO, holds on stock, movement history and transfers. The supply desk links immutable evidence to those records. Commands share the existing outlet lock, actor-scoped replay key and audit transaction. Public QR links use the restricted passport projection.

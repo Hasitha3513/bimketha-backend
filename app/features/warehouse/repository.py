@@ -41,7 +41,7 @@ def fit(db: Session, outlet: str, code: str, grams: int) -> None:
         raise HTTPException(404)
     used = (
         db.scalar(
-            select(func.sum(Purchase.grams)).where(
+            select(func.sum(Purchase.grams - Purchase.returned_g)).where(
                 Purchase.outlet == outlet,
                 Purchase.bin == code,
                 Purchase.state != "returned",
@@ -71,4 +71,4 @@ def occupied(db: Session, lot: Purchase) -> int:
             func.sum((Batch.units + Batch.rejects) * Batch.size_g + Batch.waste)
         ).where(Batch.source == lot.id, Batch.state.in_(["released", "rejected"]))
     )
-    return lot.grams - (consumed or 0)
+    return lot.grams - lot.returned_g - (consumed or 0)

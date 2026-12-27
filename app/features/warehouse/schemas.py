@@ -1,6 +1,6 @@
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, Field
@@ -62,6 +62,7 @@ class SupplierView(BaseModel, from_attributes=True):
 
 
 class OrderView(BaseModel, from_attributes=True):
+    returned_g: int = 0
     id: UUID
     supplier: UUID
     slug: str
@@ -92,3 +93,70 @@ class Relocate(Command):
     order: UUID
     source_bin: Code
     destination_bin: Code
+
+
+class SupplierOffer(Command):
+    action: Literal["offer"]
+    supplier: UUID
+    request: Code
+    reference: Code
+    slug: Slug
+    grams: Qty
+    cost: Money
+    valid_until: date
+
+
+class Award(Command):
+    action: Literal["award"]
+    offer: UUID
+    reference: Code
+
+
+class ReturnBulk(Command):
+    action: Literal["return_bulk"]
+    order: UUID
+    grams: Qty
+
+
+class Labour(Command):
+    action: Literal["labour"]
+    batch: UUID
+    version: Qty
+    minutes: Qty
+    hourly: Money
+
+
+class PrintLabel(Command):
+    action: Literal["label"]
+    batch: UUID
+    copies: Qty
+    layout: Literal["compact", "standard"]
+
+
+DeskCommand = Annotated[
+    SupplierOffer | Award | ReturnBulk | Labour | PrintLabel,
+    Field(discriminator="action"),
+]
+
+
+class SupplyHistory(BaseModel, from_attributes=True):
+    id: UUID
+    actor: UUID
+    target: UUID
+    action: str
+    at: datetime
+    details: dict[str, Any]
+
+
+class Reconciliation(BaseModel):
+    batch: UUID
+    receipts: int
+    issues: int
+    adjustments: int
+    closing: int
+    matches: bool
+
+
+class DeskView(BaseModel):
+    history: list[SupplyHistory]
+    balances: list[Reconciliation]

@@ -23,12 +23,15 @@ from test_inventory import Flow
 from app.core.config import Settings
 from app.db.database import build_engine
 from app.features.engagement.models import Entry
+from app.features.governance.models import Audit
 from app.features.identity import delivery
 from app.features.identity.models import Account, BrowserSession
 from app.features.identity.service import digest
 from app.features.orders.models import Event as OrderEvent
 from app.features.orders.models import MailAttempt, MailJob, Order, Quote
+from app.features.packaging.models import Batch
 from app.features.records.models import Revision, WorkspaceRecord
+from app.features.warehouse.models import SupplyEntry
 from app.main import create_app
 from app.workers.notifications import drain
 
@@ -156,6 +159,7 @@ def test_storefront(
                         "members",
                         "checkout",
                         "finance",
+                        "supply",
                     )
                     else flow.tokens[0]
                     if mode in ("pos", "identity")
@@ -221,6 +225,38 @@ def test_storefront(
                 )
                 if api_build:
                     check("manage")
+                    original = shop.c.cookies["__Host-bimketha"]
+                    shop.c.cookies.clear()
+                    try:
+                        shop.c.cookies.set("__Host-bimketha", flow.tokens[2])
+                        destination = Shop(shop.c, flow.dest)
+                        shop.c.post(destination.cat, json=CAT).raise_for_status()
+                        destination.release()
+                    finally:
+                        shop.c.cookies.clear()
+                        shop.c.cookies.set("__Host-bimketha", original)
+                    check("supply")
+                    assert flow.free(True) == 0
+                    assert flow.free() == 0
+                    with Session(flow.engine) as db:
+                        lot = db.scalars(
+                            select(Batch).filter_by(
+                                outlet=flow.src, code="S" + flow.code
+                            )
+                        ).one()
+                        assert lot.recalled and lot.used_g == 1030
+                        assert set(
+                            db.scalars(
+                                select(SupplyEntry.action).filter_by(outlet=flow.src)
+                            )
+                        ) == {"award", "offer", "labour", "return_bulk", "label"}
+                        assert db.scalar(
+                            select(Audit.id).filter_by(
+                                outlet=flow.src,
+                                action="supply.recall_source",
+                                target=lot.source,
+                            )
+                        )
                     assert shop.c.get(shop.product).json()["published"]
                 else:
                     shop.c.post(

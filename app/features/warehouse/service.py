@@ -112,6 +112,7 @@ def apply(db: Session, actor: UUID, outlet: str, data: WarehouseCommand) -> Resu
         return Result(id=p.id, state="recalled")
     elif data.action == "return_supplier":
         check(p.state == "rejected")
+        p.returned_g = p.grams
         p.state = "returned"
     else:
         check(p.state == "inspection")
