@@ -23,7 +23,7 @@ UX-05-021,Payout history,Record,verified,tests/test_records.py test_directory an
 UX-05-022,Statements,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
 UX-05-023,Sales targets,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
 UX-05-024,Rank & leaderboard,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
-UX-05-025,Bonuses,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-05-025,Bonuses,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox / tests/test_commercial.py passed in sandbox
 UX-05-026,Marketing center,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
 UX-05-027,QR codes & tracking links,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
 UX-05-028,Poster generator,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
@@ -72,7 +72,7 @@ UX-06-031,Sales reports,Record,verified,tests/test_records.py test_directory and
 UX-06-032,Expenses,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
 UX-06-033,Profit & loss,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
 UX-06-034,Invoices & payments,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
-UX-06-035,Fees & royalties,Record,verified,tests/test_partners.py test_statement passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-06-035,Fees & royalties,Record,verified,tests/test_partners.py test_statement passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox / tests/test_commercial.py passed in sandbox
 UX-06-036,Settlements,Record,verified,tests/test_partners.py test_statement passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
 UX-06-037,Credit limits & outstanding,Record,verified,tests/test_partners.py test_trade passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
 UX-06-038,Marketing materials,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
@@ -229,7 +229,7 @@ UX-12-029,Franchise applications,Record,verified,tests/test_records.py test_dire
 UX-12-030,Franchise network,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
 UX-12-031,Outlet control,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
 UX-12-032,Franchise settlement,Record,verified,tests/test_partners.py test_statement passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
-UX-12-033,Fees & royalties,Record,verified,tests/test_partners.py test_previews passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-033,Fees & royalties,Record,verified,tests/test_partners.py test_previews passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox / tests/test_commercial.py passed in sandbox
 UX-12-034,Compliance inspection,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
 UX-12-035,POS command center,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
 UX-12-036,POS terminal devices,Record,verified,tests/test_pos.py test_policy passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
@@ -266,7 +266,7 @@ UX-13-007,Bank reconciliation,Record,verified,tests/test_records.py test_directo
 UX-13-008,Payment allocation,Lookup + Action,verified,tests/test_partners.py test_trade passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts and test_books passed in sandbox
 UX-13-009,Expenses & petty cash,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
 UX-13-010,Fixed assets & depreciation,Action,verified,tests/test_records.py test_directory and test_all_manual_drafts and test_books passed in sandbox
-UX-13-011,Tax management,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-13-011,Tax management,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox / tests/test_commercial.py passed in sandbox
 UX-13-012,Budget vs actual,Action,verified,tests/test_records.py test_directory and test_all_manual_drafts and test_books passed in sandbox
 UX-13-013,Trial balance,Lookup,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
 UX-13-014,Profit & loss,Lookup,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox

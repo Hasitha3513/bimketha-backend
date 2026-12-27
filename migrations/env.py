@@ -4,6 +4,7 @@ from app.core.config import Settings
 from app.db.database import Base, build_engine
 from app.features.cart import models as cart_models  # noqa: F401
 from app.features.catalog import models as catalog_models  # noqa: F401
+from app.features.commercial import models as commercial_models  # noqa: F401
 from app.features.customers import models as customers_models  # noqa: F401
 from app.features.delivery import models as delivery_models  # noqa: F401
 from app.features.engagement import models as engagement_models  # noqa: F401

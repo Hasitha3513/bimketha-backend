@@ -85,3 +85,7 @@ Operations owns versioned control cases, personal preference checkpoints and imm
 ## Staging infrastructure
 
 A dedicated Compose project isolates PostgreSQL, internal test SMTP, the non-root API and the TLS web proxy. The application role and migration owner use separate credentials. Only the proxy publishes a loopback port. Pair images by source revision and require schema compatibility before switching builds. The CI job runs only a disposable fixture. Deployment stays deferred until project completion. See [staging operations and evidence](resource/staging.md).
+
+## Commercial policy history
+
+The commercial feature owns a versioned PostgreSQL event stream per outlet and decision. Commands serialize on the stream, recheck actor grants and append audit evidence in the same transaction. The API resolves effective revisions and calculates simulations. A sandbox approval grants no authority to change checkout, stock, payroll, payouts or ledger entries. See the [commercial contract and recovery guide](resource/commercial.md).

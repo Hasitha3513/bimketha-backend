@@ -19,6 +19,7 @@ P00 covers repository setup and planning. [P01 foundation](foundation.md) is imp
 | P12 Release | Run full API-backed frontend suite, concurrency and load tests, backup restore, migration rehearsal, staging rollout, monitoring and rollback drill | All applicable coverage rows have evidence. Verify real devices and receipt printing. Enable only approved policies |
 | P13 Integration and production readiness | Close INT-29, 37, 39, 42, 46–48, 50, 53 and 59. Rehearse migration, restore and rollback | 60 sandbox integrations, immutable financial and recovery evidence, explicit hold on production |
 | P14 Staging infrastructure | Build paired images, TLS proxy, isolated PostgreSQL, SMTP capture, backup and health checks | Ephemeral CI tests and rollback only. External deployment deferred |
+| P15 Business policies and commercial configuration | [Sandbox policy review, calculations, dated guidance and snapshots](commercial.md) | Independent approval and explicit application. D01–D14 remain open for production |
 
 ## First implementation milestone
 

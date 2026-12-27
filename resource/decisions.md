@@ -1,6 +1,8 @@
 # Production decision register
 
 Source: BIMKETHA-FRONTEND eef135a, docs/FINAL-FRONTEND-OWNER-DECISIONS.md. All items remain open. Keep affected live operations disabled until approval is recorded under [governance](../agent.md).
+Phase 15 provides [sandbox review and evidence](commercial.md). Applying a simulation leaves every production decision open.
+
 
 | ID | Required decision | Status |
 |---|---|---|

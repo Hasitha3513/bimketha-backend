@@ -11,6 +11,7 @@ from app.core.errors import ErrorResponse, install_handlers
 from app.db.database import build_engine
 from app.features.cart.router import router as cart
 from app.features.catalog.router import router as catalog
+from app.features.commercial.router import router as commercial
 from app.features.customers.router import router as customers
 from app.features.delivery.router import router as delivery
 from app.features.engagement.router import router as engagement
@@ -50,7 +51,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         finally:
             engine.dispose()
 
-    app = FastAPI(title="BIMKETHA API", version="0.13.0", lifespan=lifespan)
+    app = FastAPI(title="BIMKETHA API", version="0.15.0", lifespan=lifespan)
     install_handlers(app)
     app.state.config = config
     app.add_middleware(
@@ -63,6 +64,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     for feature in (
         identity,
         governance,
+        commercial,
         catalog,
         warehouse,
         packaging,
