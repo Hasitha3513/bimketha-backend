@@ -51,6 +51,7 @@ jobs:
           npm test
           npm run build:api
           npx playwright install --with-deps chromium
+          sudo apt-get install -y --no-install-recommends poppler-utils
       - name: Verify API routes, lost responses, outlet scope and SQL revisions
         env:
           FRONTEND_DIR: frontend
