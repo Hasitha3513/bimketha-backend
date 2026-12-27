@@ -4,6 +4,7 @@ from uuid import UUID
 from sqlalchemy.orm import Session
 
 from app.features.catalog.service import published_pack
+from app.features.delivery.repository import directory_sites
 from app.features.governance.audit import record
 from app.features.governance.service import require
 from app.features.inventory.commands import REVIEWERS, check, lock, now
@@ -33,9 +34,17 @@ from .schemas import (
 
 def public(db: Session, outlet: str, locale: str) -> list[EngagementView]:
     result = []
+    counters: set[str] | None = None
     for row in repo.rows(db, outlet, repo.PUBLIC, state="published"):
         if row.details["locale"] != locale:
             continue
+        if row.kind == "page" and row.details["slug"].startswith("outlet-"):
+            if counters is None:
+                counters = {
+                    "outlet-" + str(site) for site in directory_sites(db, outlet)
+                }
+            if row.details["slug"] not in counters:
+                continue
         if row.kind == "course" and not publishing.eligible(db, row):
             continue
         view = EngagementView.model_validate(row)

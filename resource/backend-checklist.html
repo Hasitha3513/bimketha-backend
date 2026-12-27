@@ -3,12 +3,12 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f6ee;color:#183831;font:15px/1.65 system-ui,sans-serif}header{background:#103e35;color:white;padding:32px 5vw}b{color:#d3e590;letter-spacing:2px;font-size:13px}h1{font-size:clamp(24px,4vw,40px);margin:8px 0}main{margin:22px 5vw}nav,section{display:flex;gap:10px;align-items:center;flex-wrap:wrap}button,select,input{font:inherit;background:white;border:1px solid #bdccc2;color:inherit;border-radius:7px;padding:8px 14px;max-width:100%}input{flex:1 1 240px}button,select,summary{cursor:pointer}[aria-pressed=true]{background:#125845;color:white}article{overflow:auto;border:1px solid #d6dfd8;border-radius:10px;background:white;margin:16px 0;max-height:66vh}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:12px;vertical-align:top;border-bottom:1px solid #e3ebe6;overflow-wrap:anywhere}th{background:#e4ede5;position:sticky;top:0;z-index:1;font-size:14px}tr:hover{background:#fafbee}.mark{color:#00744e;font-size:18px;text-align:center;font-weight:700}.id{white-space:nowrap;font:14px/2 monospace}strong,summary,a{color:#12634c}summary{font-weight:650}details div{margin:10px 0}p{max-width:1000px}output{font-weight:700}td:last-child{min-width:230px}td:nth-child(4){min-width:120px}table{min-width:790px}table.s td:nth-child(3){min-width:300px}
 </style>
-<header><b>BIMKETHA &nbsp; / &nbsp; ENGINEERING</b><h1>Backend වැඩ ලැයිස්තුව</h1>74 / 77 (96.10%) පියවර තහවුරු කර ඇත &nbsp; · &nbsp; Frontend d3cbd42 &nbsp; · &nbsp; API 0.30.0 &nbsp; · &nbsp; DB 0030</header>
+<header><b>BIMKETHA &nbsp; / &nbsp; ENGINEERING</b><h1>Backend වැඩ ලැයිස්තුව</h1>74 / 77 (96.10%) පියවර තහවුරු කර ඇත &nbsp; · &nbsp; Frontend f093ac2 &nbsp; · &nbsp; API 0.30.0 &nbsp; · &nbsp; DB 0030</header>
 <main><nav><button>01 &nbsp; Steps · 77</button><button>02 &nbsp; Requirements · 391</button><button>03 &nbsp; API · 152</button></nav>
 <p id="note"></p>
 <section><input type="search" placeholder="Search · ID, screen, API, task…" aria-label="Search"><select id="field" aria-label="Evidence"></select><select id="state" aria-label="Status"><option>All</option><option>✓ Verified</option><option>Remaining</option></select><select id="group" aria-label="Group"></select><output></output><a download id="csv">Full CSV</a></section>
 <article><table><thead></thead><tbody></tbody></table></article>
-හිස් කොටු සඳහා වැඩ අවසන් කිරීමට හෝ තහවුරු කිරීමට තිබේ. &nbsp; <a href="individual-acceptance.md">Screen audit</a> · <a href="final-acceptance.md">13.03–13.06 evidence</a> · <a href="acceptance-evidence.csv">391 checks</a> · <a href="engagement-operations.md">12.02–12.05 evidence</a> · <a href="workspace-controls.md">11.04–11.08 evidence</a> · <a href="partner-network.md">10.03–10.06 evidence</a> · <a href="register.md">09.02–09.05 evidence</a> · <a href="delivery-desk.md">08.02–08.04 evidence</a> · <a href="supply-desk.md">07.03–07.06 evidence</a> · <a href="finance-desk.md">06.03–06.07 evidence</a> · <a href="checkout-center.md">05.04–05.06 evidence</a> · <a href="customer-account.md">04.03–04.06 evidence</a> · <a href="catalog-editor.md">03.04–03.07 evidence</a> · <a href="account-access.md">02.03–02.06 evidence</a> · <a href="api-foundation.md">01.03–01.05 evidence</a> · <a href="backend-checklist.md">Guide</a> · <a href="audit.html">Audit</a>
+හිස් කොටු සඳහා වැඩ අවසන් කිරීමට හෝ තහවුරු කිරීමට තිබේ. &nbsp; <a href="individual-acceptance.md">Storefront ✓ 8/8 · Screen audit</a> · <a href="final-acceptance.md">13.03–13.06 evidence</a> · <a href="acceptance-evidence.csv">391 checks</a> · <a href="engagement-operations.md">12.02–12.05 evidence</a> · <a href="workspace-controls.md">11.04–11.08 evidence</a> · <a href="partner-network.md">10.03–10.06 evidence</a> · <a href="register.md">09.02–09.05 evidence</a> · <a href="delivery-desk.md">08.02–08.04 evidence</a> · <a href="supply-desk.md">07.03–07.06 evidence</a> · <a href="finance-desk.md">06.03–06.07 evidence</a> · <a href="checkout-center.md">05.04–05.06 evidence</a> · <a href="customer-account.md">04.03–04.06 evidence</a> · <a href="catalog-editor.md">03.04–03.07 evidence</a> · <a href="account-access.md">02.03–02.06 evidence</a> · <a href="api-foundation.md">01.03–01.05 evidence</a> · <a href="backend-checklist.md">Guide</a> · <a href="audit.html">Audit</a>
 </main><script>
 const data=[
  [
@@ -676,9 +676,9 @@ const data=[
    "03",
    "categories, products, products/{slug} · search, packs and public visibility",
    "Select quantity and enlarge original photo, preserve selection",
-   "Product detail read and two sample checkouts tested. Migrate generated product URLs or keep a redirect map.",
-   "Verify Product details from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/catalog/Shopping.tsx · API build: src/features/catalog/PublishedCatalog.tsx, catalog/Editor.tsx · catalog-editor.md"
+   "✓ API storefront · Zoom the original image to 2× and close with Escape. Focus, TEA1 and two units persist in the owner cart.",
+   "Chromium, Firefox and WebKit · tests/browser_information.mjs + tests/screen_proofs.py · individual-acceptance.md",
+   "src/features/catalog/Shopping.tsx · API build: src/features/catalog/PublishedCatalog.tsx"
   ],
   [
    "UX-01-008",
@@ -736,9 +736,9 @@ const data=[
    "03",
    "engagement/published · locale, slot, revision and effective date",
    "Move between distinct scenes",
-   "Published pages and guides exist. Verify each storefront slot, locale and policy text against the approved source.",
-   "Verify Our story from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/home/story.ts"
+   "✓ API storefront · Switch two published story scenes and compare both English bodies and release numbers.",
+   "Chromium, Firefox and WebKit · tests/browser_information.mjs + tests/screen_proofs.py · individual-acceptance.md",
+   "src/features/home/story.ts · API build: src/features/catalog/StoreInformation.tsx"
   ],
   [
    "UX-01-012",
@@ -779,11 +779,11 @@ const data=[
    "",
    "",
    "08",
-   "collection-sites and delivery/options · location and hours",
+   "engagement/published · approved hours for enabled delivery_options site and link",
    "Choose a demo town for opening hours",
-   "Collection sites are available. Verify outlet search, map and availability.",
-   "Verify Outlet finder from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/partners/enrol.ts · API build: src/features/delivery/DeliveryDesk.tsx and src/features/catalog/CustomerBag.tsx · delivery-desk.md"
+   "✓ API storefront · Read two approved town pages backed by enabled delivery sites and reciprocal links. Missing search clears hours. Disabled link removes Galle without reserving stock.",
+   "Chromium, Firefox and WebKit · tests/browser_information.mjs + tests/screen_proofs.py · individual-acceptance.md",
+   "src/features/partners/enrol.ts · API build: src/features/catalog/StoreInformation.tsx"
   ],
   [
    "UX-01-015",
@@ -856,9 +856,9 @@ const data=[
    "03",
    "engagement/published · locale, slot, revision and effective date",
    "Show local policies and published answers, gate inbox contact",
-   "Published pages and guides exist. Verify each storefront slot, locale and policy text against the approved source.",
-   "Verify Academy information from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/storefront/Help.tsx"
+   "✓ API storefront · Match the approved academy introduction in EN, SI and TA. Only signed-in users see the course action.",
+   "Chromium, Firefox and WebKit · tests/browser_information.mjs + tests/screen_proofs.py · individual-acceptance.md",
+   "src/features/storefront/Help.tsx · API build: src/features/catalog/StoreInformation.tsx"
   ],
   [
    "UX-01-020",
@@ -871,9 +871,9 @@ const data=[
    "03",
    "engagement/published · locale, slot, revision and effective date",
    "Show only published answers",
-   "Published pages and guides exist. Verify each storefront slot, locale and policy text against the approved source.",
-   "Verify FAQ from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/storefront/Help.tsx"
+   "✓ API storefront · Only the approved brewing answer appears. Draft, withdrawn and other outlet content stay hidden.",
+   "Chromium, Firefox and WebKit · tests/browser_information.mjs + tests/screen_proofs.py · individual-acceptance.md",
+   "src/features/storefront/Help.tsx · API build: src/features/catalog/StoreInformation.tsx"
   ],
   [
    "UX-01-021",
@@ -884,11 +884,11 @@ const data=[
    "",
    "",
    "04",
-   "tickets · public contact intake, validation and abuse limits",
+   "operations · authenticated owner support ticket",
    "Show local policies and published answers, gate inbox contact",
-   "Published pages and guides exist. Verify each storefront slot, locale and policy text against the approved source.",
-   "Verify Contact us from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/storefront/Help.tsx"
+   "✓ API storefront · Sign in from Contact us. One owner ticket survives reload and stays hidden from a second account.",
+   "Chromium, Firefox and WebKit · tests/browser_information.mjs + tests/screen_proofs.py · individual-acceptance.md",
+   "src/features/storefront/Help.tsx · API build: src/features/catalog/StoreInformation.tsx"
   ],
   [
    "UX-01-022",
@@ -901,9 +901,9 @@ const data=[
    "03",
    "engagement/published · locale, slot, revision and effective date",
    "Show local policies and published answers, gate inbox contact",
-   "Published pages and guides exist. Verify each storefront slot, locale and policy text against the approved source.",
-   "Verify Privacy and terms from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/storefront/Help.tsx"
+   "✓ API storefront · Read terms and privacy v1 while replacement is a draft. Only approved privacy v2 replaces v1.",
+   "Chromium, Firefox and WebKit · tests/browser_information.mjs + tests/screen_proofs.py · individual-acceptance.md",
+   "src/features/storefront/Help.tsx · API build: src/features/catalog/StoreInformation.tsx"
   ],
   [
    "UX-01-023",
@@ -916,9 +916,9 @@ const data=[
    "03",
    "engagement/published · locale, slot, revision and effective date",
    "Show local policies and published answers, gate inbox contact",
-   "Published pages and guides exist. Verify each storefront slot, locale and policy text against the approved source.",
-   "Verify Refund and shipping policy from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/storefront/Help.tsx"
+   "✓ API storefront · Match published refund and shipping revisions between the storefront and checkout review.",
+   "Chromium, Firefox and WebKit · tests/browser_information.mjs + tests/screen_proofs.py · individual-acceptance.md",
+   "src/features/storefront/Help.tsx · API build: src/features/catalog/StoreInformation.tsx"
   ],
   [
    "UX-02-001",

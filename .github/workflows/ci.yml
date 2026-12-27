@@ -40,7 +40,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: Hasitha3513/bimketha-frontend
-          ref: d3cbd42628f07062cdb704b4cec541ee6922f1d9
+          ref: f093ac21599626fddd31d34b3ab0576fb14b8013
           path: frontend
           persist-credentials: false
       - name: Build and test isolated API views
@@ -56,7 +56,7 @@ jobs:
         env:
           FRONTEND_DIR: frontend
           BIMKETHA_API_BUILD: "1"
-        run: uv run --locked pytest -q 'tests/browser_catalog.py::test_storefront[chromium-None]' 'tests/browser_catalog.py::test_storefront[chromium-0]' 'tests/browser_catalog.py::test_storefront[delivery]' 'tests/browser_catalog.py::test_storefront[register]' 'tests/browser_catalog.py::test_storefront[network]' 'tests/browser_catalog.py::test_storefront[workspaces]' 'tests/browser_catalog.py::test_storefront[club]' 'tests/browser_catalog.py::test_storefront[rewards]' 'tests/browser_catalog.py::test_storefront[collections]'
+        run: uv run --locked pytest -q 'tests/browser_catalog.py::test_storefront[chromium-None]' 'tests/browser_catalog.py::test_storefront[chromium-0]' 'tests/browser_catalog.py::test_storefront[delivery]' 'tests/browser_catalog.py::test_storefront[register]' 'tests/browser_catalog.py::test_storefront[network]' 'tests/browser_catalog.py::test_storefront[workspaces]' 'tests/browser_catalog.py::test_storefront[club]' 'tests/browser_catalog.py::test_storefront[rewards]' 'tests/browser_catalog.py::test_storefront[collections]' 'tests/browser_catalog.py::test_storefront[information]'
 
   staging-test:
     runs-on: ubuntu-24.04
@@ -69,7 +69,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: Hasitha3513/bimketha-frontend
-          ref: d3cbd42628f07062cdb704b4cec541ee6922f1d9
+          ref: f093ac21599626fddd31d34b3ab0576fb14b8013
           path: frontend
           persist-credentials: false
       - uses: actions/setup-node@v5

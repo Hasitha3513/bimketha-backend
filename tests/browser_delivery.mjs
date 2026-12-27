@@ -29,6 +29,8 @@ export async function deliveryDesk({page,origin,outlet,desk,expect,tokens}){
   const driver=(await (await page.request.get(origin+'/api/v1/auth/me')).json()).id
   await page.getByText('Delivery settings').click()
   await configure('site',{code:outlet,name:'North counter',location:'North road',capacity:'5'})
+  await page.getByText('site · North counter · Active',{exact:true}).click()
+  await expect(page.locator('.deliveryDesk code')).toHaveText(/^outlet-[0-9a-f-]{36}$/)
   await visit(0,'/admin.html?access&outlet='+outlet)
   await page.getByLabel('Decision reason').fill('Local driver')
   await page.getByLabel('Account UUID').fill(driver)

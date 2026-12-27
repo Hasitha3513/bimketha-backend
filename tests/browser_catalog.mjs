@@ -13,7 +13,10 @@ try {
   const apiBuild = process.env.BIMKETHA_API_BUILD === '1'
   const url = origin + (apiBuild ? '/?outlet=' : '/catalog.html?outlet=') + outlet
   await page.goto(url)
-  if(mode==='collections'){
+  if(mode==='information'||mode==='replacement'){
+    const {information}=await import('./browser_information.mjs')
+    await information({page,origin,outlet,desk,url,mode,email,code,expect})
+  }else if(mode==='collections'){
     const heading=name=>page.getByRole('heading',{level:2,name,exact:true})
     for(const [category,title] of [['tea','Tea'],['pepper','Black pepper'],['cinnamon','Cinnamon'],['gifts','Gift box']]){
       await page.goto(url+'&category='+category)

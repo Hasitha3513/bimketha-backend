@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.features.orders.models import Order, Quote
 
-from .models import Shipment, Step
+from .models import Option, Shipment, Step
 
 
 def shipment(db: Session, id: UUID) -> Shipment:
@@ -53,5 +53,22 @@ def own(db: Session, actor: UUID) -> list[Shipment]:
                 ),
             )
             .order_by(Order.created.desc())
+        )
+    )
+
+
+def directory_sites(db: Session, source: str) -> set[UUID]:
+    """Mutually enabled counters, independent of temporary checkout capacity."""
+    links = select(Option.code).where(
+        Option.kind == "link", Option.outlet == source, Option.enabled
+    )
+    return set(
+        db.scalars(
+            select(Option.id).where(
+                Option.kind == "site",
+                Option.enabled,
+                Option.code == source,
+                Option.outlet.in_(links),
+            )
         )
     )

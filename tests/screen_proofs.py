@@ -20,7 +20,79 @@ LEDGER = "partner_ledger where outlet=:o and "
 CATALOG = """catalog_products p join catalog_revisions r on r.id=p.published
 join catalog_categories k on k.slug=r.category join catalog_packs s on s.revision=r.id
 where p.outlet=:o and k.outlet=p.outlet and k.enabled and """
+PAGE = (
+    CLUB
+    + """kind='page' and state='published' and reviewer<>owner
+and details->>'release'='1' and """
+)
 CHECKS: dict[str, dict[str, tuple[int, str]]] = {
+    "information": {
+        "UX-01-007": (
+            1,
+            CATALOG
+            + """p.slug='black' and s.sku='TEA1' and r.media->>0='/media/1.jpeg'
+              and exists (select 1 from shopping_carts where outlet=:o and owner=:shopper
+              and items->0->>'sku'=s.sku and items->0->>'units'='2')""",
+        ),
+        "UX-01-011": (
+            2,
+            PAGE
+            + """(slot,details->>'body') in (('en/story-01','Hand-picked leaves'),
+             ('en/story-02','Packed at source'))""",
+        ),
+        "UX-01-014": (
+            2,
+            """engagement_entries e join delivery_options s on e.slot='en/outlet-'||cast(s.id as text)
+            join delivery_options l on l.code=s.outlet and l.outlet=s.code
+            where e.outlet=:o and s.code=:o and e.kind='page' and e.state='published' and e.reviewer<>e.owner
+            and s.kind='site' and l.kind='link' and l.enabled and s.enabled
+            and (s.name,e.details->>'body') in (('Galle','Harbour Road · 09:00–17:00'),('Kandy','Hill Road · Closed'))""",
+        ),
+        "UX-01-019": (
+            3,
+            PAGE
+            + """(slot,details->>'body') in (('en/academy','Learn to brew'),
+             ('si/academy','තේ හදමු'),('ta/academy','தேநீர் தயாரிப்போம்'))""",
+        ),
+        "UX-01-020": (
+            1,
+            PAGE
+            + """slot='en/faq-brew' and details->>'body'='Steep for three minutes'
+             and exists (select 1 from engagement_entries where outlet=:o and state='withdrawn' and slot='en/faq-old')
+             and exists (select 1 from engagement_entries where outlet=:o and state='draft' and details->>'slug'='faq-private')""",
+        ),
+        "UX-01-021": (
+            1,
+            """operations_items where outlet=:o and maker=:shopper and kind='ticket'
+             and details->>'subject'='Store enquiry'""",
+        ),
+        "UX-01-022": (
+            2,
+            PAGE
+            + """(slot,details->>'body') in (('en/privacy','First approved policy'),
+             ('en/terms','Sample conditions'))""",
+        ),
+        "UX-01-023": (
+            2,
+            PAGE
+            + """(slot,details->>'body') in (('en/refund','Sample refund rules'),
+             ('en/shipping','Sample shipping rules'))""",
+        ),
+    },
+    "replacement": {
+        "UX-01-014": (
+            1,
+            "delivery_options where outlet=:o and kind='link' and name='Galle' and not enabled and version=2",
+        ),
+        "UX-01-022": (
+            1,
+            CLUB
+            + """kind='page' and state='published' and reviewer<>owner and slot='en/privacy'
+             and details->>'release'='2' and details->>'body'='Second approved policy'
+             and exists (select 1 from engagement_entries where outlet=:o and state='replaced'
+             and details->>'body'='First approved policy')""",
+        ),
+    },
     "collections": {
         "UX-01-002": (1, CATALOG + "r.name->>'en'='Cinnamon' and p.slug='cinnamon'"),
         **{

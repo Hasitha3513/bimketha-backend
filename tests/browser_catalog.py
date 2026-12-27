@@ -40,6 +40,9 @@ from app.workers.notifications import drain
 @pytest.mark.parametrize(
     ("browser", "item"),
     [
+        pytest.param("chromium", -8, id="information"),
+        pytest.param("firefox", -8, id="information-firefox"),
+        pytest.param("webkit", -8, id="information-webkit"),
         pytest.param("chromium", -7, id="collections"),
         pytest.param("chromium", -6, id="rewards"),
         pytest.param("chromium", -5, id="club"),
@@ -209,6 +212,112 @@ def test_storefront(
                         )
                     )
                 check("identity")
+            if item == -8:
+                if not api_build:
+                    pytest.skip("Requires API storefront")
+                from test_engagement import cmd, publish
+
+                shop.c.post(shop.cat, json=CAT).raise_for_status()
+                shop.release()
+                flow.setup()
+                flow.release()
+                from test_orders import send as command
+
+                def counter(f: Flow, town: str) -> str:
+                    site = command(
+                        f,
+                        f"outlets/{f.dest}/delivery/options",
+                        2,
+                        kind="site",
+                        code=f.src,
+                        name=town,
+                        key=str(uuid4()),
+                        enabled=True,
+                        version=0,
+                        reason="Test site",
+                    )
+                    command(
+                        f,
+                        f"outlets/{f.src}/delivery/options",
+                        kind="link",
+                        code=f.dest,
+                        name=town,
+                        key=str(uuid4()),
+                        enabled=True,
+                        version=0,
+                        reason="Test link",
+                    )
+                    return "outlet-" + str(site["id"])
+
+                for slug, title, body, language in [
+                    ("story-01", "Harvest", "Hand-picked leaves", "en"),
+                    ("story-02", "Packing", "Packed at source", "en"),
+                    (
+                        counter(flow, "Galle"),
+                        "Galle",
+                        "Harbour Road · 09:00–17:00",
+                        "en",
+                    ),
+                    (counter(Flow(shop), "Kandy"), "Kandy", "Hill Road · Closed", "en"),
+                    ("academy", "Tea academy", "Learn to brew", "en"),
+                    ("academy", "තේ පාසල", "තේ හදමු", "si"),
+                    ("academy", "தேநீர் பயிற்சி", "தேநீர் தயாரிப்போம்", "ta"),
+                    ("faq-brew", "How to brew?", "Steep for three minutes", "en"),
+                    ("faq-old", "Old", "Withdrawn answer", "en"),
+                    ("contact", "Contact us", "Ask the store", "en"),
+                    ("privacy", "Privacy", "First approved policy", "en"),
+                    ("terms", "Terms", "Sample conditions", "en"),
+                    ("refund", "Refund policy", "Sample refund rules", "en"),
+                    ("shipping", "Shipping policy", "Sample shipping rules", "en"),
+                ]:
+                    published = publish(
+                        flow,
+                        cmd(
+                            flow,
+                            "page",
+                            slug=slug,
+                            title=title,
+                            body=body,
+                            locale=language,
+                            base=0,
+                        ),
+                    )
+                    if slug == "faq-old":
+                        cmd(flow, "unpublish", published)
+                cmd(
+                    flow,
+                    "page",
+                    slug="faq-private",
+                    title="Private draft",
+                    body="Hidden",
+                    locale="en",
+                    base=0,
+                )
+                updated = cmd(
+                    flow,
+                    "page",
+                    slug="privacy",
+                    title="Privacy",
+                    body="Second approved policy",
+                    locale="en",
+                    base=1,
+                )
+                check("information")
+                assert flow.free() == 9
+                command(
+                    flow,
+                    f"outlets/{flow.src}/delivery/options",
+                    kind="link",
+                    code=flow.dest,
+                    name="Galle",
+                    key=str(uuid4()),
+                    enabled=False,
+                    version=1,
+                    reason="Disable link",
+                )
+                publish(flow, updated)
+                check("replacement")
+                return
             if item == -7:
                 if not api_build:
                     pytest.skip("Requires API storefront")

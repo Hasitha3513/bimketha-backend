@@ -448,3 +448,49 @@ def test_staff_and_partner_ledgers(flow: Flow) -> None:
         for r in get(f, path + "partner")
     )
     assert not get(f, path.replace(f.src, f.dest) + "partner", 2)
+
+
+def test_public_directory_requires_both_outlets(flow: Flow) -> None:
+    f = flow
+    path = root(f) + "published"
+
+    def configure(who: int, version: int, enabled: bool) -> str:
+        site = who == 2
+        result = send(
+            f,
+            f"outlets/{f.dest if site else f.src}/delivery/options",
+            who,
+            kind="site" if site else "link",
+            code=f.src if site else f.dest,
+            name="Hill counter",
+            key=key(),
+            version=version,
+            enabled=enabled,
+            reason="Directory test",
+        )
+        return str(result["id"])
+
+    site_id = configure(2, 0, True)
+    publish(
+        f,
+        cmd(
+            f,
+            "page",
+            slug="outlet-" + site_id,
+            locale="en",
+            title="Kandy",
+            body="Open weekdays",
+            base=0,
+        ),
+    )
+    assert not get(f, path)
+    configure(0, 0, True)
+    assert [row["details"]["title"] for row in get(f, path)] == ["Kandy"]
+    assert not get(f, path + "?locale=ta")
+    assert not get(f, f"outlets/{f.dest}/engagement/published")
+    configure(2, 1, False)
+    assert not get(f, path)
+    configure(2, 2, True)
+    assert len(get(f, path)) == 1
+    configure(0, 1, False)
+    assert not get(f, path)
