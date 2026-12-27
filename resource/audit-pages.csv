@@ -1,0 +1,150 @@
+Type,Path,Title,HTTP,API responses on load,Page exceptions,Observation
+Built HTML,/,Flavours of Ceylon · BIMKETHA,200,0,0,No API on load
+Built HTML,/404.html,Page unavailable · BIMKETHA,200,0,0,No API on load
+Discovery,/?discover=account,Flavours of Ceylon · BIMKETHA,200,0,0,No API on load
+Discovery,/?discover=community,Flavours of Ceylon · BIMKETHA,200,0,0,No API on load
+Discovery,/?discover=designer,Flavours of Ceylon · BIMKETHA,200,0,0,No API on load
+Discovery,/?discover=passport,Flavours of Ceylon · BIMKETHA,200,0,0,No API on load
+Discovery,/?discover=plans,Flavours of Ceylon · BIMKETHA,200,0,0,No API on load
+Built HTML,/admin.html,Overview · BIMKETHA,200,0,0,No API on load
+Admin navigation,/admin.html#analytics,Forecasts & scenarios · BIMKETHA,200,0,0,No API on load
+Admin navigation,/admin.html#applications,Partners · BIMKETHA,200,0,0,No API on load
+Admin navigation,/admin.html#automation,Automation · BIMKETHA,200,0,0,No API on load
+Admin navigation,/admin.html#customers,Customers · BIMKETHA,200,0,0,No API on load
+Admin navigation,/admin.html#delivery,Delivery routes · BIMKETHA,200,0,0,No API on load
+Admin navigation,/admin.html#engagement,Customer services · BIMKETHA,200,0,0,No API on load
+Admin navigation,/admin.html#finance,Finance · BIMKETHA,200,0,0,No API on load
+Admin navigation,/admin.html#governance,Approvals & audit · BIMKETHA,200,0,0,No API on load
+Admin navigation,/admin.html#inventory,Inventory · BIMKETHA,200,0,0,No API on load
+Admin navigation,/admin.html#labels,Label designer · BIMKETHA,200,0,0,No API on load
+Admin navigation,/admin.html#operations,Operations desk · BIMKETHA,200,0,0,No API on load
+Admin navigation,/admin.html#orders,Orders · BIMKETHA,200,0,0,No API on load
+Admin navigation,/admin.html#overview,Overview · BIMKETHA,200,0,0,No API on load
+Admin navigation,/admin.html#packaging,Packaging · BIMKETHA,200,0,0,No API on load
+Admin navigation,/admin.html#people,People & payroll · BIMKETHA,200,0,0,No API on load
+Admin navigation,/admin.html#pos,Point of sale · BIMKETHA,200,0,0,No API on load
+Admin navigation,/admin.html#poster,Poster studio · BIMKETHA,200,0,0,No API on load
+Admin navigation,/admin.html#quote,Trade quotes · BIMKETHA,200,0,0,No API on load
+Admin navigation,/admin.html#records,Workspaces · BIMKETHA,200,0,0,No API on load
+Admin navigation,/admin.html#reports,Reports · BIMKETHA,200,0,0,No API on load
+Admin navigation,/admin.html#rewards,Rewards & payouts · BIMKETHA,200,0,0,No API on load
+Admin navigation,/admin.html#warehouse,Procurement · BIMKETHA,200,0,0,No API on load
+Admin navigation,/admin.html?studio=catalog,Website editor · BIMKETHA,200,0,0,No API on load
+Admin navigation,/admin.html?studio=features,Website editor · BIMKETHA,200,0,0,No API on load
+Admin navigation,/admin.html?studio=flash,Website editor · BIMKETHA,200,0,0,No API on load
+Admin navigation,/admin.html?studio=insights,Website editor · BIMKETHA,200,0,0,No API on load
+Admin navigation,/admin.html?studio=offers,Website editor · BIMKETHA,200,0,0,No API on load
+Admin navigation,/admin.html?studio=recipes,Website editor · BIMKETHA,200,0,0,No API on load
+Admin navigation,/admin.html?studio=site,Website editor · BIMKETHA,200,0,0,No API on load
+Built HTML,/admin/,Overview · BIMKETHA,200,0,0,No API on load
+Built HTML,/catalog.html,BIMKETHA · Catalog,200,10,0,API observed
+Built HTML,/category/cinnamon/,Cinnamon · BIMKETHA,200,0,0,No API on load
+Built HTML,/category/coconut/,Coconut · BIMKETHA,200,0,0,No API on load
+Built HTML,/category/coffee/,Coffee · BIMKETHA,200,0,0,No API on load
+Built HTML,/category/fruit/,Dried fruit · BIMKETHA,200,0,0,No API on load
+Built HTML,/category/gifts/,Gifts · BIMKETHA,200,0,0,No API on load
+Built HTML,/category/honey/,Honey · BIMKETHA,200,0,0,No API on load
+Built HTML,/category/nuts/,Nuts · BIMKETHA,200,0,0,No API on load
+Built HTML,/category/pepper/,Black pepper · BIMKETHA,200,0,0,No API on load
+Built HTML,/category/spices/,Spices · BIMKETHA,200,0,0,No API on load
+Built HTML,/category/tea/,Tea · BIMKETHA,200,0,0,No API on load
+Built HTML,/controls.html,BIMKETHA · Controls,200,1,0,API observed
+Built HTML,/engagement.html,BIMKETHA · Engagement,200,5,0,API observed
+Built HTML,/guide/cinnamon/,Choose your cinnamon · BIMKETHA,200,0,0,No API on load
+Built HTML,/guide/coconut/,Choose coconut products · BIMKETHA,200,0,0,No API on load
+Built HTML,/guide/coffee/,Coffee for your brewer · BIMKETHA,200,0,0,No API on load
+Built HTML,/guide/fruit/,Pick your dried fruit · BIMKETHA,200,0,0,No API on load
+Built HTML,/guide/gifts/,A gift they’ll use · BIMKETHA,200,0,0,No API on load
+Built HTML,/guide/honey/,How to choose honey · BIMKETHA,200,0,0,No API on load
+Built HTML,/guide/nuts/,Choose nuts for the occasion · BIMKETHA,200,0,0,No API on load
+Built HTML,/guide/pepper/,Whole or ground pepper? · BIMKETHA,200,0,0,No API on load
+Built HTML,/guide/spices/,Build your spice shelf · BIMKETHA,200,0,0,No API on load
+Built HTML,/guide/tea/,Find your kind of tea · BIMKETHA,200,0,0,No API on load
+Built HTML,/offline.html,BIMKETHA · Offline,200,0,0,Cache reader
+Built HTML,/operations.html,BIMKETHA · Operations,200,11,0,API observed
+Built HTML,/partners.html,BIMKETHA · Partners,200,2,0,API observed
+Built HTML,/pos.html,BIMKETHA · POS sandbox,200,3,0,API observed
+Built HTML,/product/ceylon-black-tea/,Ceylon Black Tea · BIMKETHA,200,0,0,No API on load
+Built HTML,/product/ceylon-coffee/,Ceylon Coffee · BIMKETHA,200,0,0,No API on load
+Built HTML,/product/ceylon-green-tea/,Ceylon Green Tea · BIMKETHA,200,0,0,No API on load
+Built HTML,/product/cinnamon-powder/,Cinnamon Powder · BIMKETHA,200,0,0,No API on load
+Built HTML,/product/cinnamon-quills/,Cinnamon Quills · BIMKETHA,200,0,0,No API on load
+Built HTML,/product/coconut-oil/,Coconut Oil · BIMKETHA,200,0,0,No API on load
+Built HTML,/product/dried-mango/,Dried Mango · BIMKETHA,200,0,0,No API on load
+Built HTML,/product/golden-honey/,Golden Honey · BIMKETHA,200,0,0,No API on load
+Built HTML,/product/ground-turmeric/,Ground Turmeric · BIMKETHA,200,0,0,No API on load
+Built HTML,/product/heritage-gift-box/,Heritage Gift Box · BIMKETHA,200,0,0,No API on load
+Built HTML,/product/roasted-cashews/,Roasted Cashews · BIMKETHA,200,0,0,No API on load
+Built HTML,/product/whole-black-pepper/,Whole Black Pepper · BIMKETHA,200,0,0,No API on load
+Built HTML,/si/,ලක්දිව රස අසිරිය · BIMKETHA,200,0,0,No API on load
+Built HTML,/si/category/cinnamon/,කුරුඳු · BIMKETHA,200,0,0,No API on load
+Built HTML,/si/category/coconut/,පොල් නිෂ්පාදන · BIMKETHA,200,0,0,No API on load
+Built HTML,/si/category/coffee/,කෝපි · BIMKETHA,200,0,0,No API on load
+Built HTML,/si/category/fruit/,වියළි පලතුරු · BIMKETHA,200,0,0,No API on load
+Built HTML,/si/category/gifts/,තෑගි · BIMKETHA,200,0,0,No API on load
+Built HTML,/si/category/honey/,මී පැණි · BIMKETHA,200,0,0,No API on load
+Built HTML,/si/category/nuts/,කජු හා ඇට වර්ග · BIMKETHA,200,0,0,No API on load
+Built HTML,/si/category/pepper/,ගම්මිරිස් · BIMKETHA,200,0,0,No API on load
+Built HTML,/si/category/spices/,කුළුබඩු · BIMKETHA,200,0,0,No API on load
+Built HTML,/si/category/tea/,තේ · BIMKETHA,200,0,0,No API on load
+Built HTML,/si/guide/cinnamon/,කුරුඳු තෝරමු · BIMKETHA,200,0,0,No API on load
+Built HTML,/si/guide/coconut/,පොල් නිෂ්පාදන තෝරමු · BIMKETHA,200,0,0,No API on load
+Built HTML,/si/guide/coffee/,ඔබ හදන විදිහට කෝපි · BIMKETHA,200,0,0,No API on load
+Built HTML,/si/guide/fruit/,වියළි පලතුරු තෝරමු · BIMKETHA,200,0,0,No API on load
+Built HTML,/si/guide/gifts/,ගැළපෙන තෑග්ගක් තෝරමු · BIMKETHA,200,0,0,No API on load
+Built HTML,/si/guide/honey/,මී පැණි තෝරමු · BIMKETHA,200,0,0,No API on load
+Built HTML,/si/guide/nuts/,කජු හා ඇට වර්ග තෝරමු · BIMKETHA,200,0,0,No API on load
+Built HTML,/si/guide/pepper/,"ගම්මිරිස් ඇටද, කුඩුද? · BIMKETHA",200,0,0,No API on load
+Built HTML,/si/guide/spices/,කුළුබඩු තෝරමු · BIMKETHA,200,0,0,No API on load
+Built HTML,/si/guide/tea/,ඔබේ රසයට තේ තෝරමු · BIMKETHA,200,0,0,No API on load
+Built HTML,/si/product/ceylon-black-tea/,ලංකා කළු තේ · BIMKETHA,200,0,0,No API on load
+Built HTML,/si/product/ceylon-coffee/,ලංකා කෝපි · BIMKETHA,200,0,0,No API on load
+Built HTML,/si/product/ceylon-green-tea/,ලංකා හරිත තේ · BIMKETHA,200,0,0,No API on load
+Built HTML,/si/product/cinnamon-powder/,කුරුඳු කුඩු · BIMKETHA,200,0,0,No API on load
+Built HTML,/si/product/cinnamon-quills/,කුරුඳු කූරු · BIMKETHA,200,0,0,No API on load
+Built HTML,/si/product/coconut-oil/,පොල් තෙල් · BIMKETHA,200,0,0,No API on load
+Built HTML,/si/product/dried-mango/,වියළි අඹ · BIMKETHA,200,0,0,No API on load
+Built HTML,/si/product/golden-honey/,රන්වන් මී පැණි · BIMKETHA,200,0,0,No API on load
+Built HTML,/si/product/ground-turmeric/,කහ කුඩු · BIMKETHA,200,0,0,No API on load
+Built HTML,/si/product/heritage-gift-box/,උරුම තෑගි පෙට්ටිය · BIMKETHA,200,0,0,No API on load
+Built HTML,/si/product/roasted-cashews/,බැදපු කජු · BIMKETHA,200,0,0,No API on load
+Built HTML,/si/product/whole-black-pepper/,ගම්මිරිස් ඇට · BIMKETHA,200,0,0,No API on load
+Built HTML,/ta/,இலங்கையின் சுவைகள் · BIMKETHA,200,0,0,No API on load
+Built HTML,/ta/category/cinnamon/,இலவங்கப்பட்டை · BIMKETHA,200,0,0,No API on load
+Built HTML,/ta/category/coconut/,தேங்காய் · BIMKETHA,200,0,0,No API on load
+Built HTML,/ta/category/coffee/,காப்பி · BIMKETHA,200,0,0,No API on load
+Built HTML,/ta/category/fruit/,உலர் பழங்கள் · BIMKETHA,200,0,0,No API on load
+Built HTML,/ta/category/gifts/,பரிசுகள் · BIMKETHA,200,0,0,No API on load
+Built HTML,/ta/category/honey/,தேன் · BIMKETHA,200,0,0,No API on load
+Built HTML,/ta/category/nuts/,கொட்டை வகைகள் · BIMKETHA,200,0,0,No API on load
+Built HTML,/ta/category/pepper/,மிளகு · BIMKETHA,200,0,0,No API on load
+Built HTML,/ta/category/spices/,மசாலாப் பொருட்கள் · BIMKETHA,200,0,0,No API on load
+Built HTML,/ta/category/tea/,தேயிலை · BIMKETHA,200,0,0,No API on load
+Built HTML,/ta/guide/cinnamon/,இலவங்கப்பட்டையைத் தேர்ந்தெடுங்கள் · BIMKETHA,200,0,0,No API on load
+Built HTML,/ta/guide/coconut/,தேங்காய்ப் பொருட்களைத் தேர்ந்தெடுங்கள் · BIMKETHA,200,0,0,No API on load
+Built HTML,/ta/guide/coffee/,உங்கள் முறைக்கேற்ற காப்பி · BIMKETHA,200,0,0,No API on load
+Built HTML,/ta/guide/fruit/,உலர் பழங்களைத் தேர்ந்தெடுங்கள் · BIMKETHA,200,0,0,No API on load
+Built HTML,/ta/guide/gifts/,அவருக்கேற்ற பரிசு · BIMKETHA,200,0,0,No API on load
+Built HTML,/ta/guide/honey/,தேனைத் தேர்ந்தெடுப்பது எப்படி? · BIMKETHA,200,0,0,No API on load
+Built HTML,/ta/guide/nuts/,கொட்டை வகைகள் தேர்வு · BIMKETHA,200,0,0,No API on load
+Built HTML,/ta/guide/pepper/,"முழு மிளகா, மிளகுத் தூளா? · BIMKETHA",200,0,0,No API on load
+Built HTML,/ta/guide/spices/,மசாலாப் பொருட்கள் தேர்வு · BIMKETHA,200,0,0,No API on load
+Built HTML,/ta/guide/tea/,உங்கள் சுவைக்கேற்ற தேநீர் · BIMKETHA,200,0,0,No API on load
+Built HTML,/ta/product/ceylon-black-tea/,இலங்கைக் கறுப்புத் தேயிலை · BIMKETHA,200,0,0,No API on load
+Built HTML,/ta/product/ceylon-coffee/,இலங்கைக் காப்பி · BIMKETHA,200,0,0,No API on load
+Built HTML,/ta/product/ceylon-green-tea/,இலங்கைப் பச்சைத் தேயிலை · BIMKETHA,200,0,0,No API on load
+Built HTML,/ta/product/cinnamon-powder/,இலவங்கப்பட்டைத் தூள் · BIMKETHA,200,0,0,No API on load
+Built HTML,/ta/product/cinnamon-quills/,இலவங்கப்பட்டைக் குச்சிகள் · BIMKETHA,200,0,0,No API on load
+Built HTML,/ta/product/coconut-oil/,தேங்காய் எண்ணெய் · BIMKETHA,200,0,0,No API on load
+Built HTML,/ta/product/dried-mango/,உலர்ந்த மாம்பழம் · BIMKETHA,200,0,0,No API on load
+Built HTML,/ta/product/golden-honey/,பொன்னிறத் தேன் · BIMKETHA,200,0,0,No API on load
+Built HTML,/ta/product/ground-turmeric/,மஞ்சள் தூள் · BIMKETHA,200,0,0,No API on load
+Built HTML,/ta/product/heritage-gift-box/,பாரம்பரியப் பரிசுப் பெட்டி · BIMKETHA,200,0,0,No API on load
+Built HTML,/ta/product/roasted-cashews/,வறுத்த முந்திரி · BIMKETHA,200,0,0,No API on load
+Built HTML,/ta/product/whole-black-pepper/,கருப்பு மிளகு · BIMKETHA,200,0,0,No API on load
+Controls variant,/controls.html?staff=1,BIMKETHA · Controls,200,1,—,API observed
+Controls variant,/controls.html?notices=1,BIMKETHA · Controls,200,3,—,API observed
+Controls variant,/controls.html?notices=1&staff=1,BIMKETHA · Controls,200,1,—,API observed
+Controls variant,/controls.html?policies=1,BIMKETHA · Controls,200,1,—,API observed
+Controls variant,/controls.html?templates=1,BIMKETHA · Controls,200,1,—,API observed
+Controls variant,/controls.html?imports=1,BIMKETHA · Controls,200,1,—,API observed

@@ -1,0 +1,117 @@
+Method,OpenAPI path,2xx count,Assessment,Interpretation
+GET,/api/v1/addresses,20,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+POST,/api/v1/addresses,1,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+DELETE,/api/v1/addresses/{id},1,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+PATCH,/api/v1/addresses/{id},1,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+POST,/api/v1/auth/challenge,1,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+POST,/api/v1/auth/logout,0,UI reference,Separate client call or link found. No 2xx in this instrumented Chromium subset.
+GET,/api/v1/auth/me,46,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+PATCH,/api/v1/auth/me,0,Review integration,No direct request identified in API screens. Check for an indirect service path before adding a UI.
+POST,/api/v1/auth/verify,1,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+GET,/api/v1/cart,20,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+POST,/api/v1/cart/line,6,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+POST,/api/v1/cart/merge,1,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+GET,/api/v1/categories,14,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+GET,/api/v1/collection-sites,19,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+GET,/api/v1/deliveries,19,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+GET,/api/v1/orders,20,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+POST,/api/v1/orders,6,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+GET,/api/v1/orders/{id},0,Check need,Order history uses list. Confirm need for detail route.
+POST,/api/v1/orders/{id}/cancel,1,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+POST,/api/v1/orders/{id}/returns,1,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+GET,/api/v1/outlets/{outlet}/audit,0,Review integration,No direct request identified in API screens. Check for an indirect service path before adding a UI.
+GET,/api/v1/outlets/{outlet}/catalog/categories,0,Review integration,No direct request identified in API screens. Check for an indirect service path before adding a UI.
+POST,/api/v1/outlets/{outlet}/catalog/categories/{slug},0,Review integration,No direct request identified in API screens. Check for an indirect service path before adding a UI.
+GET,/api/v1/outlets/{outlet}/catalog/imports,12,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+POST,/api/v1/outlets/{outlet}/catalog/imports,6,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+POST,/api/v1/outlets/{outlet}/catalog/imports/preview,2,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+GET,/api/v1/outlets/{outlet}/catalog/imports/{batch},4,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+GET,/api/v1/outlets/{outlet}/catalog/products/{slug},0,Review integration,No direct request identified in API screens. Check for an indirect service path before adding a UI.
+POST,/api/v1/outlets/{outlet}/catalog/products/{slug},0,Review integration,No direct request identified in API screens. Check for an indirect service path before adding a UI.
+POST,/api/v1/outlets/{outlet}/catalog/products/{slug}/{action},0,Review integration,No direct request identified in API screens. Check for an indirect service path before adding a UI.
+GET,/api/v1/outlets/{outlet}/commercial/{decision},11,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+POST,/api/v1/outlets/{outlet}/commercial/{decision},5,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+GET,/api/v1/outlets/{outlet}/commercial/{decision}/mine,0,UI reference,Separate client call or link found. No 2xx in this instrumented Chromium subset.
+POST,/api/v1/outlets/{outlet}/commercial/{decision}/preview,1,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+POST,/api/v1/outlets/{outlet}/commercial/{decision}/{target}/adjustment,0,UI reference,Separate client call or link found. No 2xx in this instrumented Chromium subset.
+GET,/api/v1/outlets/{outlet}/controls,22,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+POST,/api/v1/outlets/{outlet}/controls,6,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+GET,/api/v1/outlets/{outlet}/delivery,1,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+GET,/api/v1/outlets/{outlet}/delivery/options,0,Review integration,No direct request identified in API screens. Check for an indirect service path before adding a UI.
+POST,/api/v1/outlets/{outlet}/delivery/options,0,Review integration,No direct request identified in API screens. Check for an indirect service path before adding a UI.
+POST,/api/v1/outlets/{outlet}/delivery/{id},3,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+GET,/api/v1/outlets/{outlet}/engagement/assistant,0,UI reference,Separate client call or link found. No 2xx in this instrumented Chromium subset.
+GET,/api/v1/outlets/{outlet}/engagement/mine,7,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+POST,/api/v1/outlets/{outlet}/engagement/mine,0,UI reference,Separate client call or link found. No 2xx in this instrumented Chromium subset.
+GET,/api/v1/outlets/{outlet}/engagement/published,9,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+GET,/api/v1/outlets/{outlet}/engagement/report,7,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+GET,/api/v1/outlets/{outlet}/engagement/staff,7,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+POST,/api/v1/outlets/{outlet}/engagement/staff,4,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+GET,/api/v1/outlets/{outlet}/finance,0,Review integration,No direct request identified in API screens. Check for an indirect service path before adding a UI.
+POST,/api/v1/outlets/{outlet}/finance/cases/{id}/resolve,0,Review integration,No direct request identified in API screens. Check for an indirect service path before adding a UI.
+POST,/api/v1/outlets/{outlet}/finance/cash,0,Review integration,No direct request identified in API screens. Check for an indirect service path before adding a UI.
+GET,/api/v1/outlets/{outlet}/inventory,0,Review integration,No direct request identified in API screens. Check for an indirect service path before adding a UI.
+POST,/api/v1/outlets/{outlet}/inventory,0,Review integration,No direct request identified in API screens. Check for an indirect service path before adding a UI.
+GET,/api/v1/outlets/{outlet}/operations,7,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+POST,/api/v1/outlets/{outlet}/operations,0,UI reference,Separate client call or link found. No 2xx in this instrumented Chromium subset.
+GET,/api/v1/outlets/{outlet}/order-notices,7,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+GET,/api/v1/outlets/{outlet}/order-notices/email,9,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+POST,/api/v1/outlets/{outlet}/order-notices/email,4,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+GET,/api/v1/outlets/{outlet}/order-notices/email/history,9,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+GET,/api/v1/outlets/{outlet}/order-notices/email/templates,14,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+POST,/api/v1/outlets/{outlet}/order-notices/email/templates,8,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+POST,/api/v1/outlets/{outlet}/order-notices/email/templates/preview,2,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+GET,/api/v1/outlets/{outlet}/order-notices/failed,1,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+POST,/api/v1/outlets/{outlet}/order-notices/{event}/read,1,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+POST,/api/v1/outlets/{outlet}/order-notices/{event}/retry,0,UI reference,Separate client call or link found. No 2xx in this instrumented Chromium subset.
+GET,/api/v1/outlets/{outlet}/packaging,7,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+POST,/api/v1/outlets/{outlet}/packaging,0,Review integration,No direct request identified in API screens. Check for an indirect service path before adding a UI.
+GET,/api/v1/outlets/{outlet}/packaging/schedule,7,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+POST,/api/v1/outlets/{outlet}/packaging/schedule,1,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+GET,/api/v1/outlets/{outlet}/partners,5,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+POST,/api/v1/outlets/{outlet}/partners,3,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+GET,/api/v1/outlets/{outlet}/payments,0,Review integration,No direct request identified in API screens. Check for an indirect service path before adding a UI.
+GET,/api/v1/outlets/{outlet}/payments/events,0,Review integration,No direct request identified in API screens. Check for an indirect service path before adding a UI.
+POST,/api/v1/outlets/{outlet}/payments/{id}/review,0,Review integration,No direct request identified in API screens. Check for an indirect service path before adding a UI.
+GET,/api/v1/outlets/{outlet}/policies/{key},0,Review integration,No direct request identified in API screens. Check for an indirect service path before adding a UI.
+POST,/api/v1/outlets/{outlet}/policies/{key},0,Review integration,No direct request identified in API screens. Check for an indirect service path before adding a UI.
+POST,/api/v1/outlets/{outlet}/policies/{key}/{revision}/approve,0,Review integration,No direct request identified in API screens. Check for an indirect service path before adding a UI.
+POST,/api/v1/outlets/{outlet}/policies/{key}/{revision}/delegate,0,Review integration,No direct request identified in API screens. Check for an indirect service path before adding a UI.
+GET,/api/v1/outlets/{outlet}/pos,9,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+POST,/api/v1/outlets/{outlet}/pos,5,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+POST,/api/v1/outlets/{outlet}/pos/receipts,1,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+GET,/api/v1/outlets/{outlet}/records,7,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+POST,/api/v1/outlets/{outlet}/records,1,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+GET,/api/v1/outlets/{outlet}/records.csv,0,UI reference,Separate client call or link found. No 2xx in this instrumented Chromium subset.
+GET,/api/v1/outlets/{outlet}/staff,12,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+POST,/api/v1/outlets/{outlet}/staff,0,Review integration,No direct request identified in API screens. Check for an indirect service path before adding a UI.
+POST,/api/v1/outlets/{outlet}/staff/{grant_id}/revoke,0,Review integration,No direct request identified in API screens. Check for an indirect service path before adding a UI.
+GET,/api/v1/outlets/{outlet}/tickets,7,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+POST,/api/v1/outlets/{outlet}/tickets,0,UI reference,Separate client call or link found. No 2xx in this instrumented Chromium subset.
+GET,/api/v1/outlets/{outlet}/warehouse,7,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+POST,/api/v1/outlets/{outlet}/warehouse,0,Review integration,No direct request identified in API screens. Check for an indirect service path before adding a UI.
+POST,/api/v1/outlets/{outlet}/warehouse/relocate,1,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+GET,/api/v1/outlets/{outlet}/workspaces,7,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+GET,/api/v1/outlets/{outlet}/workspaces/{code}/sources,0,UI reference,Separate client call or link found. No 2xx in this instrumented Chromium subset.
+GET,/api/v1/partners,3,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+GET,/api/v1/passport/{code},1,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+GET,/api/v1/payments,20,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+POST,/api/v1/payments,5,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+POST,/api/v1/payments/callback,0,Provider,Server-to-server callback. Test provider sandbox separately.
+GET,/api/v1/payments/{id}/invoice,1,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+POST,/api/v1/payments/{id}/refunds,1,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+POST,/api/v1/payments/{id}/simulate,5,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+POST,/api/v1/pos/receipts/sync,1,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+GET,/api/v1/products,23,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+GET,/api/v1/products/{slug},28,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+POST,/api/v1/quotes,7,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+POST,/api/v1/records/{id}/apply,1,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+POST,/api/v1/records/{id}/edit,0,UI reference,Separate client call or link found. No 2xx in this instrumented Chromium subset.
+GET,/api/v1/records/{id}/history,1,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+POST,/api/v1/records/{id}/review,1,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+POST,/api/v1/records/{id}/{transition},1,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+GET,/api/v1/saved,20,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+POST,/api/v1/saved,1,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+GET,/api/v1/shelf,1,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+GET,/api/v1/storefronts/{code},5,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
+GET,/api/v1/storefronts/{code}/spotlight,5,Observed 2xx,Chromium journey. No claim about untested payloads or roles.
