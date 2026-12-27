@@ -9,7 +9,7 @@ from app.features.inventory.commands import check, today
 
 from . import repository as repo
 from .models import Agreement, Proposal
-from .schemas import Aging, Allocate, Commitment, CreditView, InvoiceRequest
+from .schemas import Aging, Allocate, Commitment, CreditView, InvoiceRequest, TradeOffer
 
 
 def credit(db: Session, a: Agreement) -> CreditView:
@@ -67,6 +67,25 @@ def prepare(
         published_pack(db, outlet, a.terms["slug"], a.terms["sku"])
         amount = Decimal(a.terms["price"]) * data.units
         check(amount <= credit(db, a).remaining)
+        check(data.quote or not a.terms.get("application"))
+        if data.quote:
+            offer = repo.request(db, outlet, data.quote)
+            check(
+                offer.kind == "quote"
+                and offer.owner == actor
+                and offer.state == "posted"
+                and offer.due
+                and offer.due >= today()
+                and offer.snapshot["revision"] == a.version
+                and offer.snapshot["units"] == data.units
+                and amount == offer.amount
+            )
+            check(
+                not any(
+                    r.parent == offer.id and r.state != "rejected"
+                    for r in repo.proposals(db, outlet, actor)
+                )
+            )
         return repo.draft(
             db,
             outlet,
@@ -75,11 +94,14 @@ def prepare(
             "commit",
             {
                 "terms": a.terms,
+                "partner": str(a.id),
+                "territory": a.terms.get("territory", outlet),
                 "units": data.units,
                 "revision": a.version,
                 "reason": data.reason,
             },
             amount,
+            data.quote,
         )
     parent = repo.request(
         db, outlet, data.invoice if isinstance(data, Allocate) else data.commitment
@@ -112,7 +134,14 @@ def prepare(
 
 
 def validate(db: Session, row: Proposal) -> None:
-    if row.kind == "commit":
+    if row.kind == "quote":
+        a = repo.active(db, row.outlet, row.owner, "trade")
+        check(a.version == row.snapshot["revision"] and row.due and row.due >= today())
+        published_pack(db, row.outlet, a.terms["slug"], a.terms["sku"])
+    elif row.kind == "commit":
+        if row.parent:
+            offer = repo.request(db, row.outlet, row.parent)
+            check(offer.due and offer.due >= today())
         a = repo.active(db, row.outlet, row.owner, "trade")
         check(a.version == row.snapshot["revision"] and credit(db, a).remaining >= 0)
         published_pack(db, row.outlet, a.terms["slug"], a.terms["sku"])
@@ -121,3 +150,32 @@ def validate(db: Session, row: Proposal) -> None:
         parent = repo.request(db, row.outlet, row.parent)
         repo.active(db, row.outlet, row.owner, "trade")
         row.due = today() + timedelta(days=parent.snapshot["terms"]["days"])
+
+
+def quote(db: Session, outlet: str, actor: UUID, data: TradeOffer) -> Proposal:
+    a = repo.active(db, outlet, actor, "trade")
+    check(data.territory == a.terms.get("territory", outlet), 403)
+    check(
+        a.version == data.version
+        and data.units >= a.terms["minimum"]
+        and today() <= data.expires <= a.ends
+    )
+    published_pack(db, outlet, a.terms["slug"], a.terms["sku"])
+    row = repo.draft(
+        db,
+        outlet,
+        actor,
+        actor,
+        "quote",
+        {
+            "terms": a.terms,
+            "revision": a.version,
+            "partner": str(a.id),
+            "territory": data.territory,
+            "units": data.units,
+            "reason": data.reason,
+        },
+        Decimal(a.terms["price"]) * data.units,
+    )
+    row.due = data.expires
+    return row

@@ -3,12 +3,12 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f6ee;color:#183831;font:15px/1.65 system-ui,sans-serif}header{background:#103e35;color:white;padding:32px 5vw}b{color:#d3e590;letter-spacing:2px;font-size:13px}h1{font-size:clamp(24px,4vw,40px);margin:8px 0}main{margin:22px 5vw}nav,section{display:flex;gap:10px;align-items:center;flex-wrap:wrap}button,select,input{font:inherit;background:white;border:1px solid #bdccc2;color:inherit;border-radius:7px;padding:8px 14px;max-width:100%}input{flex:1 1 240px}button,select,summary{cursor:pointer}[aria-pressed=true]{background:#125845;color:white}article{overflow:auto;border:1px solid #d6dfd8;border-radius:10px;background:white;margin:16px 0;max-height:66vh}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:12px;vertical-align:top;border-bottom:1px solid #e3ebe6;overflow-wrap:anywhere}th{background:#e4ede5;position:sticky;top:0;z-index:1;font-size:14px}tr:hover{background:#fafbee}.mark{color:#00744e;font-size:18px;text-align:center;font-weight:700}.id{white-space:nowrap;font:14px/2 monospace}strong,summary,a{color:#12634c}summary{font-weight:650}details div{margin:10px 0}p{max-width:1000px}output{font-weight:700}td:last-child{min-width:230px}td:nth-child(4){min-width:120px}table{min-width:790px}table.s td:nth-child(3){min-width:300px}
 </style>
-<header><b>BIMKETHA &nbsp; / &nbsp; ENGINEERING</b><h1>Backend වැඩ ලැයිස්තුව</h1>59 / 77 (76.62%) පියවර තහවුරු කර ඇත &nbsp; · &nbsp; Frontend fa3589b &nbsp; · &nbsp; API 0.27.0 &nbsp; · &nbsp; DB 0029</header>
+<header><b>BIMKETHA &nbsp; / &nbsp; ENGINEERING</b><h1>Backend වැඩ ලැයිස්තුව</h1>63 / 77 (81.82%) පියවර තහවුරු කර ඇත &nbsp; · &nbsp; Frontend ab40f75 &nbsp; · &nbsp; API 0.28.0 &nbsp; · &nbsp; DB 0029</header>
 <main><nav><button>01 &nbsp; Steps · 77</button><button>02 &nbsp; Requirements · 391</button><button>03 &nbsp; API · 147</button></nav>
 <p id="note"></p>
 <section><input type="search" placeholder="Search · ID, screen, API, task…" aria-label="Search"><select id="field" aria-label="Evidence"></select><select id="state" aria-label="Status"><option>All</option><option>✓ Verified</option><option>Remaining</option></select><select id="group" aria-label="Group"></select><output></output><a download id="csv">Full CSV</a></section>
 <article><table><thead></thead><tbody></tbody></table></article>
-හිස් කොටු සඳහා වැඩ අවසන් කිරීමට හෝ තහවුරු කිරීමට තිබේ. &nbsp; <a href="register.md">09.02–09.05 evidence</a> · <a href="delivery-desk.md">08.02–08.04 evidence</a> · <a href="supply-desk.md">07.03–07.06 evidence</a> · <a href="finance-desk.md">06.03–06.07 evidence</a> · <a href="checkout-center.md">05.04–05.06 evidence</a> · <a href="customer-account.md">04.03–04.06 evidence</a> · <a href="catalog-editor.md">03.04–03.07 evidence</a> · <a href="account-access.md">02.03–02.06 evidence</a> · <a href="api-foundation.md">01.03–01.05 evidence</a> · <a href="backend-checklist.md">Guide</a> · <a href="audit.html">Audit</a>
+හිස් කොටු සඳහා වැඩ අවසන් කිරීමට හෝ තහවුරු කිරීමට තිබේ. &nbsp; <a href="partner-network.md">10.03–10.06 evidence</a> · <a href="register.md">09.02–09.05 evidence</a> · <a href="delivery-desk.md">08.02–08.04 evidence</a> · <a href="supply-desk.md">07.03–07.06 evidence</a> · <a href="finance-desk.md">06.03–06.07 evidence</a> · <a href="checkout-center.md">05.04–05.06 evidence</a> · <a href="customer-account.md">04.03–04.06 evidence</a> · <a href="catalog-editor.md">03.04–03.07 evidence</a> · <a href="account-access.md">02.03–02.06 evidence</a> · <a href="api-foundation.md">01.03–01.05 evidence</a> · <a href="backend-checklist.md">Guide</a> · <a href="audit.html">Audit</a>
 </main><script>
 const data=[
  [
@@ -398,32 +398,32 @@ const data=[
    "tests/test_commercial.py"
   ],
   [
-   "",
+   "✓",
    "10.03",
    "Agent, franchise සහ wholesale",
    "Application, identity evidence, contract renewal, territory, outlet ownership සහ storefront moderation සම්පූර්ණ කරන්න",
-   "Inactive/expired partnerට protected actions නොලැබිය යුතුයි. Approval සහ actual activation වෙන් කරන්න."
+   "Inactive/expired partnerට protected actions නොලැබිය යුතුයි. Approval සහ actual activation වෙන් කරන්න. · partner-network.md"
   ],
   [
-   "",
+   "✓",
    "10.04",
    "Agent, franchise සහ wholesale",
    "Leads, follow-ups, assisted orders, referral links, samples සහ sales reports partner ID සමඟ සම්බන්ධ කරන්න",
-   "Self-referral, duplicate attribution සහ wrong territory පරීක්ෂා කරන්න."
+   "Self-referral, duplicate attribution සහ wrong territory පරීක්ෂා කරන්න. · partner-network.md"
   ],
   [
-   "",
+   "✓",
    "10.05",
    "Agent, franchise සහ wholesale",
    "Commission clearing, bonus, royalty, dispute, statement, payout සහ reversal ledger සම්පූර්ණ කරන්න",
-   "Handover සහ refund පසු statement හා liability ledger ගැළපිය යුතුයි."
+   "Handover සහ refund පසු statement හා liability ledger ගැළපිය යුතුයි. · partner-network.md"
   ],
   [
-   "",
+   "✓",
    "10.06",
    "Agent, franchise සහ wholesale",
    "Wholesale quote, approval, credit limit, allocation, aging, distributor orders සහ settlements සම්බන්ධ කරන්න",
-   "එකවර orders දෙකක් දමා credit limit ඉක්මවීම අවහිර කරන්න. Partial payment balance බලන්න."
+   "එකවර orders දෙකක් දමා credit limit ඉක්මවීම අවහිර කරන්න. Partial payment balance බලන්න. · partner-network.md"
   ],
   [
    "✓",
@@ -1473,7 +1473,7 @@ const data=[
    "Only approved owner can see the applicable controls",
    "Check individual member balance, agreements, applications and reversals against partner records. Field-level parity unverified.",
    "Verify Business memberships from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/partners/Network.tsx"
+   "src/features/partners/Network.tsx · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-03-026",
@@ -1488,7 +1488,7 @@ const data=[
    "Approve membership before role actions",
    "Check individual member balance, agreements, applications and reversals against partner records. Field-level parity unverified.",
    "Verify Become an agent from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/partners/Network.tsx"
+   "src/features/partners/Network.tsx · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-03-027",
@@ -1503,7 +1503,7 @@ const data=[
    "Approve membership before role actions",
    "Check individual member balance, agreements, applications and reversals against partner records. Field-level parity unverified.",
    "Verify Become a franchise member from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/partners/Network.tsx"
+   "src/features/partners/Network.tsx · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-04-001",
@@ -1668,7 +1668,7 @@ const data=[
    "Name, Agent code, Photo (optional), Introduction (optional), Registered code",
    "Verify the agent code. Bind named fields to validated commands. Persist an owner, outlet, version and audit evidence.",
    "Verify Profile check. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/agent.ts#L47; src/features/records/directory.ts"
+   "src/features/records/policies/agent.ts#L47; src/features/records/directory.ts · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-05-003",
@@ -1683,7 +1683,7 @@ const data=[
    "Member, Programme, Points (optional), Credential expiry",
    "Issue an agent ID. Verify eligibility and evidence against the member. Reject duplicate grants or completion.",
    "Verify ID expiry. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/agent.ts#L49; src/features/records/directory.ts"
+   "src/features/records/policies/agent.ts#L49; src/features/records/directory.ts · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-05-004",
@@ -1698,7 +1698,7 @@ const data=[
    "Agreement version, Acceptance, Renewal date",
    "Record consent to the agreement. Bind named fields to validated commands. Persist an owner, outlet, version and audit evidence.",
    "Verify Signed version. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/agent.ts#L51; src/features/records/directory.ts"
+   "src/features/records/policies/agent.ts#L51; src/features/records/directory.ts · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-05-005",
@@ -1713,7 +1713,7 @@ const data=[
    "Product, Price, Valid from (optional), Store status",
    "Review storefront links. Resolve current prices, ownership and server state. Check retries against a single transaction ID.",
    "Verify Approved shop URL. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/agent.ts#L61; src/features/records/directory.ts"
+   "src/features/records/policies/agent.ts#L61; src/features/records/directory.ts · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-05-006",
@@ -1728,7 +1728,7 @@ const data=[
    "Store name, Banner, Introduction (optional), Featured products, Display slots",
    "Check storefront branding. Bind named fields to validated commands. Persist an owner, outlet, version and audit evidence.",
    "Verify Preview revision. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/agent.ts#L68; src/features/records/directory.ts"
+   "src/features/records/policies/agent.ts#L68; src/features/records/directory.ts · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-05-007",
@@ -1803,7 +1803,7 @@ const data=[
    "Reference, Product, Units, Free stock",
    "Confirm buyer consent. Resolve current prices, ownership and server state. Check retries against a single transaction ID.",
    "Verify Quote ID. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/agent.ts#L82; src/features/records/directory.ts"
+   "src/features/records/policies/agent.ts#L82; src/features/records/directory.ts · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-05-012",
@@ -1833,7 +1833,7 @@ const data=[
    "Lead, Contact alias, Follow up date (optional), Pipeline value, Win probability",
    "Qualify the prospect. Check ownership, location or date overlap and permitted state changes before reassignment.",
    "Verify Next opportunity. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/agent.ts#L86; src/features/records/directory.ts"
+   "src/features/records/policies/agent.ts#L86; src/features/records/directory.ts · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-05-014",
@@ -1848,7 +1848,7 @@ const data=[
    "Lead, Task, Due date, Priority (optional), Status (optional), Contact date",
    "Log the follow-up result. Read scoped authoritative records with filters and paging. Verify totals and last-change history.",
    "Verify Contact outcome. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/agent.ts#L88; src/features/records/directory.ts"
+   "src/features/records/policies/agent.ts#L88; src/features/records/directory.ts · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-05-015",
@@ -1863,7 +1863,7 @@ const data=[
    "Event, Date, Owner (optional), Visit start, Visit end",
    "Schedule a sales visit. Check ownership, location or date overlap and permitted state changes before reassignment.",
    "Verify Visit result. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/agent.ts#L90; src/features/records/directory.ts"
+   "src/features/records/policies/agent.ts#L90; src/features/records/directory.ts · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-05-016",
@@ -1878,7 +1878,7 @@ const data=[
    "Reference, Amount, Date (optional), Notes (optional), Gross commission, Clawbacks",
    "Reconcile accrued earnings. Reconcile source documents and amounts. Use unique operation keys for writes and linked reversals for corrections.",
    "Verify Statement period. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/agent.ts#L92; src/features/records/directory.ts"
+   "src/features/records/policies/agent.ts#L92; src/features/records/directory.ts · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-05-017",
@@ -1893,7 +1893,7 @@ const data=[
    "Reference, Amount, Date (optional), Notes (optional), Commission earned, Released amount",
    "Compare postings to sales. Reconcile source documents and amounts. Use unique operation keys for writes and linked reversals for corrections.",
    "Verify Ledger reference. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/agent.ts#L94; src/features/records/directory.ts"
+   "src/features/records/policies/agent.ts#L94; src/features/records/directory.ts · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-05-018",
@@ -1908,7 +1908,7 @@ const data=[
    "Reference, Amount, Date (optional), Notes (optional), Fulfilled date, Release date",
    "Investigate held commissions. Reconcile source documents and amounts. Use unique operation keys for writes and linked reversals for corrections.",
    "Verify Release decision. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/agent.ts#L96; src/features/records/directory.ts"
+   "src/features/records/policies/agent.ts#L96; src/features/records/directory.ts · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-05-019",
@@ -1923,7 +1923,7 @@ const data=[
    "Amount, Bank account, Reference (optional), Withdrawable balance",
    "Verify withdrawal eligibility. Bind named fields to validated commands. Persist an owner, outlet, version and audit evidence. Load member sources and reject stale versions.",
    "Verify Request ID. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/agent.ts#L98; src/features/records/directory.ts"
+   "src/features/records/policies/agent.ts#L98; src/features/records/directory.ts · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-05-020",
@@ -1953,7 +1953,7 @@ const data=[
    "Reference, Amount, Date (optional), Notes (optional), Approved payout, Received payout",
    "Match completed payouts. Reconcile source documents and amounts. Use unique operation keys for writes and linked reversals for corrections.",
    "Verify Settlement ID. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/agent.ts#L102; src/features/records/directory.ts"
+   "src/features/records/policies/agent.ts#L102; src/features/records/directory.ts · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-05-022",
@@ -2013,7 +2013,7 @@ const data=[
    "Reference, Amount, Date (optional), Notes (optional), Qualifying volume, Bonus threshold, Award per threshold",
    "Verify bonus criteria. Reconcile source documents and amounts. Use unique operation keys for writes and linked reversals for corrections.",
    "Verify Bonus calculation. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/agent.ts#L114; src/features/records/directory.ts | src/features/governance/{policy,statements,restore}.ts + Policies.tsx + Statements.tsx"
+   "src/features/records/policies/agent.ts#L114; src/features/records/directory.ts | src/features/governance/{policy,statements,restore}.ts + Policies.tsx + Statements.tsx · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-05-026",
@@ -2088,7 +2088,7 @@ const data=[
    "Product, Quantity, Reason (optional), Sample allowance",
    "Approve sample release. Bind named fields to validated commands. Persist an owner, outlet, version and audit evidence.",
    "Verify Dispatch reference. Confirm whether the record is sufficient. Verify any required effect separately. Distinguish the two Reason controls.",
-   "src/features/records/policies/agent.ts#L127; src/features/records/directory.ts"
+   "src/features/records/policies/agent.ts#L127; src/features/records/directory.ts · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-05-031",
@@ -2118,7 +2118,7 @@ const data=[
    "Region, District, Town (optional), Responsible team (optional), Territory code, Excluded code",
    "Check territory coverage. Check ownership, location or date overlap and permitted state changes before reassignment.",
    "Verify District decision. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/agent.ts#L131; src/features/records/directory.ts"
+   "src/features/records/policies/agent.ts#L131; src/features/records/directory.ts · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-05-033",
@@ -2283,7 +2283,7 @@ const data=[
    "Agreement, Effective date, Expiry date, Acceptance (optional)",
    "Check agreement renewal. Bind named fields to validated commands. Persist an owner, outlet, version and audit evidence.",
    "Verify Next renewal. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/franchise.ts#L47; src/features/records/directory.ts"
+   "src/features/records/policies/franchise.ts#L47; src/features/records/directory.ts · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-06-005",
@@ -2298,7 +2298,7 @@ const data=[
    "Outlet, District, Manager (optional), Sales, Status (optional), Trading days",
    "Inspect the outlet list. Read scoped authoritative records with filters and paging. Verify totals and last-change history.",
    "Verify Outlet IDs. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/franchise.ts#L49; src/features/records/directory.ts"
+   "src/features/records/policies/franchise.ts#L49; src/features/records/directory.ts · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-06-006",
@@ -2313,7 +2313,7 @@ const data=[
    "Outlet name, Location, Shop photos (optional), Investment, Setup requirement",
    "Assess an outlet application. Bind named fields to validated commands. Persist an owner, outlet, version and audit evidence.",
    "Verify Application ID. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/franchise.ts#L51; src/features/records/directory.ts"
+   "src/features/records/policies/franchise.ts#L51; src/features/records/directory.ts · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-06-007",
@@ -2328,7 +2328,7 @@ const data=[
    "Region, District, Town (optional), Responsible team (optional), Travel distance, Permitted radius",
    "Resolve coverage overlap. Check ownership, location or date overlap and permitted state changes before reassignment.",
    "Verify Location decision. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/franchise.ts#L53; src/features/records/directory.ts"
+   "src/features/records/policies/franchise.ts#L53; src/features/records/directory.ts · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-06-008",
@@ -2748,7 +2748,7 @@ const data=[
    "Reference, Amount, Date (optional), Notes (optional), Royalty base, Royalty rate",
    "Verify royalty basis. Reconcile source documents and amounts. Use unique operation keys for writes and linked reversals for corrections.",
    "Verify Fee calculation. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/franchise.ts#L111; src/features/records/directory.ts | src/features/governance/{policy,statements,restore}.ts + Policies.tsx + Statements.tsx + partners/Network.tsx"
+   "src/features/records/policies/franchise.ts#L111; src/features/records/directory.ts | src/features/governance/{policy,statements,restore}.ts + Policies.tsx + Statements.tsx + partners/Network.tsx · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-06-036",
@@ -2778,7 +2778,7 @@ const data=[
    "Reference, Amount, Date (optional), Notes (optional), Credit line, Drawn credit",
    "Review outstanding credit. Reconcile source documents and amounts. Use unique operation keys for writes and linked reversals for corrections.",
    "Verify Credit decision. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/franchise.ts#L115; src/features/records/directory.ts"
+   "src/features/records/policies/franchise.ts#L115; src/features/records/directory.ts · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-06-038",
@@ -4293,7 +4293,7 @@ const data=[
    "Business name, Registration, Contact (optional), Documents (optional), Verification reference",
    "Verify the trade account. Bind named fields to validated commands. Persist an owner, outlet, version and audit evidence.",
    "Verify Business ID. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/distribution.ts#L21; src/features/records/directory.ts"
+   "src/features/records/policies/distribution.ts#L21; src/features/records/directory.ts · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-10-003",
@@ -4323,7 +4323,7 @@ const data=[
    "Reference, Product, Units (optional), Ordered units, Minimum order",
    "Check quantity breaks. Resolve current prices, ownership and server state. Check retries against a single transaction ID.",
    "Verify Bulk quote. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/distribution.ts#L25; src/features/records/directory.ts"
+   "src/features/records/policies/distribution.ts#L25; src/features/records/directory.ts · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-10-005",
@@ -4338,7 +4338,7 @@ const data=[
    "Company, Product, Quantity, Required date (optional), Quoted rate | Options: slug, sku, valid, discount, freight, consent",
    "Reply to quote request. Bind named fields to validated commands. Persist an owner, outlet, version and audit evidence. Apply once after review → wholesale quote draft.",
    "Verify Quotation ID. Check the result ID in the owning service and repeat safely.",
-   "src/features/records/policies/distribution.ts#L27; src/features/records/directory.ts"
+   "src/features/records/policies/distribution.ts#L27; src/features/records/directory.ts · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-10-006",
@@ -4353,7 +4353,7 @@ const data=[
    "Reference, Amount, Date (optional), Notes (optional), Credit facility, Outstanding invoices",
    "Verify trade credit. Reconcile source documents and amounts. Use unique operation keys for writes and linked reversals for corrections.",
    "Verify Available limit. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/distribution.ts#L29; src/features/records/directory.ts"
+   "src/features/records/policies/distribution.ts#L29; src/features/records/directory.ts · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-10-007",
@@ -4368,7 +4368,7 @@ const data=[
    "Region, District, Town (optional), Responsible team (optional), Assigned region, Conflicting region",
    "Assign distributor coverage. Check ownership, location or date overlap and permitted state changes before reassignment.",
    "Verify Territory reference. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/distribution.ts#L31; src/features/records/directory.ts"
+   "src/features/records/policies/distribution.ts#L31; src/features/records/directory.ts · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-10-008",
@@ -4383,7 +4383,7 @@ const data=[
    "Order, Distributor, Destination (optional), Total (optional), Status (optional), Truck load capacity, Order weight",
    "Confirm trade order terms. Read scoped authoritative records with filters and paging. Verify totals and last-change history.",
    "Verify Accepted quote. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/distribution.ts#L33; src/features/records/directory.ts"
+   "src/features/records/policies/distribution.ts#L33; src/features/records/directory.ts · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-10-009",
@@ -4893,7 +4893,7 @@ const data=[
    "Reference, Requested change, Reason (optional), Applicant verification",
    "Check agent application. Version the decision, separate the approver and recheck authority before execution.",
    "Verify Application result. Confirm whether the record is sufficient. Verify any required effect separately. Distinguish the two Reason controls.",
-   "src/features/records/policies/office.ts#L83; src/features/records/directory.ts"
+   "src/features/records/policies/office.ts#L83; src/features/records/directory.ts · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-12-020",
@@ -4908,7 +4908,7 @@ const data=[
    "Agent, Territory, Sales, Commission (optional), Status (optional), Network rate",
    "Review network activity. Read scoped authoritative records with filters and paging. Verify totals and last-change history.",
    "Verify Agent status. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/office.ts#L85; src/features/records/directory.ts"
+   "src/features/records/policies/office.ts#L85; src/features/records/directory.ts · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-12-021",
@@ -4923,7 +4923,7 @@ const data=[
    "Agent, Version, Expiry, Terms (optional)",
    "Confirm agent agreement. Bind named fields to validated commands. Persist an owner, outlet, version and audit evidence.",
    "Verify Signed version. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/office.ts#L87; src/features/records/directory.ts"
+   "src/features/records/policies/office.ts#L87; src/features/records/directory.ts · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-12-022",
@@ -4938,7 +4938,7 @@ const data=[
    "Reference, Requested change, Reason (optional), Moderation result",
    "Check partner storefront. Version the decision, separate the approver and recheck authority before execution.",
    "Verify Moderation result. Confirm whether the record is sufficient. Verify any required effect separately. Distinguish the two Reason controls.",
-   "src/features/records/policies/office.ts#L89; src/features/records/directory.ts"
+   "src/features/records/policies/office.ts#L89; src/features/records/directory.ts · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-12-023",
@@ -4953,7 +4953,7 @@ const data=[
    "Order, Source, Agent, Rule version (optional), Status (optional), Tracked agent",
    "Validate the credited agent. Read scoped authoritative records with filters and paging. Verify totals and last-change history.",
    "Verify Attribution outcome. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/office.ts#L91; src/features/records/directory.ts"
+   "src/features/records/policies/office.ts#L91; src/features/records/directory.ts · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-12-024",
@@ -4998,7 +4998,7 @@ const data=[
    "Reference, Requested change, Reason (optional), Cleared commission, Amount requested",
    "Verify requested payout. Version the decision, separate the approver and recheck authority before execution. Load member sources and reject stale versions.",
    "Verify Settlement reference. Confirm whether the record is sufficient. Verify any required effect separately. Distinguish the two Reason controls.",
-   "src/features/records/policies/office.ts#L101; src/features/records/directory.ts"
+   "src/features/records/policies/office.ts#L101; src/features/records/directory.ts · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-12-027",
@@ -5043,7 +5043,7 @@ const data=[
    "Reference, Requested change, Reason (optional), Available investment, Required capital",
    "Validate franchise application. Version the decision, separate the approver and recheck authority before execution.",
    "Verify Business decision. Confirm whether the record is sufficient. Verify any required effect separately. Distinguish the two Reason controls.",
-   "src/features/records/policies/office.ts#L107; src/features/records/directory.ts"
+   "src/features/records/policies/office.ts#L107; src/features/records/directory.ts · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-12-030",
@@ -5058,7 +5058,7 @@ const data=[
    "Member, Outlets, Territory (optional), Agreement (optional), Status (optional), Permitted outlets",
    "Check franchise coverage. Read scoped authoritative records with filters and paging. Verify totals and last-change history.",
    "Verify Network report. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/office.ts#L109; src/features/records/directory.ts"
+   "src/features/records/policies/office.ts#L109; src/features/records/directory.ts · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-12-031",
@@ -5073,7 +5073,7 @@ const data=[
    "Outlet, Manager, Stock, Revenue, Status (optional)",
    "Review outlet status. Read scoped authoritative records with filters and paging. Verify totals and last-change history.",
    "Verify Outlet decision. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/office.ts#L111; src/features/records/directory.ts"
+   "src/features/records/policies/office.ts#L111; src/features/records/directory.ts · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-12-032",
@@ -5763,7 +5763,7 @@ const data=[
    "Reference, Requested change, Reason (optional), Earned commission, Payout requested",
    "Reconcile commission payout. Version the decision, separate the approver and recheck authority before execution.",
    "Verify Payout receipt. Confirm whether the record is sufficient. Verify any required effect separately. Distinguish the two Reason controls.",
-   "src/features/records/policies/finance.ts#L113; src/features/records/directory.ts"
+   "src/features/records/policies/finance.ts#L113; src/features/records/directory.ts · API build: src/features/partners/Portal.tsx · partner-network.md"
   ],
   [
    "UX-13-019",
@@ -7126,14 +7126,14 @@ const data=[
    "✓",
    "GET",
    "/api/v1/outlets/{outlet}/partners",
-   "Retain regression. Check authorization, payload and business result."
+   "Paired sandbox · tests/browser_network.mjs, tests/browser_catalog.mjs and tests/test_partner_network.py"
   ],
   [
    "✓",
    "✓",
    "POST",
    "/api/v1/outlets/{outlet}/partners",
-   "Retain regression. Check authorization, payload and business result."
+   "Paired sandbox · tests/browser_network.mjs, tests/browser_catalog.mjs and tests/test_partner_network.py"
   ],
   [
    "✓",
@@ -7322,7 +7322,7 @@ const data=[
    "✓",
    "GET",
    "/api/v1/partners",
-   "Retain regression. Check authorization, payload and business result."
+   "Paired sandbox · tests/browser_network.mjs, tests/browser_catalog.mjs and tests/test_partner_network.py"
   ],
   [
    "✓",
@@ -7469,7 +7469,7 @@ const data=[
    "✓",
    "GET",
    "/api/v1/storefronts/{code}",
-   "Retain regression. Check authorization, payload and business result."
+   "Paired sandbox · tests/browser_network.mjs, tests/browser_catalog.mjs and tests/test_partner_network.py"
   ],
   [
    "✓",

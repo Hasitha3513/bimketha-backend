@@ -136,6 +136,61 @@
         "title": "AddressView",
         "type": "object"
       },
+      "AgentSample": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "sample",
+            "title": "Action",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "lead": {
+            "format": "uuid",
+            "title": "Lead",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "sku": {
+            "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+            "title": "Sku",
+            "type": "string"
+          },
+          "slug": {
+            "maxLength": 80,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "title": "Slug",
+            "type": "string"
+          },
+          "units": {
+            "maximum": 999.0,
+            "minimum": 1.0,
+            "title": "Units",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "lead",
+          "slug",
+          "sku",
+          "units"
+        ],
+        "title": "AgentSample",
+        "type": "object"
+      },
       "Aging": {
         "properties": {
           "days_overdue": {
@@ -469,6 +524,18 @@
             "format": "uuid",
             "title": "Key",
             "type": "string"
+          },
+          "lead": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lead"
           },
           "reason": {
             "maxLength": 80,
@@ -2250,6 +2317,18 @@
             "title": "Key",
             "type": "string"
           },
+          "quote": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote"
+          },
           "reason": {
             "maxLength": 80,
             "minLength": 1,
@@ -2614,19 +2693,58 @@
             "title": "Kind",
             "type": "string"
           },
+          "liability": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Liability"
+          },
           "owner": {
             "format": "uuid",
             "title": "Owner",
             "type": "string"
+          },
+          "publication": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publication"
           },
           "terms": {
             "additionalProperties": true,
             "title": "Terms",
             "type": "object"
           },
+          "territory": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Territory"
+          },
           "version": {
             "title": "Version",
             "type": "integer"
+          },
+          "visible": {
+            "default": false,
+            "title": "Visible",
+            "type": "boolean"
           }
         },
         "required": [
@@ -4548,6 +4666,93 @@
           "details"
         ],
         "title": "FinanceResult",
+        "type": "object"
+      },
+      "FollowUp": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "follow",
+            "title": "Action",
+            "type": "string"
+          },
+          "due": {
+            "format": "date",
+            "title": "Due",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "lead": {
+            "format": "uuid",
+            "title": "Lead",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "stage": {
+            "enum": [
+              "contacted",
+              "qualified",
+              "won",
+              "lost"
+            ],
+            "title": "Stage",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "lead",
+          "due",
+          "stage"
+        ],
+        "title": "FollowUp",
+        "type": "object"
+      },
+      "FranchisePayout": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "settle",
+            "title": "Action",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "owner": {
+            "format": "uuid",
+            "title": "Owner",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "owner"
+        ],
+        "title": "FranchisePayout",
         "type": "object"
       },
       "Freeze-Input": {
@@ -7780,6 +7985,72 @@
         "title": "Page",
         "type": "object"
       },
+      "PartnerApplication": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "apply",
+            "title": "Action",
+            "type": "string"
+          },
+          "evidence": {
+            "format": "uuid",
+            "title": "Evidence",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "agent",
+              "referrer",
+              "franchise",
+              "trade"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Name",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "territory": {
+            "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+            "title": "Territory",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "kind",
+          "name",
+          "evidence",
+          "territory",
+          "version"
+        ],
+        "title": "PartnerApplication",
+        "type": "object"
+      },
       "PartnerDecision": {
         "additionalProperties": false,
         "properties": {
@@ -7863,6 +8134,13 @@
               "$ref": "#/components/schemas/PartnerRequest"
             },
             "title": "Requests",
+            "type": "array"
+          },
+          "sales": {
+            "items": {
+              "$ref": "#/components/schemas/PartnerSale"
+            },
+            "title": "Sales",
             "type": "array"
           },
           "sandbox": {
@@ -7996,6 +8274,47 @@
           "due"
         ],
         "title": "PartnerRequest",
+        "type": "object"
+      },
+      "PartnerSale": {
+        "properties": {
+          "benefit": {
+            "title": "Benefit",
+            "type": "string"
+          },
+          "created": {
+            "format": "date-time",
+            "title": "Created",
+            "type": "string"
+          },
+          "order": {
+            "format": "uuid",
+            "title": "Order",
+            "type": "string"
+          },
+          "partner": {
+            "format": "uuid",
+            "title": "Partner",
+            "type": "string"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "string"
+          }
+        },
+        "required": [
+          "partner",
+          "order",
+          "state",
+          "total",
+          "benefit",
+          "created"
+        ],
+        "title": "PartnerSale",
         "type": "object"
       },
       "Passport": {
@@ -8916,6 +9235,53 @@
         "title": "Propose",
         "type": "object"
       },
+      "Prospect": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "lead",
+            "title": "Action",
+            "type": "string"
+          },
+          "buyer": {
+            "format": "uuid",
+            "title": "Buyer",
+            "type": "string"
+          },
+          "due": {
+            "format": "date",
+            "title": "Due",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "territory": {
+            "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+            "title": "Territory",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "territory",
+          "buyer",
+          "due"
+        ],
+        "title": "Prospect",
+        "type": "object"
+      },
       "ProviderEvent": {
         "additionalProperties": false,
         "properties": {
@@ -8969,6 +9335,66 @@
           "outcome"
         ],
         "title": "ProviderEvent",
+        "type": "object"
+      },
+      "Publication": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "store",
+            "title": "Action",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Name",
+            "type": "string"
+          },
+          "partner": {
+            "format": "uuid",
+            "title": "Partner",
+            "type": "string"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "visible": {
+            "title": "Visible",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "partner",
+          "name",
+          "visible"
+        ],
+        "title": "Publication",
         "type": "object"
       },
       "QueueItem": {
@@ -10261,6 +10687,41 @@
         "title": "ReturnRequest",
         "type": "object"
       },
+      "ReturnSample": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "sample_return",
+            "title": "Action",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "sample": {
+            "format": "uuid",
+            "title": "Sample",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "sample"
+        ],
+        "title": "ReturnSample",
+        "type": "object"
+      },
       "Review": {
         "additionalProperties": false,
         "properties": {
@@ -10980,6 +11441,54 @@
           "at"
         ],
         "title": "SaleView",
+        "type": "object"
+      },
+      "SalesBonus": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "bonus",
+            "title": "Action",
+            "type": "string"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Amount"
+          },
+          "commission": {
+            "format": "uuid",
+            "title": "Commission",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "commission",
+          "amount"
+        ],
+        "title": "SalesBonus",
         "type": "object"
       },
       "Sample": {
@@ -12823,6 +13332,18 @@
             "title": "Active",
             "type": "boolean"
           },
+          "application": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Application"
+          },
           "credit": {
             "anyOf": [
               {
@@ -13352,6 +13873,60 @@
           "events"
         ],
         "title": "Tracking",
+        "type": "object"
+      },
+      "TradeOffer": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "quote",
+            "title": "Action",
+            "type": "string"
+          },
+          "expires": {
+            "format": "date",
+            "title": "Expires",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "territory": {
+            "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+            "title": "Territory",
+            "type": "string"
+          },
+          "units": {
+            "maximum": 100000.0,
+            "minimum": 1.0,
+            "title": "Units",
+            "type": "integer"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "territory",
+          "units",
+          "version",
+          "expires"
+        ],
+        "title": "TradeOffer",
         "type": "object"
       },
       "Transfer": {
@@ -14027,7 +14602,7 @@
   },
   "info": {
     "title": "BIMKETHA API",
-    "version": "0.27.0"
+    "version": "0.28.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -25137,18 +25712,27 @@
                 "discriminator": {
                   "mapping": {
                     "agreement": "#/components/schemas/Terms",
+                    "apply": "#/components/schemas/PartnerApplication",
                     "approve": "#/components/schemas/PartnerDecision",
                     "assist": "#/components/schemas/Assist",
+                    "bonus": "#/components/schemas/SalesBonus",
                     "cancel": "#/components/schemas/InvoiceRequest",
                     "commit": "#/components/schemas/Commitment",
                     "dispute": "#/components/schemas/Dispute",
+                    "follow": "#/components/schemas/FollowUp",
                     "invoice": "#/components/schemas/InvoiceRequest",
+                    "lead": "#/components/schemas/Prospect",
                     "payment": "#/components/schemas/Allocate",
                     "post": "#/components/schemas/PartnerDecision",
                     "preview": "#/components/schemas/Preview",
+                    "quote": "#/components/schemas/TradeOffer",
                     "redeem": "#/components/schemas/Draw",
                     "reject": "#/components/schemas/PartnerDecision",
+                    "sample": "#/components/schemas/AgentSample",
+                    "sample_return": "#/components/schemas/ReturnSample",
+                    "settle": "#/components/schemas/FranchisePayout",
                     "statement": "#/components/schemas/Statement",
+                    "store": "#/components/schemas/Publication",
                     "withdraw": "#/components/schemas/Draw"
                   },
                   "propertyName": "action"
@@ -25183,6 +25767,33 @@
                   },
                   {
                     "$ref": "#/components/schemas/Preview"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PartnerApplication"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Publication"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Prospect"
+                  },
+                  {
+                    "$ref": "#/components/schemas/FollowUp"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AgentSample"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ReturnSample"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SalesBonus"
+                  },
+                  {
+                    "$ref": "#/components/schemas/TradeOffer"
+                  },
+                  {
+                    "$ref": "#/components/schemas/FranchisePayout"
                   }
                 ],
                 "title": "Data"

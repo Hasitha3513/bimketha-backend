@@ -13,7 +13,10 @@ try {
   const apiBuild = process.env.BIMKETHA_API_BUILD === '1'
   const url = origin + (apiBuild ? '/?outlet=' : '/catalog.html?outlet=') + outlet
   await page.goto(url)
-  if(mode==='register'){
+  if(mode==='network'){
+    const {network}=await import('./browser_network.mjs')
+    await network({page,origin,outlet,expect,tokens:readFileSync(0,'utf8').split(' ')})
+  }else if(mode==='register'){
     const {register}=await import('./browser_register.mjs')
     await register({page,origin,outlet,batch,expect,tokens:readFileSync(0,'utf8').split(' ')})
   }else if(mode==='deliverydesk'){

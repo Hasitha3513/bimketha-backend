@@ -137,3 +137,7 @@ Catalog owns CSV parsing, validation, immutable batch decisions and draft creati
 ### POS terminal and benefits
 
 [Section 09](resource/register.md) uses the server register at the admin POS route. POS owns shift-bound holds and independent discount reviews. Catalog controls revisions, inventory issues lots by expiry and finance records net tenders. Partners serializes approved redemptions and earnings by outlet, keyed to the receipt for reversal. A failed command rolls back the whole sale. Offline cash uses the existing device-scoped receipt identity. Training stays outside all write paths.
+
+### Partner network and settlement
+
+[Section 10](resource/partner-network.md) extends the partner command and desk contracts. Existing immutable requests retain identity references, agreement revisions, storefront decisions, lead events, samples, quotes and payment evidence. The active agreement binds outlet, owner and territory. Inventory owns sample movements. Order attribution drives reports and the partner ledger. The sandbox links manual bonus entries to the original commission source for refund compensation. Commercial policy previews remain isolated. Franchise settlements recheck statement coverage and net liability. Distributor commitments reserve credit once under the same outlet lock as invoices and payments.

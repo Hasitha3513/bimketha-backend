@@ -6,6 +6,7 @@ from uuid import UUID
 from pydantic import BaseModel, Field, StrictBool, model_validator
 
 from app.features.catalog.schemas import Slug
+from app.features.governance.schemas import Key
 from app.features.identity.schemas import Name
 from app.features.inventory.schemas import Code, Command, Money
 
@@ -14,7 +15,66 @@ Amount = Annotated[Decimal, Field(ge=0, max_digits=14, decimal_places=2)]
 Kind = Literal["agent", "referrer", "franchise", "trade"]
 
 
+class PartnerApplication(Command):
+    action: Literal["apply"]
+    kind: Kind
+    name: Name
+    evidence: UUID
+    territory: Key
+    version: int = Field(ge=0, strict=True)
+
+
+class Publication(Command):
+    action: Literal["store"]
+    partner: UUID
+    name: Name
+    visible: StrictBool
+    previous: UUID | None = None
+
+
+class Prospect(Command):
+    action: Literal["lead"]
+    territory: Key
+    buyer: UUID
+    due: date
+
+
+class FollowUp(Command):
+    action: Literal["follow"]
+    lead: UUID
+    due: date
+    stage: Literal["contacted", "qualified", "won", "lost"]
+
+
+class AgentSample(Command):
+    action: Literal["sample"]
+    lead: UUID
+    slug: Slug
+    sku: Code
+    units: int = Field(ge=1, le=999, strict=True)
+
+
+class ReturnSample(Command):
+    action: Literal["sample_return"]
+    sample: UUID
+
+
+class SalesBonus(Command):
+    action: Literal["bonus"]
+    commission: UUID
+    amount: Money
+
+
+class TradeOffer(Command):
+    action: Literal["quote"]
+    territory: Key
+    units: int = Field(ge=1, le=100000, strict=True)
+    version: int = Field(ge=1, strict=True)
+    expires: date
+
+
 class Terms(Command):
+    application: UUID | None = None
     action: Literal["agreement"]
     owner: UUID
     kind: Kind
@@ -57,6 +117,7 @@ class Terms(Command):
 
 
 class Assist(Command):
+    lead: UUID | None = None
     action: Literal["assist"]
     buyer: UUID
     slug: Slug
@@ -67,6 +128,11 @@ class Assist(Command):
 class Draw(Command):
     action: Literal["withdraw", "redeem"]
     amount: Money
+
+
+class FranchisePayout(Command):
+    action: Literal["settle"]
+    owner: UUID
 
 
 class Statement(Command):
@@ -82,6 +148,7 @@ class Dispute(Command):
 
 
 class Commitment(Command):
+    quote: UUID | None = None
     action: Literal["commit"]
     units: int = Field(ge=1, le=100000, strict=True)
     version: int = Field(ge=1, strict=True)
@@ -128,7 +195,16 @@ PartnerCommand = Annotated[
     | InvoiceRequest
     | Allocate
     | PartnerDecision
-    | Preview,
+    | Preview
+    | PartnerApplication
+    | Publication
+    | Prospect
+    | FollowUp
+    | AgentSample
+    | ReturnSample
+    | SalesBonus
+    | TradeOffer
+    | FranchisePayout,
     Field(discriminator="action"),
 ]
 
@@ -156,6 +232,10 @@ class Storefront(BaseModel):
 
 
 class ContractView(BaseModel, from_attributes=True):
+    territory: str | None = None
+    publication: UUID | None = None
+    visible: bool = False
+    liability: Decimal | None = None
     id: UUID
     owner: UUID
     kind: str
@@ -198,7 +278,17 @@ class Settlement(BaseModel):
     net: Decimal
 
 
+class PartnerSale(BaseModel):
+    partner: UUID
+    order: UUID
+    state: str
+    total: Decimal
+    benefit: Decimal
+    created: datetime
+
+
 class PartnerDesk(BaseModel):
+    sales: list[PartnerSale] = Field(default_factory=list)
     settlements: list[Settlement]
     outlet: str
     sandbox: Literal[True] = True

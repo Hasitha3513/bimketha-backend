@@ -10,6 +10,7 @@ from app.features.governance.service import require
 from app.features.inventory.commands import REVIEWERS, check, lock, now
 from app.features.orders.models import Order, Quote
 
+from . import network
 from . import repository as repo
 from .models import Agreement, Attribution, Entry
 from .schemas import Storefront
@@ -23,7 +24,19 @@ def store(db: Session, code: UUID) -> Storefront:
     a = db.get(Agreement, code)
     if not a or a.kind not in ("agent", "referrer") or not repo.enabled(db, a):
         raise HTTPException(404)
-    return Storefront(code=a.id, outlet=a.outlet, name=a.terms["name"], kind=a.kind)
+    publication = network.profile(db, a)
+    check(
+        publication.snapshot["visible"]
+        if publication
+        else not a.terms.get("application"),
+        404,
+    )
+    return Storefront(
+        code=a.id,
+        outlet=a.outlet,
+        name=publication.snapshot["name"] if publication else a.terms["name"],
+        kind=a.kind,
+    )
 
 
 def matches(db: Session, order: UUID, code: UUID | None, assist: UUID | None) -> bool:
@@ -57,6 +70,7 @@ def attribute(
             handoff.kind == "assist"
             and handoff.state == "posted"
             and handoff.snapshot["ref"] == str(a.id)
+            and handoff.snapshot.get("revision", a.version) == a.version
         )
         check(
             len(q.lines) == 1
@@ -184,7 +198,7 @@ def balance(
     db: Session, outlet: str, owner: UUID, kind: str, exclude: UUID | None = None
 ) -> Decimal:
     names = (
-        ("commission", "withdraw")
+        ("commission", "bonus", "withdraw")
         if kind == "withdraw"
         else ("loyalty", "referral", "redeem")
     )

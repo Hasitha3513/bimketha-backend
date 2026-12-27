@@ -2,7 +2,7 @@
 
 Baseline frontend [751fdd3](https://github.com/Hasitha3513/bimketha-frontend/tree/751fdd3474babe25eb6da2b35590065d47cc6c2b) · Backend 9931240 · [Audit 192b3ab](completion-audit.md) · PostgreSQL / Alembic 0022
 
-**✓** ලකුණ අදාළ පියවරට පමණයි. හිස් තැනක් කියන්නේ තවම සම්පූර්ණ කළ යුතු හෝ ක්‍රියාකාරී බව තහවුරු කළ යුතු වැඩක්. කොටස් 13 අලුත් phase අංක නොවේ. පියවර 77න් 59ක් සඳහා සාක්ෂි ඇත. ඉතිරි 18 සඳහා acceptance checks දක්වා ඇත. මේ ගණන්වලින් system completion ප්‍රතිශතයක් ගණනය නොකරන්න.
+**✓** ලකුණ අදාළ පියවරට පමණයි. හිස් තැනක් කියන්නේ තවම සම්පූර්ණ කළ යුතු හෝ ක්‍රියාකාරී බව තහවුරු කළ යුතු වැඩක්. කොටස් 13 අලුත් phase අංක නොවේ. පියවර 77න් 63ක් සඳහා සාක්ෂි ඇත. ඉතිරි 14 සඳහා acceptance checks දක්වා ඇත. මේ ගණන්වලින් system completion ප්‍රතිශතයක් ගණනය නොකරන්න.
 
 [Searchable checklist](backend-checklist.html) · [77 steps](backend-steps.csv) · [391 requirements](backend-by-screen.csv) · [147 API operations](backend-api-checks.csv) · [149 page checks](audit-pages.csv) · [60 integration fixtures](integrations.csv) · [14 owner decisions](decisions.md)
 
@@ -125,7 +125,7 @@ API CSV එකේ Contract යනු OpenAPI තුළ ඇති method + path �
 
 ## 09 · POS සහ devices
 
-[09.02–09.05 evidence](register.md) · API 0.27.0 · Alembic 0029 · 4/5 ✓ · 09.05 physical printer pending · Checklist 59/77 (76.62%).
+[09.02–09.05 evidence](register.md) · API 0.27.0 · Alembic 0029 · 4/5 ✓ · 09.05 physical printer pending.
 
 | ✓ | ID | වැඩේ | සාක්ෂිය හෝ පරීක්ෂණය |
 |---|---|---|---|
@@ -137,14 +137,16 @@ API CSV එකේ Contract යනු OpenAPI තුළ ඇති method + path �
 
 ## 10 · Agent, franchise සහ wholesale
 
+[10.03–10.06 evidence](partner-network.md) · API 0.28.0 · Alembic 0029 · 6/6 ✓ · Checklist 63/77 (81.82%).
+
 | ✓ | ID | වැඩේ | සාක්ෂිය හෝ පරීක්ෂණය |
 |---|---|---|---|
 | ✓ | 10.01 | Agreements, attribution, referrals, withdrawal rules, statements සහ trade credit sandbox backend | tests/test_partners.py |
 | ✓ | 10.02 | Bonus, royalty සහ tax ප්‍රතිපත්ති සඳහා approved sandbox revisions හා snapshots | tests/test_commercial.py |
-|  | 10.03 | Application, identity evidence, contract renewal, territory, outlet ownership සහ storefront moderation සම්පූර්ණ කරන්න | Inactive/expired partnerට protected actions නොලැබිය යුතුයි. Approval සහ actual activation වෙන් කරන්න. |
-|  | 10.04 | Leads, follow-ups, assisted orders, referral links, samples සහ sales reports partner ID සමඟ සම්බන්ධ කරන්න | Self-referral, duplicate attribution සහ wrong territory පරීක්ෂා කරන්න. |
-|  | 10.05 | Commission clearing, bonus, royalty, dispute, statement, payout සහ reversal ledger සම්පූර්ණ කරන්න | Handover සහ refund පසු statement හා liability ledger ගැළපිය යුතුයි. |
-|  | 10.06 | Wholesale quote, approval, credit limit, allocation, aging, distributor orders සහ settlements සම්බන්ධ කරන්න | එකවර orders දෙකක් දමා credit limit ඉක්මවීම අවහිර කරන්න. Partial payment balance බලන්න. |
+| ✓ | 10.03 | Application, identity evidence, contract renewal, territory, outlet ownership සහ storefront moderation සම්පූර්ණ කරන්න | Inactive/expired partnerට protected actions නොලැබිය යුතුයි. Approval සහ actual activation වෙන් කරන්න. [Evidence](partner-network.md) |
+| ✓ | 10.04 | Leads, follow-ups, assisted orders, referral links, samples සහ sales reports partner ID සමඟ සම්බන්ධ කරන්න | Self-referral, duplicate attribution සහ wrong territory පරීක්ෂා කරන්න. [Evidence](partner-network.md) |
+| ✓ | 10.05 | Commission clearing, bonus, royalty, dispute, statement, payout සහ reversal ledger සම්පූර්ණ කරන්න | Handover සහ refund පසු statement හා liability ledger ගැළපිය යුතුයි. [Evidence](partner-network.md) |
+| ✓ | 10.06 | Wholesale quote, approval, credit limit, allocation, aging, distributor orders සහ settlements සම්බන්ධ කරන්න | එකවර orders දෙකක් දමා credit limit ඉක්මවීම අවහිර කරන්න. Partial payment balance බලන්න. [Evidence](partner-network.md) |
 
 ## 11 · Admin workspaces, HR සහ approvals
 

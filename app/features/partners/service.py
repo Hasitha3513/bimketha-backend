@@ -11,24 +11,33 @@ from app.features.governance.service import require
 from app.features.identity.service import active_account
 from app.features.inventory.commands import REVIEWERS, check, lock, now, today
 
+from . import network, rewards, trade
 from . import repository as repo
-from . import rewards, trade
+from . import settlements as funds
 from .models import Agreement, Operation, Proposal
 from .schemas import (
+    AgentSample,
     Assist,
     Benefit,
     Commitment,
-    ContractView,
     Dispute,
     Draw,
+    FollowUp,
+    FranchisePayout,
+    PartnerApplication,
     PartnerCommand,
     PartnerDecision,
     PartnerDesk,
     PartnerRequest,
     Preview,
+    Prospect,
+    Publication,
+    ReturnSample,
+    SalesBonus,
     Settlement,
     Statement,
     Terms,
+    TradeOffer,
 )
 
 
@@ -46,16 +55,7 @@ def desk(db: Session, actor: UUID, outlet: str, staff: bool) -> PartnerDesk:
     for statement_row in requests:
         if statement_row.kind != "statement" or statement_row.state != "posted":
             continue
-        adjustment = sum(
-            (
-                r.amount
-                for r in requests
-                if r.parent == statement_row.id
-                and r.kind == "dispute"
-                and r.state == "posted"
-            ),
-            Decimal(0),
-        )
+        adjustment = funds.adjustment(db, statement_row, requests)
         settlements.append(
             Settlement(
                 statement=statement_row.id,
@@ -65,10 +65,11 @@ def desk(db: Session, actor: UUID, outlet: str, staff: bool) -> PartnerDesk:
             )
         )
     return PartnerDesk(
+        sales=network.report(db, contracts),
         settlements=settlements,
         outlet=outlet,
         agreements=[
-            ContractView.model_validate(a)
+            network.contract_view(db, a)
             for a in contracts
             if staff or repo.enabled(db, a)
         ],
@@ -88,11 +89,15 @@ def desk(db: Session, actor: UUID, outlet: str, staff: bool) -> PartnerDesk:
 def terms(db: Session, outlet: str, data: Terms, apply: bool) -> None:
     old = repo.contract(db, outlet, data.owner, data.kind)
     check(data.version == (old.version if old else 0))
+    application = network.application(db, outlet, data)
     if data.active:
         active_account(db, data.owner)
         check(data.starts <= today() <= data.ends)
         if data.kind == "trade":
             published_pack(db, outlet, data.slug or "", data.sku)
+            if old:
+                exposure = trade.credit(db, old)
+                check(data.credit >= exposure.outstanding + exposure.committed)
         if data.kind == "franchise":
             check(
                 not db.scalar(
@@ -120,6 +125,9 @@ def terms(db: Session, outlet: str, data: Terms, apply: bool) -> None:
             mode="json",
             exclude={"action", "owner", "version", "key", "reason", "active"},
         )
+
+        if application:
+            old.terms["territory"] = application.snapshot["territory"]
 
 
 def preview(db: Session, outlet: str, actor: UUID, data: Preview) -> Proposal:
@@ -160,7 +168,7 @@ def statement(
     kinds = (
         ("turnover", "royalty_preview")
         if kind == "franchise"
-        else ("commission", "withdraw")
+        else ("commission", "bonus", "withdraw")
     )
     rows = [
         e
@@ -174,9 +182,30 @@ def statement(
 
 
 def create(db: Session, actor: UUID, outlet: str, data: PartnerCommand) -> Proposal:
+    if isinstance(
+        data,
+        (
+            PartnerApplication,
+            Publication,
+            Prospect,
+            FollowUp,
+            AgentSample,
+            ReturnSample,
+            SalesBonus,
+        ),
+    ):
+        return network.prepare(db, outlet, actor, data)
+    if isinstance(data, TradeOffer):
+        return trade.quote(db, outlet, actor, data)
     if isinstance(data, Assist):
         check(data.buyer != actor, 403)
         agent = repo.active(db, outlet, actor, "agent")
+        check(network.contract_view(db, agent).visible)
+        check(data.lead or not agent.terms.get("application"))
+        if data.lead:
+            check(
+                network.lead(db, agent, data.lead).snapshot["buyer"] == str(data.buyer)
+            )
         active_account(db, data.buyer)
         published_pack(db, outlet, data.slug, data.sku)
         return repo.draft(
@@ -190,6 +219,8 @@ def create(db: Session, actor: UUID, outlet: str, data: PartnerCommand) -> Propo
                 "sku": data.sku,
                 "units": data.units,
                 "ref": str(agent.id),
+                "revision": agent.version,
+                "lead": str(data.lead) if data.lead else None,
                 "reason": data.reason,
             },
         )
@@ -208,6 +239,16 @@ def create(db: Session, actor: UUID, outlet: str, data: PartnerCommand) -> Propo
         check(rewards.balance(db, outlet, actor, data.action) >= data.amount)
         return repo.draft(
             db, outlet, actor, actor, data.action, {"reason": data.reason}, data.amount
+        )
+    if isinstance(data, FranchisePayout):
+        return repo.draft(
+            db,
+            outlet,
+            actor,
+            data.owner,
+            "settle",
+            {"reason": data.reason},
+            funds.amount(db, outlet, data.owner),
         )
     if isinstance(data, Statement):
         check(
@@ -230,12 +271,7 @@ def create(db: Session, actor: UUID, outlet: str, data: PartnerCommand) -> Propo
             and parent.snapshot["kind"] == "franchise"
         )
         repo.active(db, outlet, actor, "franchise")
-        fee = -sum(
-            e.amount
-            for e in repo.entries(db, outlet, actor)
-            if str(e.id) in parent.snapshot["entries"]
-            and e.kind.startswith("royalty_preview")
-        )
+        fee = funds.fee(db, parent)
         reserved = sum(
             r.amount
             for r in repo.proposals(db, outlet, actor)
@@ -269,8 +305,16 @@ def decide(db: Session, outlet: str, actor: UUID, data: PartnerDecision) -> Prop
     check(row.state == ("approved" if posting else "pending"))
     if row.kind in ("withdraw", "redeem"):
         active_account(db, row.owner)
-    if row.kind == "assist":
-        repo.active(db, outlet, row.maker, "agent")
+    if row.kind in ("apply", "store", "bonus", "sample", "sample_return"):
+        network.validate(db, row, posting, actor)
+    elif row.kind == "assist":
+        agent = repo.active(db, outlet, row.maker, "agent")
+        check(
+            row.snapshot.get("revision", agent.version) == agent.version
+            and network.contract_view(db, agent).visible
+        )
+        if row.snapshot.get("lead"):
+            network.lead(db, agent, UUID(row.snapshot["lead"]))
         active_account(db, row.owner)
     elif row.kind == "agreement":
         terms(db, outlet, Terms.model_validate(row.snapshot), posting)
@@ -283,8 +327,31 @@ def decide(db: Session, outlet: str, actor: UUID, data: PartnerDecision) -> Prop
     elif row.kind == "statement":
         snapshot, amount = statement(db, outlet, row.owner, row.snapshot["kind"])
         check(snapshot["entries"] == row.snapshot["entries"] and amount == row.amount)
+    elif row.kind == "settle":
+        check(row.amount == funds.amount(db, outlet, row.owner, row.id))
+        if posting:
+            agreement = repo.active(db, outlet, row.owner, "franchise")
+            rewards.append(
+                db,
+                outlet,
+                row.owner,
+                row.id,
+                "franchise_payment",
+                -row.amount,
+                agreement.version,
+            )
     elif row.kind == "dispute":
         repo.active(db, outlet, row.owner, "franchise")
+        assert row.parent
+        parent = repo.request(db, outlet, row.parent)
+        check(
+            sum(
+                r.amount
+                for r in repo.proposals(db, outlet, row.owner)
+                if r.parent == parent.id and r.state != "rejected"
+            )
+            <= funds.fee(db, parent)
+        )
     else:
         trade.validate(db, row)
     if posting:
@@ -301,8 +368,25 @@ def command(
 ) -> PartnerRequest:
     if isinstance(data, (PartnerDecision, Preview)):
         require(db, actor, outlet, *REVIEWERS)
-    elif not isinstance(data, (Draw, Commitment, Dispute, Assist)):
+    elif not isinstance(
+        data,
+        (
+            Draw,
+            Commitment,
+            Dispute,
+            Assist,
+            PartnerApplication,
+            Publication,
+            Prospect,
+            FollowUp,
+            AgentSample,
+            ReturnSample,
+            TradeOffer,
+        ),
+    ):
         require(db, actor, outlet, "manager")
+    if isinstance(data, PartnerDecision):
+        lock(db, "outlet:" + outlet)
     lock(db, "partners:" + outlet)
     payload = data.model_dump(mode="json")
     old = db.get(Operation, (actor, data.key))
