@@ -1,12 +1,23 @@
 from uuid import UUID
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 
 from app.db.session import DB
+from app.features.governance.schemas import Key
 from app.features.identity.dependencies import User
 
-from . import service
-from .schemas import Cancel, Checkout, CustomerOrderView, QuoteView, RequestQuote
+from . import notifications, service
+from .schemas import (
+    Cancel,
+    Checkout,
+    CustomerOrderView,
+    FailedNotice,
+    OrderNotice,
+    QuoteView,
+    RequestQuote,
+    RetryNotice,
+    RetryReceipt,
+)
 
 router = APIRouter(tags=["orders"])
 
@@ -34,3 +45,32 @@ def detail(db: DB, user: User, id: UUID) -> CustomerOrderView:
 @router.post("/orders/{id}/cancel")
 def cancel(db: DB, user: User, id: UUID, data: Cancel) -> CustomerOrderView:
     return service.cancel(db, user.id, id, data)
+
+
+NOTICES = "/outlets/{outlet}/order-notices"
+
+
+@router.get(NOTICES)
+def inbox(
+    db: DB, user: User, outlet: Key, page: int = Query(0, ge=0, le=1000000)
+) -> list[OrderNotice]:
+    return notifications.inbox(db, user.id, outlet, page)
+
+
+@router.post(NOTICES + "/{event}/read")
+def read_notice(db: DB, user: User, outlet: Key, event: UUID) -> OrderNotice:
+    return notifications.mark_read(db, user.id, outlet, event)
+
+
+@router.get(NOTICES + "/failed")
+def failed_notices(
+    db: DB, user: User, outlet: Key, page: int = Query(0, ge=0, le=1000000)
+) -> list[FailedNotice]:
+    return notifications.failures(db, user.id, outlet, page)
+
+
+@router.post(NOTICES + "/{event}/retry")
+def retry_notice(
+    db: DB, user: User, outlet: Key, event: UUID, data: RetryNotice
+) -> RetryReceipt:
+    return notifications.retry(db, user.id, outlet, event, data)

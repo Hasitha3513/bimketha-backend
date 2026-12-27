@@ -80,7 +80,7 @@ with socket.socket() as sock, tempfile.TemporaryFile() as log:
                 server.wait(10)
             except subprocess.TimeoutExpired:
                 server.kill()
-    if version in ("0.13.0", "0.15.0"):
+    if version in ("0.15.0", "0.16.0"):
         log.seek(0)
         events = [
             json.loads(line[line.index(b'{"event"') :])

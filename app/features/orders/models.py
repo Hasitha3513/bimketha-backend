@@ -3,7 +3,15 @@ from decimal import Decimal
 from typing import Any
 from uuid import UUID, uuid4
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Numeric, UniqueConstraint
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    Numeric,
+    UniqueConstraint,
+    text,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -50,9 +58,36 @@ class Order(Base):
 
 class Event(Base):
     __tablename__ = "order_outbox"
-    __table_args__ = (UniqueConstraint("order_id", "state"),)
+    __table_args__ = (
+        UniqueConstraint("order_id", "state"),
+        CheckConstraint(
+            "attempts BETWEEN 0 AND 3 AND cycle >= 0", name="notice_bounds"
+        ),
+        Index(
+            "order_notice_due",
+            "due",
+            "created",
+            postgresql_where=text("delivered IS NULL AND attempts < 3"),
+        ),
+    )
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     order_id: Mapped[UUID] = mapped_column(ForeignKey("customer_orders.id"))
     state: Mapped[str]
     created: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     delivered: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    attempts: Mapped[int] = mapped_column(server_default="0")
+    cycle: Mapped[int] = mapped_column(server_default="0")
+    due: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    failure: Mapped[str | None]
+    read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class NoticeRetry(Base):
+    __tablename__ = "order_notice_retries"
+    __table_args__ = (UniqueConstraint("event", "cycle"),)
+    actor: Mapped[UUID] = mapped_column(ForeignKey("accounts.id"), primary_key=True)
+    key: Mapped[UUID] = mapped_column(primary_key=True)
+    event: Mapped[UUID] = mapped_column(ForeignKey("order_outbox.id"))
+    cycle: Mapped[int]
+    reason: Mapped[str]
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

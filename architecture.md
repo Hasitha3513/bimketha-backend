@@ -89,3 +89,7 @@ A dedicated Compose project isolates PostgreSQL, internal test SMTP, the non-roo
 ## Commercial policy history
 
 The commercial feature owns a versioned PostgreSQL event stream per outlet and decision. Commands serialize on the stream, recheck actor grants and append audit evidence in the same transaction. The API resolves effective revisions and calculates simulations. A sandbox approval grants no authority to change checkout, stock, payroll, payouts or ledger entries. See the [commercial contract and recovery guide](resource/commercial.md).
+
+## Order notification delivery
+
+Orders owns its PostgreSQL outbox, in-app delivery state and retry evidence. A separate worker claims ready events using row locks and commits one publication at a time. Inbox queries enforce both account and outlet membership of the order. Manager requeue is independent of order state and financial processing. See [Phase 16 worker and recovery](resource/notifications.md).

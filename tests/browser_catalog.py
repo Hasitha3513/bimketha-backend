@@ -5,7 +5,7 @@ import hashlib
 import socket
 import subprocess
 from pathlib import Path
-from threading import Thread
+from threading import Event, Thread
 from time import sleep
 from uuid import uuid4
 
@@ -22,6 +22,7 @@ from app.db.database import build_engine
 from app.features.identity import delivery
 from app.features.identity.models import Account
 from app.main import create_app
+from app.workers.notifications import drain
 
 
 @pytest.mark.parametrize("browser", ["chromium", "firefox", "webkit"])
@@ -171,7 +172,19 @@ def test_storefront(
                 check("shelf")
             check("open")
             check("pos")
-            check("partners")
+            stop = Event()
+
+            def worker() -> None:
+                while not stop.wait(0.1):
+                    drain(flow.engine, outlet=shop.outlet)
+
+            courier = Thread(target=worker)
+            courier.start()
+            try:
+                check("partners")
+            finally:
+                stop.set()
+                courier.join()
             flow.post("warehouse", "bin", code="B", capacity=1200)
             flow.post(
                 "packaging",

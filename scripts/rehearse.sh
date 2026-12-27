@@ -18,7 +18,7 @@ cleanup() {
 }
 trap cleanup EXIT
 mkdir "$work/old"
-git archive d992b3657b6023a14206c7f047c47a749e3ce064 | tar -x -C "$work/old"
+git archive 06499f0f9a97ba4bc5c3fa76b20ea63d597a0ef0 | tar -x -C "$work/old"
 "${compose[@]}" up -d --wait
 db=("${compose[@]}" exec -T db)
 sql=("${db[@]}" psql -X -v ON_ERROR_STOP=1 -U bimketha -At)
@@ -34,11 +34,11 @@ FROM generate_series(1,1000) i;
 SQL
 probe() { (cd "$1"; python "$work/probe.py" "$2" "$3"); }
 cp scripts/probe.py "$work/probe.py"
-probe "$work/old" 0.13.0 smoke
-probe "$PWD" 0.15.0 pending
+probe "$work/old" 0.15.0 smoke
+probe "$PWD" 0.16.0 pending
 alembic upgrade head
 alembic check
-probe "$PWD" 0.15.0 load
+probe "$PWD" 0.16.0 load
 digest() {
   "${sql[@]}" -d "$1" -c "SELECT to_jsonb(e) FROM engagement_entries e ORDER BY id; SELECT to_jsonb(a) FROM accounts a ORDER BY id; SELECT to_jsonb(c) FROM coupon_campaigns c ORDER BY outlet,code; SELECT version_num FROM alembic_version" | sha256sum
 }
@@ -62,11 +62,11 @@ echo "Conflicting restore rolled back atomically"
 "${db[@]}" createdb -U bimketha restored
 "${db[@]}" pg_restore --exit-on-error --single-transaction -U bimketha -d restored < "$work/backup"
 test "$before" = "$(digest restored)"
-(export POSTGRES_DB=restored; alembic check; probe "$PWD" 0.15.0 smoke)
+(export POSTGRES_DB=restored; alembic check; probe "$PWD" 0.16.0 smoke)
 echo "Restored database matches all seeded rows and schema"
-alembic downgrade 0017
-probe "$work/old" 0.13.0 smoke
+alembic downgrade 0018
+probe "$work/old" 0.15.0 smoke
 alembic upgrade head
 test "$before" = "$(digest bimketha)"
-probe "$PWD" 0.15.0 smoke
+probe "$PWD" 0.16.0 smoke
 echo "Rollout, rollback and re-upgrade verified"

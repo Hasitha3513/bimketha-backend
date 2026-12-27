@@ -72,3 +72,35 @@ class CustomerOrderView(BaseModel):
     expires: datetime
     closed: datetime | None
     reason: str | None
+
+
+class OrderNotice(BaseModel, from_attributes=True):
+    id: UUID
+    order_id: UUID
+    state: str
+    created: datetime
+    delivered: datetime
+    read_at: datetime | None
+
+
+class FailedNotice(BaseModel, from_attributes=True):
+    can_retry: bool = False
+    id: UUID
+    order_id: UUID
+    state: str
+    created: datetime
+    failure: str
+    attempts: int
+    cycle: int
+
+
+class RetryNotice(Input):
+    key: UUID
+    cycle: int = Field(ge=0)
+    reason: Name
+
+
+class RetryReceipt(BaseModel, from_attributes=True):
+    event: UUID
+    cycle: int
+    at: datetime
