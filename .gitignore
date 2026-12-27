@@ -7,3 +7,5 @@ __pycache__/
 *.pyc
 .*_cache/
 .coverage
+
+.staging/

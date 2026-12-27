@@ -36,3 +36,35 @@ jobs:
       - run: docker compose config --quiet
       - run: uv run --locked bash scripts/check.sh
       - run: uv run --locked bash scripts/rehearse.sh
+
+  staging-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: backend
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: Hasitha3513/bimketha-frontend
+          ref: 8a739129050b02c5df3a40a8af9db78643d0083b
+          path: frontend
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+      - name: Install Chromium for the disposable fixture
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Build paired images and test on loopback
+        working-directory: backend
+        env:
+          FRONTEND_DIR: ../frontend
+        run: |
+          scripts/build_staging.sh
+          api=$(git rev-parse HEAD)
+          web=$(git -C ../frontend rev-parse HEAD)
+          scripts/test_staging.sh "${api:0:16}-${web:0:16}"
