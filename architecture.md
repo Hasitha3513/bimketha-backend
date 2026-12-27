@@ -121,3 +121,7 @@ Catalog owns CSV parsing, validation, immutable batch decisions and draft creati
 ## Checkout selections and order review
 
 [Steps 05.04–05.06](resource/checkout-center.md) keep the immutable purchase choices on the server quote. Orders rechecks the cart, catalog, promotions, partner agreement and collection site before accepting the quote. Activity reads reuse order events, payment audit records and fulfillment steps. An outlet review is an append-only exception workflow. It cannot approve payments or change reservations, fulfillment, or customer entitlements.
+
+## Payment evidence and financial statements
+
+[Steps 06.03–06.07](resource/finance-desk.md) keep evidence, decisions and credit requests in payments. Inventory adjusts the reserved lots under the order lock. Finance posts immutable linked reversals, recognizes net sales at handover and combines web, till and posted workspace entries. Period close captures an independently reviewed set of entries, with server posting time as the cutoff. The API storefront and operations desk use the same outlet data.

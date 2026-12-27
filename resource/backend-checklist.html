@@ -3,12 +3,12 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f6ee;color:#183831;font:15px/1.65 system-ui,sans-serif}header{background:#103e35;color:white;padding:32px 5vw}b{color:#d3e590;letter-spacing:2px;font-size:13px}h1{font-size:clamp(24px,4vw,40px);margin:8px 0}main{margin:22px 5vw}nav,section{display:flex;gap:10px;align-items:center;flex-wrap:wrap}button,select,input{font:inherit;background:white;border:1px solid #bdccc2;color:inherit;border-radius:7px;padding:8px 14px;max-width:100%}input{flex:1 1 240px}button,select,summary{cursor:pointer}[aria-pressed=true]{background:#125845;color:white}article{overflow:auto;border:1px solid #d6dfd8;border-radius:10px;background:white;margin:16px 0;max-height:66vh}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:12px;vertical-align:top;border-bottom:1px solid #e3ebe6;overflow-wrap:anywhere}th{background:#e4ede5;position:sticky;top:0;z-index:1;font-size:14px}tr:hover{background:#fafbee}.mark{color:#00744e;font-size:18px;text-align:center;font-weight:700}.id{white-space:nowrap;font:14px/2 monospace}strong,summary,a{color:#12634c}summary{font-weight:650}details div{margin:10px 0}p{max-width:1000px}output{font-weight:700}td:last-child{min-width:230px}td:nth-child(4){min-width:120px}table{min-width:790px}table.s td:nth-child(3){min-width:300px}
 </style>
-<header><b>BIMKETHA &nbsp; / &nbsp; ENGINEERING</b><h1>Backend වැඩ ලැයිස්තුව</h1>44 / 77 (57.14%) පියවර තහවුරු කර ඇත &nbsp; · &nbsp; Frontend 4272511 &nbsp; · &nbsp; API 0.23.0 &nbsp; · &nbsp; DB 0026</header>
-<main><nav><button>01 &nbsp; Steps · 77</button><button>02 &nbsp; Requirements · 391</button><button>03 &nbsp; API · 140</button></nav>
+<header><b>BIMKETHA &nbsp; / &nbsp; ENGINEERING</b><h1>Backend වැඩ ලැයිස්තුව</h1>49 / 77 (63.64%) පියවර තහවුරු කර ඇත &nbsp; · &nbsp; Frontend 94b3016 &nbsp; · &nbsp; API 0.24.0 &nbsp; · &nbsp; DB 0027</header>
+<main><nav><button>01 &nbsp; Steps · 77</button><button>02 &nbsp; Requirements · 391</button><button>03 &nbsp; API · 143</button></nav>
 <p id="note"></p>
 <section><input type="search" placeholder="Search · ID, screen, API, task…" aria-label="Search"><select id="field" aria-label="Evidence"></select><select id="state" aria-label="Status"><option>All</option><option>✓ Verified</option><option>Remaining</option></select><select id="group" aria-label="Group"></select><output></output><a download id="csv">Full CSV</a></section>
 <article><table><thead></thead><tbody></tbody></table></article>
-හිස් කොටු සඳහා වැඩ අවසන් කිරීමට හෝ තහවුරු කිරීමට තිබේ. &nbsp; <a href="checkout-center.md">05.04–05.06 evidence</a> · <a href="customer-account.md">04.03–04.06 evidence</a> · <a href="catalog-editor.md">03.04–03.07 evidence</a> · <a href="account-access.md">02.03–02.06 evidence</a> · <a href="api-foundation.md">01.03–01.05 evidence</a> · <a href="backend-checklist.md">Guide</a> · <a href="audit.html">Audit</a>
+හිස් කොටු සඳහා වැඩ අවසන් කිරීමට හෝ තහවුරු කිරීමට තිබේ. &nbsp; <a href="finance-desk.md">06.03–06.07 evidence</a> · <a href="checkout-center.md">05.04–05.06 evidence</a> · <a href="customer-account.md">04.03–04.06 evidence</a> · <a href="catalog-editor.md">03.04–03.07 evidence</a> · <a href="account-access.md">02.03–02.06 evidence</a> · <a href="api-foundation.md">01.03–01.05 evidence</a> · <a href="backend-checklist.md">Guide</a> · <a href="audit.html">Audit</a>
 </main><script>
 const data=[
  [
@@ -244,39 +244,39 @@ const data=[
    "tests/test_records.py, resource/records.md"
   ],
   [
-   "",
+   "✓",
    "06.03",
    "Payments, refunds සහ finance",
    "Bank transfer reference සහ evidence, staff review, duplicate check, rejection සහ resubmission සම්පූර්ණ කරන්න",
-   "Payment එකට එක් approval එකක් පමණක් post විය යුතුයි. අදාළ invoice සහ journal සසඳන්න."
+   "Payment එකට එක් approval එකක් පමණක් post විය යුතුයි. අදාළ invoice සහ journal සසඳන්න. · finance-desk.md"
   ],
   [
-   "",
+   "✓",
    "06.04",
    "Payments, refunds සහ finance",
    "Online payment provider adapter, callback verification, late payment සහ failed payment handling approved sandbox එකෙන් පරීක්ෂා කරන්න",
-   "Browser redirect එකකින් paid බව තීරණය නොකරන්න. Callback replay එකේ duplicate posting නොවිය යුතුයි."
+   "Browser redirect එකකින් paid බව තීරණය නොකරන්න. Callback replay එකේ duplicate posting නොවිය යුතුයි. · finance-desk.md"
   ],
   [
-   "",
+   "✓",
    "06.05",
    "Payments, refunds සහ finance",
    "Finance screens සඳහා payments, events, cash, case resolution, reconciliation සහ audit queries සම්බන්ධ කරන්න",
-   "Payment, receipt, debit, credit සහ bank reference සසඳන්න. Difference එකක් review queue එකට යවන්න."
+   "Payment, receipt, debit, credit සහ bank reference සසඳන්න. Difference එකක් review queue එකට යවන්න. · finance-desk.md"
   ],
   [
-   "",
+   "✓",
    "06.06",
    "Payments, refunds සහ finance",
    "Partial/full refunds, returns, stock, discounts, tax සහ loyalty reversal rules සම්පූර්ණ කරන්න",
-   "Original invoice rates භාවිත කරන්න. Refund එක දෙවරක් කළ විට duplicate movement නොවිය යුතුයි."
+   "Original invoice rates භාවිත කරන්න. Refund එක දෙවරක් කළ විට duplicate movement නොවිය යුතුයි. · finance-desk.md"
   ],
   [
-   "",
+   "✓",
    "06.07",
    "Payments, refunds සහ finance",
    "Chart of accounts, trial balance, P&L, balance sheet, cash flow සහ period close සඳහා read models හා missing rules හදන්න",
-   "Posted entries වලින් reports නැවත ගණනය කරන්න. Closed period corrections linked reversals ලෙස ගන්න."
+   "Posted entries වලින් reports නැවත ගණනය කරන්න. Closed period corrections linked reversals ලෙස ගන්න. · finance-desk.md"
   ],
   [
    "✓",
@@ -1578,7 +1578,7 @@ const data=[
    "Authenticate, validate delivery and tender, reserve once",
    "Payment simulation exists. No live gateway, settlement or failure-path acceptance inferred.",
    "Verify Online payment from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/cart/Checkout.tsx"
+   "src/features/cart/Checkout.tsx · API build: src/features/finance/ApiFinanceDesk.tsx, catalog/CustomerBag.tsx · finance-desk.md"
   ],
   [
    "UX-04-006",
@@ -1593,7 +1593,7 @@ const data=[
    "Invalid reference keeps bag, valid reference enters review",
    "Transfer is a backend method. No transfer initiation and reviewer journey found in API checkout.",
    "Verify Bank transfer from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/cart/Checkout.tsx"
+   "src/features/cart/Checkout.tsx · API build: src/features/finance/ApiFinanceDesk.tsx, catalog/CustomerBag.tsx · finance-desk.md"
   ],
   [
    "UX-04-007",
@@ -1608,7 +1608,7 @@ const data=[
    "Authenticate, validate delivery and tender, reserve once",
    "Payment simulation exists. No live gateway, settlement or failure-path acceptance inferred.",
    "Verify Payment success from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/cart/Checkout.tsx"
+   "src/features/cart/Checkout.tsx · API build: src/features/finance/ApiFinanceDesk.tsx, catalog/CustomerBag.tsx · finance-desk.md"
   ],
   [
    "UX-04-008",
@@ -1623,7 +1623,7 @@ const data=[
    "Decline keeps details for retry",
    "Payment simulation exists. No live gateway, settlement or failure-path acceptance inferred.",
    "Verify Payment failure from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/cart/Checkout.tsx"
+   "src/features/cart/Checkout.tsx · API build: src/features/finance/ApiFinanceDesk.tsx, catalog/CustomerBag.tsx · finance-desk.md"
   ],
   [
    "UX-04-009",
@@ -4773,7 +4773,7 @@ const data=[
    "Reference, Requested change, Reason (optional), Payment due, Bank receipt total",
    "Verify payment evidence. Version the decision, separate the approver and recheck authority before execution. Load payment sources and reject stale versions.",
    "Verify Payment decision. Confirm whether the record is sufficient. Verify any required effect separately. Distinguish the two Reason controls.",
-   "src/features/records/policies/office.ts#L57; src/features/records/directory.ts"
+   "src/features/records/policies/office.ts#L57; src/features/records/directory.ts · API build: src/features/finance/ApiFinanceDesk.tsx, catalog/CustomerBag.tsx · finance-desk.md"
   ],
   [
    "UX-12-012",
@@ -4788,7 +4788,7 @@ const data=[
    "Reference, Amount, Date (optional), Notes (optional), Gateway capture ID, Merchant payment ID",
    "Match the payment status. Reconcile source documents and amounts. Use unique operation keys for writes and linked reversals for corrections.",
    "Verify Transaction alias. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/office.ts#L59; src/features/records/directory.ts"
+   "src/features/records/policies/office.ts#L59; src/features/records/directory.ts · API build: src/features/finance/ApiFinanceDesk.tsx, catalog/CustomerBag.tsx · finance-desk.md"
   ],
   [
    "UX-12-013",
@@ -4803,7 +4803,7 @@ const data=[
    "Reference, Requested change, Reason (optional), Captured amount, Already refunded, Requested refund",
    "Review refund eligibility. Version the decision, separate the approver and recheck authority before execution. Load payment sources and reject stale versions.",
    "Verify Refund decision. Confirm whether the record is sufficient. Verify any required effect separately. Distinguish the two Reason controls.",
-   "src/features/records/policies/office.ts#L61; src/features/records/directory.ts"
+   "src/features/records/policies/office.ts#L61; src/features/records/directory.ts · API build: src/features/finance/ApiFinanceDesk.tsx, catalog/CustomerBag.tsx · finance-desk.md"
   ],
   [
    "UX-12-014",
@@ -5508,7 +5508,7 @@ const data=[
    "Cash balance, Receivables, Payables, Net profit (optional)",
    "Review account totals. Read scoped authoritative records with filters and paging. Verify totals and last-change history.",
    "Verify Reporting date. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/finance.ts#L33; src/features/records/directory.ts"
+   "src/features/records/policies/finance.ts#L33; src/features/records/directory.ts · API build: src/features/finance/ApiFinanceDesk.tsx, catalog/CustomerBag.tsx · finance-desk.md"
   ],
   [
    "UX-13-002",
@@ -5523,7 +5523,7 @@ const data=[
    "Account, Code, Type, Balance (optional), Status (optional)",
    "Check account classifications. Read scoped authoritative records with filters and paging. Verify totals and last-change history.",
    "Verify Account code. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/finance.ts#L37; src/features/records/directory.ts"
+   "src/features/records/policies/finance.ts#L37; src/features/records/directory.ts · API build: src/features/finance/ApiFinanceDesk.tsx, catalog/CustomerBag.tsx · finance-desk.md"
   ],
   [
    "UX-13-003",
@@ -5538,7 +5538,7 @@ const data=[
    "Reference, Amount, Date (optional), Notes (optional), Debits, Credits",
    "Trace ledger movements. Reconcile source documents and amounts. Use unique operation keys for writes and linked reversals for corrections.",
    "Verify Posting ID. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/finance.ts#L47; src/features/records/directory.ts"
+   "src/features/records/policies/finance.ts#L47; src/features/records/directory.ts · API build: src/features/finance/ApiFinanceDesk.tsx, catalog/CustomerBag.tsx · finance-desk.md"
   ],
   [
    "UX-13-004",
@@ -5553,7 +5553,7 @@ const data=[
    "Reference, Amount, Date (optional), Notes (optional), Debit account, Credit account, Debit amount, Credit amount",
    "Verify balanced entries. Reconcile source documents and amounts. Use unique operation keys for writes and linked reversals for corrections. Apply once after review → journal submission.",
    "Verify Journal ID. Check the result ID in the owning service and repeat safely.",
-   "src/features/records/policies/finance.ts#L49; src/features/records/directory.ts"
+   "src/features/records/policies/finance.ts#L49; src/features/records/directory.ts · API build: src/features/finance/ApiFinanceDesk.tsx, catalog/CustomerBag.tsx · finance-desk.md"
   ],
   [
    "UX-13-005",
@@ -5598,7 +5598,7 @@ const data=[
    "Reference, Amount, Date (optional), Notes (optional), Statement amount, Book amount",
    "Match bank statement lines. Reconcile source documents and amounts. Use unique operation keys for writes and linked reversals for corrections.",
    "Verify Unmatched amount. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/finance.ts#L71; src/features/records/directory.ts"
+   "src/features/records/policies/finance.ts#L71; src/features/records/directory.ts · API build: src/features/finance/ApiFinanceDesk.tsx, catalog/CustomerBag.tsx · finance-desk.md"
   ],
   [
    "UX-13-008",
@@ -5688,7 +5688,7 @@ const data=[
    "Reference, Amount, Date (optional), Notes (optional), Debit total, Credit total",
    "Verify debit and credit totals. Reconcile source documents and amounts. Use unique operation keys for writes and linked reversals for corrections. Load books sources and reject stale versions.",
    "Verify Trial difference. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/finance.ts#L95; src/features/records/directory.ts"
+   "src/features/records/policies/finance.ts#L95; src/features/records/directory.ts · API build: src/features/finance/ApiFinanceDesk.tsx, catalog/CustomerBag.tsx · finance-desk.md"
   ],
   [
    "UX-13-014",
@@ -5703,7 +5703,7 @@ const data=[
    "Reference, Amount, Date (optional), Notes (optional), Income, Expenses",
    "Review operating result. Reconcile source documents and amounts. Use unique operation keys for writes and linked reversals for corrections. Load books sources and reject stale versions.",
    "Verify Period profit. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/finance.ts#L97; src/features/records/directory.ts"
+   "src/features/records/policies/finance.ts#L97; src/features/records/directory.ts · API build: src/features/finance/ApiFinanceDesk.tsx, catalog/CustomerBag.tsx · finance-desk.md"
   ],
   [
    "UX-13-015",
@@ -5718,7 +5718,7 @@ const data=[
    "Reference, Amount, Date (optional), Notes (optional), Assets, Liabilities, Equity",
    "Verify the accounting equation. Reconcile source documents and amounts. Use unique operation keys for writes and linked reversals for corrections. Load books sources and reject stale versions.",
    "Verify Balance difference. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/finance.ts#L99; src/features/records/directory.ts"
+   "src/features/records/policies/finance.ts#L99; src/features/records/directory.ts · API build: src/features/finance/ApiFinanceDesk.tsx, catalog/CustomerBag.tsx · finance-desk.md"
   ],
   [
    "UX-13-016",
@@ -5733,7 +5733,7 @@ const data=[
    "Reference, Amount, Date (optional), Notes (optional), Inflows, Outflows",
    "Compare receipts and payments. Reconcile source documents and amounts. Use unique operation keys for writes and linked reversals for corrections.",
    "Verify Cash change. Confirm whether the record is sufficient. Verify any required effect separately.",
-   "src/features/records/policies/finance.ts#L109; src/features/records/directory.ts"
+   "src/features/records/policies/finance.ts#L109; src/features/records/directory.ts · API build: src/features/finance/ApiFinanceDesk.tsx, catalog/CustomerBag.tsx · finance-desk.md"
   ],
   [
    "UX-13-017",
@@ -5748,7 +5748,7 @@ const data=[
    "Reference, Requested change, Reason (optional), Unposted journals",
    "Review pending entries. Version the decision, separate the approver and recheck authority before execution. Load books sources and reject stale versions.",
    "Verify Closing date. Confirm whether the record is sufficient. Verify any required effect separately. Distinguish the two Reason controls.",
-   "src/features/records/policies/finance.ts#L111; src/features/records/directory.ts"
+   "src/features/records/policies/finance.ts#L111; src/features/records/directory.ts · API build: src/features/finance/ApiFinanceDesk.tsx, catalog/CustomerBag.tsx · finance-desk.md"
   ],
   [
    "UX-13-018",
@@ -6913,24 +6913,38 @@ const data=[
   ],
   [
    "✓",
-   "",
+   "✓",
    "GET",
    "/api/v1/outlets/{outlet}/finance",
-   "Check indirect calls. Wire operator controls where required."
+   "Paired sandbox · tests/browser_finance.mjs and tests/test_finance_desk.py"
   ],
   [
    "✓",
-   "",
+   "✓",
    "POST",
    "/api/v1/outlets/{outlet}/finance/cases/{id}/resolve",
-   "Check indirect calls. Wire operator controls where required."
+   "Paired sandbox · tests/browser_finance.mjs and tests/test_finance_desk.py"
   ],
   [
    "✓",
-   "",
+   "✓",
    "POST",
    "/api/v1/outlets/{outlet}/finance/cash",
-   "Check indirect calls. Wire operator controls where required."
+   "Paired sandbox · tests/browser_finance.mjs and tests/test_finance_desk.py"
+  ],
+  [
+   "✓",
+   "✓",
+   "GET",
+   "/api/v1/outlets/{outlet}/finance/statements",
+   "Paired sandbox · tests/browser_finance.mjs and tests/test_finance_desk.py"
+  ],
+  [
+   "✓",
+   "✓",
+   "POST",
+   "/api/v1/outlets/{outlet}/finance/statements",
+   "Paired sandbox · tests/browser_finance.mjs and tests/test_finance_desk.py"
   ],
   [
    "✓",
@@ -7116,24 +7130,24 @@ const data=[
   ],
   [
    "✓",
-   "",
+   "✓",
    "GET",
    "/api/v1/outlets/{outlet}/payments",
-   "Check indirect calls. Wire operator controls where required."
+   "Paired sandbox · tests/browser_finance.mjs and tests/test_finance_desk.py"
   ],
   [
    "✓",
-   "",
+   "✓",
    "GET",
    "/api/v1/outlets/{outlet}/payments/events",
-   "Check indirect calls. Wire operator controls where required."
+   "Paired sandbox · tests/browser_finance.mjs and tests/test_finance_desk.py"
   ],
   [
    "✓",
-   "",
+   "✓",
    "POST",
    "/api/v1/outlets/{outlet}/payments/{id}/review",
-   "Check indirect calls. Wire operator controls where required."
+   "Paired sandbox · tests/browser_finance.mjs and tests/test_finance_desk.py"
   ],
   [
    "✓",
@@ -7309,6 +7323,13 @@ const data=[
    "POST",
    "/api/v1/payments/callback",
    "Verify signed server callback and replay handling."
+  ],
+  [
+   "✓",
+   "✓",
+   "POST",
+   "/api/v1/payments/{id}/decline",
+   "Paired sandbox · tests/browser_finance.mjs and tests/test_finance_desk.py"
   ],
   [
    "✓",

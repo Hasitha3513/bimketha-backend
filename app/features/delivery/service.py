@@ -3,6 +3,7 @@ from uuid import UUID, uuid4
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.features.finance.service import recognize
 from app.features.governance.audit import record
 from app.features.governance.service import require
 from app.features.inventory.commands import OPERATORS, REVIEWERS, check, lock, now
@@ -11,6 +12,7 @@ from app.features.orders import service as orders
 from app.features.orders.schemas import QuoteView
 from app.features.partners import rewards
 from app.features.payments import service as payments
+from app.features.payments.credits import remaining
 
 from . import planning
 from . import repository as repo
@@ -192,7 +194,9 @@ def advance(
         check(actor != row.owner, 403)
         transition(db, actor, s, data)
         if action in ("collect", "deliver"):
-            rewards.deliver(db, q.outlet, row.owner, id, q.total)
+            net = remaining(db, payment)
+            recognize(db, q.outlet, actor, id, net)
+            rewards.deliver(db, q.outlet, row.owner, id, net)
         if action == "post":
             assert s.reviewer is not None
             payments.refund_return(db, payment, actor, s.reviewer, data.reason)

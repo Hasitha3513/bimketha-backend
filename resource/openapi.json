@@ -1,6 +1,39 @@
 {
   "components": {
     "schemas": {
+      "AccountRow": {
+        "properties": {
+          "balance": {
+            "title": "Balance",
+            "type": "string"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "credit": {
+            "title": "Credit",
+            "type": "string"
+          },
+          "debit": {
+            "title": "Debit",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "category",
+          "debit",
+          "credit",
+          "balance"
+        ],
+        "title": "AccountRow",
+        "type": "object"
+      },
       "Activity": {
         "properties": {
           "fulfillment": {
@@ -575,6 +608,62 @@
           "rate"
         ],
         "title": "Band",
+        "type": "object"
+      },
+      "BankMatch": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "match",
+            "title": "Action",
+            "type": "string"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Amount"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "reference": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reference",
+            "type": "string"
+          },
+          "target": {
+            "format": "uuid",
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "key",
+          "target",
+          "reference",
+          "amount",
+          "reason"
+        ],
+        "title": "BankMatch",
         "type": "object"
       },
       "BatchDecision": {
@@ -4076,6 +4165,95 @@
         "title": "FailedNotice",
         "type": "object"
       },
+      "FinanceDecision": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "approve",
+              "reject",
+              "post"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "target": {
+            "format": "uuid",
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "action",
+          "target",
+          "reason"
+        ],
+        "title": "FinanceDecision",
+        "type": "object"
+      },
+      "FinanceResult": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "actor": {
+            "format": "uuid",
+            "title": "Actor",
+            "type": "string"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "details": {
+            "additionalProperties": true,
+            "title": "Details",
+            "type": "object"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          }
+        },
+        "required": [
+          "id",
+          "action",
+          "target",
+          "actor",
+          "at",
+          "details"
+        ],
+        "title": "FinanceResult",
+        "type": "object"
+      },
       "Freeze-Input": {
         "additionalProperties": false,
         "properties": {
@@ -5079,6 +5257,20 @@
       "Intent": {
         "additionalProperties": false,
         "properties": {
+          "evidence": {
+            "anyOf": [
+              {
+                "maxLength": 180,
+                "minLength": 4,
+                "pattern": "^[^\\x00-\\x1f]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence"
+          },
           "key": {
             "format": "uuid",
             "title": "Key",
@@ -5097,6 +5289,21 @@
             "format": "uuid",
             "title": "Order Id",
             "type": "string"
+          },
+          "receipt_total": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Receipt Total"
           },
           "reference": {
             "anyOf": [
@@ -5510,6 +5717,58 @@
         "title": "Launch",
         "type": "object"
       },
+      "LedgerRow": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "credit": {
+            "title": "Credit",
+            "type": "string"
+          },
+          "debit": {
+            "title": "Debit",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "posted": {
+            "format": "date-time",
+            "title": "Posted",
+            "type": "string"
+          },
+          "reversal_of": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reversal Of"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "debit",
+          "credit",
+          "amount",
+          "posted"
+        ],
+        "title": "LedgerRow",
+        "type": "object"
+      },
       "Legacy": {
         "additionalProperties": false,
         "properties": {
@@ -5619,6 +5878,17 @@
       },
       "Line": {
         "properties": {
+          "coupon_share": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coupon Share"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -5666,6 +5936,11 @@
           },
           "subtotal": {
             "title": "Subtotal",
+            "type": "string"
+          },
+          "tax": {
+            "default": "0.00",
+            "title": "Tax",
             "type": "string"
           },
           "unit": {
@@ -7342,9 +7617,27 @@
       },
       "PaymentView": {
         "properties": {
+          "adjustments": {
+            "items": {
+              "$ref": "#/components/schemas/RefundView"
+            },
+            "title": "Adjustments",
+            "type": "array"
+          },
           "amount": {
             "title": "Amount",
             "type": "string"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence"
           },
           "id": {
             "format": "uuid",
@@ -7359,6 +7652,17 @@
             "format": "uuid",
             "title": "Order Id",
             "type": "string"
+          },
+          "receipt_total": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Receipt Total"
           },
           "reference": {
             "anyOf": [
@@ -8050,6 +8354,50 @@
         "title": "Progress",
         "type": "object"
       },
+      "ProposalInput": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "close",
+              "correct"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          }
+        },
+        "required": [
+          "action",
+          "key",
+          "reason"
+        ],
+        "title": "ProposalInput",
+        "type": "object"
+      },
       "Propose": {
         "additionalProperties": false,
         "properties": {
@@ -8692,12 +9040,37 @@
             "title": "Key",
             "type": "string"
           },
+          "line": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line"
+          },
           "reason": {
             "maxLength": 80,
             "minLength": 1,
             "pattern": "^[^\\x00-\\x1f]+$",
             "title": "Reason",
             "type": "string"
+          },
+          "units": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 999.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Units"
           }
         },
         "required": [
@@ -8709,10 +9082,32 @@
       },
       "RefundView": {
         "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "line": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line"
           },
           "reason": {
             "title": "Reason",
@@ -8721,6 +9116,17 @@
           "state": {
             "title": "State",
             "type": "string"
+          },
+          "units": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Units"
           }
         },
         "required": [
@@ -11017,6 +11423,76 @@
         "title": "Statement",
         "type": "object"
       },
+      "Statements": {
+        "properties": {
+          "chart": {
+            "items": {
+              "$ref": "#/components/schemas/AccountRow"
+            },
+            "title": "Chart",
+            "type": "array"
+          },
+          "closed": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/LedgerRow"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/FinanceResult"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "invoices": {
+            "additionalProperties": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "title": "Invoices",
+            "type": "object"
+          },
+          "pending": {
+            "title": "Pending",
+            "type": "integer"
+          },
+          "totals": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Totals",
+            "type": "object"
+          }
+        },
+        "required": [
+          "chart",
+          "entries",
+          "totals",
+          "events",
+          "closed",
+          "invoices",
+          "pending"
+        ],
+        "title": "Statements",
+        "type": "object"
+      },
       "StockLine": {
         "properties": {
           "available": {
@@ -12673,7 +13149,7 @@
   },
   "info": {
     "title": "BIMKETHA API",
-    "version": "0.23.0"
+    "version": "0.24.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -20426,6 +20902,242 @@
         ]
       }
     },
+    "/api/v1/outlets/{outlet}/finance/statements": {
+      "get": {
+        "operationId": "reports_api_v1_outlets__outlet__finance_statements_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Statements"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Reports",
+        "tags": [
+          "finance"
+        ]
+      },
+      "post": {
+        "operationId": "reconcile_api_v1_outlets__outlet__finance_statements_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "discriminator": {
+                  "mapping": {
+                    "approve": "#/components/schemas/FinanceDecision",
+                    "close": "#/components/schemas/ProposalInput",
+                    "correct": "#/components/schemas/ProposalInput",
+                    "match": "#/components/schemas/BankMatch",
+                    "post": "#/components/schemas/FinanceDecision",
+                    "reject": "#/components/schemas/FinanceDecision"
+                  },
+                  "propertyName": "action"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/BankMatch"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ProposalInput"
+                  },
+                  {
+                    "$ref": "#/components/schemas/FinanceDecision"
+                  }
+                ],
+                "title": "Data"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinanceResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Reconcile",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
     "/api/v1/outlets/{outlet}/interests": {
       "get": {
         "operationId": "interests_view_api_v1_outlets__outlet__interests_get",
@@ -26731,6 +27443,109 @@
         "summary": "Callback",
         "tags": [
           "sandbox"
+        ]
+      }
+    },
+    "/api/v1/payments/{id}/decline": {
+      "post": {
+        "operationId": "decline_api_v1_payments__id__decline_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Decline",
+        "tags": [
+          "payments"
         ]
       }
     },

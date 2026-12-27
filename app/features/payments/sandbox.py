@@ -1,5 +1,6 @@
 import hmac
 import time
+from typing import Literal
 from uuid import uuid5
 
 from fastapi import Header, HTTPException, Request
@@ -8,14 +9,16 @@ from .models import Payment
 from .schemas import ProviderEvent
 
 
-def simulate(payment: Payment) -> ProviderEvent:
+def simulate(
+    payment: Payment, outcome: Literal["success", "failed"] = "success"
+) -> ProviderEvent:
     return ProviderEvent(
-        id=uuid5(payment.id, "simulate"),
+        id=uuid5(payment.id, "simulate" if outcome == "success" else "decline"),
         payment_id=payment.id,
         order_id=payment.order_id,
         amount=payment.amount,
         currency="LKR",
-        outcome="success",
+        outcome=outcome,
     )
 
 

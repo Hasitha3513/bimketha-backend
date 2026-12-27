@@ -2,9 +2,9 @@
 
 Baseline frontend [751fdd3](https://github.com/Hasitha3513/bimketha-frontend/tree/751fdd3474babe25eb6da2b35590065d47cc6c2b) · Backend 9931240 · [Audit 192b3ab](completion-audit.md) · PostgreSQL / Alembic 0022
 
-**✓** ලකුණ අදාළ පියවරට පමණයි. හිස් තැනක් කියන්නේ තවම සම්පූර්ණ කළ යුතු හෝ ක්‍රියාකාරී බව තහවුරු කළ යුතු වැඩක්. කොටස් 13 අලුත් phase අංක නොවේ. පියවර 77න් 44ක් සඳහා සාක්ෂි ඇත. ඉතිරි 33 සඳහා acceptance checks දක්වා ඇත. මේ ගණන්වලින් system completion ප්‍රතිශතයක් ගණනය නොකරන්න.
+**✓** ලකුණ අදාළ පියවරට පමණයි. හිස් තැනක් කියන්නේ තවම සම්පූර්ණ කළ යුතු හෝ ක්‍රියාකාරී බව තහවුරු කළ යුතු වැඩක්. කොටස් 13 අලුත් phase අංක නොවේ. පියවර 77න් 49ක් සඳහා සාක්ෂි ඇත. ඉතිරි 28 සඳහා acceptance checks දක්වා ඇත. මේ ගණන්වලින් system completion ප්‍රතිශතයක් ගණනය නොකරන්න.
 
-[Searchable checklist](backend-checklist.html) · [77 steps](backend-steps.csv) · [391 requirements](backend-by-screen.csv) · [140 API operations](backend-api-checks.csv) · [149 page checks](audit-pages.csv) · [60 integration fixtures](integrations.csv) · [14 owner decisions](decisions.md)
+[Searchable checklist](backend-checklist.html) · [77 steps](backend-steps.csv) · [391 requirements](backend-by-screen.csv) · [143 API operations](backend-api-checks.csv) · [149 page checks](audit-pages.csv) · [60 integration fixtures](integrations.csv) · [14 owner decisions](decisions.md)
 
 ## භාවිත කරන පිළිවෙළ
 
@@ -74,7 +74,7 @@ API CSV එකේ Contract යනු OpenAPI තුළ ඇති method + path �
 
 ## 05 · Cart, checkout, orders සහ offers
 
-[05.04–05.06 evidence](checkout-center.md) · API 0.23.0 · Alembic 0026 · 6/6 ✓ · Checklist 44/77 (57.14%).
+[05.04–05.06 evidence](checkout-center.md) · API 0.23.0 · Alembic 0026 · 6/6 ✓.
 
 | ✓ | ID | වැඩේ | සාක්ෂිය හෝ පරීක්ෂණය |
 |---|---|---|---|
@@ -87,15 +87,17 @@ API CSV එකේ Contract යනු OpenAPI තුළ ඇති method + path �
 
 ## 06 · Payments, refunds සහ finance
 
+[06.03–06.07 evidence](finance-desk.md) · API 0.24.0 · Alembic 0027 · 7/7 ✓ · Checklist 49/77 (63.64%).
+
 | ✓ | ID | වැඩේ | සාක්ෂිය හෝ පරීක්ෂණය |
 |---|---|---|---|
 | ✓ | 06.01 | Sandbox payment, transfer, cash, callback replay, decline සහ invoice backend | tests/test_payments.py |
 | ✓ | 06.02 | Journal, invoice, bill, allocation සහ asset review සඳහා sandbox records | tests/test_records.py, resource/records.md |
-|  | 06.03 | Bank transfer reference සහ evidence, staff review, duplicate check, rejection සහ resubmission සම්පූර්ණ කරන්න | Payment එකට එක් approval එකක් පමණක් post විය යුතුයි. අදාළ invoice සහ journal සසඳන්න. |
-|  | 06.04 | Online payment provider adapter, callback verification, late payment සහ failed payment handling approved sandbox එකෙන් පරීක්ෂා කරන්න | Browser redirect එකකින් paid බව තීරණය නොකරන්න. Callback replay එකේ duplicate posting නොවිය යුතුයි. |
-|  | 06.05 | Finance screens සඳහා payments, events, cash, case resolution, reconciliation සහ audit queries සම්බන්ධ කරන්න | Payment, receipt, debit, credit සහ bank reference සසඳන්න. Difference එකක් review queue එකට යවන්න. |
-|  | 06.06 | Partial/full refunds, returns, stock, discounts, tax සහ loyalty reversal rules සම්පූර්ණ කරන්න | Original invoice rates භාවිත කරන්න. Refund එක දෙවරක් කළ විට duplicate movement නොවිය යුතුයි. |
-|  | 06.07 | Chart of accounts, trial balance, P&L, balance sheet, cash flow සහ period close සඳහා read models හා missing rules හදන්න | Posted entries වලින් reports නැවත ගණනය කරන්න. Closed period corrections linked reversals ලෙස ගන්න. |
+| ✓ | 06.03 | Bank transfer reference සහ evidence, staff review, duplicate check, rejection සහ resubmission සම්පූර්ණ කරන්න | Payment එකට එක් approval එකක් පමණක් post විය යුතුයි. අදාළ invoice සහ journal සසඳන්න. [Evidence](finance-desk.md) |
+| ✓ | 06.04 | Online payment provider adapter, callback verification, late payment සහ failed payment handling approved sandbox එකෙන් පරීක්ෂා කරන්න | Browser redirect එකකින් paid බව තීරණය නොකරන්න. Callback replay එකේ duplicate posting නොවිය යුතුයි. [Evidence](finance-desk.md) |
+| ✓ | 06.05 | Finance screens සඳහා payments, events, cash, case resolution, reconciliation සහ audit queries සම්බන්ධ කරන්න | Payment, receipt, debit, credit සහ bank reference සසඳන්න. Difference එකක් review queue එකට යවන්න. [Evidence](finance-desk.md) |
+| ✓ | 06.06 | Partial/full refunds, returns, stock, discounts, tax සහ loyalty reversal rules සම්පූර්ණ කරන්න | Original invoice rates භාවිත කරන්න. Refund එක දෙවරක් කළ විට duplicate movement නොවිය යුතුයි. [Evidence](finance-desk.md) |
+| ✓ | 06.07 | Chart of accounts, trial balance, P&L, balance sheet, cash flow සහ period close සඳහා read models හා missing rules හදන්න | Posted entries වලින් reports නැවත ගණනය කරන්න. Closed period corrections linked reversals ලෙස ගන්න. [Evidence](finance-desk.md) |
 
 ## 07 · Warehouse, inventory සහ packaging
 

@@ -9,10 +9,12 @@ from app.features.delivery.planning import before_pick
 from app.features.finance import service as finance
 from app.features.governance.audit import record
 from app.features.governance.service import require
+from app.features.identity.service import active_account
 from app.features.inventory.commands import REVIEWERS, check, now
 from app.features.orders import service as orders
 from app.features.orders.schemas import QuoteView
 
+from . import credits
 from . import repository as repo
 from .models import Callback, Payment, Refund
 from .sandbox import simulate
@@ -35,11 +37,12 @@ def view(db: Session, p: Payment) -> PaymentView:
         .order_by(Refund.created.desc())
         .limit(1)
     )
-    return render(p, refund)
+    return render(p, refund, credits.posted(db, p))
 
 
-def render(p: Payment, refund: Refund | None) -> PaymentView:
+def render(p: Payment, refund: Refund | None, adjustments: list[Refund]) -> PaymentView:
     result = PaymentView.model_validate(p)
+    result.adjustments = [RefundView.model_validate(r) for r in adjustments]
     if refund:
         result.refund = RefundView.model_validate(refund)
     return result
@@ -56,7 +59,19 @@ def own(db: Session, actor: UUID, id: UUID, write: bool = False) -> Payment:
 def history(db: Session, actor: UUID, outlet: str | None = None) -> list[PaymentView]:
     if outlet:
         require(db, actor, outlet, *REVIEWERS)
-    return [render(p, r) for p, r in repo.history(db, actor, outlet)]
+    scope = Payment.outlet == outlet if outlet else Payment.owner == actor
+    adjustments: dict[UUID, list[Refund]] = {}
+    for credit in db.scalars(
+        select(Refund)
+        .join(Payment, Payment.id == Refund.payment_id)
+        .where(scope, Refund.state == "partial")
+        .order_by(Refund.created)
+    ):
+        adjustments.setdefault(credit.payment_id, []).append(credit)
+    return [
+        render(p, r, adjustments.get(p.id, []))
+        for p, r in repo.history(db, actor, outlet)
+    ]
 
 
 def events(db: Session, actor: UUID, outlet: str) -> list[EventView]:
@@ -72,7 +87,7 @@ def start(db: Session, actor: UUID, data: Intent) -> PaymentView:
         select(Payment).where(Payment.owner == actor, Payment.key == data.key)
     )
     if old:
-        check(Intent.model_validate(old, from_attributes=True) == data)
+        check(all(getattr(old, k) == v for k, v in data.model_dump().items()))
         return view(db, old)
     row, q = orders.payment_order(db, data.order_id)
     check(row.owner == actor, 404)
@@ -93,6 +108,8 @@ def start(db: Session, actor: UUID, data: Intent) -> PaymentView:
     )
     if not p:
         raise HTTPException(409)
+    if p.method == "transfer" and p.receipt_total != p.amount:
+        finance.discrepancy(db, p.outlet, actor, "receipt_mismatch", p.id)
     record(db, actor, "payment.intent", p.id, p.outlet, p.method)
     return view(db, p)
 
@@ -152,16 +169,23 @@ def refund(db: Session, actor: UUID, id: UUID, data: RefundRequest) -> RefundVie
     p = own(db, actor, id, True)
     old = db.scalar(select(Refund).where(Refund.owner == actor, Refund.key == data.key))
     if old:
-        check(old.payment_id == id and data.reason == old.reason)
+        check(
+            old.payment_id == id
+            and data.reason == old.reason
+            and (data.line, data.units) == (old.line, old.units)
+        )
         return RefundView.model_validate(old)
     check(
         p.state == "paid"
         and before_pick(db, p.order_id)
         and not db.scalar(
-            select(Refund.id).where(Refund.payment_id == id, Refund.state != "rejected")
+            select(Refund.id).where(
+                Refund.payment_id == id, Refund.state.not_in(["rejected", "partial"])
+            )
         )
     )
     row = Refund(
+        amount=credits.amount(db, p, data.line, data.units),
         id=uuid4(),
         payment_id=p.id,
         owner=actor,
@@ -201,22 +225,45 @@ def review(
     else:
         check(data.refund_id is None and p.method != "sandbox")
     if action.startswith("post"):
-        if target.state in ("paid", "refunded", "late"):
+        if target.state in ("paid", "refunded", "late", "partial"):
             return view(db, p)
         check(target.state == "approved")
+        assert target.reviewer
+        active_account(db, target.reviewer)
+        require(db, target.reviewer, outlet, *REVIEWERS)
         if isinstance(target, Refund):
             check(p.state == "paid")
             row, q = orders.payment_order(db, p.order_id)
-            orders.mark_refunded(db, row, q, target.reason)
-            finance.reverse(db, p.id)
-            target.state = p.state = "refunded"
+            check(before_pick(db, p.order_id))
+            if target.line is not None:
+                credits.release(db, actor, p, target)
+                finance.reverse(db, p.id, target.amount, target.id)
+                target.state = "partial"
+            else:
+                orders.mark_refunded(db, row, q, target.reason)
+                finance.reverse(db, p.id)
+                target.state = p.state = "refunded"
         else:
+            if p.method == "transfer":
+                check(p.evidence and p.receipt_total == p.amount)
             settle(db, p, p.id, actor)
     else:
         state = "approved" if action.startswith("approve") else "rejected"
         if target.state == state and target.reviewer == actor:
             return view(db, p)
-        check(target.state == "pending")
+        # A prior-version transfer approval has no slip. Allow a new submission.
+        check(
+            target.state == "pending"
+            or (
+                target is p
+                and p.method == "transfer"
+                and not p.evidence
+                and p.state == "approved"
+                and state == "rejected"
+            )
+        )
+        if state == "approved" and target is p and p.method == "transfer":
+            check(p.evidence and p.receipt_total == p.amount)
         target.state = state
         target.reviewer = actor
     record(db, actor, "payment." + action, target.id, outlet, data.reason)
@@ -234,7 +281,7 @@ def fulfillment_payment(db: Session, order: UUID) -> Payment:
     check(
         not db.scalar(
             select(Refund.id).where(
-                Refund.payment_id == p.id, Refund.state != "rejected"
+                Refund.payment_id == p.id, Refund.state.not_in(["rejected", "partial"])
             )
         )
     )
@@ -246,10 +293,14 @@ def refund_return(
 ) -> None:
     check(p.state == "paid" and actor != p.owner and reviewer != p.owner)
     row, q = orders.payment_order(db, p.order_id)
+    finance.recognize(
+        db, p.outlet, actor, p.order_id, credits.remaining(db, p), returned=True
+    )
     orders.mark_refunded(db, row, q, reason, returned=True)
     finance.reverse(db, p.id)
     p.state = "refunded"
     refund = Refund(
+        amount=credits.remaining(db, p),
         id=uuid4(),
         key=uuid4(),
         owner=p.owner,

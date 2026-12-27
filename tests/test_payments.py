@@ -112,7 +112,13 @@ def test_transfer(flow: Flow) -> None:
         key=key(),
         quote_id=prepare(f, address_id=address["id"]),
     )["id"]
-    data: dict[str, Any] = {"order_id": order, "key": key(), "method": "transfer"}
+    data: dict[str, Any] = {
+        "order_id": order,
+        "key": key(),
+        "method": "transfer",
+        "receipt_total": "3200.00",
+        "evidence": "Sample deposit slip",
+    }
     send(f, "payments", status=422, reference="!", **data)
     p = send(f, "payments", status=201, reference="TEST-84", **data)
     review = f"outlets/{f.src}/payments/{p['id']}/review"

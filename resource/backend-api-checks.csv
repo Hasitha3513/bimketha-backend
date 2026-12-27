@@ -65,9 +65,11 @@ Contract,Browser 2xx,Method,Path,Next verification
 ✓,✓,GET,/api/v1/outlets/{outlet}/engagement/report,"Retain regression. Check authorization, payload and business result."
 ✓,✓,GET,/api/v1/outlets/{outlet}/engagement/staff,"Retain regression. Check authorization, payload and business result."
 ✓,✓,POST,/api/v1/outlets/{outlet}/engagement/staff,"Retain regression. Check authorization, payload and business result."
-✓,,GET,/api/v1/outlets/{outlet}/finance,Check indirect calls. Wire operator controls where required.
-✓,,POST,/api/v1/outlets/{outlet}/finance/cases/{id}/resolve,Check indirect calls. Wire operator controls where required.
-✓,,POST,/api/v1/outlets/{outlet}/finance/cash,Check indirect calls. Wire operator controls where required.
+✓,✓,GET,/api/v1/outlets/{outlet}/finance,Paired sandbox · tests/browser_finance.mjs and tests/test_finance_desk.py
+✓,✓,POST,/api/v1/outlets/{outlet}/finance/cases/{id}/resolve,Paired sandbox · tests/browser_finance.mjs and tests/test_finance_desk.py
+✓,✓,POST,/api/v1/outlets/{outlet}/finance/cash,Paired sandbox · tests/browser_finance.mjs and tests/test_finance_desk.py
+✓,✓,GET,/api/v1/outlets/{outlet}/finance/statements,Paired sandbox · tests/browser_finance.mjs and tests/test_finance_desk.py
+✓,✓,POST,/api/v1/outlets/{outlet}/finance/statements,Paired sandbox · tests/browser_finance.mjs and tests/test_finance_desk.py
 ✓,✓,GET,/api/v1/outlets/{outlet}/interests,"Paired sandbox · tests/browser_members.mjs, tests/test_members.py and tests/test_records.py"
 ✓,✓,POST,/api/v1/outlets/{outlet}/interests,"Paired sandbox · tests/browser_members.mjs, tests/test_members.py and tests/test_records.py"
 ✓,,GET,/api/v1/outlets/{outlet}/inventory,Check indirect calls. Wire operator controls where required.
@@ -94,9 +96,9 @@ Contract,Browser 2xx,Method,Path,Next verification
 ✓,✓,POST,/api/v1/outlets/{outlet}/packaging/schedule,"Retain regression. Check authorization, payload and business result."
 ✓,✓,GET,/api/v1/outlets/{outlet}/partners,"Retain regression. Check authorization, payload and business result."
 ✓,✓,POST,/api/v1/outlets/{outlet}/partners,"Retain regression. Check authorization, payload and business result."
-✓,,GET,/api/v1/outlets/{outlet}/payments,Check indirect calls. Wire operator controls where required.
-✓,,GET,/api/v1/outlets/{outlet}/payments/events,Check indirect calls. Wire operator controls where required.
-✓,,POST,/api/v1/outlets/{outlet}/payments/{id}/review,Check indirect calls. Wire operator controls where required.
+✓,✓,GET,/api/v1/outlets/{outlet}/payments,Paired sandbox · tests/browser_finance.mjs and tests/test_finance_desk.py
+✓,✓,GET,/api/v1/outlets/{outlet}/payments/events,Paired sandbox · tests/browser_finance.mjs and tests/test_finance_desk.py
+✓,✓,POST,/api/v1/outlets/{outlet}/payments/{id}/review,Paired sandbox · tests/browser_finance.mjs and tests/test_finance_desk.py
 ✓,✓,GET,/api/v1/outlets/{outlet}/policies/{key},"Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
 ✓,✓,POST,/api/v1/outlets/{outlet}/policies/{key},"Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
 ✓,✓,POST,/api/v1/outlets/{outlet}/policies/{key}/{revision}/approve,"Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
@@ -122,6 +124,7 @@ Contract,Browser 2xx,Method,Path,Next verification
 ✓,✓,GET,/api/v1/payments,"Retain regression. Check authorization, payload and business result."
 ✓,✓,POST,/api/v1/payments,"Retain regression. Check authorization, payload and business result."
 ✓,,POST,/api/v1/payments/callback,Verify signed server callback and replay handling.
+✓,✓,POST,/api/v1/payments/{id}/decline,Paired sandbox · tests/browser_finance.mjs and tests/test_finance_desk.py
 ✓,✓,GET,/api/v1/payments/{id}/invoice,"Retain regression. Check authorization, payload and business result."
 ✓,✓,POST,/api/v1/payments/{id}/refunds,"Retain regression. Check authorization, payload and business result."
 ✓,✓,POST,/api/v1/payments/{id}/simulate,"Retain regression. Check authorization, payload and business result."

@@ -4,7 +4,7 @@ from typing import Literal
 from uuid import UUID
 
 from pydantic import StrictBool
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.features.catalog.models import Category
@@ -14,7 +14,7 @@ from app.features.engagement.repository import find
 from app.features.identity.service import active_account
 from app.features.inventory.commands import check, lock, today
 from app.features.inventory.schemas import Code, Command, Money, Nonnegative
-from app.features.orders.models import Order, Quote
+from app.features.orders.models import Order
 from app.features.orders.schemas import Line
 
 from .models import Access, Campaign, Redemption
@@ -113,7 +113,18 @@ def price(
     gross = sum((x.original * x.units for x in eligible), Decimal(0))
     current = sum((x.subtotal for x in eligible), Decimal(0))
     check(gross >= c.minimum and 0 < gross - c.discount < current)
-    return (current - gross + c.discount).quantize(Decimal("0.01"))
+    saving = (current - gross + c.discount).quantize(Decimal("0.01"))
+    # Cumulative rounding keeps the sum exact even on mixed-price bags.
+    cumulative = Decimal(0)
+    assigned = Decimal(0)
+    for line in lines:
+        line.coupon_share = Decimal("0.00")
+    for line in eligible:
+        cumulative += line.subtotal
+        rounded = (saving * cumulative / current).quantize(Decimal("0.01"))
+        line.coupon_share = rounded - assigned
+        assigned = rounded
+    return saving
 
 
 def redeem(db: Session, outlet: str, owner: UUID, code: str, order: UUID) -> None:
@@ -121,10 +132,17 @@ def redeem(db: Session, outlet: str, owner: UUID, code: str, order: UUID) -> Non
 
 
 def report(db: Session, outlet: str) -> list[dict[str, str]]:
+    from app.features.payments.models import Payment, Refund
+
+    credits = (
+        select(func.sum(Refund.amount))
+        .where(Refund.payment_id == Payment.id, Refund.state == "partial")
+        .scalar_subquery()
+    )
     rows = (
-        select(Redemption, Order, Quote)
+        select(Redemption, Order, Payment.amount - func.coalesce(credits, 0))
         .join(Order, Order.id == Redemption.order_id)
-        .join(Quote, Quote.id == Order.quote_id)
+        .outerjoin(Payment, (Payment.order_id == Order.id) & (Payment.state == "paid"))
         .where(Redemption.outlet == outlet)
     )
     return [
@@ -132,7 +150,7 @@ def report(db: Session, outlet: str) -> list[dict[str, str]]:
             "code": r.code,
             "order": str(o.id),
             "state": o.state,
-            "net": str(q.total) if o.state == "paid" else "0.00",
+            "net": str(net) if net is not None else "0.00",
         }
-        for r, o, q in db.execute(rows)
+        for r, o, net in db.execute(rows)
     ]

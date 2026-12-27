@@ -49,18 +49,28 @@ def capture(db: Session, payment: UUID, order: UUID, method: str, q: QuoteView) 
     )
 
 
-def reverse(db: Session, payment: UUID) -> None:
+def reverse(
+    db: Session,
+    payment: UUID,
+    partial: Decimal | None = None,
+    reference: UUID | None = None,
+) -> None:
     original = db.scalars(
         select(Journal).where(Journal.payment_id == payment, Journal.kind == "capture")
     ).one()
+    balance = original.amount - sum(
+        db.scalars(select(Journal.amount).filter_by(reversal_of=original.id)), Decimal()
+    )
+    value = partial if partial is not None else balance
+    check(0 < value <= balance)
     db.add(
         Journal(
             outlet=original.outlet,
             payment_id=payment,
-            kind="refund",
+            kind="partial:" + str(reference) if reference else "refund",
             debit=original.credit,
             credit=original.debit,
-            amount=original.amount,
+            amount=value,
             posted=now(),
             reversal_of=original.id,
         )
@@ -77,6 +87,7 @@ def invoice(db: Session, payment: UUID) -> InvoiceView:
 def discrepancy(
     db: Session, outlet: str, actor: UUID, kind: str, reference: UUID
 ) -> None:
+    lock(db, "outlet:" + outlet)
     db.add(
         Case(outlet=outlet, actor=actor, kind=kind, reference=reference, created=now())
     )
@@ -200,3 +211,42 @@ def till_postings(db: Session, shifts: list[UUID]) -> list[TillPosting]:
             .order_by(TillEntry.posted)
         )
     ]
+
+
+def recognize(
+    db: Session,
+    outlet: str,
+    actor: UUID,
+    order: UUID,
+    amount: Decimal,
+    returned: bool = False,
+) -> None:
+    from .models import FinanceEvent
+
+    lock(db, "outlet:" + outlet)
+    slot = "sale:" + str(order)
+    entry = db.scalar(select(FinanceEvent).filter_by(outlet=outlet, slot=slot))
+    if returned and not entry:
+        return
+    debit, credit = "customer_deposits", "Web sales"
+    if returned:
+        debit, credit = credit, debit
+    db.add(
+        FinanceEvent(
+            id=uuid4(),
+            key=uuid4(),
+            outlet=outlet,
+            actor=actor,
+            slot="return:" + str(order) if returned else slot,
+            action="return" if returned else "sale",
+            target=order,
+            command={},
+            at=now(),
+            details={
+                "debit": debit,
+                "credit": credit,
+                "amount": str(amount),
+                "reversal_of": str(entry.id) if entry else None,
+            },
+        )
+    )

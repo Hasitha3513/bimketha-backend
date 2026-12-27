@@ -51,6 +51,8 @@ class RequestQuote(Input):
 
 
 class Line(BaseModel):
+    coupon_share: Decimal | None = None
+    tax: Decimal = Decimal("0.00")
     product: UUID
     revision: UUID
     slug: str

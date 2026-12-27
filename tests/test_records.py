@@ -288,6 +288,7 @@ def test_books(flow: Flow) -> None:
     options = {"month": "2026-01", "centre": "A"}
     approve(f, find(f, post(f, "13-010", options)))
     post(f, "13-012", options)
+    assert get(f, base(f) + "finance/statements")["totals"]["Debit"] == "30.00"
     assert lookup(f, "13-013")[0]["fields"] == {
         "Debit total": "30",
         "Credit total": "30",

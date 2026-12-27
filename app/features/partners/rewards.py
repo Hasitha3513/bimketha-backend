@@ -124,7 +124,11 @@ def deliver(db: Session, outlet: str, buyer: UUID, order: UUID, total: Decimal) 
         )
         if prior:
             return
-    append(db, outlet, partner.owner, order, link.kind, link.amount, link.version)
+    amount = link.amount
+    if link.kind == "commission":
+        quote = db.get_one(Quote, db.get_one(Order, order).quote_id)
+        amount = money(amount * total / quote.total)
+    append(db, outlet, partner.owner, order, link.kind, amount, link.version)
 
 
 def turnover(db: Session, outlet: str, receipt: UUID, total: Decimal) -> None:

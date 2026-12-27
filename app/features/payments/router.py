@@ -9,6 +9,7 @@ from app.features.governance.schemas import Key
 from app.features.identity.dependencies import User
 
 from . import service
+from .sandbox import simulate as simulated_event
 from .sandbox import verify
 from .schemas import (
     EventView,
@@ -43,6 +44,11 @@ def history(db: DB, user: User) -> list[PaymentView]:
 @router.post("/payments/{id}/simulate")
 def simulate(db: DB, user: User, id: UUID) -> Receipt:
     return service.simulation(db, user.id, id)
+
+
+@router.post("/payments/{id}/decline")
+def decline(db: DB, user: User, id: UUID) -> Receipt:
+    return service.callback(db, simulated_event(service.own(db, user.id, id), "failed"))
 
 
 @router.get("/payments/{id}/invoice")

@@ -1,10 +1,11 @@
 from datetime import datetime
 from decimal import Decimal
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, Field
 
-from app.features.identity.schemas import Input
+from app.features.identity.schemas import Input, Name
 from app.features.orders.schemas import QuoteView
 
 
@@ -66,3 +67,68 @@ class TillPosting(BaseModel, from_attributes=True):
     amount: Decimal
     reversal_of: UUID | None
     posted: datetime
+
+
+class BankMatch(Input):
+    action: Literal["match"]
+    key: UUID
+    target: UUID
+    reference: Name
+    amount: Decimal = Field(ge=0, decimal_places=2, max_digits=20)
+    reason: Name
+
+
+class ProposalInput(Input):
+    action: Literal["close", "correct"]
+    key: UUID
+    target: UUID | None = None
+    reason: Name
+
+
+class FinanceDecision(Input):
+    key: UUID
+    action: Literal["approve", "reject", "post"]
+    target: UUID
+    reason: Name
+
+
+FinanceCommand = Annotated[
+    BankMatch | ProposalInput | FinanceDecision, Field(discriminator="action")
+]
+
+
+class FinanceResult(BaseModel, from_attributes=True):
+    id: UUID
+    action: str
+    target: UUID | None
+    actor: UUID
+    at: datetime
+    details: dict[str, Any]
+
+
+class LedgerRow(BaseModel):
+    id: UUID
+    source: str
+    debit: str
+    credit: str
+    amount: Decimal
+    posted: datetime
+    reversal_of: UUID | None = None
+
+
+class AccountRow(BaseModel):
+    name: str
+    category: str
+    debit: Decimal
+    credit: Decimal
+    balance: Decimal
+
+
+class Statements(BaseModel):
+    chart: list[AccountRow]
+    entries: list[LedgerRow]
+    totals: dict[str, Decimal]
+    events: list[FinanceResult]
+    closed: datetime | None
+    invoices: dict[UUID, UUID]
+    pending: int

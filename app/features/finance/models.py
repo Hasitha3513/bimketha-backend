@@ -31,9 +31,7 @@ class Journal(Base):
     outlet: Mapped[str] = mapped_column(index=True)
     payment_id: Mapped[UUID] = mapped_column(ForeignKey("payments.id"))
     kind: Mapped[str]
-    reversal_of: Mapped[UUID | None] = mapped_column(
-        ForeignKey("finance_journals.id"), unique=True
-    )
+    reversal_of: Mapped[UUID | None] = mapped_column(ForeignKey("finance_journals.id"))
     debit: Mapped[str]
     credit: Mapped[str]
     amount: Mapped[Decimal] = mapped_column(Numeric(20, 2))
@@ -83,3 +81,21 @@ class TillEntry(Base):
         ForeignKey("pos_journals.id"), unique=True
     )
     posted: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class FinanceEvent(Base):
+    __tablename__ = "finance_events"
+    __table_args__ = (
+        UniqueConstraint("actor", "key"),
+        UniqueConstraint("outlet", "slot"),
+    )
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    key: Mapped[UUID]
+    actor: Mapped[UUID] = mapped_column(ForeignKey("accounts.id"))
+    outlet: Mapped[str] = mapped_column(index=True)
+    slot: Mapped[str | None]
+    action: Mapped[str]
+    target: Mapped[UUID | None]
+    command: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    details: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

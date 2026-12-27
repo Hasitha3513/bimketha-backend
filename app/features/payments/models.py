@@ -35,6 +35,8 @@ class Payment(Base):
     outlet: Mapped[str] = mapped_column(index=True)
     order_id: Mapped[UUID] = mapped_column(ForeignKey("customer_orders.id"))
     method: Mapped[str]
+    evidence: Mapped[str | None]
+    receipt_total: Mapped[Decimal | None] = mapped_column(Numeric(20, 2))
     reference: Mapped[str | None]
     amount: Mapped[Decimal] = mapped_column(Numeric(20, 2))
     state: Mapped[str]
@@ -62,13 +64,16 @@ class Refund(Base):
             "one_active_refund",
             "payment_id",
             unique=True,
-            postgresql_where=text("state <> 'rejected'"),
+            postgresql_where=text("state NOT IN ('rejected','partial')"),
         ),
     )
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     owner: Mapped[UUID] = mapped_column(ForeignKey("accounts.id"))
     payment_id: Mapped[UUID] = mapped_column(ForeignKey("payments.id"))
     key: Mapped[UUID]
+    line: Mapped[int | None]
+    units: Mapped[int | None]
+    amount: Mapped[Decimal | None] = mapped_column(Numeric(20, 2))
     reason: Mapped[str]
     state: Mapped[str]
     reviewer: Mapped[UUID | None] = mapped_column(ForeignKey("accounts.id"))

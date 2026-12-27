@@ -499,3 +499,38 @@ def till_reverse(
                 "sample_return" if sample else "pos_reversal",
             )
         item.state = "restocked" if restock else "discarded"
+
+
+def release_units(
+    db: Session,
+    actor: UUID,
+    outlet: str,
+    order: UUID,
+    product: UUID,
+    sku: str,
+    units: int,
+    reference: UUID,
+) -> None:
+    lock(db, "outlet:" + outlet)
+    left = units
+    for item in db.scalars(
+        select(Allocation)
+        .filter_by(group_id=order, kind="order", outlet=outlet)
+        .order_by(Allocation.batch)
+        .with_for_update()
+    ):
+        line, batch = repo.line_for(db, outlet, item.batch)
+        if line.product != product or batch.sku != sku:
+            continue
+        check(item.state == "reserved" and item.expires is None)
+        take = min(item.units, left)
+        repo.move(db, actor, line, 0, -take, reference, "partial_refund")
+        if take == item.units:
+            item.kind = "credit"
+            item.state = "cancelled"
+        else:
+            item.units -= take
+        left -= take
+        if not left:
+            return
+    check(False)

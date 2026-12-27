@@ -5,7 +5,7 @@ from uuid import UUID, uuid4
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.features.finance.models import Journal, TillEntry
+from app.features.finance.models import FinanceEvent, Journal, TillEntry
 from app.features.governance.service import require
 from app.features.identity.service import active_account
 from app.features.inventory.commands import REVIEWERS, check, today
@@ -73,6 +73,11 @@ def trial(db: Session, outlet: str) -> dict[str, Decimal]:
             .join(Shift, Shift.id == TillEntry.shift)
             .where(Shift.outlet == outlet)
         )
+    )
+    entries.extend(
+        (e.details["debit"], e.details["credit"], Decimal(e.details["amount"]))
+        for e in db.scalars(select(FinanceEvent).filter_by(outlet=outlet))
+        if "debit" in e.details
     )
     pending = 0
     for w in repo.items(db, outlet):

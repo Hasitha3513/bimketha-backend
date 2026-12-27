@@ -155,6 +155,7 @@ def test_storefront(
                         "manage",
                         "members",
                         "checkout",
+                        "finance",
                     )
                     else flow.tokens[0]
                     if mode in ("pos", "identity")
@@ -274,6 +275,7 @@ def test_storefront(
                     flow.tokens.append(second)
                     check("members")
                     check("checkout")
+                    check("finance")
                     assert flow.free() == 8
                 return
             assert (

@@ -13,7 +13,10 @@ try {
   const apiBuild = process.env.BIMKETHA_API_BUILD === '1'
   const url = origin + (apiBuild ? '/?outlet=' : '/catalog.html?outlet=') + outlet
   await page.goto(url)
-  if(mode==='checkout'){
+  if(mode==='finance'){
+    const {finance}=await import('./browser_finance.mjs')
+    await finance({page,browser,origin,outlet,expect,tokens:readFileSync(0,'utf8').split(' ')})
+  }else if(mode==='checkout'){
     const {checkout}=await import('./browser_checkout.mjs')
     await checkout({page,browser,origin,outlet,expect,tokens:readFileSync(0,'utf8').split(' '),product:JSON.parse(process.argv[12])})
   }else if(mode==='members'){
