@@ -16,6 +16,7 @@ from app.features.inventory import service as inventory
 from app.features.partners import rewards
 from app.features.promotions import service as promotions
 
+from . import mail
 from . import repository as repo
 from .models import Event, Order, Quote
 from .schemas import Cancel, Checkout, CustomerOrderView, Line, QuoteView, RequestQuote
@@ -145,7 +146,9 @@ def render(row: Order, q: Quote) -> CustomerOrderView:
 
 def emit(db: Session, row: Order, q: Quote) -> None:
     db.flush()
-    db.add(Event(order_id=row.id, state=row.state, created=now()))
+    event = Event(id=uuid4(), order_id=row.id, state=row.state, created=now())
+    db.add(event)
+    mail.enqueue(db, row.owner, q.outlet, event)
     record(db, row.owner, "order." + row.state, row.id, q.outlet, row.reason or "")
 
 

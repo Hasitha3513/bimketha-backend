@@ -6,12 +6,15 @@ from app.db.session import DB
 from app.features.governance.schemas import Key
 from app.features.identity.dependencies import User
 
-from . import notifications, service
+from . import mail, notifications, service
 from .schemas import (
     Cancel,
+    ChangeMail,
     Checkout,
     CustomerOrderView,
     FailedNotice,
+    MailHistory,
+    MailSettings,
     OrderNotice,
     QuoteView,
     RequestQuote,
@@ -74,3 +77,22 @@ def retry_notice(
     db: DB, user: User, outlet: Key, event: UUID, data: RetryNotice
 ) -> RetryReceipt:
     return notifications.retry(db, user.id, outlet, event, data)
+
+
+@router.get(NOTICES + "/email")
+def email_preferences(db: DB, user: User, outlet: Key) -> MailSettings:
+    return mail.settings(db, user.id, outlet)
+
+
+@router.post(NOTICES + "/email")
+def save_email_preferences(
+    db: DB, user: User, outlet: Key, data: ChangeMail
+) -> MailSettings:
+    return mail.change(db, user.id, outlet, data)
+
+
+@router.get(NOTICES + "/email/history")
+def email_history(
+    db: DB, user: User, outlet: Key, page: int = Query(0, ge=0, le=1000000)
+) -> list[MailHistory]:
+    return mail.history(db, user.id, outlet, page)

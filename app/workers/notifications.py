@@ -8,13 +8,17 @@ from sqlalchemy.orm import Session
 
 from app.core.config import Settings
 from app.db.database import build_engine
+from app.features.orders import mail
 from app.features.orders.notifications import dispatch
 
 
 def drain(engine: Engine, limit: int = 100, outlet: str | None = None) -> int:
     for i in range(limit):
         with Session(engine) as db, db.begin():
-            if not dispatch(db, outlet):
+            inbox = dispatch(db, outlet)
+        with Session(engine) as db, db.begin():
+            captured = mail.dispatch(db, outlet)
+            if not inbox and not captured:
                 return i
     return limit
 

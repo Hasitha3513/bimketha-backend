@@ -93,3 +93,7 @@ The commercial feature owns a versioned PostgreSQL event stream per outlet and d
 ## Order notification delivery
 
 Orders owns its PostgreSQL outbox, in-app delivery state and retry evidence. A separate worker claims ready events using row locks and commits one publication at a time. Inbox queries enforce both account and outlet membership of the order. Manager requeue is independent of order state and financial processing. See [Phase 16 worker and recovery](resource/notifications.md).
+
+## Order email sandbox
+
+Orders snapshots an opted-in account and outlet preference revision when emitting an order event. Each event can have one email job. The notification worker rechecks that revision before writing a localized MIME message to a database-only mailbox. Preferences and attempts are append-only. Inbox publication and email capture use separate transactions. See [Phase 17 processing and recovery](resource/order-mail.md).

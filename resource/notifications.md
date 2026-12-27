@@ -30,3 +30,5 @@ Run `bash scripts/check.sh` against disposable PostgreSQL. The tests in `tests/t
 Alembic 0019 adds delivery tracking to order_outbox and immutable order_notice_retries. Existing undelivered rows become eligible on worker startup. Review the backlog before any future rollout. Stop workers before recovery and preserve a verified database backup. Prefer forward repair. Downgrade to 0018 retains the original outbox and delivered times but removes read, attempt and retry history. Rehearse only on disposable copies. Reconcile history from the backup before restarting.
 
 CI pairs this API with [frontend 2fed553](https://github.com/Hasitha3513/bimketha-frontend/commit/2fed5530d36ac816087cd3eb6e3b749460531a3d).
+
+[Phase 17](order-mail.md) adds optional email capture inside the sandbox and extends the worker. The Phase 16 inbox remains independent.

@@ -104,3 +104,30 @@ class RetryReceipt(BaseModel, from_attributes=True):
     event: UUID
     cycle: int
     at: datetime
+
+
+class MailSettings(Input):
+    version: int = Field(ge=0)
+    enabled: bool = Field(strict=True)
+    locale: Locale
+
+
+class ChangeMail(MailSettings):
+    key: UUID
+
+
+class MailResult(BaseModel, from_attributes=True):
+    number: int
+    at: datetime
+    outcome: str
+    message: str | None
+
+
+class MailHistory(BaseModel):
+    event: UUID
+    order_id: UUID
+    state: str
+    created: datetime
+    status: str
+    next_attempt: datetime | None
+    attempts: list[MailResult]

@@ -4,7 +4,7 @@ from fastapi import HTTPException
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from .models import Event, Order, Quote
+from .models import Event, MailJob, MailPreference, Order, Quote
 
 
 def quote(db: Session, owner: UUID, id: UUID) -> Quote:
@@ -102,3 +102,48 @@ def failed_notices(db: Session, outlet: str, page: int) -> list[Event]:
             .limit(25)
         )
     )
+
+
+def preference(db: Session, owner: UUID, outlet: str) -> MailPreference | None:
+    return db.scalar(
+        select(MailPreference)
+        .where(MailPreference.owner == owner, MailPreference.outlet == outlet)
+        .order_by(MailPreference.version.desc())
+        .limit(1)
+    )
+
+
+def ready_mail(
+    db: Session, outlet: str | None
+) -> tuple[MailJob, Event, MailPreference] | None:
+    query = (
+        select(MailJob, Event, MailPreference)
+        .select_from(MailJob)
+        .join(Event)
+        .join(MailPreference, MailPreference.id == MailJob.preference)
+        .where(MailJob.status == "queued", MailJob.due <= func.now())
+        .order_by(MailJob.due, MailJob.event)
+        .limit(1)
+        .with_for_update(of=MailJob, skip_locked=True)
+    )
+    if outlet is not None:
+        query = query.where(MailPreference.outlet == outlet)
+    row = db.execute(query).first()
+    return (row[0], row[1], row[2]) if row else None
+
+
+def mail_history(
+    db: Session, owner: UUID, outlet: str, page: int
+) -> list[tuple[MailJob, Event]]:
+    query = (
+        select(MailJob, Event)
+        .select_from(MailJob)
+        .join(Event)
+        .join(Order)
+        .join(Quote)
+        .where(Order.owner == owner, Quote.owner == owner, Quote.outlet == outlet)
+        .order_by(Event.created.desc(), Event.id.desc())
+        .limit(25)
+        .offset(page * 25)
+    )
+    return [(job, event) for job, event in db.execute(query)]

@@ -91,3 +91,44 @@ class NoticeRetry(Base):
     cycle: Mapped[int]
     reason: Mapped[str]
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class MailPreference(Base):
+    __tablename__ = "order_mail_preferences"
+    __table_args__ = (
+        UniqueConstraint("owner", "outlet", "version"),
+        UniqueConstraint("owner", "key"),
+    )
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    owner: Mapped[UUID] = mapped_column(ForeignKey("accounts.id"))
+    outlet: Mapped[str]
+    key: Mapped[UUID]
+    version: Mapped[int]
+    enabled: Mapped[bool]
+    locale: Mapped[str]
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class MailJob(Base):
+    __tablename__ = "order_mail_jobs"
+    __table_args__ = (
+        CheckConstraint(
+            "attempts BETWEEN 0 AND 3 AND status IN ('queued','captured','failed','cancelled')"
+        ),
+    )
+    event: Mapped[UUID] = mapped_column(ForeignKey("order_outbox.id"), primary_key=True)
+    preference: Mapped[UUID] = mapped_column(ForeignKey("order_mail_preferences.id"))
+    status: Mapped[str] = mapped_column(default="queued")
+    attempts: Mapped[int] = mapped_column(default=0)
+    due: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+
+
+class MailAttempt(Base):
+    __tablename__ = "order_mail_attempts"
+    event: Mapped[UUID] = mapped_column(
+        ForeignKey("order_mail_jobs.event"), primary_key=True
+    )
+    number: Mapped[int] = mapped_column(primary_key=True)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    outcome: Mapped[str]
+    message: Mapped[str | None]
