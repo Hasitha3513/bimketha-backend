@@ -165,3 +165,7 @@ The [opening data rehearsal](resource/opening-map.md) creates a transactional ve
 ## Stage B · Source-backed reviews
 
 [Stage B](resource/stage-b.md) keeps source selection and assessment in records. The server verifies outlet, current values and proof at each transition. Delivery events, sent allocations, bank receipts and net refund eligibility come from the owning domains. Physical inventory and unreserved availability are separate measures. Approved calculations and evidence remain immutable revision snapshots. Only an explicit domain command can post changes. No storage migration is required.
+
+## Stage C · Linked review boundaries
+
+[Stage C](resource/stage-c.md) uses manager-only outlet choices for 101 reference-based workspaces. Records resolves the selected domain identity again at save, submission and approval. It validates the projected fields and version, and preserves evidence in the existing JSON revisions. Orders derive their outlet from checkout quotes. The reviewer sees the authorized snapshot and cannot enumerate staff or domain records through the picker. Approval records a decision without issuing a domain command. Session authentication locks account and session rows with PostgreSQL FOR NO KEY UPDATE to allow concurrent foreign key checks during refresh.

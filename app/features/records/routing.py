@@ -2,7 +2,6 @@
 
 from uuid import UUID
 
-from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from app.features.catalog.models import Product
@@ -78,52 +77,34 @@ def desk(code: str) -> str:
     return TOOLS.get(code, TOOLS.get(code[:2], "review"))
 
 
+PROPOSALS = {
+    "05-011": "assist",
+    "05-013": "lead",
+    "05-014": "follow",
+    "05-021": "withdraw",
+    "05-022": "statement",
+    "05-025": "bonus",
+    "05-030": "sample",
+    "06-006": "apply",
+    "06-035": "statement",
+    "06-036": "settle",
+    "10-002": "apply",
+    "10-004": "commit",
+    "10-008": "commit",
+    "10-012": "payment",
+    "12-019": "apply",
+    "12-029": "apply",
+    "12-032": "settle",
+    "13-018": "withdraw",
+    "13-019": "settle",
+    "13-022": "dispute",
+}
+
+
 def reference(db: Session, outlet: str, code: str, id: UUID) -> Source:
-    name = REFERENCES[code[3:]]
-    model = OWNERS[name][0]
-    row = db.get(model, id)
-    if not row or getattr(row, "outlet", None) != outlet:
-        raise HTTPException(404)
-    if isinstance(row, WorkItem):
-        check(
-            row.kind
-            in {
-                "06-010": {"shift", "leave"},
-                "06-044": {"document"},
-                "12-047": {"employee", "payroll"},
-                "12-048": {"document"},
-            }[code[3:]],
-            422,
-        )
-    if isinstance(row, Proposal):
-        kinds = {
-            "05-011": "assist",
-            "05-013": "lead",
-            "05-014": "follow",
-            "05-021": "withdraw",
-            "05-022": "statement",
-            "05-025": "bonus",
-            "05-030": "sample",
-            "06-006": "apply",
-            "06-035": "statement",
-            "06-036": "settle",
-            "10-002": "apply",
-            "10-004": "commit",
-            "10-008": "commit",
-            "10-012": "payment",
-            "12-019": "apply",
-            "12-029": "apply",
-            "12-032": "settle",
-            "13-018": "withdraw",
-            "13-019": "settle",
-            "13-022": "dispute",
-        }
-        check(row.kind == kinds[code[3:]], 422)
-    version = "/".join(
-        str(getattr(row, k, ""))
-        for k in ("version", "state", "stage", "active", "revoked", "expires")
-    )
-    return Source(id=str(id), label=name + " · " + str(id), fields={}, version=version)
+    from .references import resolve
+
+    return resolve(db, outlet, code, id)
 
 
 def verify_effect(db: Session, outlet: str, code: str, id: UUID, record: UUID) -> str:

@@ -295,7 +295,7 @@ exports.distribution = {
     // Quotation requests
     'UX-10-005': (0, checks_ts_1.multiply)('Quantity', 'Quoted rate', 'Proposed quote total'),
     // Credit accounts
-    'UX-10-006': (0, checks_ts_1.limit)('Credit facility', 'Outstanding invoices', 'Remaining facility'),
+    'UX-10-006': (0, checks_ts_1.remainder)('Credit facility', 'Outstanding invoices', 'Remaining facility'),
     // Distributor territories
     'UX-10-007': (0, checks_ts_1.different)('Assigned region', 'Conflicting region', 'Territory available'),
     // Distributor orders
@@ -669,7 +669,7 @@ exports.office = {
     // Academy administration
     'UX-12-046': (0, checks_ts_1.share)('Invited learners', 'Active learners', 'Academy participation'),
     // HR & payroll
-    'UX-12-047': (0, checks_ts_1.limit)('Amount', 'Payroll deductions', 'Net pay'),
+    'UX-12-047': (0, checks_ts_1.remainder)('Amount', 'Payroll deductions', 'Net pay'),
     // Document vault
     'UX-12-048': (0, checks_ts_1.expires)('Expiry', 'Vault retention remaining'),
     // Workflow automation
@@ -860,7 +860,7 @@ exports.pos = {
     // Customer display
     'UX-07-026': (0, checks_ts_1.price)('Basket subtotal', 'Display discount', 'Customer display total'),
     // Sales history
-    'UX-07-027': (0, checks_ts_1.limit)('Total', 'Refunded to date', 'Net receipt value'),
+    'UX-07-027': (0, checks_ts_1.remainder)('Total', 'Refunded to date', 'Net receipt value'),
     // Click & collect
     'UX-07-028': (0, checks_ts_1.match)('Pickup', 'Collection reference', 'Order ready for handover'),
     // Hardware settings

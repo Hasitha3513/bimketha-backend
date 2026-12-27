@@ -40,6 +40,7 @@ from app.workers.notifications import drain
 @pytest.mark.parametrize(
     ("browser", "item"),
     [
+        pytest.param("chromium", -11, id="stage-c"),
         pytest.param("chromium", -10, id="stage-b"),
         pytest.param("chromium", -9, id="stage-a"),
         pytest.param("chromium", -8, id="information"),
@@ -142,6 +143,8 @@ def test_storefront(
 
         flow = Flow(shop)
 
+        linked_cases: list[dict[str, object]] = []
+
         def check(mode: str) -> None:
             subprocess.run(
                 [
@@ -160,7 +163,9 @@ def test_storefront(
                     json.dumps(product) if item is not None and item >= 0 else "",
                 ],
                 input=(
-                    " ".join(flow.tokens)
+                    json.dumps([flow.tokens, linked_cases])
+                    if mode == "stage_c"
+                    else " ".join(flow.tokens)
                     if mode
                     in (
                         "partners",
@@ -192,7 +197,7 @@ def test_storefront(
                 ).encode(),
                 cwd=frontend,
                 timeout=900
-                if mode == "workspaces"
+                if mode in ("workspaces", "stage_c")
                 else 240
                 if mode == "stage_b"
                 else 90,
@@ -220,6 +225,19 @@ def test_storefront(
                         )
                     )
                 check("identity")
+            if item == -11:
+                if not api_build:
+                    pytest.skip("Requires API storefront")
+                from test_stage_c import cases
+                from test_stage_c import persisted as verify_links
+
+                shop.c.post(shop.cat, json=CAT).raise_for_status()
+                shop.release()
+                flow.setup()
+                linked_cases = cases(flow)
+                check("stage_c")
+                verify_links(flow, linked_cases)
+                return
             if item == -10:
                 if not api_build:
                     pytest.skip("Requires API storefront")

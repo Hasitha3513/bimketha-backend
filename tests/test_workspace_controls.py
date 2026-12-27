@@ -322,6 +322,7 @@ def test_typed_links(flow: Flow) -> None:
     op(f, "hire", find(f, employee))
     write(f, path, status=422, business_id=employee, **data)
     shift = op(f, "shift", employee=employee, day=str(today()))
+    data["fields"].update(lookup(f, "06-010")[0]["fields"])
     linked = step(f, r, "edit", business_id=shift["id"], **data)
     assert linked["source"]["id"] == shift["id"]
     submitted = step(f, linked, "submit")

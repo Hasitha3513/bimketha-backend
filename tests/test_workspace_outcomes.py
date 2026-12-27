@@ -128,7 +128,7 @@ def test_business_register() -> None:
     assert Counter(r["Evidence class"] for r in rows) == {
         "Business effect": 20,
         "Verified read": 27,
-        "Reference required": 101,
+        "Verified reference": 101,
         "Review only": 162,
     }
     for row in rows:
@@ -140,9 +140,9 @@ def test_business_register() -> None:
         assert row["Correction"] == (spec["reversal"] or "")
         assert row["Apply verified"] == ("✓" if spec["action"] else "")
         assert spec["action"] == (kind == "Business effect")
-        assert bool(spec["reference"]) == (kind == "Reference required")
+        assert bool(spec["reference"]) == (kind == "Verified reference")
         assert bool(spec["lookup"] and not spec["action"]) == (kind == "Verified read")
-        complete = kind in ("Business effect", "Verified read")
+        complete = kind in ("Business effect", "Verified read", "Verified reference")
         assert row["Complete"] == ("✓" if complete else "")
         assert bool(row["Next check"]) != complete
         for location in row["Test"].split(" + "):

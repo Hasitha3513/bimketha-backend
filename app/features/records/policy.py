@@ -125,7 +125,7 @@ def assess(code: str, fields: dict[str, str], source: Source | None) -> dict[str
         result["summary"] = (
             f"{fields['Quantity']} units in transit · {fields['Batch']} · {fields['Destination']}"
         )
-    if source and spec(code)["lookup"] and not spec(code)["action"]:
+    if source and not spec(code)["action"]:
         result["proof_label"] = spec(code)["proof"]
         result["source_id"] = source.id
     result["policy_version"] = VERSION

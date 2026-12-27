@@ -77,7 +77,9 @@ def authenticate(db: Session, token: str) -> Account:
             BrowserSession.expires > datetime.now(UTC),
             Account.active,
         )
-        .with_for_update()
+        # Serialize profile/session changes without blocking a concurrent review's
+        # foreign-key check on this account (PostgreSQL FOR NO KEY UPDATE).
+        .with_for_update(key_share=True)
     )
     if not user:
         raise HTTPException(401)

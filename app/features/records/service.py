@@ -113,12 +113,13 @@ def command(
         check(not id or (row.state in ("draft", "rejected") and data.code == row.code))
         metadata = policy.spec(data.code)
         check(set(data.options) <= set(metadata["options"]), 422)
-        if data.source:
+        if data.source and not data.business_id:
             check(metadata["lookup"] and data.source in sources(db, outlet, data.code))
         source = data.source
         if data.business_id:
-            check(metadata["reference"] and not source, 422)
+            check(metadata["reference"], 422)
             source = routing.reference(db, outlet, row.code, data.business_id)
+            check(not data.source or data.source == source)
         row.fields = data.fields
         row.assessment = policy.assess(data.code, data.fields, source)
         row.source = source.model_dump() if source else None

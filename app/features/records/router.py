@@ -12,6 +12,7 @@ from app.features.inventory.commands import REVIEWERS
 
 from . import operations, people, policy, quotations, service
 from . import repository as repo
+from .references import choices
 from .schemas import (
     BuyerQuote,
     EditRecord,
@@ -42,6 +43,9 @@ def directory(db: DB, user: User, outlet: Key) -> list[WorkspaceSpec]:
 @router.get("/outlets/{outlet}/workspaces/{code}/sources")
 def lookup(db: DB, user: User, outlet: Key, code: Key) -> list[Source]:
     require(db, user.id, outlet, *REVIEWERS)
+    if policy.spec(code)["reference"]:
+        require(db, user.id, outlet, "manager")
+        return choices(db, outlet, code)
     return sources(db, outlet, code)
 
 
