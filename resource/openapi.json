@@ -15047,6 +15047,17 @@
             "title": "Desk",
             "type": "string"
           },
+          "execution_hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Execution Hint"
+          },
           "fields": {
             "items": {
               "$ref": "#/components/schemas/WorkspaceField"
@@ -15150,7 +15161,7 @@
   },
   "info": {
     "title": "BIMKETHA API",
-    "version": "0.32.0"
+    "version": "0.33.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -32249,7 +32260,8 @@
                 "submit",
                 "archive",
                 "restore",
-                "withdraw"
+                "withdraw",
+                "execute"
               ],
               "title": "Transition",
               "type": "string"

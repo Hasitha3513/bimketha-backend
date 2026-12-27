@@ -40,6 +40,7 @@ from app.workers.notifications import drain
 @pytest.mark.parametrize(
     ("browser", "item"),
     [
+        pytest.param("chromium", -13, id="followups"),
         pytest.param("chromium", -12, id="stage-d"),
         pytest.param("chromium", -11, id="stage-c"),
         pytest.param("chromium", -10, id="stage-b"),
@@ -165,7 +166,7 @@ def test_storefront(
                 ],
                 input=(
                     json.dumps([flow.tokens, linked_cases])
-                    if mode in ("stage_c", "stage_d")
+                    if mode in ("stage_c", "stage_d", "followups")
                     else " ".join(flow.tokens)
                     if mode
                     in (
@@ -198,7 +199,7 @@ def test_storefront(
                 ).encode(),
                 cwd=frontend,
                 timeout=900
-                if mode in ("workspaces", "stage_c", "stage_d")
+                if mode in ("workspaces", "stage_c", "stage_d", "followups")
                 else 240
                 if mode == "stage_b"
                 else 90,
@@ -226,6 +227,19 @@ def test_storefront(
                         )
                     )
                 check("identity")
+            if item == -13:
+                if not api_build:
+                    pytest.skip("Requires API storefront")
+                from test_followups import cases as action_cases
+                from test_followups import persisted as verify_actions
+
+                shop.c.post(shop.cat, json=CAT).raise_for_status()
+                shop.release()
+                flow.setup()
+                linked_cases = action_cases(flow)
+                check("followups")
+                verify_actions(flow)
+                return
             if item == -12:
                 if not api_build:
                     pytest.skip("Requires API storefront")

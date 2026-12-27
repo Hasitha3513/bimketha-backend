@@ -124,7 +124,7 @@ def transition(
     db: DB,
     user: User,
     id: UUID,
-    transition: Literal["submit", "archive", "restore", "withdraw"],
+    transition: Literal["submit", "archive", "restore", "withdraw", "execute"],
     data: Versioned,
 ) -> RecordView:
     return service.command(db, user.id, transition, data, id=id)

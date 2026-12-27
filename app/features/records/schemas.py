@@ -25,6 +25,7 @@ class WorkspaceField(BaseModel):
 
 
 class WorkspaceSpec(BaseModel):
+    execution_hint: str | None = None
     desk: str = "review"
     reference: str | None = None
     reversal: str | None = None

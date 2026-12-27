@@ -7,6 +7,7 @@ from fastapi import HTTPException
 from app.features.inventory.commands import check
 
 from .models import WorkspaceRecord
+from .plans import INPUTS
 from .schemas import ReviewRecord
 
 # The worksheet never executes work in another desk.
@@ -52,6 +53,9 @@ def sign_off(row: WorkspaceRecord, data: ReviewRecord, spec: dict[str, Any]) -> 
     row.assessment = {
         **row.assessment,
         "signoff": {
+            "prepared": bool(
+                follow_up and set(row.options) == set(INPUTS[row.code[3:]])
+            ),
             "proof": spec["proof"],
             "submitted_version": data.version,
             "scope": "Proposal" if follow_up else scope,

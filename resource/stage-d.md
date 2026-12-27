@@ -4,6 +4,8 @@
 
 The [admin register](backend-business.csv) covers 310/310 worksheet outcomes. Only 20 have a verified Apply operation. The [development checklist](backend-checklist.md) remains at 74/77 (96.10%). Physical receipt checks, owner decisions and rollout approval remain open. No deployment.
 
+[Separate actions verified for all 24 proposals](stage-d-actions.md). The table below retains the original review scope and shows what execution requires.
+
 ## What counts
 
 111 calculation reviews and 27 decision reviews end with a recorded independent assessment. For 24 proposals the review ends with instructions for a separate action. These classifications describe worksheet scope and do not establish owner acceptance. For example an outstanding balance calculation does not allocate a payment, and the restore worksheet records supplied drill evidence without running a restore. The 24 follow-ups are listed below. These rows have an empty Apply column.

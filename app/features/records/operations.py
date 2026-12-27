@@ -136,6 +136,7 @@ def create(
     state: str = "pending",
     parent: UUID | None = None,
     origin: UUID | None = None,
+    reviewer: UUID | None = None,
 ) -> WorkItem:
     check(0 <= amount < 10**16 and amount == amount.quantize(Decimal(".01")), 422)
     check(
@@ -153,6 +154,7 @@ def create(
         maker=actor,
         state=state,
         origin=origin,
+        reviewer=reviewer,
         parent=parent,
         reference=reference,
         details=details,

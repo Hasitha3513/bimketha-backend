@@ -117,7 +117,7 @@ def test_business_register() -> None:
     from collections import Counter
     from pathlib import Path
 
-    from app.features.records import policy
+    from app.features.records import plans, policy
 
     resources = Path("resource")
     with (resources / "backend-business.csv").open() as source:
@@ -134,6 +134,9 @@ def test_business_register() -> None:
     for row in rows:
         spec = policy.spec(row["ID"])
         kind = row["Evidence class"]
+        assert row["Stage D execution"] == (
+            "✓" if row["ID"][3:] in plans.INPUTS else ""
+        )
         assert row["Workflow"] == spec["title"] and row["Task"] == spec["task"]
         assert row["Area"] == spec["group"] and row["Desk"] == spec["desk"]
         assert row["Reference or lookup"] == (spec["reference"] or spec["lookup"] or "")

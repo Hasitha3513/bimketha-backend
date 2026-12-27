@@ -10,7 +10,7 @@ from fastapi import HTTPException
 
 from app.features.inventory.commands import check, today
 
-from . import routing
+from . import plans, routing
 from .schemas import Source
 
 ROOT = Path(__file__).parent
@@ -78,7 +78,8 @@ def spec(code: str) -> dict[str, Any]:
         reversal=routing.REVERSALS.get(short),
         lookup=LOOKUPS.get(short),
         action=short in ACTIONS,
-        options=ACTIONS.get(short, "").split(),
+        execution_hint=plans.GUIDE.get(short),
+        options=plans.INPUTS.get(short, ACTIONS.get(short, "").split()),
     )
 
 

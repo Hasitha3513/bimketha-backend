@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 
-export async function stageD({page,browser,origin,outlet,expect,tokens,cases}){
+export async function stageD({page,browser,origin,outlet,expect,tokens,cases,execute}){
   const url=origin+'/admin.html?outlet='+outlet+'#records?module='
   const root=origin+'/api/v1/'
   const reviewer=await browser.newPage({ignoreHTTPSErrors:true})
@@ -14,22 +14,26 @@ export async function stageD({page,browser,origin,outlet,expect,tokens,cases}){
     const item=p.locator('details[data-record="'+record.id+'"]')
     await expect(item.locator('summary')).toContainText(record.state)
     if(await item.getAttribute('open')===null)await item.locator('summary').click()
-    await expect(item.getByText(record.assessment.summary,{exact:true})).toBeVisible()
+    await expect(item.getByText(record.assessment.summary,{exact:true}).first()).toBeVisible()
     await reason(p).fill('Stage D '+command)
     if(command==='approve'){
       await expect(item.getByRole('button',{name:'approve',exact:true})).toBeDisabled()
       await item.getByRole('checkbox').check()
     }
-    const pending=p.waitForResponse(r=>r.url()===root+'records/'+record.id+'/'+(command==='approve'?'review':'submit'))
+    const pending=p.waitForResponse(r=>r.url()===root+'records/'+record.id+'/'+(command==='approve'?'review':command))
     await item.getByRole('button',{name:new RegExp('^'+command+'$','i')}).click()
     const response=await pending
     assert.equal(response.status(),200,record.code+' '+command)
     await expect(reason(p)).toHaveValue('')
     return response.json()
   }
-  assert.equal(cases.length,162)
+  assert.equal(cases.length,execute?24:162)
+  const results=new Map()
   for(const data of cases){
     const {code}=data
+    for(const [name,value] of Object.entries(data.options)){
+      if(results.has(value))data.options[name]=results.get(value)
+    }
     await page.goto(url+code)
     const form=page.locator('form[data-workspace="'+code+'"]')
     await expect(form.locator('[name=proof]')).toBeEnabled()
@@ -40,6 +44,7 @@ export async function stageD({page,browser,origin,outlet,expect,tokens,cases}){
         const input=f.elements.namedItem('value-'+key)
         input.value=value
       }
+      for(const [key,value] of Object.entries(d.options))f.elements.namedItem('option-'+key).value=value
       f.elements.due.value=d.due
       f.elements.proof.value=d.evidence
       if(!f.checkValidity())throw Error(d.code+' invalid control '+f.querySelector(':invalid').name)
@@ -49,7 +54,10 @@ export async function stageD({page,browser,origin,outlet,expect,tokens,cases}){
     assert.equal(response.status(),200,code)
     const row=await response.json()
     assert.equal(row.source,null)
-    assert.equal(row.assessment.summary,data.expected,code)
+    if(execute){
+      assert.deepEqual(row.options,data.options)
+      data.expected=row.assessment.summary
+    }else assert.equal(row.assessment.summary,data.expected,code)
     const sent=await action(page,row,'submit')
     if(code===cases[0].code)await reviewer.reload()
     else await reviewer.goto(url+code)
@@ -61,10 +69,29 @@ export async function stageD({page,browser,origin,outlet,expect,tokens,cases}){
     await expect(decision).toContainText(data.expected)
     await expect(decision).toContainText(data.evidence)
     await expect(decision).toContainText(approved.assessment.signoff.follow_up)
+    if(execute){
+      assert.equal(approved.assessment.signoff.prepared,true)
+      await page.reload()
+      const completed=await action(page,approved,'execute')
+      assert.equal(completed.state,'executed')
+      assert.ok(completed.result)
+      if(code==='UX-06-038'){
+        const poster=page.locator('[data-operation="'+completed.result+'"]')
+        await expect(poster.locator('summary')).toContainText('released')
+        await poster.locator('summary').click()
+        const download=page.waitForEvent('download')
+        await poster.getByText('Download released poster').click()
+        const file=await download
+        assert.equal(file.suggestedFilename(),'bimketha-poster.svg')
+        assert.equal(await file.failure(),null)
+      }
+      results.set('@'+code.slice(3),completed.result)
+      await expect(page.locator('[data-executed="'+completed.id+'"]')).toContainText(completed.result)
+    }
   }
   await page.reload()
   const last=cases.at(-1)
-  await expect(page.locator('details[data-record] summary').first()).toContainText('approved')
+  await expect(page.locator('details[data-record] summary').first()).toContainText(execute?'executed':'approved')
   await page.locator('details[data-record] summary').first().click()
   await expect(page.getByText(last.evidence,{exact:true}).first()).toBeVisible()
   await reviewer.close()

@@ -11,7 +11,7 @@ from app.features.governance.service import require
 from app.features.identity.service import active_account
 from app.features.inventory.commands import REVIEWERS, check, lock, today
 
-from . import actions, corrections, decisions, policy, routing
+from . import actions, corrections, decisions, execution, plans, policy, routing
 from . import repository as repo
 from .models import Revision, WorkspaceRecord
 from .schemas import (
@@ -58,6 +58,7 @@ def distinct(db: Session, row: WorkspaceRecord) -> None:
             "archived",
             "rejected",
             "applied",
+            "executed",
             "approved",
         ):
             continue
@@ -137,6 +138,8 @@ def command(
     elif action == "submit":
         check(row.maker == actor, 403)
         check(row.state == "draft")
+        if row.code[3:] in plans.INPUTS and row.options:
+            check(set(row.options) == set(plans.INPUTS[row.code[3:]]), 422)
         fresh(db, row)
         row.state = "submitted"
     elif isinstance(data, ReviewRecord):
@@ -147,6 +150,42 @@ def command(
         decisions.sign_off(row, data, policy.spec(row.code))
         row.reviewer = actor
         row.state = "approved" if data.decision == "approve" else "rejected"
+    elif action == "execute":
+        check(actor == row.maker, 403)
+        check(
+            row.state == "approved" and row.code[3:] in plans.INPUTS and not row.result
+        )
+        check(row.reviewer and row.reviewer != actor and row.due >= today())
+        assert row.reviewer
+        active_account(db, row.reviewer)
+        require(db, row.reviewer, outlet, *REVIEWERS)
+        sign = row.assessment.get("signoff")
+        check(sign and sign.get("scope") == "Proposal" and sign.get("prepared"))
+        assert sign
+        approval_version = sign["submitted_version"] + 1
+        approved = db.scalar(
+            select(Revision).filter_by(
+                target=row.id, version=approval_version, actor=row.reviewer
+            )
+        )
+        check(
+            approved
+            and approved.snapshot
+            == RecordView.model_validate(row).model_dump(mode="json")
+            | {"version": approval_version}
+        )
+        check(set(row.options) == set(plans.INPUTS[row.code[3:]]))
+        check(
+            row.assessment
+            == policy.assess(row.code, row.fields, None) | {"signoff": sign}
+            and row.assessment["allowed"]
+        )
+        try:
+            row.result, outcome = execution.perform(db, row, data.reason)
+        except (ValueError, DecimalException, OverflowError) as error:
+            raise HTTPException(422) from error
+        row.assessment = {**row.assessment, "execution": outcome}
+        row.state = "executed"
     elif action == "apply":
         check(
             row.state == "approved" and row.reviewer and policy.spec(row.code)["action"]
@@ -172,7 +211,7 @@ def command(
     elif action == "archive":
         check(
             row.maker == actor
-            and row.state in ("draft", "rejected", "approved", "applied")
+            and row.state in ("draft", "rejected", "approved", "applied", "executed")
         )
         row.archived_from = row.state
         row.state = "archived"

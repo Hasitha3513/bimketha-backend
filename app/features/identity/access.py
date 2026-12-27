@@ -172,3 +172,31 @@ def decide(
     row.state = "approved" if data.decision == "approve" else "rejected"
     record(db, user.id, "identity." + row.state, row.id, outlet, data.reason)
     return IdentityCaseView.model_validate(row)
+
+
+def confirm_fulfilment(
+    db: Session,
+    outlet: str,
+    target: UUID,
+    reference: str,
+    actor: UUID,
+    reviewer: UUID,
+    reason: str,
+) -> IdentityCase:
+    """Record independent confirmation after an approved privacy request is fulfilled."""
+    case = db.get(IdentityCase, target, with_for_update=True)
+    if not case or case.outlet != outlet or not case.kind.startswith("privacy-"):
+        raise HTTPException(404)
+    if actor == reviewer or case.account in (actor, reviewer):
+        raise HTTPException(403)
+    require(db, actor, outlet, "manager")
+    require(db, reviewer, outlet, "manager", "reviewer")
+    if (
+        case.state != "approved"
+        or not case.reviewer
+        or str(case.reference) != reference
+    ):
+        raise HTTPException(409)
+    case.state = "fulfilled"
+    record(db, actor, "identity.fulfilled", case.id, outlet, reason)
+    return case
