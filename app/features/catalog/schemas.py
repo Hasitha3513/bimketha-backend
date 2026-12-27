@@ -171,3 +171,19 @@ class EditView(State):
     starts: datetime | None
     ends: datetime | None
     packs: list[PackEdit]
+
+
+class ShelfItem(BaseModel):
+    title: Names
+    sku: str
+    img: str
+    size: str
+    price: Decimal
+
+
+class Shelf(BaseModel):
+    outlet: str
+    currency: Literal["LKR"] = "LKR"
+    saved: datetime
+    items: list[ShelfItem]
+    next_cursor: str | None

@@ -143,12 +143,19 @@ def apply(db: Session, actor: UUID, outlet: str, data: TillCommand) -> TillResul
         row = db.get(Register, (outlet, device))
         if not row:
             check(data.version == 0)
-            row = Register(outlet=outlet, device=device, version=0)
+            row = Register(outlet=outlet, device=device, version=0, referrals=False)
             db.add(row)
         check(
             row.version == data.version
-            and (row.active != data.active or row.name != data.name)
+            and (
+                row.active != data.active
+                or row.name != data.name
+                or (data.referrals is not None and data.referrals != row.referrals)
+            )
         )
+        if data.referrals is not None:
+            check(not device, 422)
+            row.referrals = data.referrals
         row.name = data.name
         row.active = data.active
         row.version += 1
@@ -277,6 +284,11 @@ def decide(db: Session, actor: UUID, outlet: str, data: Decide) -> TillResult:
             check(s.expected >= receipt.cash)
             till_reverse(db, actor, outlet, receipt.id, r.payload["restock"])
             finance.till_refund(db, s.id, receipt.id)
+            if receipt.estimate is not None:
+                r.estimate = {
+                    "agent": str(receipt.agent),
+                    "reversal": str(-receipt.estimate),
+                }
             rewards.reverse(db, outlet, receipt.id)
             s.expected -= receipt.cash
             s.version += 1

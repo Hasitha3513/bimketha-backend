@@ -1,5 +1,7 @@
 # P12 release verification
 
+> Historical P12 results. [P13 controls](controls.md) supersedes the pending integration list and updates the rehearsal to 0015 → 0017. Production remains on hold.
+
 **Production decision — hold.** This is a local release candidate for BIMKETHA API 0.12.0, PostgreSQL 17, Node 24 and Alembic 0015. External staging, real device acceptance and paper receipt verification have no evidence yet. [Business decisions D01–D14](decisions.md) remain open. No live policy, commercial service, external deployment, customer import or production database change is part of this rehearsal.
 
 ## Evidence

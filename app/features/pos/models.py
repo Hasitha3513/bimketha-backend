@@ -22,6 +22,7 @@ class Register(Base):
     """An empty device identifies the outlet policy."""
 
     __tablename__ = "pos_registers"
+    referrals: Mapped[bool] = mapped_column(server_default=text("false"))
     outlet: Mapped[str] = mapped_column(primary_key=True)
     device: Mapped[str] = mapped_column(primary_key=True)
     name: Mapped[str]
@@ -56,6 +57,8 @@ class Shift(Base):
 
 class Receipt(Base):
     __tablename__ = "pos_receipts"
+    agent: Mapped[UUID | None]
+    estimate: Mapped[Decimal | None] = mapped_column(Numeric(20, 2))
     __table_args__ = (
         UniqueConstraint("outlet", "device", "client_id"),
         CheckConstraint(

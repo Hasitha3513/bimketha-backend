@@ -14,6 +14,7 @@ from app.features.delivery import planning
 from app.features.governance.audit import record
 from app.features.inventory import service as inventory
 from app.features.partners import rewards
+from app.features.promotions import service as promotions
 
 from . import repository as repo
 from .models import Event, Order, Quote
@@ -39,6 +40,7 @@ def calculate(
         if data.address_id
         else None
     )
+    categories = {}
     lines = []
     expires = now() + timedelta(minutes=10)
     for item in sorted(basket.items, key=lambda x: (x.slug, x.sku)):
@@ -47,6 +49,7 @@ def calculate(
         )
         validate(page.items)
         product = page.items[0]
+        categories[item.slug] = product.category.slug
         pack = next((p for p in product.packs if p.sku == item.sku), None)
         if not pack or pack.available < item.units:
             raise HTTPException(409)
@@ -70,14 +73,21 @@ def calculate(
             )
         )
     total = sum((line.subtotal for line in lines), Decimal(0)).quantize(Decimal("0.01"))
+    saving = (
+        promotions.price(db, data.outlet, owner, data.coupon, lines, categories)
+        if data.coupon
+        else None
+    )
     return QuoteView(
+        coupon=data.coupon,
+        saving=saving,
         id=uuid4(),
         outlet=data.outlet,
         version=basket.version,
         locale=data.locale,
         address=address,
         lines=lines,
-        total=total,
+        total=total - (saving or 0),
         expires=expires,
     )
 
@@ -90,17 +100,20 @@ def quote(db: Session, owner: UUID, data: RequestQuote) -> QuoteView:
         view = QuoteView.model_validate(previous)
         validate(
             (
+                view.coupon,
                 view.outlet,
                 view.version,
                 view.locale,
                 view.address.id if view.address else None,
             )
-            == (data.outlet, data.version, data.locale, data.address_id)
+            == (data.coupon, data.outlet, data.version, data.locale, data.address_id)
         )
         return view
     view = calculate(db, owner, data)
     db.add(
         Quote(
+            coupon=view.coupon,
+            saving=view.saving,
             id=view.id,
             owner=owner,
             key=data.key,
@@ -158,6 +171,7 @@ def checkout(db: Session, owner: UUID, data: Checkout) -> CustomerOrderView:
         db,
         owner,
         RequestQuote(
+            coupon=q.coupon,
             key=q.key,
             outlet=q.outlet,
             version=q.version,
@@ -189,6 +203,8 @@ def checkout(db: Session, owner: UUID, data: Checkout) -> CustomerOrderView:
     cart.clear(db, owner, q.outlet, q.version)
     db.add(row)
     emit(db, row, q)
+    if q.coupon:
+        promotions.redeem(db, q.outlet, owner, q.coupon, row.id)
     planning.plan(db, row.id, q.outlet, q.address is not None, data.collection_site)
     rewards.attribute(db, q.outlet, owner, row.id, q.total, data.ref, data.assist, q)
     return render(row, q)

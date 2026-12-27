@@ -17,6 +17,7 @@ from .schemas import (
     Page,
     ProductDraft,
     ProductView,
+    Shelf,
     Slug,
     State,
 )
@@ -88,3 +89,8 @@ def detail(db: DB, outlet: Key, slug: Slug, locale: Locale = "en") -> ProductVie
     if not page.items:
         raise HTTPException(404)
     return page.items[0]
+
+
+@router.get("/shelf")
+def saved_prices(db: DB, outlet: Key, cursor: str | None = None) -> Shelf:
+    return service.shelf(db, outlet, cursor)

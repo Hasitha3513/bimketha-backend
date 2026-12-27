@@ -9,9 +9,11 @@ from app.features.catalog.schemas import Locale
 from app.features.customers.schemas import AddressView
 from app.features.governance.schemas import Key
 from app.features.identity.schemas import Input, Name
+from app.features.inventory.schemas import Code
 
 
 class RequestQuote(Input):
+    coupon: Code | None = None
     outlet: Key
     key: UUID
     version: int = Field(ge=1)
@@ -35,6 +37,8 @@ class Line(BaseModel):
 
 
 class QuoteView(BaseModel, from_attributes=True):
+    coupon: str | None = None
+    saving: Decimal | None = None
     id: UUID
     outlet: str
     version: int

@@ -4,13 +4,26 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 const { chromium, firefox, webkit, expect } = createRequire(process.cwd() + '/package.json')('@playwright/test')
 const [origin, outlet, mode, email, code, batch, source, desk, engine="chromium"] = process.argv.slice(2)
-const browser = await ({chromium,firefox,webkit})[engine].launch()
+// Trust only this disposable loopback certificate in Chromium service workers.
+const args=process.argv[11] ? ['--ignore-certificate-errors-spki-list='+process.argv[11]] : []
+const browser = await ({chromium,firefox,webkit})[engine].launch({args})
 try {
   const page = await browser.newPage({ignoreHTTPSErrors:true, viewport:{width:390,height:844}})
   page.setDefaultTimeout(12000)
   const url = origin + '/catalog.html?outlet=' + outlet
   await page.goto(url)
-  if (mode === 'partners') {
+  if(mode==='shelf'){
+    if(engine==='chromium'){
+      await page.goto(url)
+      await page.getByText('Save offline catalog').click()
+      await expect(page.getByText('✓ Saved',{exact:true})).toBeVisible()
+      await page.context().setOffline(true)
+      await page.goto(origin+'/offline.html?outlet='+outlet+'&locale=si')
+      await expect(page.getByText('තේ',{exact:true})).toBeVisible()
+      await expect(page.getByText(/අවසන් මිල ගණන්/)).toBeVisible()
+      await page.context().setOffline(false)
+    }
+  } else if (mode === 'partners') {
     const [manager,reviewer,agent,buyer]=readFileSync(0,'utf8').split(' ')
     const portal=origin+'/partners.html?outlet='+outlet
     async function visit(value,path){
@@ -52,6 +65,45 @@ try {
     await expect(page.getByText('paid',{exact:true})).toBeVisible()
     await visit(agent,portal)
     await expect(page.locator('.balances')).toContainText('80.00')
+    const controls=origin+'/controls.html?outlet='+outlet
+    async function openControls(user,staff=false){
+      await visit(user,controls+(staff?'&staff=1':''))
+      await page.getByLabel('Reason or evidence').fill('Sandbox test')
+    }
+    const submit=async(name,result)=>{
+      await page.getByRole('button',{name,exact:true}).click()
+      await expect(page.getByRole('status')).toHaveText(result)
+    }
+    await openControls(agent)
+    await page.getByLabel('Catalog language').selectOption('si')
+    await submit('Save preferences','settings · saved')
+    await expect(page.getByText('Export checkpoint')).toBeVisible()
+    const form=page.locator('form').filter({hasText:'Submit spotlight'})
+    await form.getByLabel('Product slug').fill('black')
+    await form.getByLabel('SKU').fill('TEA1')
+    await submit('Submit spotlight','spotlight · pending')
+    await openControls(reviewer,true)
+    await page.getByText(/^spotlight · pending/).click()
+    await submit('Approve','spotlight · approved')
+    await submit('Post','spotlight · posted')
+    await visit(buyer,origin+'/'+store)
+    await expect(page.getByText('Featured · TEA1')).toBeVisible()
+    await openControls(manager,true)
+    const funding=page.locator('form').filter({hasText:'Fund float'})
+    await funding.getByLabel('Voucher reference').fill('OPEN')
+    await funding.getByLabel('Amount LKR').fill('500')
+    await submit('Fund float','voucher · pending')
+    const campaign=page.locator('form').filter({hasText:'Launch campaign'})
+    for(const [field,value] of Object.entries({'Coupon code':'CUP','Category slug':'tea',Start:'2020-01-01',End:'2099-12-31','Minimum LKR':'1000','Discount LKR':'500'}))
+      await campaign.getByLabel(field).fill(value)
+    await submit('Launch campaign','campaign · applied')
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth))
+    await visit(buyer,url+'&product=black')
+    await page.getByText('Add to bag').first().click()
+    await page.getByText('Bag · 1',{exact:true}).click()
+    await page.getByLabel('Coupon',{exact:true}).fill('CUP')
+    await page.getByText('Review order').click()
+    await expect(page.getByText('CUP · − LKR 100.00')).toBeVisible()
     assert(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth))
   } else if(mode==='engagement'){
     const [manager,reviewer]=readFileSync(0,'utf8').split(' ')

@@ -21,6 +21,7 @@ from app.features.health.service import rules_ready
 from app.features.identity.dependencies import guard
 from app.features.identity.router import router as identity
 from app.features.inventory.router import router as inventory
+from app.features.operations.router import router as operations
 from app.features.orders.router import router as orders
 from app.features.packaging.router import public as passport
 from app.features.packaging.router import router as packaging
@@ -49,7 +50,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         finally:
             engine.dispose()
 
-    app = FastAPI(title="BIMKETHA API", version="0.12.0", lifespan=lifespan)
+    app = FastAPI(title="BIMKETHA API", version="0.13.0", lifespan=lifespan)
     install_handlers(app)
     app.state.config = config
     app.add_middleware(
@@ -69,6 +70,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         passport,
         customers,
         cart,
+        operations,
         orders,
         payments,
         finance,

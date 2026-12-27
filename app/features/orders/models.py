@@ -11,6 +11,8 @@ from app.db.database import Base
 
 
 class Quote(Base):
+    coupon: Mapped[str | None]
+    saving: Mapped[Decimal | None] = mapped_column(Numeric(16, 2))
     __tablename__ = "checkout_quotes"
     __table_args__ = (UniqueConstraint("owner", "key"), CheckConstraint("total>0"))
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)

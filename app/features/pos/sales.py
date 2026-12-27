@@ -85,7 +85,13 @@ def issue(db: Session, s: Shift, b: Bill, offline: bool) -> Receipt:
     if total <= 0 or b.electronic > total or b.electronic + b.cash < total:
         raise HTTPException(409, "tender")
     cash = total - b.electronic
+    check(not b.buyer or b.agent, 422)
+    check(not b.agent or store.referrals)
     row = Receipt(
+        agent=b.agent,
+        estimate=rewards.pos_estimate(db, s.outlet, s.cashier, b.buyer, b.agent, total)
+        if b.agent
+        else None,
         id=uuid4(),
         outlet=s.outlet,
         shift=s.id,

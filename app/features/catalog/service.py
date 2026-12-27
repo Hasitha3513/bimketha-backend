@@ -1,4 +1,5 @@
 from datetime import UTC, datetime
+from decimal import Decimal
 from uuid import UUID, uuid4
 
 from fastapi import HTTPException
@@ -23,6 +24,8 @@ from .schemas import (
     Page,
     ProductDraft,
     ProductView,
+    Shelf,
+    ShelfItem,
     State,
 )
 
@@ -214,3 +217,26 @@ def published_pack(
     if not pack or pack.unit not in ("g", "kg"):
         raise HTTPException(409)
     return product.id, pack.size * (1000 if pack.unit == "kg" else 1)
+
+
+def shelf(db: Session, outlet: str, cursor: str | None) -> Shelf:
+    page = listing(db, outlet, "en", 40, cursor=cursor)
+    items = []
+    for product in page.items:
+        revision = db.get_one(Revision, product.revision)
+        for pack in product.packs:
+            items.append(
+                ShelfItem(
+                    title=revision.name,
+                    sku=pack.sku,
+                    img=product.media[0],
+                    size=f"{pack.size} {pack.unit}",
+                    price=pack.price.quantize(Decimal("0.01")),
+                )
+            )
+    return Shelf(
+        outlet=outlet,
+        saved=datetime.now(UTC),
+        items=items,
+        next_cursor=page.next_cursor,
+    )

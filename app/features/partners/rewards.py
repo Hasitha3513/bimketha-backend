@@ -217,3 +217,24 @@ def pending(db: Session, outlet: str, owner: UUID) -> Decimal:
         )
     )
     return sum(rows, Decimal(0))
+
+
+def pos_estimate(
+    db: Session,
+    outlet: str,
+    actor: UUID,
+    buyer: UUID | None,
+    code: UUID,
+    total: Decimal,
+) -> Decimal:
+    """An estimate never creates a partner ledger entry."""
+    from app.features.identity.service import active_account
+
+    lock(db, "partners:" + outlet)
+    a = db.get(Agreement, code)
+    if not a or a.outlet != outlet or a.kind != "agent" or not repo.enabled(db, a):
+        raise HTTPException(409, "invalid_agent")
+    if buyer:
+        active_account(db, buyer)
+    check(a.owner not in (buyer, actor), 403)
+    return money(total * Decimal(a.terms["rate"]) / 100)

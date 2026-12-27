@@ -1,5 +1,7 @@
 """Optional cross-repository test. Requires a disposable DB and built frontend."""
 
+import base64
+import hashlib
 import socket
 import subprocess
 from pathlib import Path
@@ -50,6 +52,13 @@ def test_storefront(
         check=True,
         stderr=subprocess.DEVNULL,
     )
+    public = subprocess.check_output(
+        ["openssl", "x509", "-in", str(cert), "-pubkey", "-noout"]
+    )
+    der = subprocess.check_output(
+        ["openssl", "pkey", "-pubin", "-outform", "DER"], input=public
+    )
+    fingerprint = base64.b64encode(hashlib.sha256(der).digest()).decode()
     customer = f"{uuid4()}@example.com"
 
     def send(config: Settings, email: str, purpose: str, value: str) -> None:
@@ -95,6 +104,7 @@ def test_storefront(
                     flow.source,
                     flow.dest,
                     browser,
+                    fingerprint if mode == "shelf" else "",
                 ],
                 input=(
                     " ".join(flow.tokens)
@@ -157,6 +167,8 @@ def test_storefront(
                 ).status_code
                 == 200
             )
+            if browser == "chromium":
+                check("shelf")
             check("open")
             check("pos")
             check("partners")

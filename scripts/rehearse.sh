@@ -18,7 +18,7 @@ cleanup() {
 }
 trap cleanup EXIT
 mkdir "$work/old"
-git archive 1da28da47d63a8816bb6b52d6ad0a44806b0adb9 | tar -x -C "$work/old"
+git archive 0f8675e9ba1105b02d7770ce7531178231bac4db | tar -x -C "$work/old"
 "${compose[@]}" up -d --wait
 db=("${compose[@]}" exec -T db)
 sql=("${db[@]}" psql -X -v ON_ERROR_STOP=1 -U bimketha -At)
@@ -34,14 +34,19 @@ FROM generate_series(1,1000) i;
 SQL
 probe() { (cd "$1"; python "$work/probe.py" "$2" "$3"); }
 cp scripts/probe.py "$work/probe.py"
-probe "$work/old" 0.11.0 smoke
-probe "$PWD" 0.12.0 pending
+probe "$work/old" 0.12.0 smoke
+probe "$PWD" 0.13.0 pending
 alembic upgrade head
 alembic check
-probe "$PWD" 0.12.0 load
+probe "$PWD" 0.13.0 load
 digest() {
-  "${sql[@]}" -d "$1" -c "SELECT to_jsonb(e) FROM engagement_entries e ORDER BY id; SELECT to_jsonb(a) FROM accounts a ORDER BY id; SELECT version_num FROM alembic_version" | sha256sum
+  "${sql[@]}" -d "$1" -c "SELECT to_jsonb(e) FROM engagement_entries e ORDER BY id; SELECT to_jsonb(a) FROM accounts a ORDER BY id; SELECT to_jsonb(c) FROM coupon_campaigns c ORDER BY outlet,code; SELECT version_num FROM alembic_version" | sha256sum
 }
+baseline=$(digest bimketha)
+"${sql[@]}" -d bimketha <<'SQL'
+INSERT INTO coupon_campaigns(outlet,code,category,starts,ends,consent,active,minimum,discount)
+VALUES ('drill','DRILL','tea',CURRENT_DATE,CURRENT_DATE,true,false,100,10);
+SQL
 before=$(digest bimketha)
 "${db[@]}" pg_dump -U bimketha -Fc -d bimketha > "$work/backup"
 (cd "$work"; sha256sum backup > manifest; sha256sum -c manifest)
@@ -58,11 +63,11 @@ echo "Conflicting restore rolled back atomically"
 "${db[@]}" createdb -U bimketha restored
 "${db[@]}" pg_restore --exit-on-error --single-transaction -U bimketha -d restored < "$work/backup"
 test "$before" = "$(digest restored)"
-(export POSTGRES_DB=restored; alembic check; probe "$PWD" 0.12.0 smoke)
+(export POSTGRES_DB=restored; alembic check; probe "$PWD" 0.13.0 smoke)
 echo "Restored database matches all seeded rows and schema"
-alembic downgrade 0013
-probe "$work/old" 0.11.0 smoke
+alembic downgrade 0015
+probe "$work/old" 0.12.0 smoke
 alembic upgrade head
-test "$before" = "$(digest bimketha)"
-probe "$PWD" 0.12.0 smoke
+test "$baseline" = "$(digest bimketha)"
+probe "$PWD" 0.13.0 smoke
 echo "Rollout, rollback and re-upgrade verified"

@@ -424,7 +424,10 @@ def till_issue(
     slug: str,
     sku: str,
     units: int,
-) -> None:
+    *,
+    sample: bool = False,
+) -> list[dict[str, str | int]]:
+    issued: list[dict[str, str | int]] = []
     product, size = published_pack(db, outlet, slug, sku)
     for line, batch in repo.rows(db, outlet, product=product, sku=sku, write=True):
         if not repo.usable(batch) or batch.size_g != size:
@@ -439,26 +442,41 @@ def till_issue(
                     outlet=outlet,
                     batch=batch.id,
                     units=take,
-                    kind="pos",
+                    kind="sample" if sample else "pos",
                     state="issued",
                 )
             )
-            repo.move(db, actor, line, -take, 0, receipt, "pos_sale")
+            issued.append({"batch": str(batch.id), "units": take})
+            repo.move(
+                db,
+                actor,
+                line,
+                -take,
+                0,
+                receipt,
+                "sample_issue" if sample else "pos_sale",
+            )
             units -= take
         if units == 0:
-            return
+            return issued
     raise HTTPException(409)
 
 
 def till_reverse(
-    db: Session, actor: UUID, outlet: str, receipt: UUID, restock: bool
+    db: Session,
+    actor: UUID,
+    outlet: str,
+    receipt: UUID,
+    restock: bool,
+    *,
+    sample: bool = False,
 ) -> None:
     rows = list(
         db.scalars(
             select(Allocation)
             .where(
                 Allocation.group_id == receipt,
-                Allocation.kind == "pos",
+                Allocation.kind == ("sample" if sample else "pos"),
                 Allocation.outlet == outlet,
             )
             .order_by(Allocation.batch)
@@ -471,5 +489,13 @@ def till_reverse(
         if restock:
             line, batch = repo.line_for(db, outlet, item.batch)
             check(repo.usable(batch))
-            repo.move(db, actor, line, item.units, 0, receipt, "pos_reversal")
+            repo.move(
+                db,
+                actor,
+                line,
+                item.units,
+                0,
+                receipt,
+                "sample_return" if sample else "pos_reversal",
+            )
         item.state = "restocked" if restock else "discarded"

@@ -16,6 +16,7 @@ Version = Annotated[int, Field(ge=0, strict=True)]
 
 
 class Setup(Command):
+    referrals: StrictBool | None = None
     action: Literal["configure"]
     device: Key | None = None
     name: Name
@@ -71,6 +72,8 @@ class SaleItem(Item):
 
 
 class Bill(Input):
+    agent: UUID | None = None
+    buyer: UUID | None = None
     client_id: UUID
     shift: UUID
     device: Key
@@ -87,6 +90,8 @@ class SyncBatch(Input):
 
 
 class SaleView(BaseModel, from_attributes=True):
+    agent: UUID | None = None
+    estimate: Decimal | None = None
     id: UUID
     client_id: UUID
     shift: UUID
@@ -126,6 +131,7 @@ class ShiftView(BaseModel, from_attributes=True):
 
 
 class RegisterView(BaseModel, from_attributes=True):
+    referrals: bool = False
     device: str
     name: str
     active: bool
