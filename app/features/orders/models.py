@@ -19,6 +19,7 @@ from app.db.database import Base
 
 
 class Quote(Base):
+    options: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
     coupon: Mapped[str | None]
     saving: Mapped[Decimal | None] = mapped_column(Numeric(16, 2))
     __tablename__ = "checkout_quotes"
@@ -154,3 +155,20 @@ class MailTemplateEvent(Base):
     draft_id: Mapped[UUID]
     content: Mapped[dict[str, Any]] = mapped_column(JSONB)
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class OrderReview(Base):
+    __tablename__ = "order_reviews"
+    __table_args__ = (
+        UniqueConstraint("order_id", "version"),
+        UniqueConstraint("actor", "key"),
+    )
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    order_id: Mapped[UUID] = mapped_column(ForeignKey("customer_orders.id"))
+    actor: Mapped[UUID] = mapped_column(ForeignKey("accounts.id"))
+    key: Mapped[UUID]
+    version: Mapped[int]
+    action: Mapped[str]
+    reason: Mapped[str]
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    context: Mapped[str]

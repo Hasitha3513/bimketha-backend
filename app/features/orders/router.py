@@ -7,8 +7,9 @@ from app.features.governance.schemas import Key
 from app.features.governance.service import require
 from app.features.identity.dependencies import User
 
-from . import mail, notifications, service, templates
+from . import center, mail, notifications, service, templates
 from .schemas import (
+    Activity,
     Cancel,
     ChangeMail,
     Checkout,
@@ -19,10 +20,13 @@ from .schemas import (
     MailSettings,
     MailTrial,
     OrderNotice,
+    QueueItem,
     QuoteView,
     RequestQuote,
     RetryNotice,
     RetryReceipt,
+    ReviewCommand,
+    ReviewNote,
     TemplateCommand,
     TemplateDesk,
     TemplateEntry,
@@ -125,3 +129,27 @@ def edit_template(
 def preview_template(db: DB, user: User, outlet: Key, data: MailTrial) -> MailPreview:
     require(db, user.id, outlet, *templates.STAFF)
     return templates.preview(data.content, data.locale, data.state)
+
+
+@router.get("/orders/{id}/activity")
+def activity(db: DB, user: User, id: UUID) -> Activity:
+    return center.activity(db, user.id, id)
+
+
+@router.get("/outlets/{outlet}/order-center")
+def order_queue(
+    db: DB,
+    user: User,
+    outlet: Key,
+    kind: center.QueueFilter = "all",
+    order_id: UUID | None = None,
+    page: int = Query(0, ge=0, le=1000000),
+) -> list[QueueItem]:
+    return center.queue(db, user.id, outlet, kind, order_id, page)
+
+
+@router.post("/outlets/{outlet}/order-center/{id}")
+def triage(
+    db: DB, user: User, outlet: Key, id: UUID, data: ReviewCommand
+) -> ReviewNote:
+    return center.review(db, user.id, outlet, id, data)

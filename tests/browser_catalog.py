@@ -154,6 +154,7 @@ def test_storefront(
                         "import",
                         "manage",
                         "members",
+                        "checkout",
                     )
                     else flow.tokens[0]
                     if mode in ("pos", "identity")
@@ -272,6 +273,8 @@ def test_storefront(
                         )
                     flow.tokens.append(second)
                     check("members")
+                    check("checkout")
+                    assert flow.free() == 8
                 return
             assert (
                 shop.c.post(shop.cat, json={**CAT, "enabled": False}).status_code == 200

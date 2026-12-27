@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict'
+
+export async function checkout({page,browser,origin,outlet,expect,tokens,product}){
+  const [manager,,,buyer]=tokens
+  const login=async(p,value)=>p.context().addCookies([{url:origin+'/',name:'__Host-bimketha',value,secure:true,httpOnly:true,sameSite:'Strict'}])
+  await login(page,buyer)
+  await page.goto(origin+'/?product=black&outlet='+outlet)
+  await page.getByText('Add to bag').click()
+  await page.getByText('Bag · 1',{exact:true}).click()
+  const bag=page.locator('#my-bag')
+  await bag.getByLabel('Send as a gift').check()
+  await bag.getByLabel('Gift recipient').fill('Sample recipient')
+  await bag.getByLabel('Gift ribbon').selectOption('Ocean')
+  await bag.getByLabel('Gift message').fill('Sample message')
+  await bag.getByText('Review order').click()
+  await expect(bag).toContainText('Stock at review TEA1 × 8')
+  await bag.getByLabel('Gift style').selectOption('hamper')
+  await expect(bag.getByText('Place test order')).toHaveCount(0)
+  await bag.getByText('Review order').click()
+  const total=String(Number(product.price)+750)+'.00'
+  await expect(bag).toContainText('Subtotal · LKR '+total)
+  let sent=0
+  await page.route('**/api/v1/orders',async route=>{
+    if(route.request().method()!=='POST')return route.continue()
+    sent++
+    if(sent===1){
+      const result=await route.fetch()
+      assert.equal(result.status(),201)
+      return route.abort()
+    }
+    return route.continue()
+  })
+  const reply=page.waitForResponse(r=>r.url().endsWith('/api/v1/orders')&&r.request().method()==='POST')
+  await bag.getByText('Place test order').click()
+  const order=await (await reply).json()
+  assert.equal(sent,2)
+  assert.equal(order.quote.total,total)
+  const line=page.locator('.orderLine').filter({hasText:order.id})
+  await expect(line).toContainText('Sample recipient · Sample message')
+  await page.reload()
+  await expect(page.locator('.orderLine')).toHaveCount(2)
+  await expect(line).toContainText('Ocean')
+  await expect(line).toContainText('Subtotal · LKR '+total)
+  await line.getByText('Order timeline').click()
+  await expect(line.locator('.orderActivity')).toContainText('pending · Payment none · Fulfillment queued')
+  const staff=await browser.newPage({ignoreHTTPSErrors:true})
+  await login(staff,manager)
+  await staff.goto(origin+'/operations.html?orders&outlet='+outlet)
+  await staff.getByLabel('Order ID',{exact:true}).fill(order.id)
+  await staff.getByText('Find orders').click()
+  const row=staff.locator('.orderCenter article').filter({hasText:order.id})
+  await expect(row).toContainText('pending · Payment none · Fulfillment queued')
+  await staff.getByLabel('Queue').selectOption('pending')
+  for(const action of ['flag','acknowledge','resolve']){
+    await row.getByText(action,{exact:true}).waitFor()
+    await row.getByLabel('Review reason').fill('Sandbox '+action)
+    await row.getByText(action,{exact:true}).click()
+    if(action!=='resolve')await expect(row).toContainText('Sandbox '+action)
+    if(action==='flag')await staff.getByLabel('Queue').selectOption('exceptions')
+  }
+  await expect(staff.getByText('No matching orders.')).toBeVisible()
+  await line.getByPlaceholder('Cancellation reason').fill('Sandbox cancellation')
+  await line.getByText('Cancel order',{exact:true}).click()
+  await expect(line.getByText('cancelled',{exact:true})).toBeVisible()
+  await staff.getByLabel('Queue').selectOption('closed')
+  await expect(row.locator('.orderActivity')).toContainText('cancelled')
+  await page.reload()
+  await expect(line).toContainText('cancelled')
+  await expect(line).not.toContainText('Sandbox flag')
+  await staff.close()
+}

@@ -2,9 +2,9 @@
 
 Baseline frontend [751fdd3](https://github.com/Hasitha3513/bimketha-frontend/tree/751fdd3474babe25eb6da2b35590065d47cc6c2b) · Backend 9931240 · [Audit 192b3ab](completion-audit.md) · PostgreSQL / Alembic 0022
 
-**✓** ලකුණ අදාළ පියවරට පමණයි. හිස් තැනක් කියන්නේ තවම සම්පූර්ණ කළ යුතු හෝ ක්‍රියාකාරී බව තහවුරු කළ යුතු වැඩක්. කොටස් 13 අලුත් phase අංක නොවේ. පියවර 77න් 41ක් සඳහා සාක්ෂි ඇත. ඉතිරි 36 සඳහා acceptance checks දක්වා ඇත. මේ ගණන්වලින් system completion ප්‍රතිශතයක් ගණනය නොකරන්න.
+**✓** ලකුණ අදාළ පියවරට පමණයි. හිස් තැනක් කියන්නේ තවම සම්පූර්ණ කළ යුතු හෝ ක්‍රියාකාරී බව තහවුරු කළ යුතු වැඩක්. කොටස් 13 අලුත් phase අංක නොවේ. පියවර 77න් 44ක් සඳහා සාක්ෂි ඇත. ඉතිරි 33 සඳහා acceptance checks දක්වා ඇත. මේ ගණන්වලින් system completion ප්‍රතිශතයක් ගණනය නොකරන්න.
 
-[Searchable checklist](backend-checklist.html) · [77 steps](backend-steps.csv) · [391 requirements](backend-by-screen.csv) · [137 API operations](backend-api-checks.csv) · [149 page checks](audit-pages.csv) · [60 integration fixtures](integrations.csv) · [14 owner decisions](decisions.md)
+[Searchable checklist](backend-checklist.html) · [77 steps](backend-steps.csv) · [391 requirements](backend-by-screen.csv) · [140 API operations](backend-api-checks.csv) · [149 page checks](audit-pages.csv) · [60 integration fixtures](integrations.csv) · [14 owner decisions](decisions.md)
 
 ## භාවිත කරන පිළිවෙළ
 
@@ -61,7 +61,7 @@ API CSV එකේ Contract යනු OpenAPI තුළ ඇති method + path �
 
 ## 04 · Customer account සහ rewards
 
-[04.03–04.06 evidence](customer-account.md) · API 0.22.0 · Alembic 0025 · 6/6 ✓ · Checklist 41/77 (53.25%).
+[04.03–04.06 evidence](customer-account.md) · API 0.22.0 · Alembic 0025 · 6/6 ✓
 
 | ✓ | ID | වැඩේ | සාක්ෂිය හෝ පරීක්ෂණය |
 |---|---|---|---|
@@ -74,14 +74,16 @@ API CSV එකේ Contract යනු OpenAPI තුළ ඇති method + path �
 
 ## 05 · Cart, checkout, orders සහ offers
 
+[05.04–05.06 evidence](checkout-center.md) · API 0.23.0 · Alembic 0026 · 6/6 ✓ · Checklist 44/77 (57.14%).
+
 | ✓ | ID | වැඩේ | සාක්ෂිය හෝ පරීක්ෂණය |
 |---|---|---|---|
 | ✓ | 05.01 | Quote validation, price snapshot, stock reservation, idempotent checkout, cancellation හා expiry | tests/test_orders.py |
 | ✓ | 05.02 | Coupon eligibility, campaign access සහ redemption සඳහා sandbox controls | tests/test_controls.py |
 | ✓ | 05.03 | Demo products දෙකෙන් API client checkout, simulated payment, SQL සහ stock පරීක්ෂා කිරීම | resource/order-templates.md, resource/completion-audit.md |
-|  | 05.04 | මුල් bag සහ checkout flow එකේ client totals වෙනුවට server quote, expiry, version සහ availability භාවිත කරන්න | Cart merge, last pack race, stale price, double-click සහ cancellation පරීක්ෂා කරන්න. |
-|  | 05.05 | Gift design, quantity, recipient, referral, coupon, collection site සහ delivery address එකම order snapshot එකට ගන්න | Order confirmation සහ order history දෙකේම quote total හා selected options ගැළපිය යුතුයි. |
-|  | 05.06 | Order command center එකට outlet-filtered queues, transition history සහ exception handling එකතු කරන්න | Staff සහ customer දෙපසම එකම order ID, payment සහ fulfillment state පෙන්වන්න. |
+| ✓ | 05.04 | මුල් bag සහ checkout flow එකේ client totals වෙනුවට server quote, expiry, version සහ availability භාවිත කරන්න | Cart merge, last pack race, stale price, double-click සහ cancellation පරීක්ෂා කරන්න. [Evidence](checkout-center.md) |
+| ✓ | 05.05 | Gift design, quantity, recipient, referral, coupon, collection site සහ delivery address එකම order snapshot එකට ගන්න | Order confirmation සහ order history දෙකේම quote total හා selected options ගැළපිය යුතුයි. [Evidence](checkout-center.md) |
+| ✓ | 05.06 | Order command center එකට outlet-filtered queues, transition history සහ exception handling එකතු කරන්න | Staff සහ customer දෙපසම එකම order ID, payment සහ fulfillment state පෙන්වන්න. [Evidence](checkout-center.md) |
 
 ## 06 · Payments, refunds සහ finance
 

@@ -29,6 +29,7 @@ Contract,Browser 2xx,Method,Path,Next verification
 ✓,✓,GET,/api/v1/orders,"Retain regression. Check authorization, payload and business result."
 ✓,✓,POST,/api/v1/orders,"Retain regression. Check authorization, payload and business result."
 ✓,,GET,/api/v1/orders/{id},Confirm whether list and detail need separate calls.
+✓,✓,GET,/api/v1/orders/{id}/activity,Paired sandbox · tests/browser_checkout.mjs and tests/test_checkout_center.py
 ✓,✓,POST,/api/v1/orders/{id}/cancel,"Retain regression. Check authorization, payload and business result."
 ✓,✓,POST,/api/v1/orders/{id}/returns,"Retain regression. Check authorization, payload and business result."
 ✓,✓,GET,/api/v1/outlets/{outlet}/audit,"Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
@@ -75,6 +76,8 @@ Contract,Browser 2xx,Method,Path,Next verification
 ✓,✓,POST,/api/v1/outlets/{outlet}/membership,"Paired sandbox · tests/browser_members.mjs, tests/test_members.py and tests/test_records.py"
 ✓,✓,GET,/api/v1/outlets/{outlet}/operations,"Retain regression. Check authorization, payload and business result."
 ✓,,POST,/api/v1/outlets/{outlet}/operations,Exercise the existing link or adapter with the relevant role.
+✓,✓,GET,/api/v1/outlets/{outlet}/order-center,Paired sandbox · tests/browser_checkout.mjs and tests/test_checkout_center.py
+✓,✓,POST,/api/v1/outlets/{outlet}/order-center/{id},Paired sandbox · tests/browser_checkout.mjs and tests/test_checkout_center.py
 ✓,✓,GET,/api/v1/outlets/{outlet}/order-notices,"Retain regression. Check authorization, payload and business result."
 ✓,✓,GET,/api/v1/outlets/{outlet}/order-notices/email,"Retain regression. Check authorization, payload and business result."
 ✓,✓,POST,/api/v1/outlets/{outlet}/order-notices/email,"Retain regression. Check authorization, payload and business result."

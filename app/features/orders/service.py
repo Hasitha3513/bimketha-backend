@@ -16,7 +16,7 @@ from app.features.inventory import service as inventory
 from app.features.partners import rewards
 from app.features.promotions import service as promotions
 
-from . import mail
+from . import mail, options
 from . import repository as repo
 from .models import Event, Order, Quote
 from .schemas import Cancel, Checkout, CustomerOrderView, Line, QuoteView, RequestQuote
@@ -43,6 +43,7 @@ def calculate(
     )
     categories = {}
     lines = []
+    availability = []
     expires = now() + timedelta(minutes=10)
     for item in sorted(basket.items, key=lambda x: (x.slug, x.sku)):
         page = listing(
@@ -54,6 +55,7 @@ def calculate(
         pack = next((p for p in product.packs if p.sku == item.sku), None)
         if not pack or pack.available < item.units:
             raise HTTPException(409)
+        availability.append(pack.available)
         for boundary in (product.ends, pack.changes_at):
             if boundary:
                 expires = min(expires, boundary)
@@ -79,7 +81,9 @@ def calculate(
         if data.coupon
         else None
     )
+    frozen = options.freeze(db, owner, data, lines, availability)
     return QuoteView(
+        options=frozen,
         coupon=data.coupon,
         saving=saving,
         id=uuid4(),
@@ -88,7 +92,7 @@ def calculate(
         locale=data.locale,
         address=address,
         lines=lines,
-        total=total - (saving or 0),
+        total=total - (saving or 0) + (frozen.packaging if frozen else 0),
         expires=expires,
     )
 
@@ -109,10 +113,12 @@ def quote(db: Session, owner: UUID, data: RequestQuote) -> QuoteView:
             )
             == (data.coupon, data.outlet, data.version, data.locale, data.address_id)
         )
+        validate((view.options.selected if view.options else None) == data.selected)
         return view
     view = calculate(db, owner, data)
     db.add(
         Quote(
+            options=view.options.model_dump(mode="json") if view.options else None,
             coupon=view.coupon,
             saving=view.saving,
             id=view.id,
@@ -157,23 +163,30 @@ def checkout(db: Session, owner: UUID, data: Checkout) -> CustomerOrderView:
         select(Order).where(Order.owner == owner, Order.key == data.key)
     )
     if previous:
+        validate(previous.quote_id == data.quote_id)
+    q = repo.quote(db, owner, data.quote_id)
+    snapshot = QuoteView.model_validate(q)
+    choices = snapshot.options.selected if snapshot.options else None
+    if choices:
+        for field in ("collection_site", "ref", "assist"):
+            validate(getattr(data, field) in (None, getattr(choices, field)))
+        data = data.model_copy(update=choices.model_dump(exclude={"gift"}))
+    if previous:
         validate(
-            previous.quote_id == data.quote_id
-            and planning.matches(db, previous.id, data.collection_site)
+            planning.matches(db, previous.id, data.collection_site)
             and rewards.matches(db, previous.id, data.ref, data.assist)
         )
-        return render(previous, repo.quote(db, owner, data.quote_id))
-    q = repo.quote(db, owner, data.quote_id)
+        return render(previous, q)
     validate(
         q.expires > now()
         and not db.scalar(select(Order.id).where(Order.quote_id == q.id))
     )
     inventory.begin_checkout(db, owner, q.outlet)
-    snapshot = QuoteView.model_validate(q)
     fresh = calculate(
         db,
         owner,
         RequestQuote(
+            selected=choices,
             coupon=q.coupon,
             key=q.key,
             outlet=q.outlet,
@@ -188,6 +201,12 @@ def checkout(db: Session, owner: UUID, data: Checkout) -> CustomerOrderView:
         and snapshot.address == fresh.address
         and fresh.total == q.total
     )
+    if snapshot.options:
+        validate(
+            fresh.options
+            and snapshot.options.model_dump(exclude={"availability"})
+            == fresh.options.model_dump(exclude={"availability"})
+        )
     created = now()
     row = Order(
         id=uuid4(),

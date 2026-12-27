@@ -12,7 +12,36 @@ from app.features.identity.schemas import Input, Name
 from app.features.inventory.schemas import Code
 
 
+class GiftWrap(Input):
+    kind: Literal["giftpack", "hamper"]
+    box: Literal["Classic", "Kraft", "Midnight"]
+    ribbon: Literal["Pine", "Berry", "Gold", "Ocean"]
+    card: Literal["Botanical", "Celebration", "Minimal"]
+    surprise: bool = False
+    recipient: Name
+    message: str = Field(default="", max_length=4000, pattern=r"^[^\x00]*$")
+    quantity: int = Field(ge=1, le=999, strict=True)
+
+
+class Selections(Input):
+    gift: GiftWrap | None = None
+    ref: UUID | None = None
+    assist: UUID | None = None
+    collection_site: Key | None = None
+
+
+class QuotedOptions(BaseModel):
+    selected: Selections
+    packaging: Decimal
+    site_name: str | None
+    site_version: int | None
+    partner_name: str | None
+    partner_version: int | None
+    availability: list[int]
+
+
 class RequestQuote(Input):
+    selected: Selections | None = None
     coupon: Code | None = None
     outlet: Key
     key: UUID
@@ -37,6 +66,7 @@ class Line(BaseModel):
 
 
 class QuoteView(BaseModel, from_attributes=True):
+    options: QuotedOptions | None = None
     coupon: str | None = None
     saving: Decimal | None = None
     id: UUID
@@ -199,3 +229,45 @@ class TemplateDesk(BaseModel):
     defaults: MailTranslations
     published: TemplateEntry | None
     history: list[TemplateEntry]
+
+
+class OrderTransition(BaseModel):
+    at: datetime
+    source: str
+    state: str
+
+
+class Activity(BaseModel):
+    id: UUID
+    outlet: str
+    state: str
+    payment: str
+    fulfillment: str
+    refund: str | None
+    total: Decimal
+    history: list[OrderTransition]
+
+
+class ReviewCommand(Input):
+    key: UUID
+    reason: Name
+    context: str = Field(min_length=1, max_length=320)
+    version: int = Field(ge=0)
+    action: Literal["flag", "acknowledge", "resolve"]
+
+
+class ReviewNote(BaseModel, from_attributes=True):
+    action: str
+    actor: UUID
+    version: int
+    reason: str
+    at: datetime
+
+
+class QueueItem(Activity):
+    context: str
+    issues: list[str]
+    notes: list[ReviewNote]
+    review: str
+    gift: bool
+    units: int

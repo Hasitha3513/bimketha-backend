@@ -1,6 +1,65 @@
 {
   "components": {
     "schemas": {
+      "Activity": {
+        "properties": {
+          "fulfillment": {
+            "title": "Fulfillment",
+            "type": "string"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/OrderTransition"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "outlet": {
+            "title": "Outlet",
+            "type": "string"
+          },
+          "payment": {
+            "title": "Payment",
+            "type": "string"
+          },
+          "refund": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refund"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "outlet",
+          "state",
+          "payment",
+          "fulfillment",
+          "refund",
+          "total",
+          "history"
+        ],
+        "title": "Activity",
+        "type": "object"
+      },
       "AddressView": {
         "additionalProperties": false,
         "properties": {
@@ -4347,6 +4406,82 @@
         "title": "Gift",
         "type": "object"
       },
+      "GiftWrap": {
+        "additionalProperties": false,
+        "properties": {
+          "box": {
+            "enum": [
+              "Classic",
+              "Kraft",
+              "Midnight"
+            ],
+            "title": "Box",
+            "type": "string"
+          },
+          "card": {
+            "enum": [
+              "Botanical",
+              "Celebration",
+              "Minimal"
+            ],
+            "title": "Card",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "giftpack",
+              "hamper"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "message": {
+            "default": "",
+            "maxLength": 4000,
+            "pattern": "^[^\\x00]*$",
+            "title": "Message",
+            "type": "string"
+          },
+          "quantity": {
+            "maximum": 999.0,
+            "minimum": 1.0,
+            "title": "Quantity",
+            "type": "integer"
+          },
+          "recipient": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Recipient",
+            "type": "string"
+          },
+          "ribbon": {
+            "enum": [
+              "Pine",
+              "Berry",
+              "Gold",
+              "Ocean"
+            ],
+            "title": "Ribbon",
+            "type": "string"
+          },
+          "surprise": {
+            "default": false,
+            "title": "Surprise",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "box",
+          "ribbon",
+          "card",
+          "recipient",
+          "quantity"
+        ],
+        "title": "GiftWrap",
+        "type": "object"
+      },
       "Guest": {
         "additionalProperties": false,
         "properties": {
@@ -6566,6 +6701,30 @@
         "title": "OrderNotice",
         "type": "object"
       },
+      "OrderTransition": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "at",
+          "source",
+          "state"
+        ],
+        "title": "OrderTransition",
+        "type": "object"
+      },
       "OrderView": {
         "properties": {
           "bin": {
@@ -7986,6 +8145,101 @@
         "title": "ProviderEvent",
         "type": "object"
       },
+      "QueueItem": {
+        "properties": {
+          "context": {
+            "title": "Context",
+            "type": "string"
+          },
+          "fulfillment": {
+            "title": "Fulfillment",
+            "type": "string"
+          },
+          "gift": {
+            "title": "Gift",
+            "type": "boolean"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/OrderTransition"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "issues": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "notes": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewNote"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "outlet": {
+            "title": "Outlet",
+            "type": "string"
+          },
+          "payment": {
+            "title": "Payment",
+            "type": "string"
+          },
+          "refund": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refund"
+          },
+          "review": {
+            "title": "Review",
+            "type": "string"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "string"
+          },
+          "units": {
+            "title": "Units",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "outlet",
+          "state",
+          "payment",
+          "fulfillment",
+          "refund",
+          "total",
+          "history",
+          "context",
+          "issues",
+          "notes",
+          "review",
+          "gift",
+          "units"
+        ],
+        "title": "QueueItem",
+        "type": "object"
+      },
       "QuoteView": {
         "properties": {
           "address": {
@@ -8041,6 +8295,16 @@
             "title": "Locale",
             "type": "string"
           },
+          "options": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuotedOptions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "outlet": {
             "title": "Outlet",
             "type": "string"
@@ -8082,6 +8346,79 @@
           "expires"
         ],
         "title": "QuoteView",
+        "type": "object"
+      },
+      "QuotedOptions": {
+        "properties": {
+          "availability": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Availability",
+            "type": "array"
+          },
+          "packaging": {
+            "title": "Packaging",
+            "type": "string"
+          },
+          "partner_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Partner Name"
+          },
+          "partner_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Partner Version"
+          },
+          "selected": {
+            "$ref": "#/components/schemas/Selections"
+          },
+          "site_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Site Name"
+          },
+          "site_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Site Version"
+          }
+        },
+        "required": [
+          "selected",
+          "packaging",
+          "site_name",
+          "site_version",
+          "partner_name",
+          "partner_version",
+          "availability"
+        ],
+        "title": "QuotedOptions",
         "type": "object"
       },
       "Reason": {
@@ -8582,6 +8919,16 @@
             "title": "Outlet",
             "type": "string"
           },
+          "selected": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Selections"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "version": {
             "minimum": 1.0,
             "title": "Version",
@@ -8924,6 +9271,87 @@
           "action"
         ],
         "title": "Review",
+        "type": "object"
+      },
+      "ReviewCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "flag",
+              "acknowledge",
+              "resolve"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "context": {
+            "maxLength": 320,
+            "minLength": 1,
+            "title": "Context",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "reason",
+          "context",
+          "version",
+          "action"
+        ],
+        "title": "ReviewCommand",
+        "type": "object"
+      },
+      "ReviewNote": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "actor": {
+            "format": "uuid",
+            "title": "Actor",
+            "type": "string"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "action",
+          "actor",
+          "version",
+          "reason",
+          "at"
+        ],
+        "title": "ReviewNote",
         "type": "object"
       },
       "ReviewRecord": {
@@ -9787,6 +10215,59 @@
           "version"
         ],
         "title": "ScheduleBatch",
+        "type": "object"
+      },
+      "Selections": {
+        "additionalProperties": false,
+        "properties": {
+          "assist": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assist"
+          },
+          "collection_site": {
+            "anyOf": [
+              {
+                "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collection Site"
+          },
+          "gift": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GiftWrap"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ref": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ref"
+          }
+        },
+        "title": "Selections",
         "type": "object"
       },
       "SetLine": {
@@ -12192,7 +12673,7 @@
   },
   "info": {
     "title": "BIMKETHA API",
-    "version": "0.22.0"
+    "version": "0.23.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -15272,6 +15753,109 @@
           }
         },
         "summary": "Detail",
+        "tags": [
+          "orders"
+        ]
+      }
+    },
+    "/api/v1/orders/{id}/activity": {
+      "get": {
+        "operationId": "activity_api_v1_orders__id__activity_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Activity"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Activity",
         "tags": [
           "orders"
         ]
@@ -20845,6 +21429,282 @@
         "summary": "Command",
         "tags": [
           "records"
+        ]
+      }
+    },
+    "/api/v1/outlets/{outlet}/order-center": {
+      "get": {
+        "operationId": "order_queue_api_v1_outlets__outlet__order_center_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "enum": [
+                "all",
+                "pending",
+                "paid",
+                "closed",
+                "exceptions"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "order_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Order Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 1000000,
+              "minimum": 0,
+              "title": "Page",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/QueueItem"
+                  },
+                  "title": "Response Order Queue Api V1 Outlets  Outlet  Order Center Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Order Queue",
+        "tags": [
+          "orders"
+        ]
+      }
+    },
+    "/api/v1/outlets/{outlet}/order-center/{id}": {
+      "post": {
+        "operationId": "triage_api_v1_outlets__outlet__order_center__id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewNote"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Triage",
+        "tags": [
+          "orders"
         ]
       }
     },

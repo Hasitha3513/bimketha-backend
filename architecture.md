@@ -117,3 +117,7 @@ Catalog owns CSV parsing, validation, immutable batch decisions and draft creati
 ## Customer accounts and benefits
 
 [Steps 04.03–04.06](resource/customer-account.md) add customer-owned, outlet-scoped membership events and interest settings. Partners continues to own loyalty, referral and redemption balances. Records owns ticket responses. Orders owns transactional notices and email jobs. Engagement retains marketing consent. Only the published catalog and current inventory supply stock alerts and personalized offers. The customer credit ledger has no external payment adapter or checkout tender authority.
+
+## Checkout selections and order review
+
+[Steps 05.04–05.06](resource/checkout-center.md) keep the immutable purchase choices on the server quote. Orders rechecks the cart, catalog, promotions, partner agreement and collection site before accepting the quote. Activity reads reuse order events, payment audit records and fulfillment steps. An outlet review is an append-only exception workflow. It cannot approve payments or change reservations, fulfillment, or customer entitlements.
