@@ -22,10 +22,18 @@ def snapshot(db: Session, outlet: str, kind: str, code: str) -> DeliveryOption:
     row = option(db, outlet, kind, code)
     if not row or not row.enabled:
         raise HTTPException(409)
+    check(space(db, row))
     return DeliveryOption.model_validate(row)
 
 
-def plan(db: Session, id: UUID, source: str, delivery: bool, site: str | None) -> None:
+def plan(
+    db: Session,
+    id: UUID,
+    source: str,
+    delivery: bool,
+    site: str | None,
+    zone: str | None = None,
+) -> None:
     check(site is None or (not delivery and site != source))
     if site:
         snapshot(db, source, "link", site)
@@ -35,6 +43,7 @@ def plan(db: Session, id: UUID, source: str, delivery: bool, site: str | None) -
     db.add(
         Shipment(
             order_id=id,
+            zone=zone,
             outlet=source,
             desk=None if delivery else site or source,
             site=selected,
@@ -51,3 +60,61 @@ def matches(db: Session, id: UUID, site: str | None) -> bool:
 
 def before_pick(db: Session, id: UUID) -> bool:
     return db.get_one(Shipment, id, with_for_update=True).stage == "queued"
+
+
+def space(db: Session, row: Option) -> bool:
+    from sqlalchemy import func, or_
+
+    from app.features.inventory.commands import now
+    from app.features.orders.models import Order
+
+    if row.capacity is None:
+        return True
+    scope = (
+        (Shipment.outlet == row.outlet, Shipment.zone == row.code)
+        if row.kind == "zone"
+        else (Shipment.outlet == row.code, Shipment.desk == row.outlet)
+    )
+    busy = db.scalar(
+        select(func.count())
+        .select_from(Shipment)
+        .join(Order)
+        .where(
+            *scope,
+            Shipment.stage.in_(
+                ["queued", "picked", "packed", "ready", "dispatched", "failed"]
+            ),
+            or_(
+                Order.state.in_(["paid", "cod"]),
+                (Order.state == "pending") & (Order.expires > now()),
+            ),
+        )
+    )
+    return (busy or 0) < row.capacity
+
+
+def zones(db: Session, outlet: str, address: str) -> list[Option]:
+    import re
+
+    rows = list(
+        db.scalars(
+            select(Option).filter_by(outlet=outlet, kind="zone").order_by(Option.code)
+        )
+    )
+    return [
+        row
+        for row in rows
+        if row.enabled
+        and space(db, row)
+        and row.location
+        and re.search(
+            r"(?<!\w)" + re.escape(row.location.casefold()) + r"(?!\w)",
+            address.casefold(),
+        )
+    ]
+
+
+def configured(db: Session, outlet: str) -> bool:
+    return (
+        db.scalar(select(Option.id).filter_by(outlet=outlet, kind="zone")) is not None
+    )

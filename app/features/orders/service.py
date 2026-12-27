@@ -92,7 +92,9 @@ def calculate(
         locale=data.locale,
         address=address,
         lines=lines,
-        total=total - (saving or 0) + (frozen.packaging if frozen else 0),
+        total=total
+        - (saving or 0)
+        + (frozen.packaging + frozen.delivery_fee if frozen else 0),
         expires=expires,
     )
 
@@ -227,7 +229,14 @@ def checkout(db: Session, owner: UUID, data: Checkout) -> CustomerOrderView:
     emit(db, row, q)
     if q.coupon:
         promotions.redeem(db, q.outlet, owner, q.coupon, row.id)
-    planning.plan(db, row.id, q.outlet, q.address is not None, data.collection_site)
+    planning.plan(
+        db,
+        row.id,
+        q.outlet,
+        q.address is not None,
+        data.collection_site,
+        choices.zone if choices else None,
+    )
     rewards.attribute(db, q.outlet, owner, row.id, q.total, data.ref, data.assist, q)
     return render(row, q)
 

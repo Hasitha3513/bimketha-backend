@@ -32,6 +32,7 @@ ASSETS = {
     "Equipment",
     "Accumulated depreciation",
     "Recoverable tax",
+    "cod_in_transit",
     "sandbox_clearing",
     "cash",
     "bank",

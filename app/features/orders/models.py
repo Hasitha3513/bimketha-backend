@@ -41,7 +41,9 @@ class Order(Base):
     __table_args__ = (
         UniqueConstraint("owner", "key"),
         UniqueConstraint("owner", "cancel_key"),
-        CheckConstraint("state IN ('pending','cancelled','expired','paid','refunded')"),
+        CheckConstraint(
+            "state IN ('pending','cancelled','expired','paid','refunded','cod')"
+        ),
     )
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     owner: Mapped[UUID] = mapped_column(ForeignKey("accounts.id"))

@@ -387,6 +387,10 @@ def fulfillment_stock(
                 item.state = "issued"
         elif action in ("deliver", "retry"):
             check(item.state == "issued" and repo.usable(batch))
+        elif action == "uncollected":
+            check(item.state == "reserved" and item.expires is None)
+            repo.move(db, actor, line, -item.units, -item.units, order, action)
+            item.state = "inspection"
         elif action == "receive":
             check(item.state == "issued")
             item.state = "inspection"

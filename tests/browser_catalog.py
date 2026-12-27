@@ -39,6 +39,7 @@ from app.workers.notifications import drain
 @pytest.mark.parametrize(
     ("browser", "item"),
     [
+        pytest.param("chromium", -1, id="delivery"),
         ("chromium", None),
         ("firefox", None),
         ("webkit", None),
@@ -144,7 +145,7 @@ def test_storefront(
                     flow.dest,
                     browser,
                     fingerprint if browser == "chromium" else "",
-                    json.dumps(product) if item is not None else "",
+                    json.dumps(product) if item is not None and item >= 0 else "",
                 ],
                 input=(
                     " ".join(flow.tokens)
@@ -159,6 +160,7 @@ def test_storefront(
                         "members",
                         "checkout",
                         "finance",
+                        "deliverydesk",
                         "supply",
                     )
                     else flow.tokens[0]
@@ -189,6 +191,16 @@ def test_storefront(
                         )
                     )
                 check("identity")
+            if item == -1:
+                if not api_build:
+                    pytest.skip("Requires API storefront")
+                shop.c.post(shop.cat, json=CAT).raise_for_status()
+                shop.release()
+                flow.setup()
+                flow.release()
+                check("deliverydesk")
+                assert flow.free() == 9
+                return
             if item is not None:
                 product = json.loads(
                     subprocess.check_output(

@@ -129,3 +129,7 @@ Catalog owns CSV parsing, validation, immutable batch decisions and draft creati
 ## Supply desk
 
 [Steps 07.03–07.06](resource/supply-desk.md) use warehouse for quotations, purchase orders, receipts, quantity returns and bin capacity. Packaging owns the SKU bill of materials, input reservations, worker slots, QC and release. Inventory owns FEFO, holds on stock, movement history and transfers. The supply desk links immutable evidence to those records. Commands share the existing outlet lock, actor-scoped replay key and audit transaction. Public QR links use the restricted passport projection.
+
+## Delivery and collection controls
+
+[Steps 08.02–08.04](resource/delivery-desk.md) extend versioned delivery options with capacity and locality matching. Orders freezes the fee and zone revision and rechecks eligibility before reserving stock. Delivery owns assignment, proof and return transitions. A COD commitment retains the original lots until handover or inspected cancellation. Payments and finance capture only upon receipt. Settlement and refunds use POS shift locks and append linked ledger entries in the same transaction. Customer tracking excludes proof and staff notes.

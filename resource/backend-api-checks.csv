@@ -25,6 +25,7 @@ Contract,Browser 2xx,Method,Path,Next verification
 ✓,✓,GET,/api/v1/categories,"Retain regression. Check authorization, payload and business result."
 ✓,✓,GET,/api/v1/collection-sites,"Retain regression. Check authorization, payload and business result."
 ✓,✓,GET,/api/v1/deliveries,"Retain regression. Check authorization, payload and business result."
+✓,✓,GET,/api/v1/delivery-zones,Paired sandbox · tests/browser_delivery.mjs and tests/test_delivery_desk.py
 ✓,✓,GET,/api/v1/offers,"Paired sandbox · tests/browser_editor.mjs, tests/browser_catalog.mjs and tests/test_catalog.py"
 ✓,✓,GET,/api/v1/orders,"Retain regression. Check authorization, payload and business result."
 ✓,✓,POST,/api/v1/orders,"Retain regression. Check authorization, payload and business result."
@@ -55,8 +56,8 @@ Contract,Browser 2xx,Method,Path,Next verification
 ✓,✓,GET,/api/v1/outlets/{outlet}/controls,"Retain regression. Check authorization, payload and business result."
 ✓,✓,POST,/api/v1/outlets/{outlet}/controls,"Retain regression. Check authorization, payload and business result."
 ✓,✓,GET,/api/v1/outlets/{outlet}/delivery,"Retain regression. Check authorization, payload and business result."
-✓,,GET,/api/v1/outlets/{outlet}/delivery/options,Check indirect calls. Wire operator controls where required.
-✓,,POST,/api/v1/outlets/{outlet}/delivery/options,Check indirect calls. Wire operator controls where required.
+✓,✓,GET,/api/v1/outlets/{outlet}/delivery/options,Paired sandbox · tests/browser_delivery.mjs and tests/test_delivery_desk.py
+✓,✓,POST,/api/v1/outlets/{outlet}/delivery/options,Paired sandbox · tests/browser_delivery.mjs and tests/test_delivery_desk.py
 ✓,✓,POST,/api/v1/outlets/{outlet}/delivery/{id},"Retain regression. Check authorization, payload and business result."
 ✓,,GET,/api/v1/outlets/{outlet}/engagement/assistant,Exercise the existing link or adapter with the relevant role.
 ✓,✓,GET,/api/v1/outlets/{outlet}/engagement/mine,"Retain regression. Check authorization, payload and business result."

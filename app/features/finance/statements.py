@@ -186,6 +186,7 @@ def proposal(db: Session, outlet: str, data: ProposalInput) -> dict[str, Any]:
     s = report(db, outlet)
     if data.action == "close":
         check(data.target is None and not s.pending and s.entries)
+        check(not any(a.name == "cod_in_transit" and a.balance for a in s.chart))
         check(not s.closed or s.entries[-1].posted > s.closed)
         check(not db.scalar(select(Case.id).filter_by(outlet=outlet, resolved=None)))
         check(

@@ -15,7 +15,7 @@ class Reason(Input):
 
 class Assignment(Reason):
     account: UUID
-    role: Literal["cashier", "reviewer", "editor", "warehouse"]
+    role: Literal["cashier", "reviewer", "editor", "warehouse", "driver"]
     expires: AwareDatetime
 
 

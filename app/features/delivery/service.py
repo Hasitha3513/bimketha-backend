@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.features.finance.service import recognize
 from app.features.governance.audit import record
 from app.features.governance.service import require
+from app.features.identity.service import active_account
 from app.features.inventory.commands import OPERATORS, REVIEWERS, check, lock, now
 from app.features.inventory.service import fulfillment_stock, pick_list
 from app.features.orders import service as orders
@@ -13,8 +14,9 @@ from app.features.orders.schemas import QuoteView
 from app.features.partners import rewards
 from app.features.payments import service as payments
 from app.features.payments.credits import remaining
+from app.features.payments.models import Payment
 
-from . import planning
+from . import cod, planning
 from . import repository as repo
 from .models import Option, OptionRevision, Shipment, Step
 from .schemas import (
@@ -32,7 +34,17 @@ from .schemas import (
 
 def configure(db: Session, actor: UUID, outlet: str, data: Configure) -> DeliveryOption:
     require(db, actor, outlet, "manager")
-    check(data.kind == "courier" or (data.code != outlet and data.rate == 0), 422)
+    check(
+        data.kind in ("zone", "courier") or (data.code != outlet and data.rate == 0),
+        422,
+    )
+    check(
+        data.kind in ("zone", "site")
+        or (data.capacity is None and data.location is None),
+        422,
+    )
+    check(data.kind != "zone" or (data.location and data.capacity), 422)
+    lock(db, "delivery:" + outlet)
     payload = data.model_dump(mode="json")
     prior = db.scalar(
         select(OptionRevision).where(
@@ -40,9 +52,11 @@ def configure(db: Session, actor: UUID, outlet: str, data: Configure) -> Deliver
         )
     )
     if prior:
-        check(prior.payload == payload and prior.snapshot["outlet"] == outlet)
+        check(
+            Configure.model_validate(prior.payload) == data
+            and prior.snapshot["outlet"] == outlet
+        )
         return DeliveryOption.model_validate(prior.snapshot)
-    lock(db, "delivery:" + outlet)
     row = planning.option(db, outlet, data.kind, data.code)
     if not row:
         check(data.version == 0)
@@ -51,6 +65,8 @@ def configure(db: Session, actor: UUID, outlet: str, data: Configure) -> Deliver
         )
         db.add(row)
     check(row.version == data.version)
+    row.capacity = data.capacity
+    row.location = data.location
     row.rate = data.rate
     row.name = data.name
     row.enabled = data.enabled
@@ -87,7 +103,11 @@ def sites(db: Session, source: str) -> list[DeliveryOption]:
         )
         .order_by(Option.name)
     )
-    return [DeliveryOption.model_validate(o) for o in db.scalars(query)]
+    return [
+        DeliveryOption.model_validate(o)
+        for o in db.scalars(query)
+        if planning.space(db, o)
+    ]
 
 
 def options(db: Session, actor: UUID, outlet: str) -> list[DeliveryOption]:
@@ -114,10 +134,22 @@ def tracking(db: Session, actor: UUID) -> list[Tracking]:
 
 
 def queue(db: Session, actor: UUID, outlet: str) -> list[DispatchView]:
-    grant = require(db, actor, outlet, "manager", "warehouse", "reviewer", "cashier")
+    grant = require(
+        db, actor, outlet, "manager", "warehouse", "reviewer", "cashier", "driver"
+    )
     result = []
     for s, q in repo.queue(db, outlet):
-        if grant.role == "cashier" and s.desk != outlet:
+        if grant.role == "driver" and (
+            s.driver != actor
+            or s.outlet != outlet
+            or s.stage not in ("packed", "dispatched", "failed")
+        ):
+            continue
+        if (
+            grant.role == "cashier"
+            and s.desk != outlet
+            and not (s.outlet == outlet and s.collector)
+        ):
             continue
         events = [
             Evidence(
@@ -134,6 +166,13 @@ def queue(db: Session, actor: UUID, outlet: str) -> list[DispatchView]:
         ]
         result.append(
             DispatchView(
+                driver=s.driver,
+                collector=s.collector,
+                settlement=s.settlement,
+                cod=db.scalar(
+                    select(Payment.id).filter_by(order_id=s.order_id, method="cod")
+                )
+                is not None,
                 lots=pick_list(db, outlet, s.order_id) if s.outlet == outlet else [],
                 order_id=s.order_id,
                 stage=s.stage,
@@ -154,22 +193,31 @@ def advance(
     db: Session, actor: UUID, id: UUID, outlet: str | None, data: ReturnRequest
 ) -> Progress:
     action = data.action if isinstance(data, Fulfill) else "request"
+    lock(db, "delivery-step:" + str(actor) + ":" + str(data.key))
     if outlet:
+        if action in ("settle_cod", "post"):
+            lock(db, "pos:" + outlet)
         roles = (
-            REVIEWERS
+            ("manager", "cashier")
+            if action == "settle_cod"
+            or (action == "post" and isinstance(data, Fulfill) and data.shift)
+            else ("driver", *OPERATORS)
+            if action in ("deliver", "checkpoint", "fail")
+            else REVIEWERS
             if action in ("authorize", "reject", "approve", "post")
             else ("manager", "cashier", "warehouse")
             if action == "collect"
             else OPERATORS
         )
-        require(db, actor, outlet, *roles)
+        grant = require(db, actor, outlet, *roles)
     payload = data.model_dump(mode="json")
     previous = db.scalar(select(Step).where(Step.actor == actor, Step.key == data.key))
     if previous:
         check(
             previous.order_id == id
             and previous.outlet == outlet
-            and previous.data == payload
+            and previous.action == action
+            and type(data).model_validate(previous.data) == data
         )
         return Progress.model_validate(previous)
     if not outlet:
@@ -189,15 +237,43 @@ def advance(
     payment = payments.fulfillment_payment(db, id)
     row, q = orders.payment_order(db, id)
     s = repo.shipment(db, id)
-    check(s.version == data.version and s.outlet == q.outlet and row.state == "paid")
+    check(
+        s.version == data.version
+        and s.outlet == q.outlet
+        and row.state in ("paid", "cod")
+    )
     if isinstance(data, Fulfill):
         check(actor != row.owner, 403)
+        if action == "assign":
+            # Warehouse operators can take unassigned jobs but never override another driver.
+            check(
+                grant.role == "manager"
+                or (s.driver in (None, actor) and data.driver in (None, actor)),
+                403,
+            )
+            driver = data.driver or actor
+            check(driver != row.owner, 403)
+            active_account(db, driver)
+            require(db, driver, s.outlet, "driver", "warehouse", "manager")
+            s.driver = driver
+        if action in ("deliver", "checkpoint", "fail"):
+            check(s.driver == actor, 403)
+        if action in ("dispatch", "retry") and s.driver:
+            active_account(db, s.driver)
+            require(db, s.driver, s.outlet, "driver", "warehouse", "manager")
+        if action == "post":
+            check(s.reviewer)
+            check(s.reviewer != row.owner, 403)
+            assert s.reviewer
+            require(db, s.reviewer, s.outlet, *REVIEWERS)
+            active_account(db, s.reviewer)
         transition(db, actor, s, data)
+        post = cod.process(db, actor, s, row, q, payment, data)
         if action in ("collect", "deliver"):
             net = remaining(db, payment)
             recognize(db, q.outlet, actor, id, net)
             rewards.deliver(db, q.outlet, row.owner, id, net)
-        if action == "post":
+        if post:
             assert s.reviewer is not None
             payments.refund_return(db, payment, actor, s.reviewer, data.reason)
     else:
@@ -230,8 +306,24 @@ def transition(db: Session, actor: UUID, s: Shipment, data: Fulfill) -> None:
         fulfillment_stock(db, actor, s.outlet, s.order_id, operation)
 
     match action:
+        case "settle_cod":
+            check(
+                s.stage
+                in (
+                    "delivered",
+                    "requested",
+                    "authorized",
+                    "held",
+                    "inspected",
+                    "approved",
+                )
+            )
+        case "uncollected":
+            check(stage == "ready" and s.desk)
+            stock(action)
+            s.stage = "held"
         case "assign":
-            check(not s.desk and stage in ("queued", "picked", "packed"))
+            check(not s.desk and stage in ("queued", "picked", "packed", "failed"))
             assert data.courier
             s.courier = planning.snapshot(
                 db, s.outlet, "courier", data.courier

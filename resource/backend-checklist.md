@@ -2,9 +2,9 @@
 
 Baseline frontend [751fdd3](https://github.com/Hasitha3513/bimketha-frontend/tree/751fdd3474babe25eb6da2b35590065d47cc6c2b) · Backend 9931240 · [Audit 192b3ab](completion-audit.md) · PostgreSQL / Alembic 0022
 
-**✓** ලකුණ අදාළ පියවරට පමණයි. හිස් තැනක් කියන්නේ තවම සම්පූර්ණ කළ යුතු හෝ ක්‍රියාකාරී බව තහවුරු කළ යුතු වැඩක්. කොටස් 13 අලුත් phase අංක නොවේ. පියවර 77න් 53ක් සඳහා සාක්ෂි ඇත. ඉතිරි 24 සඳහා acceptance checks දක්වා ඇත. මේ ගණන්වලින් system completion ප්‍රතිශතයක් ගණනය නොකරන්න.
+**✓** ලකුණ අදාළ පියවරට පමණයි. හිස් තැනක් කියන්නේ තවම සම්පූර්ණ කළ යුතු හෝ ක්‍රියාකාරී බව තහවුරු කළ යුතු වැඩක්. කොටස් 13 අලුත් phase අංක නොවේ. පියවර 77න් 56ක් සඳහා සාක්ෂි ඇත. ඉතිරි 21 සඳහා acceptance checks දක්වා ඇත. මේ ගණන්වලින් system completion ප්‍රතිශතයක් ගණනය නොකරන්න.
 
-[Searchable checklist](backend-checklist.html) · [77 steps](backend-steps.csv) · [391 requirements](backend-by-screen.csv) · [145 API operations](backend-api-checks.csv) · [149 page checks](audit-pages.csv) · [60 integration fixtures](integrations.csv) · [14 owner decisions](decisions.md)
+[Searchable checklist](backend-checklist.html) · [77 steps](backend-steps.csv) · [391 requirements](backend-by-screen.csv) · [146 API operations](backend-api-checks.csv) · [149 page checks](audit-pages.csv) · [60 integration fixtures](integrations.csv) · [14 owner decisions](decisions.md)
 
 ## භාවිත කරන පිළිවෙළ
 
@@ -101,7 +101,7 @@ API CSV එකේ Contract යනු OpenAPI තුළ ඇති method + path �
 
 ## 07 · Warehouse, inventory සහ packaging
 
-[07.03–07.06 evidence](supply-desk.md) · API 0.25.0 · Alembic 0028 · 6/6 ✓ · Checklist 53/77 (68.83%).
+[07.03–07.06 evidence](supply-desk.md) · API 0.25.0 · Alembic 0028 · 6/6 ✓.
 
 | ✓ | ID | වැඩේ | සාක්ෂිය හෝ පරීක්ෂණය |
 |---|---|---|---|
@@ -114,12 +114,14 @@ API CSV එකේ Contract යනු OpenAPI තුළ ඇති method + path �
 
 ## 08 · Delivery සහ collection
 
+[08.02–08.04 evidence](delivery-desk.md) · API 0.26.0 · Alembic 0029 · 4/4 ✓ · Checklist 56/77 (72.73%).
+
 | ✓ | ID | වැඩේ | සාක්ෂිය හෝ පරීක්ෂණය |
 |---|---|---|---|
 | ✓ | 08.01 | Routing, collection, handover, failed delivery සහ inspected returns sandbox backend | tests/test_delivery.py |
-|  | 08.02 | Delivery zones, locations, site links, courier, capacity හා delivery fee configuration සඳහා operator UI හදන්න | Test fixture එකක් නැතිව location සකසා checkout එකෙන් valid options පමණක් බලන්න. |
-|  | 08.03 | Dispatch board, driver assignment, tracking, proof, failure, retry සහ return-to-origin flow සම්බන්ධ කරන්න | Unauthorized driver සහ stale transitions block කරන්න. Customerට අයිති order එක පමණක් පෙන්වන්න. |
-|  | 08.04 | COD receipt, drawer, settlement සහ return stock එකට reconcile කරන්න | Failed handover, uncollected order සහ duplicate cash entry පරීක්ෂා කරන්න. |
+| ✓ | 08.02 | Delivery zones, locations, site links, courier, capacity හා delivery fee configuration සඳහා operator UI හදන්න | Test fixture එකක් නැතිව location සකසා checkout එකෙන් valid options පමණක් බලන්න. [Evidence](delivery-desk.md) |
+| ✓ | 08.03 | Dispatch board, driver assignment, tracking, proof, failure, retry සහ return-to-origin flow සම්බන්ධ කරන්න | Unauthorized driver සහ stale transitions block කරන්න. Customerට අයිති order එක පමණක් පෙන්වන්න. [Evidence](delivery-desk.md) |
+| ✓ | 08.04 | COD receipt, drawer, settlement සහ return stock එකට reconcile කරන්න | Failed handover, uncollected order සහ duplicate cash entry පරීක්ෂා කරන්න. [Evidence](delivery-desk.md) |
 
 ## 09 · POS සහ devices
 

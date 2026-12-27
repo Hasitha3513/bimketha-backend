@@ -149,7 +149,10 @@ def queue(
     if oid:
         query = query.where(Order.id == oid)
     if kind == "pending":
-        query = query.where(Order.state == "pending", Order.expires > now())
+        query = query.where(
+            (Order.state == "cod")
+            | ((Order.state == "pending") & (Order.expires > now()))
+        )
     if kind == "paid":
         query = query.where(Order.state == "paid")
     if kind == "closed":

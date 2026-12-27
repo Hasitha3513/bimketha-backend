@@ -18,7 +18,7 @@ class Intent(Input):
     )
     order_id: UUID
     key: UUID
-    method: Literal["sandbox", "cash", "transfer"]
+    method: Literal["sandbox", "cash", "transfer", "cod"]
     reference: str | None = Field(default=None, pattern="^[A-Z0-9][A-Z0-9-]{3,63}$")
 
     @model_validator(mode="after")

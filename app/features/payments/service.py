@@ -83,6 +83,9 @@ def events(db: Session, actor: UUID, outlet: str) -> list[EventView]:
 
 
 def start(db: Session, actor: UUID, data: Intent) -> PaymentView:
+    from app.features.inventory.commands import lock
+
+    lock(db, "payment-intent:" + str(actor) + ":" + str(data.key))
     old = db.scalar(
         select(Payment).where(Payment.owner == actor, Payment.key == data.key)
     )
@@ -108,6 +111,15 @@ def start(db: Session, actor: UUID, data: Intent) -> PaymentView:
     )
     if not p:
         raise HTTPException(409)
+    if p.method == "cod":
+        from app.features.delivery.models import Shipment
+        from app.features.inventory.service import retain_paid_order
+
+        shipment = db.get_one(Shipment, p.order_id)
+        check(shipment.desk in (None, p.outlet), 422)
+        check(retain_paid_order(db, actor, p.outlet, p.order_id))
+        row.state = "cod"
+        orders.emit(db, row, q)
     if p.method == "transfer" and p.receipt_total != p.amount:
         finance.discrepancy(db, p.outlet, actor, "receipt_mismatch", p.id)
     record(db, actor, "payment.intent", p.id, p.outlet, p.method)
@@ -223,7 +235,7 @@ def review(
             raise HTTPException(404)
         target = r
     else:
-        check(data.refund_id is None and p.method != "sandbox")
+        check(data.refund_id is None and p.method not in ("sandbox", "cod"))
     if action.startswith("post"):
         if target.state in ("paid", "refunded", "late", "partial"):
             return view(db, p)
@@ -273,7 +285,11 @@ def review(
 def fulfillment_payment(db: Session, order: UUID) -> Payment:
     p = db.scalar(
         select(Payment)
-        .where(Payment.order_id == order, Payment.state == "paid")
+        .where(
+            Payment.order_id == order,
+            (Payment.state == "paid")
+            | ((Payment.method == "cod") & (Payment.state == "pending")),
+        )
         .with_for_update()
     )
     if not p:

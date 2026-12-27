@@ -11,6 +11,8 @@ from app.db.database import Base
 
 
 class Option(Base):
+    capacity: Mapped[int | None]
+    location: Mapped[str | None]
     __tablename__ = "delivery_options"
     __table_args__ = (
         UniqueConstraint("outlet", "kind", "code"),
@@ -27,6 +29,10 @@ class Option(Base):
 
 
 class Shipment(Base):
+    zone: Mapped[str | None]
+    driver: Mapped[UUID | None] = mapped_column(ForeignKey("accounts.id"))
+    collector: Mapped[UUID | None] = mapped_column(ForeignKey("accounts.id"))
+    settlement: Mapped[UUID | None] = mapped_column(ForeignKey("pos_shifts.id"))
     __tablename__ = "order_fulfillments"
     __table_args__ = (CheckConstraint("version >= 0"),)
     order_id: Mapped[UUID] = mapped_column(

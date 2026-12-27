@@ -20,7 +20,25 @@ def freeze(
     lines: list[Line],
     availability: list[int],
 ) -> QuotedOptions | None:
+    from app.features.customers.service import owned
+
     selected = data.selected
+    zone = None
+    if data.address_id:
+        lock(db, "delivery:" + data.outlet)
+        if planning.configured(db, data.outlet):
+            check(selected and selected.zone)
+            assert selected and selected.zone
+            address = owned(db, owner, data.address_id)
+            check(
+                any(
+                    z.code == selected.zone
+                    for z in planning.zones(db, data.outlet, address.address)
+                )
+            )
+            zone = planning.snapshot(db, data.outlet, "zone", selected.zone)
+    if selected and selected.zone:
+        check(zone, 422)
     if selected is None:
         return None
     site = None
@@ -41,6 +59,9 @@ def freeze(
         fee = Decimal("350.00" if gift.kind == "giftpack" else "750.00") * gift.quantity
     return QuotedOptions(
         selected=selected,
+        delivery_fee=zone.rate if zone else Decimal("0.00"),
+        zone_version=zone.version if zone else None,
+        zone_name=zone.name if zone else None,
         packaging=fee,
         availability=availability,
         site_name=site.name if site else None,

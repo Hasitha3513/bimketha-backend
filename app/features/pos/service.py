@@ -338,3 +338,36 @@ def close_day(
         )
     )
     return TillResult(id=key, state="closed", report=report)
+
+
+def cod_drawer(
+    db: Session,
+    outlet: str,
+    actor: UUID,
+    shift: UUID,
+    order: UUID,
+    amount: Decimal,
+    refund: bool,
+) -> None:
+    """Called inside the delivery transaction under the POS advisory lock."""
+    require(db, actor, outlet, "manager", "cashier")
+    lock(db, "outlet:" + outlet)
+    till = repo.shift(db, outlet, shift)
+    check(till.cashier == actor, 403)
+    repo.active(db, till)
+    check(till.day == today())
+    till.expected += -amount if refund else amount
+    check(till.expected >= 0)
+    till.version += 1
+    db.add(
+        Action(
+            actor=actor,
+            key=uuid4(),
+            outlet=outlet,
+            target=shift,
+            kind="cash_out" if refund else "cash_in",
+            payload={"amount": str(amount), "reason": "COD " + str(order)},
+            result={"version": till.version},
+            at=now(),
+        )
+    )

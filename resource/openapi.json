@@ -436,7 +436,8 @@
               "cashier",
               "reviewer",
               "editor",
-              "warehouse"
+              "warehouse",
+              "driver"
             ],
             "title": "Role",
             "type": "string"
@@ -2143,6 +2144,19 @@
       "Configure": {
         "additionalProperties": false,
         "properties": {
+          "capacity": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capacity"
+          },
           "code": {
             "pattern": "^[a-zA-Z0-9_-]{1,64}$",
             "title": "Code",
@@ -2161,10 +2175,25 @@
             "enum": [
               "site",
               "courier",
-              "link"
+              "link",
+              "zone"
             ],
             "title": "Kind",
             "type": "string"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "pattern": "^[^\\x00-\\x1f]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
           },
           "name": {
             "maxLength": 80,
@@ -2699,7 +2728,8 @@
               "cancelled",
               "expired",
               "paid",
-              "refunded"
+              "refunded",
+              "cod"
             ],
             "title": "State",
             "type": "string"
@@ -2971,6 +3001,17 @@
       },
       "DeliveryOption": {
         "properties": {
+          "capacity": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capacity"
+          },
           "code": {
             "title": "Code",
             "type": "string"
@@ -2987,6 +3028,17 @@
           "kind": {
             "title": "Kind",
             "type": "string"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
           },
           "name": {
             "title": "Name",
@@ -3163,6 +3215,23 @@
       },
       "DispatchView": {
         "properties": {
+          "cod": {
+            "default": false,
+            "title": "Cod",
+            "type": "boolean"
+          },
+          "collector": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collector"
+          },
           "courier": {
             "anyOf": [
               {
@@ -3183,6 +3252,18 @@
               }
             ],
             "title": "Desk"
+          },
+          "driver": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Driver"
           },
           "events": {
             "items": {
@@ -3216,6 +3297,18 @@
               }
             ],
             "title": "Restock"
+          },
+          "settlement": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Settlement"
           },
           "site": {
             "anyOf": [
@@ -4489,6 +4582,8 @@
           "action": {
             "enum": [
               "assign",
+              "settle_cod",
+              "uncollected",
               "pick",
               "unpick",
               "pack",
@@ -4508,6 +4603,21 @@
             "title": "Action",
             "type": "string"
           },
+          "cash": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cash"
+          },
           "courier": {
             "anyOf": [
               {
@@ -4519,6 +4629,18 @@
               }
             ],
             "title": "Courier"
+          },
+          "driver": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Driver"
           },
           "key": {
             "format": "uuid",
@@ -4556,6 +4678,18 @@
               }
             ],
             "title": "Restock"
+          },
+          "shift": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shift"
           },
           "tracking": {
             "anyOf": [
@@ -5345,7 +5479,8 @@
             "enum": [
               "sandbox",
               "cash",
-              "transfer"
+              "transfer",
+              "cod"
             ],
             "title": "Method",
             "type": "string"
@@ -6341,7 +6476,8 @@
               "paid",
               "cancelled",
               "expired",
-              "refunded"
+              "refunded",
+              "cod"
             ],
             "title": "State",
             "type": "string"
@@ -8888,6 +9024,11 @@
             "title": "Availability",
             "type": "array"
           },
+          "delivery_fee": {
+            "default": "0.00",
+            "title": "Delivery Fee",
+            "type": "string"
+          },
           "packaging": {
             "title": "Packaging",
             "type": "string"
@@ -8938,6 +9079,28 @@
               }
             ],
             "title": "Site Version"
+          },
+          "zone_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zone Name"
+          },
+          "zone_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zone Version"
           }
         },
         "required": [
@@ -10935,6 +11098,18 @@
               }
             ],
             "title": "Ref"
+          },
+          "zone": {
+            "anyOf": [
+              {
+                "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zone"
           }
         },
         "title": "Selections",
@@ -13531,12 +13706,33 @@
         ],
         "title": "WorkspaceSpec",
         "type": "object"
+      },
+      "ZoneChoices": {
+        "properties": {
+          "choices": {
+            "items": {
+              "$ref": "#/components/schemas/DeliveryOption"
+            },
+            "title": "Choices",
+            "type": "array"
+          },
+          "configured": {
+            "title": "Configured",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "configured",
+          "choices"
+        ],
+        "title": "ZoneChoices",
+        "type": "object"
       }
     }
   },
   "info": {
     "title": "BIMKETHA API",
-    "version": "0.25.0"
+    "version": "0.26.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -16153,6 +16349,119 @@
           }
         },
         "summary": "Tracking",
+        "tags": [
+          "delivery"
+        ]
+      }
+    },
+    "/api/v1/delivery-zones": {
+      "get": {
+        "operationId": "zones_api_v1_delivery_zones_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "address_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Address Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZoneChoices"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Zones",
         "tags": [
           "delivery"
         ]

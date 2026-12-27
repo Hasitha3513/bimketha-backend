@@ -12,8 +12,10 @@ from app.features.orders.schemas import QuoteView
 
 
 class Configure(Reason):
+    capacity: int | None = Field(default=None, ge=1, le=100000, strict=True)
+    location: Name | None = None
     key: UUID
-    kind: Literal["site", "courier", "link"]
+    kind: Literal["site", "courier", "link", "zone"]
     code: Key
     name: Name
     rate: Decimal = Field(ge=0, max_digits=14, decimal_places=2, default=Decimal(0))
@@ -22,6 +24,8 @@ class Configure(Reason):
 
 
 class DeliveryOption(BaseModel, from_attributes=True):
+    capacity: int | None = None
+    location: str | None = None
     id: UUID
     outlet: str
     kind: str
@@ -38,8 +42,13 @@ class ReturnRequest(Reason):
 
 
 class Fulfill(ReturnRequest):
+    driver: UUID | None = None
+    cash: Decimal | None = Field(default=None, gt=0, decimal_places=2, max_digits=20)
+    shift: UUID | None = None
     action: Literal[
         "assign",
+        "settle_cod",
+        "uncollected",
         "pick",
         "unpick",
         "pack",
@@ -63,10 +72,22 @@ class Fulfill(ReturnRequest):
 
     @model_validator(mode="after")
     def evidence(self) -> Self:
+        if (
+            (self.driver and self.action != "assign")
+            or (
+                self.cash is not None
+                and self.action not in ("collect", "deliver", "settle_cod")
+            )
+            or (self.shift and self.action not in ("post", "settle_cod"))
+        ):
+            raise ValueError("Unexpected settlement or assignment")
         for field, required in [
             (self.courier, self.action == "assign"),
             (self.tracking, self.action == "assign"),
-            (self.proof, self.action in ("deliver", "collect", "receive")),
+            (
+                self.proof,
+                self.action in ("deliver", "collect", "receive", "uncollected"),
+            ),
             (self.restock, self.action == "inspect"),
         ]:
             if (field is not None) != required:
@@ -101,6 +122,10 @@ class Evidence(Milestone):
 
 
 class DispatchView(Progress):
+    driver: UUID | None = None
+    cod: bool = False
+    collector: UUID | None = None
+    settlement: UUID | None = None
     lots: list[PickLot]
     desk: str | None
     site: DeliveryOption | None
@@ -109,3 +134,8 @@ class DispatchView(Progress):
     restock: bool | None
     events: list[Evidence]
     quote: QuoteView
+
+
+class ZoneChoices(BaseModel):
+    configured: bool
+    choices: list[DeliveryOption]

@@ -24,6 +24,7 @@ class GiftWrap(Input):
 
 
 class Selections(Input):
+    zone: Key | None = None
     gift: GiftWrap | None = None
     ref: UUID | None = None
     assist: UUID | None = None
@@ -31,6 +32,9 @@ class Selections(Input):
 
 
 class QuotedOptions(BaseModel):
+    delivery_fee: Decimal = Decimal("0.00")
+    zone_name: str | None = None
+    zone_version: int | None = None
     selected: Selections
     packaging: Decimal
     site_name: str | None
@@ -99,7 +103,7 @@ class Cancel(Input):
 class CustomerOrderView(BaseModel):
     id: UUID
     quote: QuoteView
-    state: Literal["pending", "cancelled", "expired", "paid", "refunded"]
+    state: Literal["pending", "cancelled", "expired", "paid", "refunded", "cod"]
     created: datetime
     expires: datetime
     closed: datetime | None
@@ -192,7 +196,7 @@ class MailTranslations(Input):
 class MailTrial(Input):
     content: MailTranslations
     locale: Locale
-    state: Literal["pending", "paid", "cancelled", "expired", "refunded"]
+    state: Literal["pending", "paid", "cancelled", "expired", "refunded", "cod"]
 
 
 class MailPreview(BaseModel):

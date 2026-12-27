@@ -23,6 +23,7 @@ SAMPLE_ORDER = UUID(int=1)
 STAFF = ("manager", "reviewer")
 SUBJECT = {"en": "Order update", "si": "ඇණවුමේ තත්ත්වය", "ta": "ஆர்டர் நிலை"}
 STATES = {
+    "cod": ("Cash due on delivery", "භාර දීමේදී ගෙවිය යුතුයි", "வழங்கும்போது செலுத்தவும்"),
     "pending": ("Pending payment", "ගෙවීම අපේක්ෂිතයි", "பணம் செலுத்தப்படவில்லை"),
     "paid": ("Paid", "ගෙවා ඇත", "பணம் செலுத்தப்பட்டது"),
     "cancelled": ("Cancelled", "අවලංගු කර ඇත", "ரத்து செய்யப்பட்டது"),

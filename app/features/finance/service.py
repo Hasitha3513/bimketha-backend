@@ -33,9 +33,12 @@ def capture(db: Session, payment: UUID, order: UUID, method: str, q: QuoteView) 
             snapshot=q.model_dump(mode="json"),
         )
     )
-    account = {"cash": "cash", "transfer": "bank", "sandbox": "sandbox_clearing"}[
-        method
-    ]
+    account = {
+        "cod": "cod_in_transit",
+        "cash": "cash",
+        "transfer": "bank",
+        "sandbox": "sandbox_clearing",
+    }[method]
     db.add(
         Journal(
             outlet=q.outlet,
@@ -247,6 +250,45 @@ def recognize(
                 "credit": credit,
                 "amount": str(amount),
                 "reversal_of": str(entry.id) if entry else None,
+            },
+        )
+    )
+
+
+def transfer_cod(
+    db: Session,
+    outlet: str,
+    actor: UUID,
+    order: UUID,
+    shift: UUID,
+    amount: Decimal,
+    refund: bool,
+) -> None:
+    from .models import FinanceEvent
+
+    slot = "settle_cod:" + str(order)
+    original = db.scalar(select(FinanceEvent).filter_by(outlet=outlet, slot=slot))
+    check(bool(original) == refund)
+    debit, credit = "drawer", "cod_in_transit"
+    if refund:
+        debit, credit = credit, debit
+    db.add(
+        FinanceEvent(
+            id=uuid4(),
+            key=uuid4(),
+            actor=actor,
+            outlet=outlet,
+            action="refund_cod" if refund else "settle_cod",
+            slot="refund_cod:" + str(order) if refund else slot,
+            target=order,
+            command={},
+            at=now(),
+            details={
+                "amount": str(amount),
+                "shift": str(shift),
+                "debit": debit,
+                "credit": credit,
+                "reversal_of": str(original.id) if original else None,
             },
         )
     )

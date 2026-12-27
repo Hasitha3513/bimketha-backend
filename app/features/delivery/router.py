@@ -3,10 +3,11 @@ from uuid import UUID
 from fastapi import APIRouter
 
 from app.db.session import DB
+from app.features.customers.service import owned
 from app.features.governance.schemas import Key
 from app.features.identity.dependencies import User
 
-from . import service
+from . import planning, service
 from .schemas import (
     Configure,
     DeliveryOption,
@@ -15,6 +16,7 @@ from .schemas import (
     Progress,
     ReturnRequest,
     Tracking,
+    ZoneChoices,
 )
 
 router = APIRouter(tags=["delivery"])
@@ -53,3 +55,15 @@ def tracking(db: DB, user: User) -> list[Tracking]:
 @router.post("/orders/{id}/returns")
 def returns(db: DB, user: User, id: UUID, data: ReturnRequest) -> Progress:
     return service.advance(db, user.id, id, None, data)
+
+
+@router.get("/delivery-zones")
+def zones(db: DB, user: User, outlet: Key, address_id: UUID) -> ZoneChoices:
+    address = owned(db, user.id, address_id)
+    return ZoneChoices(
+        configured=planning.configured(db, outlet),
+        choices=[
+            DeliveryOption.model_validate(z)
+            for z in planning.zones(db, outlet, address.address)
+        ],
+    )

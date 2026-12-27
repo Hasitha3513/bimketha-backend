@@ -29,7 +29,10 @@ def queue(db: Session, outlet: str) -> list[tuple[Shipment, Quote]]:
         .join(Quote, Order.quote_id == Quote.id)
         .where(
             or_(Shipment.outlet == outlet, Shipment.desk == outlet),
-            or_(Order.state == "paid", Shipment.stage == "refunded"),
+            or_(
+                Order.state.in_(["paid", "cod"]),
+                Shipment.stage.in_(["refunded", "cancelled"]),
+            ),
         )
         .order_by(Order.created.desc())
     )
@@ -44,8 +47,8 @@ def own(db: Session, actor: UUID) -> list[Shipment]:
             .where(
                 Order.owner == actor,
                 or_(
-                    Order.state == "paid",
-                    Shipment.stage == "refunded",
+                    Order.state.in_(["paid", "cod"]),
+                    Shipment.stage.in_(["refunded", "cancelled"]),
                     Shipment.desk != Shipment.outlet,
                 ),
             )
