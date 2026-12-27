@@ -39,6 +39,7 @@ from app.workers.notifications import drain
 @pytest.mark.parametrize(
     ("browser", "item"),
     [
+        pytest.param("chromium", -4, id="workspaces"),
         pytest.param("chromium", -3, id="network"),
         pytest.param("chromium", -2, id="register"),
         pytest.param("chromium", -1, id="delivery"),
@@ -164,6 +165,7 @@ def test_storefront(
                         "finance",
                         "deliverydesk",
                         "network",
+                        "workspaces",
                         "register",
                         "supply",
                     )
@@ -172,7 +174,7 @@ def test_storefront(
                     else flow.tokens[3] + " " + flow.tokens[2]
                 ).encode(),
                 cwd=frontend,
-                timeout=70,
+                timeout=900 if mode == "workspaces" else 90,
                 check=True,
             )
 
@@ -195,6 +197,51 @@ def test_storefront(
                         )
                     )
                 check("identity")
+            if item == -4:
+                if not api_build:
+                    pytest.skip("Requires API storefront")
+                check("workspaces")
+                from app.features.records.policy import DIRECTORY
+
+                vectors = json.loads(Path("tests/workspaces.json").read_text())
+                expected = (
+                    set(vectors)
+                    if os.getenv("FULL_WORKSPACES")
+                    else {
+                        k
+                        for k, v in DIRECTORY.items()
+                        if any(x["label"] == "Reason" for x in v["fields"])
+                    }
+                    | {"UX-14-012", "UX-05-001"}
+                )
+                with Session(flow.engine) as db:
+                    rows = db.execute(
+                        select(WorkspaceRecord, Revision)
+                        .join(Revision, Revision.target == WorkspaceRecord.id)
+                        .where(
+                            WorkspaceRecord.outlet == shop.outlet, Revision.version == 1
+                        )
+                    ).all()
+                    assert (
+                        len(rows) == len(expected)
+                        and {r.code for r, _ in rows} == expected
+                    )
+                    for r, rev in rows:
+                        fields = {
+                            x["label"]: v
+                            for x, v in zip(
+                                DIRECTORY[r.code]["fields"],
+                                vectors[r.code],
+                                strict=True,
+                            )
+                        }
+                        assert rev.command["data"]["reason"] == "Save " + r.code
+                        assert rev.snapshot["fields"] == fields
+                        assert rev.snapshot["maker"] == str(r.maker) == str(rev.actor)
+                        if r.code == "UX-05-030":
+                            fields["Reason"] = "Corrected business reason"
+                        assert r.fields == fields
+                return
             if item in (-1, -2, -3):
                 if not api_build:
                     pytest.skip("Requires API storefront")

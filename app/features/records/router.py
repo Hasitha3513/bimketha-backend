@@ -10,7 +10,7 @@ from app.features.governance.service import require
 from app.features.identity.dependencies import User
 from app.features.inventory.commands import REVIEWERS
 
-from . import operations, policy, service
+from . import operations, people, policy, service
 from . import repository as repo
 from .schemas import (
     EditRecord,
@@ -46,8 +46,12 @@ def lookup(db: DB, user: User, outlet: Key, code: Key) -> list[Source]:
 
 @router.get("/outlets/{outlet}/records")
 def rows(db: DB, user: User, outlet: Key, code: Key | None = None) -> list[RecordView]:
-    require(db, user.id, outlet, *REVIEWERS)
-    return [RecordView.model_validate(r) for r in repo.records(db, outlet, code)]
+    grant = require(db, user.id, outlet, *REVIEWERS)
+    return [
+        RecordView.model_validate(r)
+        for r in repo.records(db, outlet, code)
+        if service.can_read(r, user.id, grant.role)
+    ]
 
 
 @router.get(
@@ -93,6 +97,23 @@ def apply(db: DB, user: User, id: UUID, data: Versioned) -> RecordView:
     return service.command(db, user.id, "apply", data, id=id)
 
 
+@router.post("/records/{id}/corrections/{decision}")
+def correct(
+    db: DB,
+    user: User,
+    id: UUID,
+    decision: Literal[
+        "request_reverse",
+        "approve_reverse",
+        "deny_reverse",
+        "cancel_reverse",
+        "reverse",
+    ],
+    data: Versioned,
+) -> RecordView:
+    return service.command(db, user.id, decision, data, id=id)
+
+
 @router.post("/records/{id}/{transition}")
 def transition(
     db: DB,
@@ -106,8 +127,7 @@ def transition(
 
 @router.get("/outlets/{outlet}/operations")
 def items(db: DB, user: User, outlet: Key) -> list[WorkView]:
-    require(db, user.id, outlet, *REVIEWERS)
-    return [WorkView.model_validate(r) for r in repo.items(db, outlet)]
+    return people.visible(db, outlet, user.id)
 
 
 @router.post("/outlets/{outlet}/operations")
@@ -123,3 +143,26 @@ def tickets(db: DB, user: User, outlet: Key) -> list[WorkView]:
 @router.post("/outlets/{outlet}/tickets")
 def ticket(db: DB, user: User, outlet: Key, data: Ticket) -> WorkView:
     return operations.command(db, outlet, user.id, data)
+
+
+@router.get("/outlets/{outlet}/workforce/mine")
+def employee_file(db: DB, user: User, outlet: Key) -> list[WorkView]:
+    return people.visible(db, outlet, user.id, True)
+
+
+@router.get(
+    "/outlets/{outlet}/workforce.csv",
+    response_class=Response,
+    responses={200: {"content": {"text/csv": {}}}},
+)
+def staff_export(db: DB, user: User, outlet: Key) -> Response:
+    content = people.export(db, outlet, user.id)
+    record(db, user.id, "records.workforce_export", user.id, outlet)
+    return Response(
+        content,
+        media_type="text/csv",
+        headers={
+            "Content-Disposition": "attachment; filename=workforce.csv",
+            "Cache-Control": "no-store",
+        },
+    )

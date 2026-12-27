@@ -13,7 +13,10 @@ try {
   const apiBuild = process.env.BIMKETHA_API_BUILD === '1'
   const url = origin + (apiBuild ? '/?outlet=' : '/catalog.html?outlet=') + outlet
   await page.goto(url)
-  if(mode==='network'){
+  if(mode==='workspaces'){
+    const {workspaces}=await import('./browser_workspaces.mjs')
+    await workspaces({page,browser,origin,outlet,expect,tokens:readFileSync(0,'utf8').split(' ')})
+  }else if(mode==='network'){
     const {network}=await import('./browser_network.mjs')
     await network({page,origin,outlet,expect,tokens:readFileSync(0,'utf8').split(' ')})
   }else if(mode==='register'){
@@ -318,7 +321,7 @@ try {
       await expect(page.getByRole('status')).toHaveText('Ready')
     }
     async function perform(action,expected){
-      await page.getByLabel('Reason',{exact:true}).fill('Test supplier')
+      await page.getByLabel('Action reason',{exact:true}).fill('Test supplier')
       await page.getByRole('button',{name:new RegExp('^'+action+'$','i')}).click()
       await expect(page.getByRole('status')).toHaveText('Saved · '+expected)
       await expect(page.locator('summary').first()).toContainText(expected)
@@ -332,7 +335,7 @@ try {
       if(engine==='chromium'){
         // Reject both attempts before delivery. Keep form values without a local save.
         await page.route(endpoint,route=>route.abort())
-        await page.getByLabel('Reason',{exact:true}).fill('Test supplier')
+        await page.getByLabel('Action reason',{exact:true}).fill('Test supplier')
         await page.getByRole('button',{name:'Save draft',exact:true}).click()
         await expect(page.getByRole('status')).toContainText('Connection interrupted')
         await expect(page.getByText('No records for this workspace.')).toBeVisible()

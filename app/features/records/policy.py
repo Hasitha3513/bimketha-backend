@@ -9,6 +9,7 @@ from fastapi import HTTPException
 
 from app.features.inventory.commands import check, today
 
+from . import routing
 from .schemas import Source
 
 ROOT = Path(__file__).parent
@@ -69,6 +70,11 @@ def spec(code: str) -> dict[str, Any]:
     return dict(
         DIRECTORY[code],
         code=code,
+        desk=routing.desk(short),
+        reference=routing.REFERENCES.get(short)
+        if short not in LOOKUPS and short not in ACTIONS
+        else None,
+        reversal=routing.REVERSALS.get(short),
         lookup=LOOKUPS.get(short),
         action=short in ACTIONS,
         options=ACTIONS.get(short, "").split(),

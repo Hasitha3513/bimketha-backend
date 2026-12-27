@@ -162,3 +162,18 @@ def relocate(db: Session, actor: UUID, outlet: str, data: Relocate) -> Result:
         return Result(id=lot.id, state="relocated")
 
     return execute(db, actor, outlet, "relocate", data, OPERATORS, move)
+
+
+def undo_intake(db: Session, outlet: str, order: UUID, receipt: bool) -> None:
+    """Called under the outlet lock after independent workspace review."""
+    p = repo.purchase(db, outlet, order)
+    check(
+        p.state == ("inspection" if receipt else "ordered")
+        and not p.remaining
+        and not p.returned_g
+    )
+    if receipt:
+        # The physical receipt remains traceable. It can only leave by supplier return.
+        p.state = "rejected"
+    else:
+        p.state = "cancelled"

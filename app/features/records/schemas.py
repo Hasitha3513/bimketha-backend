@@ -25,6 +25,9 @@ class WorkspaceField(BaseModel):
 
 
 class WorkspaceSpec(BaseModel):
+    desk: str = "review"
+    reference: str | None = None
+    reversal: str | None = None
     code: str
     title: str
     group: str
@@ -44,6 +47,7 @@ class Source(Input):
 
 
 class SaveRecord(Command):
+    business_id: UUID | None = None
     code: Key
     fields: dict[Name, Text] = Field(max_length=60)
     assignee: UUID | None = None
@@ -140,6 +144,20 @@ class WorkDecision(Versioned):
     item: UUID
 
 
+class StaffLink(Versioned):
+    action: Literal["bind"]
+    employee: UUID
+    account: UUID
+
+
+class StaffDocument(Command):
+    action: Literal["document"]
+    employee: UUID
+    category: Literal["contract", "certificate", "notice"]
+    evidence: UUID
+
+
 WorkCommand = Annotated[
-    Document | Schedule | Payroll | WorkDecision, Field(discriminator="action")
+    Document | Schedule | Payroll | WorkDecision | StaffLink | StaffDocument,
+    Field(discriminator="action"),
 ]

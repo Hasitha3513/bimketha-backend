@@ -2,9 +2,9 @@
 
 Baseline frontend [751fdd3](https://github.com/Hasitha3513/bimketha-frontend/tree/751fdd3474babe25eb6da2b35590065d47cc6c2b) · Backend 9931240 · [Audit 192b3ab](completion-audit.md) · PostgreSQL / Alembic 0022
 
-**✓** ලකුණ අදාළ පියවරට පමණයි. හිස් තැනක් කියන්නේ තවම සම්පූර්ණ කළ යුතු හෝ ක්‍රියාකාරී බව තහවුරු කළ යුතු වැඩක්. කොටස් 13 අලුත් phase අංක නොවේ. පියවර 77න් 63ක් සඳහා සාක්ෂි ඇත. ඉතිරි 14 සඳහා acceptance checks දක්වා ඇත. මේ ගණන්වලින් system completion ප්‍රතිශතයක් ගණනය නොකරන්න.
+**✓** ලකුණ අදාළ පියවරට පමණයි. හිස් තැනක් කියන්නේ තවම සම්පූර්ණ කළ යුතු හෝ ක්‍රියාකාරී බව තහවුරු කළ යුතු වැඩක්. කොටස් 13 අලුත් phase අංක නොවේ. පියවර 77න් 68ක් සඳහා සාක්ෂි ඇත. ඉතිරි 9 සඳහා acceptance checks දක්වා ඇත. මේ ගණන්වලින් system completion ප්‍රතිශතයක් ගණනය නොකරන්න.
 
-[Searchable checklist](backend-checklist.html) · [77 steps](backend-steps.csv) · [391 requirements](backend-by-screen.csv) · [147 API operations](backend-api-checks.csv) · [149 page checks](audit-pages.csv) · [60 integration fixtures](integrations.csv) · [14 owner decisions](decisions.md)
+[Searchable checklist](backend-checklist.html) · [77 steps](backend-steps.csv) · [391 requirements](backend-by-screen.csv) · [150 API operations](backend-api-checks.csv) · [149 page checks](audit-pages.csv) · [60 integration fixtures](integrations.csv) · [14 owner decisions](decisions.md)
 
 ## භාවිත කරන පිළිවෙළ
 
@@ -15,7 +15,7 @@ Baseline frontend [751fdd3](https://github.com/Hasitha3513/bimketha-frontend/tre
 5. Create → reload → second session → PostgreSQL row සහ audit evidence සසඳන්න. Invalid data, wrong outlet, stale update, retry සහ rollback test කරන්න. Read-only screens සඳහා source totals, filters සහ permissions බලන්න.
 6. ✓ දාන්නේ අදාළ test එක pass වුණාමයි. API contract, browser observation, draft, domain effect හා production readiness එකිනෙකට වෙනස්.
 
-Original admin review flows 310ම browser storage භාවිත කළා. වෙනම operations.html client එකෙන් drafts 310ම SQL සමඟ ගැළපුණා. ඒ නිසා screen CSV එකේ draft, lookup සහ apply mapping සඳහා පමණක් අදාළ ✓ තියෙනවා. මුල් screen එක හරහා සම්පූර්ණ ක්‍රියාව තහවුරු කළ බවට එයින් අදහස් නොවේ. UI-only දෙයකට අනවශ්‍ය table එකක් හදන්න එපා.
+API build එකේ admin selector හරහා workspace 310ම save කර PostgreSQL records සහ revisions සමඟ සසඳා ඇත. Draft SQL, lookup, apply සහ Original E2E වෙන වෙනම වාර්තා කර ඇත. [Workspace decisions](workspace-decisions.csv)
 
 API CSV එකේ Contract යනු OpenAPI තුළ ඇති method + path එකයි. Browser 2xx යනු Chromium audit, account, catalog හෝ membership workflow එකේ success response එකක් ලැබුණු operation එකයි. හිස් Browser 2xx යනු එම trace එකේ evidence නැති බවයි. Provider callback server-to-server පරීක්ෂා කරන්න.
 
@@ -137,7 +137,7 @@ API CSV එකේ Contract යනු OpenAPI තුළ ඇති method + path �
 
 ## 10 · Agent, franchise සහ wholesale
 
-[10.03–10.06 evidence](partner-network.md) · API 0.28.0 · Alembic 0029 · 6/6 ✓ · Checklist 63/77 (81.82%).
+[10.03–10.06 evidence](partner-network.md) · API 0.28.0 · Alembic 0029 · 6/6 ✓.
 
 | ✓ | ID | වැඩේ | සාක්ෂිය හෝ පරීක්ෂණය |
 |---|---|---|---|
@@ -150,16 +150,18 @@ API CSV එකේ Contract යනු OpenAPI තුළ ඇති method + path �
 
 ## 11 · Admin workspaces, HR සහ approvals
 
+[11.04–11.08 evidence](workspace-controls.md) · API 0.29.0 · Alembic 0029 · 8/8 ✓ · Checklist 68/77 (88.31%).
+
 | ✓ | ID | වැඩේ | සාක්ෂිය හෝ පරීක්ෂණය |
 |---|---|---|---|
 | ✓ | 11.01 | Workspace 310 සඳහා browser draft save, PostgreSQL values සහ revision snapshot සසඳා බැලීම | resource/completion-audit.md |
 | ✓ | 11.02 | Source lookups 36 සහ explicit actions 20 සඳහා backend mapping හඳුනාගැනීම | app/features/records/policy.py, resource/records.md |
 | ✓ | 11.03 | HR, payroll සහ support සඳහා sandbox record operations | tests/test_records.py |
-|  | 11.04 | මුල් admin module selector එක API workspace codes 310ට map කර demo operator වෙනුවට authenticated actor භාවිත කරන්න | මුල් screen එකෙන් save කළ record එක API client සහ දෙවැනි browser එකෙන් පෙනිය යුතුයි. |
-|  | 11.05 | Record-only 263 සහ lookup-only 27 සඳහා review පමණක් ප්‍රමාණවත්ද තීරණය කර අවශ්‍ය domain services සම්බන්ධ කරන්න | Read-only dashboard එකකට ව්‍යාජ posting හදන්න එපා. Business transaction එකකට owning table ID එක verify කරන්න. |
-|  | 11.06 | Actions 20 සඳහා maker, checker, explicit apply, retry සහ reversal පරීක්ෂා කරන්න | Approved record එකෙන් action එකක් execute නොවිය යුතුයි. Explicit apply පසු business reference එකක් තිබිය යුතුයි. |
-|  | 11.07 | HR attendance, leave, payroll, staff records, documents සහ export permissions සම්පූර්ණ කරන්න | Payroll duplicate, personal data scope සහ revoked employee access පරීක්ෂා කරන්න. |
-|  | 11.08 | Forms 46ක Reason labels දෙක වෙන් කර record history, correction සහ stale conflict UX නිවැරදි කරන්න | Action reason හා business field අගයන් දෙකම වෙන වෙනම SQL readback කරන්න. |
+| ✓ | 11.04 | මුල් admin module selector එක API workspace codes 310ට map කර demo operator වෙනුවට authenticated actor භාවිත කරන්න | මුල් screen එකෙන් save කළ record එක API client සහ දෙවැනි browser එකෙන් පෙනිය යුතුයි. [Evidence](workspace-controls.md) |
+| ✓ | 11.05 | Record-only 263 සහ lookup-only 27 සඳහා review පමණක් ප්‍රමාණවත්ද තීරණය කර අවශ්‍ය domain services සම්බන්ධ කරන්න | Read-only dashboard එකකට ව්‍යාජ posting හදන්න එපා. Business transaction එකකට owning table ID එක verify කරන්න. [Evidence](workspace-controls.md) |
+| ✓ | 11.06 | Actions 20 සඳහා maker, checker, explicit apply, retry සහ reversal පරීක්ෂා කරන්න | Approved record එකෙන් action එකක් execute නොවිය යුතුයි. Explicit apply පසු business reference එකක් තිබිය යුතුයි. [Evidence](workspace-controls.md) |
+| ✓ | 11.07 | HR attendance, leave, payroll, staff records, documents සහ export permissions සම්පූර්ණ කරන්න | Payroll duplicate, personal data scope සහ revoked employee access පරීක්ෂා කරන්න. [Evidence](workspace-controls.md) |
+| ✓ | 11.08 | Forms 46ක Reason labels දෙක වෙන් කර record history, correction සහ stale conflict UX නිවැරදි කරන්න | Action reason හා business field අගයන් දෙකම වෙන වෙනම SQL readback කරන්න. [Evidence](workspace-controls.md) |
 
 ## 12 · Engagement, reports සහ automation
 

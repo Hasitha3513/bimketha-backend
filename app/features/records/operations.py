@@ -11,12 +11,15 @@ from app.features.identity.service import active_account
 from app.features.inventory.commands import REVIEWERS, check, today
 from app.features.pos.models import Shift
 
+from . import people
 from . import repository as repo
 from .models import WorkItem
 from .schemas import (
     Document,
     Payroll,
     Schedule,
+    StaffDocument,
+    StaffLink,
     Ticket,
     WorkCommand,
     WorkDecision,
@@ -58,7 +61,15 @@ EXPENSES = {
 CHART = (ASSETS | LIABILITIES | INCOME | EXPENSES | {"Equity"}) - {
     x for x in ASSETS | LIABILITIES | INCOME if x.islower()
 }
-FINANCIAL = {"journal", "allocation", "asset", "payroll", "invoice", "bill"}
+FINANCIAL = {
+    "correction",
+    "journal",
+    "allocation",
+    "asset",
+    "payroll",
+    "invoice",
+    "bill",
+}
 
 
 def trial(db: Session, outlet: str) -> dict[str, Decimal]:
@@ -220,6 +231,11 @@ def decide(db: Session, outlet: str, actor: UUID, data: WorkDecision) -> WorkIte
     row = repo.item(db, outlet, data.item)
     check(row.version == data.version)
     a = data.action
+    if row.kind in ("leave", "payroll", "shift"):
+        assert row.parent
+        employee = repo.item(db, outlet, row.parent)
+        check(employee.state == "active")
+        check(employee.details.get("account") != str(actor), 403)
     if a in ("hire", "exit"):
         check(
             row.kind == "employee"
@@ -228,7 +244,11 @@ def decide(db: Session, outlet: str, actor: UUID, data: WorkDecision) -> WorkIte
         if a == "exit":
             check(
                 not any(
-                    r.parent == row.id and r.state in ("planned", "pending")
+                    r.parent == row.id
+                    and (
+                        r.state in ("planned", "pending")
+                        or (r.kind == "payroll" and r.state == "approved")
+                    )
                     for r in repo.items(db, outlet)
                 )
             )
@@ -289,6 +309,21 @@ def command(
             str(uuid4()),
             {"subject": data.subject, "message": data.message},
             state="open",
+        )
+    elif isinstance(data, StaffLink):
+        row = people.bind(db, outlet, actor, data)
+    elif isinstance(data, StaffDocument):
+        employee = repo.item(db, outlet, data.employee)
+        check(employee.kind == "employee" and employee.state == "active")
+        row = create(
+            db,
+            outlet,
+            actor,
+            "document",
+            str(data.evidence),
+            {"category": data.category},
+            state="posted",
+            parent=employee.id,
         )
     elif isinstance(data, Document):
         debit, credit = (

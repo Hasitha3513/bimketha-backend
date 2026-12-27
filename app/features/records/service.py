@@ -11,7 +11,7 @@ from app.features.governance.service import require
 from app.features.identity.service import active_account
 from app.features.inventory.commands import REVIEWERS, check, lock, today
 
-from . import actions, policy
+from . import actions, corrections, policy, routing
 from . import repository as repo
 from .models import Revision, WorkspaceRecord
 from .schemas import (
@@ -27,8 +27,16 @@ from .sources import sources
 
 def fresh(db: Session, row: WorkspaceRecord) -> None:
     source = Source.model_validate(row.source) if row.source else None
-    if source:
+    metadata = policy.spec(row.code)
+    if metadata["reference"]:
+        check(
+            source
+            and source == routing.reference(db, row.outlet, row.code, UUID(source.id))
+        )
+    elif source:
         check(source in sources(db, row.outlet, row.code))
+    elif metadata["lookup"]:
+        raise HTTPException(422)
     check(row.evidence and row.assessment["allowed"])
     check(policy.assess(row.code, row.fields, source) == row.assessment)
     if policy.spec(row.code)["action"]:
@@ -87,7 +95,8 @@ def command(
         outlet,
         *(
             REVIEWERS
-            if action == "review" or (action == "apply" and row.code == "UX-09-008")
+            if action in ("review", "approve_reverse", "deny_reverse")
+            or (action == "apply" and row.code == "UX-09-008")
             else ("manager",)
         ),
     )
@@ -103,9 +112,13 @@ def command(
         check(set(data.options) <= set(metadata["options"]), 422)
         if data.source:
             check(metadata["lookup"] and data.source in sources(db, outlet, data.code))
+        source = data.source
+        if data.business_id:
+            check(metadata["reference"] and not source, 422)
+            source = routing.reference(db, outlet, row.code, data.business_id)
         row.fields = data.fields
-        row.assessment = policy.assess(data.code, data.fields, data.source)
-        row.source = data.source.model_dump() if data.source else None
+        row.assessment = policy.assess(data.code, data.fields, source)
+        row.source = source.model_dump() if source else None
         row.options = data.options
         row.assignee = data.assignee or actor
         require(db, row.assignee, outlet, *REVIEWERS)
@@ -142,7 +155,11 @@ def command(
             row.result = actions.apply(db, actor, row, data.reason)
         except (ValueError, DecimalException, OverflowError) as error:
             raise HTTPException(422) from error
+        db.flush()
+        routing.verify_effect(db, outlet, row.code, row.result, row.id)
         row.state = "applied"
+    elif action.endswith("_reverse") or action == "reverse":
+        corrections.change(db, row, actor, action, data.reason)
     elif action == "withdraw":
         check(row.maker == actor, 403)
         check(row.state == "submitted")
@@ -166,8 +183,25 @@ def command(
     return view
 
 
+def can_read(row: WorkspaceRecord, actor: UUID, role: str) -> bool:
+    if role == "manager" or row.code not in {
+        "UX-06-009",
+        "UX-06-010",
+        "UX-06-044",
+        "UX-08-014",
+        "UX-12-047",
+        "UX-12-048",
+    }:
+        return True
+    return (
+        row.state == "submitted" and row.assignee in (row.maker, actor)
+    ) or row.state == "reversal_requested"
+
+
 def history(db: Session, actor: UUID, id: UUID) -> list[History]:
-    require(db, actor, repo.current(db, id).outlet, *REVIEWERS)
+    row = repo.current(db, id)
+    grant = require(db, actor, row.outlet, *REVIEWERS)
+    check(can_read(row, actor, grant.role), 403)
     return [
         History(
             actor=r.actor,

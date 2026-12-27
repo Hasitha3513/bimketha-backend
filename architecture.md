@@ -141,3 +141,7 @@ Catalog owns CSV parsing, validation, immutable batch decisions and draft creati
 ### Partner network and settlement
 
 [Section 10](resource/partner-network.md) extends the partner command and desk contracts. Existing immutable requests retain identity references, agreement revisions, storefront decisions, lead events, samples, quotes and payment evidence. The active agreement binds outlet, owner and territory. Inventory owns sample movements. Order attribution drives reports and the partner ledger. The sandbox links manual bonus entries to the original commission source for refund compensation. Commercial policy previews remain isolated. Franchise settlements recheck statement coverage and net liability. Distributor commitments reserve credit once under the same outlet lock as invoices and payments.
+
+## Admin workspace boundaries
+
+[Steps 11.04–11.08](resource/workspace-controls.md) use the same record and revision store for the admin selector and operations page. Routing identifies review-only work, live lookups, references to existing domain objects and explicit commands. Recheck references at submission and approval. The owning operation and its receipt share a transaction. A separate reviewed correction preserves the original effect and audit trail. Staff links rely on existing outlet grants. The personal file and manager export have separate projections.

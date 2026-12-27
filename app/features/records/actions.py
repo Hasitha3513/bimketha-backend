@@ -218,7 +218,11 @@ def apply(db: Session, actor: UUID, row: WorkspaceRecord, reason: str) -> UUID:
             and ticket.maker != row.reviewer,
             403,
         )
-        ticket.details = {**ticket.details, "response": v["Response"]}
+        ticket.details = {
+            **ticket.details,
+            "response": v["Response"],
+            "response_record": str(row.id),
+        }
         ticket.state = "resolved"
         ticket.version += 1
         return ticket.id
