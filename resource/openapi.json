@@ -242,6 +242,46 @@
         "title": "AllocationView",
         "type": "object"
       },
+      "Apply": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "apply",
+            "title": "Action",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "note": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Note",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "agent",
+              "referrer",
+              "franchise",
+              "trade"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "action",
+          "role",
+          "note"
+        ],
+        "title": "Apply",
+        "type": "object"
+      },
       "AssetRef": {
         "properties": {
           "path": {
@@ -4848,6 +4888,59 @@
         "title": "Inspect",
         "type": "object"
       },
+      "InstrumentView": {
+        "properties": {
+          "balance": {
+            "title": "Balance",
+            "type": "string"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/Movement"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "expired": {
+            "title": "Expired",
+            "type": "string"
+          },
+          "expires": {
+            "format": "date-time",
+            "title": "Expires",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "wallet",
+              "voucher",
+              "gift_card"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "expires",
+          "balance",
+          "expired",
+          "version",
+          "entries"
+        ],
+        "title": "InstrumentView",
+        "type": "object"
+      },
       "Intent": {
         "additionalProperties": false,
         "properties": {
@@ -4889,6 +4982,100 @@
           "method"
         ],
         "title": "Intent",
+        "type": "object"
+      },
+      "Interest": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "visit",
+              "watch",
+              "unwatch"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "slug": {
+            "maxLength": 80,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "title": "Slug",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "action",
+          "slug",
+          "version"
+        ],
+        "title": "Interest",
+        "type": "object"
+      },
+      "InterestsView": {
+        "additionalProperties": false,
+        "properties": {
+          "alerts": {
+            "title": "Alerts",
+            "type": "boolean"
+          },
+          "history": {
+            "title": "History",
+            "type": "boolean"
+          },
+          "notices": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notices",
+            "type": "array"
+          },
+          "offers": {
+            "title": "Offers",
+            "type": "boolean"
+          },
+          "recent": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Recent",
+            "type": "array"
+          },
+          "suggestions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          },
+          "version": {
+            "minimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          },
+          "watches": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Watches",
+            "type": "array"
+          }
+        },
+        "required": [
+          "version",
+          "history",
+          "alerts",
+          "offers",
+          "recent",
+          "watches",
+          "notices",
+          "suggestions"
+        ],
+        "title": "InterestsView",
         "type": "object"
       },
       "InventoryView": {
@@ -4995,6 +5182,70 @@
           "snapshot"
         ],
         "title": "InvoiceView",
+        "type": "object"
+      },
+      "Issue": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "issue",
+            "title": "Action",
+            "type": "string"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Amount"
+          },
+          "expires": {
+            "format": "date-time",
+            "title": "Expires",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "wallet",
+              "voucher",
+              "gift_card"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "owner": {
+            "format": "uuid",
+            "title": "Owner",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "action",
+          "owner",
+          "kind",
+          "amount",
+          "expires",
+          "reason"
+        ],
+        "title": "Issue",
         "type": "object"
       },
       "Item": {
@@ -5567,6 +5818,51 @@
         "title": "MailTrial",
         "type": "object"
       },
+      "MemberCase": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mine": {
+            "title": "Mine",
+            "type": "boolean"
+          },
+          "owner": {
+            "format": "uuid",
+            "title": "Owner",
+            "type": "string"
+          },
+          "reviewer": {
+            "title": "Reviewer",
+            "type": "boolean"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "owner",
+          "action",
+          "state",
+          "description",
+          "mine",
+          "reviewer"
+        ],
+        "title": "MemberCase",
+        "type": "object"
+      },
       "MemberChange": {
         "additionalProperties": false,
         "properties": {
@@ -5615,6 +5911,153 @@
           "action"
         ],
         "title": "MemberChange",
+        "type": "object"
+      },
+      "MemberDecision": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "approve",
+              "reject",
+              "post",
+              "refund"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "target": {
+            "format": "uuid",
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "action",
+          "target",
+          "reason"
+        ],
+        "title": "MemberDecision",
+        "type": "object"
+      },
+      "MemberPreferences": {
+        "additionalProperties": false,
+        "properties": {
+          "alerts": {
+            "title": "Alerts",
+            "type": "boolean"
+          },
+          "history": {
+            "title": "History",
+            "type": "boolean"
+          },
+          "offers": {
+            "title": "Offers",
+            "type": "boolean"
+          },
+          "version": {
+            "minimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "history",
+          "alerts",
+          "offers"
+        ],
+        "title": "MemberPreferences",
+        "type": "object"
+      },
+      "MemberReceipt": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "action"
+        ],
+        "title": "MemberReceipt",
+        "type": "object"
+      },
+      "MemberView": {
+        "properties": {
+          "cases": {
+            "items": {
+              "$ref": "#/components/schemas/MemberCase"
+            },
+            "title": "Cases",
+            "type": "array"
+          },
+          "instruments": {
+            "items": {
+              "$ref": "#/components/schemas/InstrumentView"
+            },
+            "title": "Instruments",
+            "type": "array"
+          },
+          "loyalty": {
+            "title": "Loyalty",
+            "type": "string"
+          },
+          "points": {
+            "title": "Points",
+            "type": "string"
+          },
+          "referral": {
+            "title": "Referral",
+            "type": "string"
+          },
+          "sandbox": {
+            "const": true,
+            "default": true,
+            "title": "Sandbox",
+            "type": "boolean"
+          },
+          "tier": {
+            "title": "Tier",
+            "type": "string"
+          },
+          "totals": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Totals",
+            "type": "object"
+          }
+        },
+        "required": [
+          "cases",
+          "instruments",
+          "totals",
+          "points",
+          "loyalty",
+          "referral",
+          "tier"
+        ],
+        "title": "MemberView",
         "type": "object"
       },
       "Membership": {
@@ -5718,6 +6161,49 @@
           "stage"
         ],
         "title": "Milestone",
+        "type": "object"
+      },
+      "Movement": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "created": {
+            "format": "date-time",
+            "title": "Created",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          }
+        },
+        "required": [
+          "id",
+          "action",
+          "amount",
+          "created",
+          "target"
+        ],
+        "title": "Movement",
         "type": "object"
       },
       "Names": {
@@ -9676,6 +10162,52 @@
         "title": "Source",
         "type": "object"
       },
+      "Spend": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "spend",
+            "title": "Action",
+            "type": "string"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Amount"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "target": {
+            "format": "uuid",
+            "title": "Target",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "action",
+          "target",
+          "amount",
+          "version"
+        ],
+        "title": "Spend",
+        "type": "object"
+      },
       "Spotlight": {
         "additionalProperties": false,
         "properties": {
@@ -11660,7 +12192,7 @@
   },
   "info": {
     "title": "BIMKETHA API",
-    "version": "0.21.0"
+    "version": "0.22.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -19310,6 +19842,258 @@
         ]
       }
     },
+    "/api/v1/outlets/{outlet}/interests": {
+      "get": {
+        "operationId": "interests_view_api_v1_outlets__outlet__interests_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "enum": [
+                "en",
+                "si",
+                "ta"
+              ],
+              "title": "Locale",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterestsView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Interests View",
+        "tags": [
+          "customers"
+        ]
+      },
+      "post": {
+        "operationId": "change_interests_api_v1_outlets__outlet__interests_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "enum": [
+                "en",
+                "si",
+                "ta"
+              ],
+              "title": "Locale",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/MemberPreferences"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Interest"
+                  }
+                ],
+                "title": "Data"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterestsView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Change Interests",
+        "tags": [
+          "customers"
+        ]
+      }
+    },
     "/api/v1/outlets/{outlet}/inventory": {
       "get": {
         "operationId": "inventory_api_v1_outlets__outlet__inventory_get",
@@ -19562,6 +20346,256 @@
         "summary": "Inventory Command",
         "tags": [
           "inventory"
+        ]
+      }
+    },
+    "/api/v1/outlets/{outlet}/membership": {
+      "get": {
+        "operationId": "membership_api_v1_outlets__outlet__membership_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "staff",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Staff",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Membership",
+        "tags": [
+          "customers"
+        ]
+      },
+      "post": {
+        "operationId": "benefit_api_v1_outlets__outlet__membership_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "discriminator": {
+                  "mapping": {
+                    "apply": "#/components/schemas/Apply",
+                    "approve": "#/components/schemas/MemberDecision",
+                    "issue": "#/components/schemas/Issue",
+                    "post": "#/components/schemas/MemberDecision",
+                    "refund": "#/components/schemas/MemberDecision",
+                    "reject": "#/components/schemas/MemberDecision",
+                    "spend": "#/components/schemas/Spend"
+                  },
+                  "propertyName": "action"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Apply"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Issue"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MemberDecision"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Spend"
+                  }
+                ],
+                "title": "Data"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Benefit",
+        "tags": [
+          "customers"
         ]
       }
     },

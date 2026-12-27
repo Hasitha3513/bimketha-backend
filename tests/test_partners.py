@@ -158,11 +158,17 @@ def test_referral(flow: Flow) -> None:
     handover(f, id)
     handover(f, sale(f, code))
     assert float(mine(f)["points"]) == 50
-    draw = cmd(f, "redeem", 2, amount=40)
+    path = f"outlets/{f.src}/membership"
+    assert float(get(f, path, 2)["referral"]) == 50
+    nonce = key()
+    draw = cmd(f, "redeem", 2, amount=40, key=nonce)
+    assert cmd(f, "redeem", 2, amount=40, key=nonce) == draw
+    assert float(get(f, path, 2)["points"]) == 10
     cmd(f, "redeem", 2, 409, amount=11)
     cmd(f, "reject", 1, request=draw["id"])
     reverse(f, id)
     assert float(mine(f)["points"]) == 0
+    assert float(get(f, path, 2)["referral"]) == 0
 
 
 def test_statement(flow: Flow) -> None:

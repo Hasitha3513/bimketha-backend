@@ -153,6 +153,7 @@ def test_storefront(
                         "project",
                         "import",
                         "manage",
+                        "members",
                     )
                     else flow.tokens[0]
                     if mode in ("pos", "identity")
@@ -257,6 +258,20 @@ def test_storefront(
                         "two template captures",
                     )
                 assert flow.free() == 8
+                if api_build:
+                    second = uuid4().hex
+                    with Session(flow.engine) as db, db.begin():
+                        buyer = db.get_one(BrowserSession, digest(flow.tokens[3]))
+                        db.add(
+                            BrowserSession(
+                                digest=digest(second),
+                                account=buyer.account,
+                                expires=buyer.expires,
+                                device="Second shopper device",
+                            )
+                        )
+                    flow.tokens.append(second)
+                    check("members")
                 return
             assert (
                 shop.c.post(shop.cat, json={**CAT, "enabled": False}).status_code == 200

@@ -113,3 +113,7 @@ Catalog owns CSV parsing, validation, immutable batch decisions and draft creati
 ## Storefront publishing
 
 [Steps 03.04–03.07](resource/catalog-editor.md) keep product revisions, prices, alias reservations and immutable raster assets in catalog. Engagement owns localized CMS slots and their independent review history. An asset has an authenticated preview and a separate public route gated by a currently visible product or published slot. The API storefront resolves aliases to canonical product slugs before issuing cart commands. The service worker stores public shelf snapshots per outlet. Checkout never consumes a snapshot price.
+
+## Customer accounts and benefits
+
+[Steps 04.03–04.06](resource/customer-account.md) add customer-owned, outlet-scoped membership events and interest settings. Partners continues to own loyalty, referral and redemption balances. Records owns ticket responses. Orders owns transactional notices and email jobs. Engagement retains marketing consent. Only the published catalog and current inventory supply stock alerts and personalized offers. The customer credit ledger has no external payment adapter or checkout tender authority.

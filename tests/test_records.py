@@ -334,6 +334,7 @@ def test_support(flow: Flow) -> None:
         **draft(f, "15-002", source=source, Response="Again"),
     )
     assert get(f, path, 2)[0]["details"]["response"] == "Ready"
+    assert not get(f, path, 3)
     assert not lookup(f, "15-002")
 
 

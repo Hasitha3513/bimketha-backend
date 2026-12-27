@@ -3,12 +3,12 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f6ee;color:#183831;font:15px/1.65 system-ui,sans-serif}header{background:#103e35;color:white;padding:32px 5vw}b{color:#d3e590;letter-spacing:2px;font-size:13px}h1{font-size:clamp(24px,4vw,40px);margin:8px 0}main{margin:22px 5vw}nav,section{display:flex;gap:10px;align-items:center;flex-wrap:wrap}button,select,input{font:inherit;background:white;border:1px solid #bdccc2;color:inherit;border-radius:7px;padding:8px 14px;max-width:100%}input{flex:1 1 240px}button,select,summary{cursor:pointer}[aria-pressed=true]{background:#125845;color:white}article{overflow:auto;border:1px solid #d6dfd8;border-radius:10px;background:white;margin:16px 0;max-height:66vh}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:12px;vertical-align:top;border-bottom:1px solid #e3ebe6;overflow-wrap:anywhere}th{background:#e4ede5;position:sticky;top:0;z-index:1;font-size:14px}tr:hover{background:#fafbee}.mark{color:#00744e;font-size:18px;text-align:center;font-weight:700}.id{white-space:nowrap;font:14px/2 monospace}strong,summary,a{color:#12634c}summary{font-weight:650}details div{margin:10px 0}p{max-width:1000px}output{font-weight:700}td:last-child{min-width:230px}td:nth-child(4){min-width:120px}table{min-width:790px}table.s td:nth-child(3){min-width:300px}
 </style>
-<header><b>BIMKETHA &nbsp; / &nbsp; ENGINEERING</b><h1>Backend වැඩ ලැයිස්තුව</h1>37 / 77 (48.05%) පියවර තහවුරු කර ඇත &nbsp; · &nbsp; Frontend ed8aec1 &nbsp; · &nbsp; API 0.21.0 &nbsp; · &nbsp; DB 0024</header>
-<main><nav><button>01 &nbsp; Steps · 77</button><button>02 &nbsp; Requirements · 391</button><button>03 &nbsp; API · 133</button></nav>
+<header><b>BIMKETHA &nbsp; / &nbsp; ENGINEERING</b><h1>Backend වැඩ ලැයිස්තුව</h1>41 / 77 (53.25%) පියවර තහවුරු කර ඇත &nbsp; · &nbsp; Frontend 25b5ceb &nbsp; · &nbsp; API 0.22.0 &nbsp; · &nbsp; DB 0025</header>
+<main><nav><button>01 &nbsp; Steps · 77</button><button>02 &nbsp; Requirements · 391</button><button>03 &nbsp; API · 137</button></nav>
 <p id="note"></p>
 <section><input type="search" placeholder="Search · ID, screen, API, task…" aria-label="Search"><select id="field" aria-label="Evidence"></select><select id="state" aria-label="Status"><option>All</option><option>✓ Verified</option><option>Remaining</option></select><select id="group" aria-label="Group"></select><output></output><a download id="csv">Full CSV</a></section>
 <article><table><thead></thead><tbody></tbody></table></article>
-හිස් කොටු සඳහා වැඩ අවසන් කිරීමට හෝ තහවුරු කිරීමට තිබේ. &nbsp; <a href="catalog-editor.md">03.04–03.07 evidence</a> · <a href="account-access.md">02.03–02.06 evidence</a> · <a href="api-foundation.md">01.03–01.05 evidence</a> · <a href="backend-checklist.md">Guide</a> · <a href="audit.html">Audit</a>
+හිස් කොටු සඳහා වැඩ අවසන් කිරීමට හෝ තහවුරු කිරීමට තිබේ. &nbsp; <a href="customer-account.md">04.03–04.06 evidence</a> · <a href="catalog-editor.md">03.04–03.07 evidence</a> · <a href="account-access.md">02.03–02.06 evidence</a> · <a href="api-foundation.md">01.03–01.05 evidence</a> · <a href="backend-checklist.md">Guide</a> · <a href="audit.html">Audit</a>
 </main><script>
 const data=[
  [
@@ -160,32 +160,32 @@ const data=[
    "tests/test_notifications.py, tests/test_order_mail.py, tests/test_mail_templates.py"
   ],
   [
-   "",
+   "✓",
    "04.03",
    "Customer account සහ rewards",
    "Dashboard, addresses, wishlist, cart, orders, tracking සහ invoice history වත්මන් account එකට සම්බන්ධ කරන්න",
-   "CRUD, cross-device reload සහ වෙනත් account එකෙන් ID access කිරීම පරීක්ෂා කරන්න."
+   "CRUD, cross-device reload සහ වෙනත් account එකෙන් ID access කිරීම පරීක්ෂා කරන්න. · customer-account.md"
   ],
   [
-   "",
+   "✓",
    "04.04",
    "Customer account සහ rewards",
    "Points, tier, referrals, wallet, vouchers සහ gift cards සඳහා authoritative balances හා reversals හඳුනාගෙන හිඩැස් පුරවන්න",
-   "Redeem, duplicate redeem, refund, expiry සහ statement totals සසඳන්න."
+   "Redeem, duplicate redeem, refund, expiry සහ statement totals සසඳන්න. · customer-account.md"
   ],
   [
-   "",
+   "✓",
    "04.05",
    "Customer account සහ rewards",
    "Recently viewed, alerts, personalized offers සහ privacy controls සඳහා local හෝ server ownership නියම කරන්න",
-   "Opt-out කළ පසු queued messages සහ වෙනත් device එකේ settings පරීක්ෂා කරන්න."
+   "Opt-out කළ පසු queued messages සහ වෙනත් device එකේ settings පරීක්ෂා කරන්න. · customer-account.md"
   ],
   [
-   "",
+   "✓",
    "04.06",
    "Customer account සහ rewards",
    "Support, order notification සහ partner application views customer account එකෙන් සම්බන්ධ කරන්න",
-   "Customer A සාදන ticket එකට staff reply කර Aට පමණක් readback ලැබිය යුතුයි."
+   "Customer A සාදන ticket එකට staff reply කර Aට පමණක් readback ලැබිය යුතුයි. · customer-account.md"
   ],
   [
    "✓",
@@ -1113,7 +1113,7 @@ const data=[
    "Owner dashboard and submitted order survive reopening",
    "Profile read exists. Complete dashboard and profile edit UI with API persistence.",
    "Verify Dashboard from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/account/customer.ts"
+   "src/features/account/customer.ts · API build: src/features/account/AccountDashboard.tsx, catalog/CustomerBag.tsx · customer-account.md"
   ],
   [
    "UX-03-002",
@@ -1128,7 +1128,7 @@ const data=[
    "Read or update only current shopper data",
    "Profile read exists. Complete dashboard and profile edit UI with API persistence.",
    "Verify My profile from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/account/customer.ts"
+   "src/features/account/customer.ts · API build: src/features/account/AccountDashboard.tsx, catalog/CustomerBag.tsx · customer-account.md"
   ],
   [
    "UX-03-003",
@@ -1143,7 +1143,7 @@ const data=[
    "Read or update only current shopper data",
    "Related authenticated commerce operations exercised. Verify equivalent behavior on original account navigation.",
    "Verify Address book from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/account/customer.ts"
+   "src/features/account/customer.ts · API build: src/features/account/AccountDashboard.tsx, catalog/CustomerBag.tsx · customer-account.md"
   ],
   [
    "UX-03-004",
@@ -1158,7 +1158,7 @@ const data=[
    "Owner dashboard and submitted order survive reopening",
    "Related authenticated commerce operations exercised. Verify equivalent behavior on original account navigation.",
    "Verify My orders from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/account/customer.ts"
+   "src/features/account/customer.ts · API build: src/features/account/AccountDashboard.tsx, catalog/CustomerBag.tsx · customer-account.md"
   ],
   [
    "UX-03-005",
@@ -1173,7 +1173,7 @@ const data=[
    "Read or update only current shopper data",
    "Own delivery and payment reads exist. Check exceptions, visibility and refresh across devices.",
    "Verify Order tracking from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/account/customer.ts"
+   "src/features/account/customer.ts · API build: src/features/account/AccountDashboard.tsx, catalog/CustomerBag.tsx · customer-account.md"
   ],
   [
    "UX-03-006",
@@ -1188,7 +1188,7 @@ const data=[
    "Show owner activity, paid invoice only and removable alerts",
    "Own delivery and payment reads exist. Check exceptions, visibility and refresh across devices.",
    "Verify My payments from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/account/MemberTools.tsx"
+   "src/features/account/MemberTools.tsx · API build: src/features/account/AccountDashboard.tsx, catalog/CustomerBag.tsx · customer-account.md"
   ],
   [
    "UX-03-007",
@@ -1218,7 +1218,7 @@ const data=[
    "Show owner activity, paid invoice only and removable alerts",
    "Related authenticated commerce operations exercised. Verify equivalent behavior on original account navigation.",
    "Verify Invoices from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/account/MemberTools.tsx"
+   "src/features/account/MemberTools.tsx · API build: src/features/account/AccountDashboard.tsx, catalog/CustomerBag.tsx · customer-account.md"
   ],
   [
    "UX-03-009",
@@ -1233,7 +1233,7 @@ const data=[
    "Persist favourites and bag by account revision",
    "Related authenticated commerce operations exercised. Verify equivalent behavior on original account navigation.",
    "Verify Wishlist from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/account/customer.ts"
+   "src/features/account/customer.ts · API build: src/features/account/AccountDashboard.tsx, catalog/CustomerBag.tsx · customer-account.md"
   ],
   [
    "UX-03-010",
@@ -1244,11 +1244,11 @@ const data=[
    "",
    "",
    "04",
-   "recent product history · retention, removal and consent",
+   "outlets/{outlet}/interests · versioned opt-in, live availability and offers",
    "Show owner activity, paid invoice only and removable alerts",
    "No dedicated server-backed customer history or alerts journey verified. Decide local-only versus synced behavior.",
    "Verify Recently viewed from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/account/MemberTools.tsx"
+   "src/features/account/MemberTools.tsx · API build: src/features/account/AccountDashboard.tsx, catalog/CustomerBag.tsx · customer-account.md"
   ],
   [
    "UX-03-011",
@@ -1263,7 +1263,7 @@ const data=[
    "Persist favourites and bag by account revision",
    "Related authenticated commerce operations exercised. Verify equivalent behavior on original account navigation.",
    "Verify Saved cart from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/account/customer.ts"
+   "src/features/account/customer.ts · API build: src/features/account/AccountDashboard.tsx, catalog/CustomerBag.tsx · customer-account.md"
   ],
   [
    "UX-03-012",
@@ -1274,11 +1274,11 @@ const data=[
    "",
    "",
    "04",
-   "partners and engagement · eligibility, available balance, expiry and clawback",
+   "membership and partners · tier, balance, expiry and linked reversals",
    "Compute benefits from eligible orders and reverse refunds",
    "Check individual member balance, agreements, applications and reversals against partner records. Field-level parity unverified.",
    "Verify Loyalty rewards from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/orders/fulfillment.ts"
+   "src/features/orders/fulfillment.ts · API build: src/features/account/AccountDashboard.tsx, catalog/CustomerBag.tsx · customer-account.md"
   ],
   [
    "UX-03-013",
@@ -1289,11 +1289,11 @@ const data=[
    "",
    "",
    "04",
-   "partners and engagement · eligibility, available balance, expiry and clawback",
+   "membership and partners · tier, balance, expiry and linked reversals",
    "Compute benefits from eligible orders and reverse refunds",
    "Check individual member balance, agreements, applications and reversals against partner records. Field-level parity unverified.",
    "Verify Membership tiers from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/orders/fulfillment.ts"
+   "src/features/orders/fulfillment.ts · API build: src/features/account/AccountDashboard.tsx, catalog/CustomerBag.tsx · customer-account.md"
   ],
   [
    "UX-03-014",
@@ -1304,11 +1304,11 @@ const data=[
    "",
    "",
    "04",
-   "partners and engagement · eligibility, available balance, expiry and clawback",
+   "membership and partners · tier, balance, expiry and linked reversals",
    "Compute benefits from eligible orders and reverse refunds",
    "Check individual member balance, agreements, applications and reversals against partner records. Field-level parity unverified.",
    "Verify Refer and earn from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/orders/fulfillment.ts"
+   "src/features/orders/fulfillment.ts · API build: src/features/account/AccountDashboard.tsx, catalog/CustomerBag.tsx · customer-account.md"
   ],
   [
    "UX-03-015",
@@ -1319,11 +1319,11 @@ const data=[
    "",
    "",
    "04",
-   "partners and engagement · eligibility, available balance, expiry and clawback",
+   "membership and partners · tier, balance, expiry and linked reversals",
    "Compute benefits from eligible orders and reverse refunds",
    "Check individual member balance, agreements, applications and reversals against partner records. Field-level parity unverified.",
    "Verify Referral points from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/orders/fulfillment.ts"
+   "src/features/orders/fulfillment.ts · API build: src/features/account/AccountDashboard.tsx, catalog/CustomerBag.tsx · customer-account.md"
   ],
   [
    "UX-03-016",
@@ -1334,11 +1334,11 @@ const data=[
    "",
    "",
    "04",
-   "partners and engagement · eligibility, available balance, expiry and clawback",
+   "membership and partners · tier, balance, expiry and linked reversals",
    "Read account-specific invoices, balances and product activity",
    "Check individual member balance, agreements, applications and reversals against partner records. Field-level parity unverified.",
    "Verify Wallet and store credit from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/account/MemberTools.tsx"
+   "src/features/account/MemberTools.tsx · API build: src/features/account/AccountDashboard.tsx, catalog/CustomerBag.tsx · customer-account.md"
   ],
   [
    "UX-03-017",
@@ -1349,11 +1349,11 @@ const data=[
    "",
    "",
    "04",
-   "partners and engagement · eligibility, available balance, expiry and clawback",
+   "membership and partners · tier, balance, expiry and linked reversals",
    "Separate card and credit balances, verify voucher separately",
    "Engagement functions exist. Verify each member command and its authorization, persistence and reversal.",
    "Verify Vouchers and gift cards from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/account/MemberTools.tsx"
+   "src/features/account/MemberTools.tsx · API build: src/features/account/AccountDashboard.tsx, catalog/CustomerBag.tsx · customer-account.md"
   ],
   [
    "UX-03-018",
@@ -1409,11 +1409,11 @@ const data=[
    "",
    "",
    "04",
-   "alert subscriptions, campaigns and consent withdrawal",
+   "outlets/{outlet}/interests · versioned opt-in, live availability and offers",
    "Show owner activity, paid invoice only and removable alerts",
    "No dedicated server-backed customer history or alerts journey verified. Decide local-only versus synced behavior.",
    "Verify Product alerts from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/account/MemberTools.tsx"
+   "src/features/account/MemberTools.tsx · API build: src/features/account/AccountDashboard.tsx, catalog/CustomerBag.tsx · customer-account.md"
   ],
   [
    "UX-03-022",
@@ -1424,11 +1424,11 @@ const data=[
    "",
    "",
    "04",
-   "alert subscriptions, campaigns and consent withdrawal",
+   "outlets/{outlet}/interests · versioned opt-in, live availability and offers",
    "Preserve audience consent, ownership and responses",
    "Engagement functions exist. Verify each member command and its authorization, persistence and reversal.",
    "Verify Personalized offers from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/engagement/service.ts"
+   "src/features/engagement/service.ts · API build: src/features/account/AccountDashboard.tsx, catalog/CustomerBag.tsx · customer-account.md"
   ],
   [
    "UX-03-023",
@@ -1443,7 +1443,7 @@ const data=[
    "Preserve audience consent, ownership and responses",
    "Ticket list read observed. Test member submission, staff response and owner-only readback through UI.",
    "Verify Support tickets from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/engagement/service.ts"
+   "src/features/engagement/service.ts · API build: src/features/account/AccountDashboard.tsx, catalog/CustomerBag.tsx · customer-account.md"
   ],
   [
    "UX-03-024",
@@ -1458,7 +1458,7 @@ const data=[
    "Preserve audience consent, ownership and responses",
    "Sandbox order inbox and opted-in mail capture tested. No external notification delivery verified.",
    "Verify Notifications from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/engagement/service.ts"
+   "src/features/engagement/service.ts · API build: src/features/account/AccountDashboard.tsx, catalog/CustomerBag.tsx · customer-account.md"
   ],
   [
    "UX-03-025",
@@ -6927,6 +6927,20 @@ const data=[
   ],
   [
    "✓",
+   "✓",
+   "GET",
+   "/api/v1/outlets/{outlet}/interests",
+   "Paired sandbox · tests/browser_members.mjs, tests/test_members.py and tests/test_records.py"
+  ],
+  [
+   "✓",
+   "✓",
+   "POST",
+   "/api/v1/outlets/{outlet}/interests",
+   "Paired sandbox · tests/browser_members.mjs, tests/test_members.py and tests/test_records.py"
+  ],
+  [
+   "✓",
    "",
    "GET",
    "/api/v1/outlets/{outlet}/inventory",
@@ -6938,6 +6952,20 @@ const data=[
    "POST",
    "/api/v1/outlets/{outlet}/inventory",
    "Check indirect calls. Wire operator controls where required."
+  ],
+  [
+   "✓",
+   "✓",
+   "GET",
+   "/api/v1/outlets/{outlet}/membership",
+   "Paired sandbox · tests/browser_members.mjs, tests/test_members.py and tests/test_records.py"
+  ],
+  [
+   "✓",
+   "✓",
+   "POST",
+   "/api/v1/outlets/{outlet}/membership",
+   "Paired sandbox · tests/browser_members.mjs, tests/test_members.py and tests/test_records.py"
   ],
   [
    "✓",
@@ -7182,14 +7210,14 @@ const data=[
    "✓",
    "GET",
    "/api/v1/outlets/{outlet}/tickets",
-   "Retain regression. Check authorization, payload and business result."
+   "Paired sandbox · tests/browser_members.mjs, tests/test_members.py and tests/test_records.py"
   ],
   [
    "✓",
-   "",
+   "✓",
    "POST",
    "/api/v1/outlets/{outlet}/tickets",
-   "Exercise the existing link or adapter with the relevant role."
+   "Paired sandbox · tests/browser_members.mjs, tests/test_members.py and tests/test_records.py"
   ],
   [
    "✓",
@@ -7387,7 +7415,7 @@ let tab,headers,rows,columns,groupIndex;
 function add(el,tag,label=''){const n=document.createElement(tag);n.textContent=label;el.append(n);return n}
 function openTab(i){
 tab=i;buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
-q('#note').textContent=['✓ අදාළ පියවර සඳහා සාක්ෂි ඇත. ඉතිරි වැඩ පමණක් බැලීමට Remaining තෝරන්න.','Screen නම විවෘත කර fields සහ checks බලන්න. Draft SQL සහ mappings සඳහා ඇති ✓ ලකුණු මුල් UI එකේ අවසාන ප්‍රතිඵලය තහවුරු කරන්නේ නැහැ. Original E2E සඳහා එක් එක් requirement එකට වෙනම සාක්ෂි අවශ්‍යයි.','Contract යනු OpenAPI හි ඇති operation එකකි. Browser 2xx යනු audit එකේ සාර්ථක HTTP response එකක් ලැබීමයි.'][i];
+q('#note').textContent=['✓ අදාළ පියවර සඳහා සාක්ෂි ඇත. ඉතිරි වැඩ පමණක් බැලීමට Remaining තෝරන්න.','Screen නම විවෘත කර fields සහ checks බලන්න. Draft SQL සහ mappings සඳහා ඇති ✓ ලකුණු මුල් UI එකේ අවසාන ප්‍රතිඵලය තහවුරු කරන්නේ නැහැ. Original E2E සඳහා එක් එක් requirement එකට වෙනම සාක්ෂි අවශ්‍යයි.','Contract යනු OpenAPI හි ඇති operation එකකි. Browser 2xx යනු audit හෝ paired test එකේ සාර්ථක HTTP response එකක් ලැබීමයි.'][i];
 q('#csv').href='backend-'+['steps','by-screen','api-checks'][i]+'.csv';
 [headers,...rows]=data[i];columns=i===1?[0,1,2,3,4,5,6]:headers.map((_,n)=>n);groupIndex=[2,1,2][i];
 field.replaceChildren();for(const n of [[0],[3,4,5,6],[1,0]][i])field.add(new Option(headers[n],n));

@@ -2,9 +2,9 @@
 
 Baseline frontend [751fdd3](https://github.com/Hasitha3513/bimketha-frontend/tree/751fdd3474babe25eb6da2b35590065d47cc6c2b) · Backend 9931240 · [Audit 192b3ab](completion-audit.md) · PostgreSQL / Alembic 0022
 
-**✓** ලකුණ අදාළ පියවරට පමණයි. හිස් තැනක් කියන්නේ තවම සම්පූර්ණ කළ යුතු හෝ ක්‍රියාකාරී බව තහවුරු කළ යුතු වැඩක්. කොටස් 13 අලුත් phase අංක නොවේ. පියවර 77න් 37ක් සඳහා සාක්ෂි ඇත. ඉතිරි 40 සඳහා acceptance checks දක්වා ඇත. මේ ගණන්වලින් system completion ප්‍රතිශතයක් ගණනය නොකරන්න.
+**✓** ලකුණ අදාළ පියවරට පමණයි. හිස් තැනක් කියන්නේ තවම සම්පූර්ණ කළ යුතු හෝ ක්‍රියාකාරී බව තහවුරු කළ යුතු වැඩක්. කොටස් 13 අලුත් phase අංක නොවේ. පියවර 77න් 41ක් සඳහා සාක්ෂි ඇත. ඉතිරි 36 සඳහා acceptance checks දක්වා ඇත. මේ ගණන්වලින් system completion ප්‍රතිශතයක් ගණනය නොකරන්න.
 
-[Searchable checklist](backend-checklist.html) · [77 steps](backend-steps.csv) · [391 requirements](backend-by-screen.csv) · [133 API operations](backend-api-checks.csv) · [149 page checks](audit-pages.csv) · [60 integration fixtures](integrations.csv) · [14 owner decisions](decisions.md)
+[Searchable checklist](backend-checklist.html) · [77 steps](backend-steps.csv) · [391 requirements](backend-by-screen.csv) · [137 API operations](backend-api-checks.csv) · [149 page checks](audit-pages.csv) · [60 integration fixtures](integrations.csv) · [14 owner decisions](decisions.md)
 
 ## භාවිත කරන පිළිවෙළ
 
@@ -17,7 +17,7 @@ Baseline frontend [751fdd3](https://github.com/Hasitha3513/bimketha-frontend/tre
 
 Original admin review flows 310ම browser storage භාවිත කළා. වෙනම operations.html client එකෙන් drafts 310ම SQL සමඟ ගැළපුණා. ඒ නිසා screen CSV එකේ draft, lookup සහ apply mapping සඳහා පමණක් අදාළ ✓ තියෙනවා. මුල් screen එක හරහා සම්පූර්ණ ක්‍රියාව තහවුරු කළ බවට එයින් අදහස් නොවේ. UI-only දෙයකට අනවශ්‍ය table එකක් හදන්න එපා.
 
-API CSV එකේ Contract යනු OpenAPI තුළ ඇති method + path එකයි. Browser 2xx යනු Chromium audit, account හෝ catalog workflow එකේ success response එකක් ලැබුණු operation එකයි. හිස් Browser 2xx යනු එම trace එකේ evidence නැති බවයි. Provider callback server-to-server පරීක්ෂා කරන්න.
+API CSV එකේ Contract යනු OpenAPI තුළ ඇති method + path එකයි. Browser 2xx යනු Chromium audit, account, catalog හෝ membership workflow එකේ success response එකක් ලැබුණු operation එකයි. හිස් Browser 2xx යනු එම trace එකේ evidence නැති බවයි. Provider callback server-to-server පරීක්ෂා කරන්න.
 
 
 ## 01 · Data ownership සහ FastAPI පදනම
@@ -47,7 +47,7 @@ API CSV එකේ Contract යනු OpenAPI තුළ ඇති method + path �
 
 ## 03 · Catalog, storefront සහ website editor
 
-[03.04–03.07 evidence](catalog-editor.md) · API 0.21.0 · Alembic 0024 · 7/7 ✓ · Checklist 37/77 (48.05%).
+[03.04–03.07 evidence](catalog-editor.md) · API 0.21.0 · Alembic 0024 · 7/7 ✓
 
 | ✓ | ID | වැඩේ | සාක්ෂිය හෝ පරීක්ෂණය |
 |---|---|---|---|
@@ -61,14 +61,16 @@ API CSV එකේ Contract යනු OpenAPI තුළ ඇති method + path �
 
 ## 04 · Customer account සහ rewards
 
+[04.03–04.06 evidence](customer-account.md) · API 0.22.0 · Alembic 0025 · 6/6 ✓ · Checklist 41/77 (53.25%).
+
 | ✓ | ID | වැඩේ | සාක්ෂිය හෝ පරීක්ෂණය |
 |---|---|---|---|
 | ✓ | 04.01 | Address book, guest cart merge, saved items, order history APIs | tests/test_orders.py, tests/browser_catalog.mjs |
 | ✓ | 04.02 | Order inbox, consent revisions, localized email templates සහ sandbox capture | tests/test_notifications.py, tests/test_order_mail.py, tests/test_mail_templates.py |
-|  | 04.03 | Dashboard, addresses, wishlist, cart, orders, tracking සහ invoice history වත්මන් account එකට සම්බන්ධ කරන්න | CRUD, cross-device reload සහ වෙනත් account එකෙන් ID access කිරීම පරීක්ෂා කරන්න. |
-|  | 04.04 | Points, tier, referrals, wallet, vouchers සහ gift cards සඳහා authoritative balances හා reversals හඳුනාගෙන හිඩැස් පුරවන්න | Redeem, duplicate redeem, refund, expiry සහ statement totals සසඳන්න. |
-|  | 04.05 | Recently viewed, alerts, personalized offers සහ privacy controls සඳහා local හෝ server ownership නියම කරන්න | Opt-out කළ පසු queued messages සහ වෙනත් device එකේ settings පරීක්ෂා කරන්න. |
-|  | 04.06 | Support, order notification සහ partner application views customer account එකෙන් සම්බන්ධ කරන්න | Customer A සාදන ticket එකට staff reply කර Aට පමණක් readback ලැබිය යුතුයි. |
+| ✓ | 04.03 | Dashboard, addresses, wishlist, cart, orders, tracking සහ invoice history වත්මන් account එකට සම්බන්ධ කරන්න | CRUD, cross-device reload සහ වෙනත් account එකෙන් ID access කිරීම පරීක්ෂා කරන්න. [Evidence](customer-account.md) |
+| ✓ | 04.04 | Points, tier, referrals, wallet, vouchers සහ gift cards සඳහා authoritative balances හා reversals හඳුනාගෙන හිඩැස් පුරවන්න | Redeem, duplicate redeem, refund, expiry සහ statement totals සසඳන්න. [Evidence](customer-account.md) |
+| ✓ | 04.05 | Recently viewed, alerts, personalized offers සහ privacy controls සඳහා local හෝ server ownership නියම කරන්න | Opt-out කළ පසු queued messages සහ වෙනත් device එකේ settings පරීක්ෂා කරන්න. [Evidence](customer-account.md) |
+| ✓ | 04.06 | Support, order notification සහ partner application views customer account එකෙන් සම්බන්ධ කරන්න | Customer A සාදන ticket එකට staff reply කර Aට පමණක් readback ලැබිය යුතුයි. [Evidence](customer-account.md) |
 
 ## 05 · Cart, checkout, orders සහ offers
 
