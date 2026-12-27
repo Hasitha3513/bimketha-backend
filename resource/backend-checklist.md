@@ -2,9 +2,9 @@
 
 Baseline frontend [751fdd3](https://github.com/Hasitha3513/bimketha-frontend/tree/751fdd3474babe25eb6da2b35590065d47cc6c2b) · Backend 9931240 · [Audit 192b3ab](completion-audit.md) · PostgreSQL / Alembic 0022
 
-**✓** ලකුණ අදාළ පියවරට පමණයි. හිස් තැනක් කියන්නේ තවම සම්පූර්ණ කළ යුතු හෝ ක්‍රියාකාරී බව තහවුරු කළ යුතු වැඩක්. කොටස් 13 අලුත් phase අංක නොවේ. පියවර 77න් 33ක් සඳහා සාක්ෂි ඇත. ඉතිරි 44 සඳහා acceptance checks දක්වා ඇත. මේ ගණන්වලින් system completion ප්‍රතිශතයක් ගණනය නොකරන්න.
+**✓** ලකුණ අදාළ පියවරට පමණයි. හිස් තැනක් කියන්නේ තවම සම්පූර්ණ කළ යුතු හෝ ක්‍රියාකාරී බව තහවුරු කළ යුතු වැඩක්. කොටස් 13 අලුත් phase අංක නොවේ. පියවර 77න් 37ක් සඳහා සාක්ෂි ඇත. ඉතිරි 40 සඳහා acceptance checks දක්වා ඇත. මේ ගණන්වලින් system completion ප්‍රතිශතයක් ගණනය නොකරන්න.
 
-[Searchable checklist](backend-checklist.html) · [77 steps](backend-steps.csv) · [391 requirements](backend-by-screen.csv) · [126 API operations](backend-api-checks.csv) · [149 page checks](audit-pages.csv) · [60 integration fixtures](integrations.csv) · [14 owner decisions](decisions.md)
+[Searchable checklist](backend-checklist.html) · [77 steps](backend-steps.csv) · [391 requirements](backend-by-screen.csv) · [133 API operations](backend-api-checks.csv) · [149 page checks](audit-pages.csv) · [60 integration fixtures](integrations.csv) · [14 owner decisions](decisions.md)
 
 ## භාවිත කරන පිළිවෙළ
 
@@ -17,7 +17,7 @@ Baseline frontend [751fdd3](https://github.com/Hasitha3513/bimketha-frontend/tre
 
 Original admin review flows 310ම browser storage භාවිත කළා. වෙනම operations.html client එකෙන් drafts 310ම SQL සමඟ ගැළපුණා. ඒ නිසා screen CSV එකේ draft, lookup සහ apply mapping සඳහා පමණක් අදාළ ✓ තියෙනවා. මුල් screen එක හරහා සම්පූර්ණ ක්‍රියාව තහවුරු කළ බවට එයින් අදහස් නොවේ. UI-only දෙයකට අනවශ්‍ය table එකක් හදන්න එපා.
 
-API CSV එකේ Contract යනු OpenAPI තුළ ඇති method + path එකයි. Browser 2xx යනු Chromium audit හෝ account workflow එකේ success response එකක් ලැබුණු operation එකයි. හිස් Browser 2xx යනු එම trace එකේ evidence නැති බවයි. Provider callback server-to-server පරීක්ෂා කරන්න.
+API CSV එකේ Contract යනු OpenAPI තුළ ඇති method + path එකයි. Browser 2xx යනු Chromium audit, account හෝ catalog workflow එකේ success response එකක් ලැබුණු operation එකයි. හිස් Browser 2xx යනු එම trace එකේ evidence නැති බවයි. Provider callback server-to-server පරීක්ෂා කරන්න.
 
 
 ## 01 · Data ownership සහ FastAPI පදනම
@@ -34,7 +34,7 @@ API CSV එකේ Contract යනු OpenAPI තුළ ඇති method + path �
 
 ## 02 · Accounts, staff සහ permissions
 
-[02.03–02.06 evidence](account-access.md) · API 0.20.0 · Alembic 0023 · 6/6 ✓ · Checklist 33/77 (42.86%).
+[02.03–02.06 evidence](account-access.md) · API 0.20.0 · Alembic 0023 · 6/6 ✓
 
 | ✓ | ID | වැඩේ | සාක්ෂිය හෝ පරීක්ෂණය |
 |---|---|---|---|
@@ -47,15 +47,17 @@ API CSV එකේ Contract යනු OpenAPI තුළ ඇති method + path �
 
 ## 03 · Catalog, storefront සහ website editor
 
+[03.04–03.07 evidence](catalog-editor.md) · API 0.21.0 · Alembic 0024 · 7/7 ✓ · Checklist 37/77 (48.05%).
+
 | ✓ | ID | වැඩේ | සාක්ෂිය හෝ පරීක්ෂණය |
 |---|---|---|---|
 | ✓ | 03.01 | Categories, products, variants, localized public reads, pricing, visibility සහ revision APIs | tests/test_catalog.py |
 | ✓ | 03.02 | CSV dry run, duplicate checks, independent approval සහ unpublished draft import | tests/test_catalog_imports.py, resource/catalog-import.md |
 | ✓ | 03.03 | Page, recipe, guide publication සහ published-content search backend | tests/test_engagement.py |
-|  | 03.04 | Original home, shop, category, product, search සහ offers screens server reads වලට මාරු කරන්න | EN, SI, TA භාෂා තුනෙන් direct link, search, price, unavailable සහ unpublished states පරීක්ෂා කරන්න. |
-|  | 03.05 | Staff category create/edit, product draft, pack SKU, price, media reference සහ publish controls සම්බන්ධ කරන්න | CSV import පසු Python fixture නැතිව staff screen එකෙන් publish, revise, unpublish කරන්න. |
-|  | 03.06 | CMS slots, revisions, scheduled offers, asset storage, preview සහ restore සම්පූර්ණ කරන්න | Draft එක public නොවිය යුතුයි. Published revision එක customer browser එකකින් බලන්න. |
-|  | 03.07 | මුල් URL, redirects, localized metadata හා offline shelf refresh එකම published catalog එකට සම්බන්ධ කරන්න | පැරණි deep link එකෙන් නිවැරදි product එකට යා යුතුයි. Offline snapshot එකෙන් checkout price තීරණය නොකරන්න. |
+| ✓ | 03.04 | Original home, shop, category, product, search සහ offers screens server reads වලට මාරු කරන්න | EN, SI, TA භාෂා තුනෙන් direct link, search, price, unavailable සහ unpublished states පරීක්ෂා කරන්න. [Evidence](catalog-editor.md) |
+| ✓ | 03.05 | Staff category create/edit, product draft, pack SKU, price, media reference සහ publish controls සම්බන්ධ කරන්න | CSV import පසු Python fixture නැතිව staff screen එකෙන් publish, revise, unpublish කරන්න. [Evidence](catalog-editor.md) |
+| ✓ | 03.06 | CMS slots, revisions, scheduled offers, asset storage, preview සහ restore සම්පූර්ණ කරන්න | Draft එක public නොවිය යුතුයි. Published revision එක customer browser එකකින් බලන්න. [Evidence](catalog-editor.md) |
+| ✓ | 03.07 | මුල් URL, redirects, localized metadata හා offline shelf refresh එකම published catalog එකට සම්බන්ධ කරන්න | පැරණි deep link එකෙන් නිවැරදි product එකට යා යුතුයි. Offline snapshot එකෙන් checkout price තීරණය නොකරන්න. [Evidence](catalog-editor.md) |
 
 ## 04 · Customer account සහ rewards
 

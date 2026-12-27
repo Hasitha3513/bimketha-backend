@@ -112,3 +112,25 @@ class CatalogImportEvent(Base):
     reason: Mapped[str]
     payload: Mapped[dict[str, Any]] = mapped_column(JSONB)
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class Asset(Base):
+    __tablename__ = "catalog_assets"
+    __table_args__ = (UniqueConstraint("outlet", "digest"),)
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    outlet: Mapped[str]
+    digest: Mapped[str]
+    content: Mapped[bytes]
+    created: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class Alias(Base):
+    __tablename__ = "catalog_aliases"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["outlet", "product"], ["catalog_products.outlet", "catalog_products.id"]
+        ),
+    )
+    outlet: Mapped[str] = mapped_column(primary_key=True)
+    slug: Mapped[str] = mapped_column(primary_key=True)
+    product: Mapped[UUID]

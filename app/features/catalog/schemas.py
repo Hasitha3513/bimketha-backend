@@ -187,3 +187,27 @@ class Shelf(BaseModel):
     saved: datetime
     items: list[ShelfItem]
     next_cursor: str | None
+
+
+class AssetUpload(Input):
+    image: str = Field(min_length=4, max_length=1400000)
+    reason: Label
+
+
+class AssetRef(BaseModel):
+    path: str
+
+
+class CatalogAlias(Input):
+    slug: Slug
+    reason: Label
+
+
+class RevisionData(ProductDraft):
+    pass
+
+
+class DraftSnapshot(BaseModel):
+    revision: UUID
+    version: int
+    draft: RevisionData

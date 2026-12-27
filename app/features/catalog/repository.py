@@ -1,11 +1,11 @@
-from datetime import datetime
+from datetime import UTC, datetime
 from uuid import UUID
 
 from sqlalchemy import and_, or_, select, text
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
-from .models import CatalogImportEvent, Category, Pack, Product, Revision
+from .models import Alias, CatalogImportEvent, Category, Pack, Product, Revision
 
 
 def lock(db: Session, outlet: str, slug: str) -> None:
@@ -142,4 +142,40 @@ def import_sources(
             )
         )
     }
+    products.update(
+        db.scalars(
+            select(Alias.slug).where(Alias.outlet == outlet, Alias.slug.in_(slugs))
+        )
+    )
     return products, versions
+
+
+def live_asset(db: Session, outlet: str, path: str) -> bool:
+    now = datetime.now(UTC)
+    return (
+        db.scalar(
+            select(Product.id)
+            .join(Revision, Revision.id == Product.published)
+            .join(
+                Category,
+                and_(
+                    Category.outlet == Product.outlet,
+                    Category.slug == Revision.category,
+                ),
+            )
+            .where(
+                Product.outlet == outlet,
+                Category.enabled,
+                Revision.media.contains([path]),
+                or_(Revision.starts.is_(None), Revision.starts <= now),
+                or_(Revision.ends.is_(None), Revision.ends > now),
+            )
+            .limit(1)
+        )
+        is not None
+    )
+
+
+def resolve(db: Session, outlet: str, slug: str) -> str:
+    alias = db.get(Alias, (outlet, slug))
+    return db.get_one(Product, alias.product).slug if alias else slug

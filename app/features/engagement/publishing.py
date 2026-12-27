@@ -3,6 +3,7 @@ from uuid import UUID
 
 from sqlalchemy.orm import Session
 
+from app.features.catalog.assets import validate
 from app.features.governance.service import require
 from app.features.identity.service import active_account
 from app.features.inventory.commands import REVIEWERS, check
@@ -29,6 +30,8 @@ def draft(
     details = data.model_dump(mode="json", exclude={"key", "reason", "action"})
     slot = None
     if isinstance(data, ContentDraft):
+        if data.media:
+            validate(db, outlet, data.media)
         live = current(db, outlet, data.action, data.slug, data.locale)
         check(data.base == (live.details["release"] if live else 0))
     if isinstance(data, Template):
@@ -153,3 +156,21 @@ def change(db: Session, row: Entry, actor: UUID, data: StaffChange | Delivery) -
     else:
         check(False, 422)
     return row
+
+
+def references(db: Session, outlet: str, path: str) -> bool:
+    from sqlalchemy import select
+
+    return (
+        db.scalar(
+            select(Entry.id)
+            .where(
+                Entry.outlet == outlet,
+                Entry.kind.in_(PAGES),
+                Entry.state == "published",
+                Entry.details["media"].astext == path,
+            )
+            .limit(1)
+        )
+        is not None
+    )

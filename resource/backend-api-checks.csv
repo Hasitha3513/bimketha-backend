@@ -3,6 +3,7 @@ Contract,Browser 2xx,Method,Path,Next verification
 ✓,✓,POST,/api/v1/addresses,"Retain regression. Check authorization, payload and business result."
 ✓,✓,DELETE,/api/v1/addresses/{id},"Retain regression. Check authorization, payload and business result."
 ✓,✓,PATCH,/api/v1/addresses/{id},"Retain regression. Check authorization, payload and business result."
+✓,✓,GET,/api/v1/assets/{outlet}/{asset_id},"Paired sandbox · tests/browser_editor.mjs, tests/browser_catalog.mjs and tests/test_catalog.py"
 ✓,✓,POST,/api/v1/auth/challenge,"Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
 ✓,✓,GET,/api/v1/auth/links,"Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
 ✓,✓,POST,/api/v1/auth/links/challenge,"Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
@@ -24,21 +25,27 @@ Contract,Browser 2xx,Method,Path,Next verification
 ✓,✓,GET,/api/v1/categories,"Retain regression. Check authorization, payload and business result."
 ✓,✓,GET,/api/v1/collection-sites,"Retain regression. Check authorization, payload and business result."
 ✓,✓,GET,/api/v1/deliveries,"Retain regression. Check authorization, payload and business result."
+✓,✓,GET,/api/v1/offers,"Paired sandbox · tests/browser_editor.mjs, tests/browser_catalog.mjs and tests/test_catalog.py"
 ✓,✓,GET,/api/v1/orders,"Retain regression. Check authorization, payload and business result."
 ✓,✓,POST,/api/v1/orders,"Retain regression. Check authorization, payload and business result."
 ✓,,GET,/api/v1/orders/{id},Confirm whether list and detail need separate calls.
 ✓,✓,POST,/api/v1/orders/{id}/cancel,"Retain regression. Check authorization, payload and business result."
 ✓,✓,POST,/api/v1/orders/{id}/returns,"Retain regression. Check authorization, payload and business result."
 ✓,✓,GET,/api/v1/outlets/{outlet}/audit,"Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
-✓,,GET,/api/v1/outlets/{outlet}/catalog/categories,Check indirect calls. Wire operator controls where required.
-✓,,POST,/api/v1/outlets/{outlet}/catalog/categories/{slug},Check indirect calls. Wire operator controls where required.
-✓,✓,GET,/api/v1/outlets/{outlet}/catalog/imports,"Retain regression. Check authorization, payload and business result."
-✓,✓,POST,/api/v1/outlets/{outlet}/catalog/imports,"Retain regression. Check authorization, payload and business result."
-✓,✓,POST,/api/v1/outlets/{outlet}/catalog/imports/preview,"Retain regression. Check authorization, payload and business result."
-✓,✓,GET,/api/v1/outlets/{outlet}/catalog/imports/{batch},"Retain regression. Check authorization, payload and business result."
+✓,✓,POST,/api/v1/outlets/{outlet}/catalog/aliases/{slug},"Paired sandbox · tests/browser_editor.mjs, tests/browser_catalog.mjs and tests/test_catalog.py"
+✓,✓,POST,/api/v1/outlets/{outlet}/catalog/assets,"Paired sandbox · tests/browser_editor.mjs, tests/browser_catalog.mjs and tests/test_catalog.py"
+✓,✓,GET,/api/v1/outlets/{outlet}/catalog/assets/{asset_id},"Paired sandbox · tests/browser_editor.mjs, tests/browser_catalog.mjs and tests/test_catalog.py"
+✓,✓,GET,/api/v1/outlets/{outlet}/catalog/categories,"Paired sandbox · tests/browser_editor.mjs, tests/browser_catalog.mjs and tests/test_catalog.py"
+✓,✓,POST,/api/v1/outlets/{outlet}/catalog/categories/{slug},"Paired sandbox · tests/browser_editor.mjs, tests/browser_catalog.mjs and tests/test_catalog.py"
+✓,✓,GET,/api/v1/outlets/{outlet}/catalog/imports,"Paired sandbox · tests/browser_editor.mjs, tests/browser_catalog.mjs and tests/test_catalog.py"
+✓,✓,POST,/api/v1/outlets/{outlet}/catalog/imports,"Paired sandbox · tests/browser_editor.mjs, tests/browser_catalog.mjs and tests/test_catalog.py"
+✓,✓,POST,/api/v1/outlets/{outlet}/catalog/imports/preview,"Paired sandbox · tests/browser_editor.mjs, tests/browser_catalog.mjs and tests/test_catalog.py"
+✓,✓,GET,/api/v1/outlets/{outlet}/catalog/imports/{batch},"Paired sandbox · tests/browser_editor.mjs, tests/browser_catalog.mjs and tests/test_catalog.py"
+✓,✓,GET,/api/v1/outlets/{outlet}/catalog/products,"Paired sandbox · tests/browser_editor.mjs, tests/browser_catalog.mjs and tests/test_catalog.py"
 ✓,,GET,/api/v1/outlets/{outlet}/catalog/products/{slug},Check indirect calls. Wire operator controls where required.
-✓,,POST,/api/v1/outlets/{outlet}/catalog/products/{slug},Check indirect calls. Wire operator controls where required.
-✓,,POST,/api/v1/outlets/{outlet}/catalog/products/{slug}/{action},Check indirect calls. Wire operator controls where required.
+✓,✓,POST,/api/v1/outlets/{outlet}/catalog/products/{slug},"Paired sandbox · tests/browser_editor.mjs, tests/browser_catalog.mjs and tests/test_catalog.py"
+✓,✓,GET,/api/v1/outlets/{outlet}/catalog/products/{slug}/history,"Paired sandbox · tests/browser_editor.mjs, tests/browser_catalog.mjs and tests/test_catalog.py"
+✓,✓,POST,/api/v1/outlets/{outlet}/catalog/products/{slug}/{action},"Paired sandbox · tests/browser_editor.mjs, tests/browser_catalog.mjs and tests/test_catalog.py"
 ✓,✓,GET,/api/v1/outlets/{outlet}/commercial/{decision},"Retain regression. Check authorization, payload and business result."
 ✓,✓,POST,/api/v1/outlets/{outlet}/commercial/{decision},"Retain regression. Check authorization, payload and business result."
 ✓,,GET,/api/v1/outlets/{outlet}/commercial/{decision}/mine,Exercise the existing link or adapter with the relevant role.

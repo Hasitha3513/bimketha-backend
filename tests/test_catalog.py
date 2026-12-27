@@ -256,3 +256,104 @@ def test_concurrent_publication(shop: Shop) -> None:
 
     with ThreadPoolExecutor(max_workers=2) as pool:
         assert sorted(pool.map(publish, range(2))) == [200, 409]
+
+
+def test_catalog_editor_links_and_offers(shop: Shop) -> None:
+    c = shop.c
+    c.post(shop.cat, json=CAT).raise_for_status()
+    shop.release()
+    path = shop.admin + "/aliases/old-tea"
+    data = {"slug": "black", **WHY}
+    assert c.post(path, json=data).status_code == 200
+    assert c.post(path, json=data).status_code == 409
+    assert c.post(shop.admin + "/products/old-tea", json=DRAFT).status_code == 409
+    assert (
+        c.post(
+            shop.admin + "/aliases/other", json={**data, "slug": "old-tea"}
+        ).status_code
+        == 404
+    )
+    assert c.get(shop.admin + "/products").json()[0]["version"] == 2
+    for locale in ("en", "si", "ta"):
+        query = {**shop.params, "locale": locale}
+        item = c.get(shop.public + "/old-tea", params=query).json()
+        assert item["slug"] == "black" and item["name"] == NAME[locale]
+        assert c.get("/api/v1/offers", params={**query, "q": NAME[locale]}).json()[
+            "items"
+        ] == [item]
+        for section in ("offers", "shop"):
+            for prefix in ("", f"/{locale}"):
+                target = c.get(f"{prefix}/{section}/", follow_redirects=False)
+                expected = locale if prefix else "en"
+                assert target.headers["location"] == f"/?{section}=1&locale={expected}"
+        redirect = c.get(
+            f"/{locale}/product/old-tea/?outlet={shop.outlet}&next=https://other.invalid",
+            follow_redirects=False,
+        )
+        assert (
+            redirect.status_code == 307
+            and redirect.headers["location"]
+            == f"/?outlet={shop.outlet}&product=old-tea&locale={locale}"
+        )
+    assert (
+        c.post(
+            shop.product,
+            json={**DRAFT, "version": 2, "packs": [{**PACK, "offers": []}]},
+        ).status_code
+        == 200
+    )
+    revisions = c.get(shop.product + "/history").json()
+    assert [r["version"] for r in revisions] == [3, 1]
+    assert (
+        c.post(shop.product + "/publish", json={"version": 3, **WHY}).status_code == 200
+    )
+    assert not c.get("/api/v1/offers", params=shop.params).json()["items"]
+    assert c.post(shop.product, json=revisions[-1]["draft"]).status_code == 409
+    assert (
+        c.post(shop.product + "/unpublish", json={"version": 4, **WHY}).status_code
+        == 200
+    )
+    assert c.get(shop.public + "/old-tea", params=shop.params).status_code == 404
+    c.cookies.clear()
+    assert c.get(shop.product + "/history").status_code == 401
+
+
+def test_catalog_asset_visibility(shop: Shop) -> None:
+    import base64
+    from io import BytesIO
+
+    from PIL import Image
+
+    c = shop.c
+    c.post(shop.cat, json=CAT).raise_for_status()
+    upload = shop.admin + "/assets"
+    assert c.post(upload, json={**WHY, "image": "bm90IGFuIGltYWdl"}).status_code == 422
+    buffer = BytesIO()
+    Image.new("RGB", (8, 8), "green").save(buffer, format="PNG")
+    data = {**WHY, "image": base64.b64encode(buffer.getvalue()).decode()}
+    path = c.post(upload, json=data).json()["path"]
+    assert c.post(upload, json=data).json()["path"] == path
+    asset = path.removeprefix("/media/upload-").removesuffix(".webp")
+    public = f"/api/v1/assets/{shop.outlet}/{asset}"
+    assert c.get(upload + "/" + asset).status_code == 200
+    assert (
+        c.post(
+            shop.product,
+            json={**DRAFT, "media": ["/media/upload-" + uuid4().hex + ".webp"]},
+        ).status_code
+        == 422
+    )
+    assert c.post(shop.product, json={**DRAFT, "media": [path]}).status_code == 200
+    assert c.get(public).status_code == 404
+    assert (
+        c.post(shop.product + "/publish", json={"version": 1, **WHY}).status_code == 200
+    )
+    response = c.get(public)
+    assert response.headers["content-type"] == "image/webp"
+    assert Image.open(BytesIO(response.content)).size == (8, 8)
+    assert c.get(f"/api/v1/assets/other/{asset}").status_code == 404
+    assert (
+        c.post(shop.cat, json={**CAT, "enabled": False, "version": 1}).status_code
+        == 200
+    )
+    assert c.get(public).status_code == 404

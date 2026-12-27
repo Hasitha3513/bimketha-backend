@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 const { chromium, firefox, webkit, expect } = createRequire(process.cwd() + '/package.json')('@playwright/test')
 const [origin, outlet, mode, email, code, batch, source, desk, engine="chromium"] = process.argv.slice(2)
-// Trust only this disposable loopback certificate in Chromium service workers.
+// Trust only this disposable loopback certificate in Chromium, including service workers.
 const args=process.argv[11] ? ['--ignore-certificate-errors-spki-list='+process.argv[11]] : []
 const browser = await ({chromium,firefox,webkit})[engine].launch({args})
 try {
@@ -16,6 +16,9 @@ try {
   if(mode==='identity'){
     const {identity}=await import('./browser_identity.mjs')
     await identity({browser,page,origin,outlet,email,code,expect,token:readFileSync(0,'utf8')})
+  }else if(mode==='manage'){
+    const {manage}=await import('./browser_editor.mjs')
+    await manage({browser,page,origin,outlet,expect,product:JSON.parse(process.argv[12]),tokens:readFileSync(0,'utf8').split(' ')})
   }else if(mode==='import'){
     const p=JSON.parse(process.argv[12])
     const [manager,reviewer]=readFileSync(0,'utf8').split(' ')
@@ -28,6 +31,17 @@ try {
       await page.getByLabel('Import reason').fill('Demo catalog')
       await page.getByRole('button',{name:label,exact:true}).click()
       await expect(page.getByRole('status')).toHaveText('Saved · '+action)
+    }
+    if(apiBuild){
+      await page.context().addCookies([{url:origin+'/',name:'__Host-bimketha',value:manager,secure:true,httpOnly:true,sameSite:'Strict'}])
+      await page.goto(origin+'/admin.html?catalog&outlet='+outlet)
+      await expect(page.getByRole('status')).toHaveText('Ready')
+      await page.getByLabel('Change reason').fill('Sandbox setup')
+      await page.locator('summary').first().click()
+      await page.getByLabel('Category slug').fill('tea')
+      for(const [i,l] of ['en','si','ta'].entries())await page.getByLabel('Category · '+l).fill(p.category[i])
+      await page.getByText('Save category').click()
+      await expect(page.getByRole('status')).toHaveText('Category saved')
     }
     await openAs(manager)
     const header=decodeURIComponent((await page.getByText('Download CSV header').getAttribute('href')).split(',').slice(1).join(','))
@@ -75,7 +89,11 @@ try {
     await expect(page.getByText('Email settings saved')).toBeVisible()
     await page.goto(url)
     await expect(page.locator('article strong')).toHaveText('LKR '+product.price)
+    await expect(page.getByText('Sign out')).toBeVisible()
+    await page.locator('article img').evaluate(img=>img.decode())
     await page.getByRole('heading',{name:product.name[0]}).click()
+    await expect(page).toHaveURL(/product=black/)
+    await expect(page.locator("body")).toContainText("Add to bag",{timeout:12000})
     await page.getByText('Add to bag').click()
     await page.getByText('Bag · 1',{exact:true}).click()
     await page.getByText('Review order').click()
@@ -107,6 +125,7 @@ try {
     const identity=await page.getByText(/^Account ID/).innerText()
     const id=identity.split(' · ')[1]
     await visit(manager,portal+'&staff=1')
+    await page.locator('header img').evaluate(img=>img.decode())
     await page.getByText('Propose agreement').click()
     await page.getByLabel('Partner ID').fill(id)
     await page.getByLabel('Display name').fill('Sample agent')

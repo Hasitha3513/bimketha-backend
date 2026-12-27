@@ -10,20 +10,24 @@ from app.features.governance.audit import record
 from app.features.governance.service import require
 from app.features.inventory.availability import available
 
+from . import assets
 from . import repository as repo
 from .domain import priced
-from .models import Category, Pack, Product, Revision
+from .models import Alias, Category, Pack, Product, Revision
 from .schemas import (
+    CatalogAlias,
     CategoryEdit,
     CategoryState,
     CategoryView,
     Change,
+    DraftSnapshot,
     EditView,
     Locale,
     PackEdit,
     Page,
     ProductDraft,
     ProductView,
+    RevisionData,
     Shelf,
     ShelfItem,
     State,
@@ -65,6 +69,10 @@ def save(db: Session, actor: UUID, outlet: str, slug: str, data: ProductDraft) -
     p = repo.product(db, outlet, slug)
     if (p.version if p else 0) != data.version:
         raise HTTPException(409)
+    if db.get(Alias, (outlet, slug)):
+        raise HTTPException(409)
+    for path in data.media:
+        assets.validate(db, outlet, path)
     if not db.get(Category, (outlet, data.category)):
         raise HTTPException(404)
     if not p:
@@ -241,3 +249,87 @@ def shelf(db: Session, outlet: str, cursor: str | None) -> Shelf:
         items=items,
         next_cursor=page.next_cursor,
     )
+
+
+def product_states(db: Session, actor: UUID, outlet: str) -> list[State]:
+    require(db, actor, outlet, "editor", "manager")
+    return [
+        State.model_validate(p)
+        for p in db.scalars(
+            select(Product).filter_by(outlet=outlet).order_by(Product.slug)
+        )
+    ]
+
+
+def history(db: Session, actor: UUID, outlet: str, slug: str) -> list[DraftSnapshot]:
+    require(db, actor, outlet, "editor", "manager")
+    p = repo.product(db, outlet, slug)
+    if not p:
+        raise HTTPException(404)
+    rows = list(
+        db.scalars(
+            select(Revision)
+            .filter_by(product=p.id, outlet=outlet)
+            .order_by(Revision.version.desc())
+        )
+    )
+    packs = repo.packs(db, [r.id for r in rows])
+    return [
+        DraftSnapshot(
+            revision=r.id,
+            version=r.version,
+            draft=RevisionData(
+                version=p.version,
+                reason=f"Restore revision {r.version}",
+                category=r.category,
+                name=r.name,
+                description=r.description,
+                media=r.media,
+                starts=r.starts,
+                ends=r.ends,
+                packs=[
+                    PackEdit.model_validate(v, from_attributes=True)
+                    for v in packs[r.id]
+                ],
+            ),
+        )
+        for r in rows
+    ]
+
+
+def alias(
+    db: Session, actor: UUID, outlet: str, slug: str, data: CatalogAlias
+) -> State:
+    require(db, actor, outlet, "manager", "editor")
+    repo.lock(db, outlet, "@product-writes")
+    p = repo.product(db, outlet, data.slug)
+    if not p:
+        raise HTTPException(404)
+    if repo.product(db, outlet, slug) or db.get(Alias, (outlet, slug)):
+        raise HTTPException(409)
+    db.add(Alias(outlet=outlet, slug=slug, product=p.id))
+    record(db, actor, "catalog.alias." + slug, p.id, outlet, data.reason)
+    return State.model_validate(p)
+
+
+def offers(
+    db: Session,
+    outlet: str,
+    locale: Locale,
+    category: str | None,
+    q: str,
+    cursor: str | None,
+) -> Page:
+    # Continue through ordinary catalog pages so inactive offers never fill a page.
+    results: list[ProductView] = []
+    while True:
+        page = listing(db, outlet, locale, 50, category, q, cursor)
+        for item in page.items:
+            active = [p for p in item.packs if p.promotion]
+            if active:
+                if len(results) == 20:
+                    return Page(items=results, next_cursor=results[-1].slug)
+                results.append(item.model_copy(update={"packs": active}))
+        if not page.next_cursor:
+            return Page(items=results, next_cursor=None)
+        cursor = page.next_cursor

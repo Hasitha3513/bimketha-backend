@@ -140,13 +140,20 @@ def test_storefront(
                     flow.source,
                     flow.dest,
                     browser,
-                    fingerprint if mode == "shelf" else "",
+                    fingerprint if browser == "chromium" else "",
                     json.dumps(product) if item is not None else "",
                 ],
                 input=(
                     " ".join(flow.tokens)
                     if mode
-                    in ("partners", "operations", "engagement", "project", "import")
+                    in (
+                        "partners",
+                        "operations",
+                        "engagement",
+                        "project",
+                        "import",
+                        "manage",
+                    )
                     else flow.tokens[0]
                     if mode in ("pos", "identity")
                     else flow.tokens[3] + " " + flow.tokens[2]
@@ -196,12 +203,10 @@ def test_storefront(
                     return dict(zip(("en", "si", "ta"), values, strict=True))
 
                 assert product["size"] == "100 g"
-                assert (
+                if not api_build:
                     shop.c.post(
                         shop.cat, json={**CAT, "name": localized(product["category"])}
-                    ).status_code
-                    == 200
-                )
+                    ).raise_for_status()
                 check("import")
                 assert (
                     shop.c.get(shop.public + "/black", params=shop.params).status_code
@@ -211,13 +216,14 @@ def test_storefront(
                 assert draft["published"] is None and draft["name"] == localized(
                     product["name"]
                 )
-                assert (
+                if api_build:
+                    check("manage")
+                    assert shop.c.get(shop.product).json()["published"]
+                else:
                     shop.c.post(
                         shop.product + "/publish",
                         json={"version": 1, "reason": "Sandbox release"},
-                    ).status_code
-                    == 200
-                )
+                    ).raise_for_status()
                 flow.setup()
                 flow.release()
                 check("project")

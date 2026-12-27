@@ -109,3 +109,7 @@ Catalog owns CSV parsing, validation, immutable batch decisions and draft creati
 ## Account and staff access
 
 [Steps 02.03–02.06](resource/account-access.md) keep identity responsible for proofs, contact bindings, device sessions and privacy review cases. Governance owns outlet permissions, policy revisions and audit. A verified contact never supplies a staff grant. Device identifiers are separate from session credentials. The browser uses a fresh authentication after switching. Identity reviews record decisions only. No documents, production KYC decisions, automatic erasure or new payment permissions are introduced.
+
+## Storefront publishing
+
+[Steps 03.04–03.07](resource/catalog-editor.md) keep product revisions, prices, alias reservations and immutable raster assets in catalog. Engagement owns localized CMS slots and their independent review history. An asset has an authenticated preview and a separate public route gated by a currently visible product or published slot. The API storefront resolves aliases to canonical product slugs before issuing cart commands. The service worker stores public shelf snapshots per outlet. Checkout never consumes a snapshot price.

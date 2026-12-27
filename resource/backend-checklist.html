@@ -3,12 +3,12 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f6ee;color:#183831;font:15px/1.65 system-ui,sans-serif}header{background:#103e35;color:white;padding:32px 5vw}b{color:#d3e590;letter-spacing:2px;font-size:13px}h1{font-size:clamp(24px,4vw,40px);margin:8px 0}main{margin:22px 5vw}nav,section{display:flex;gap:10px;align-items:center;flex-wrap:wrap}button,select,input{font:inherit;background:white;border:1px solid #bdccc2;color:inherit;border-radius:7px;padding:8px 14px;max-width:100%}input{flex:1 1 240px}button,select,summary{cursor:pointer}[aria-pressed=true]{background:#125845;color:white}article{overflow:auto;border:1px solid #d6dfd8;border-radius:10px;background:white;margin:16px 0;max-height:66vh}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:12px;vertical-align:top;border-bottom:1px solid #e3ebe6;overflow-wrap:anywhere}th{background:#e4ede5;position:sticky;top:0;z-index:1;font-size:14px}tr:hover{background:#fafbee}.mark{color:#00744e;font-size:18px;text-align:center;font-weight:700}.id{white-space:nowrap;font:14px/2 monospace}strong,summary,a{color:#12634c}summary{font-weight:650}details div{margin:10px 0}p{max-width:1000px}output{font-weight:700}td:last-child{min-width:230px}td:nth-child(4){min-width:120px}table{min-width:790px}table.s td:nth-child(3){min-width:300px}
 </style>
-<header><b>BIMKETHA &nbsp; / &nbsp; ENGINEERING</b><h1>Backend වැඩ ලැයිස්තුව</h1>33 / 77 (42.86%) පියවර තහවුරු කර ඇත &nbsp; · &nbsp; Frontend 5d6f55d &nbsp; · &nbsp; API 0.20.0 &nbsp; · &nbsp; DB 0023</header>
-<main><nav><button>01 &nbsp; Steps · 77</button><button>02 &nbsp; Requirements · 391</button><button>03 &nbsp; API · 126</button></nav>
+<header><b>BIMKETHA &nbsp; / &nbsp; ENGINEERING</b><h1>Backend වැඩ ලැයිස්තුව</h1>37 / 77 (48.05%) පියවර තහවුරු කර ඇත &nbsp; · &nbsp; Frontend ed8aec1 &nbsp; · &nbsp; API 0.21.0 &nbsp; · &nbsp; DB 0024</header>
+<main><nav><button>01 &nbsp; Steps · 77</button><button>02 &nbsp; Requirements · 391</button><button>03 &nbsp; API · 133</button></nav>
 <p id="note"></p>
 <section><input type="search" placeholder="Search · ID, screen, API, task…" aria-label="Search"><select id="field" aria-label="Evidence"></select><select id="state" aria-label="Status"><option>All</option><option>✓ Verified</option><option>Remaining</option></select><select id="group" aria-label="Group"></select><output></output><a download id="csv">Full CSV</a></section>
 <article><table><thead></thead><tbody></tbody></table></article>
-හිස් කොටු සඳහා වැඩ අවසන් කිරීමට හෝ තහවුරු කිරීමට තිබේ. &nbsp; <a href="account-access.md">02.03–02.06 evidence</a> · <a href="api-foundation.md">01.03–01.05 evidence</a> · <a href="backend-checklist.md">Guide</a> · <a href="audit.html">Audit</a>
+හිස් කොටු සඳහා වැඩ අවසන් කිරීමට හෝ තහවුරු කිරීමට තිබේ. &nbsp; <a href="catalog-editor.md">03.04–03.07 evidence</a> · <a href="account-access.md">02.03–02.06 evidence</a> · <a href="api-foundation.md">01.03–01.05 evidence</a> · <a href="backend-checklist.md">Guide</a> · <a href="audit.html">Audit</a>
 </main><script>
 const data=[
  [
@@ -118,32 +118,32 @@ const data=[
    "tests/test_engagement.py"
   ],
   [
-   "",
+   "✓",
    "03.04",
    "Catalog, storefront සහ website editor",
    "Original home, shop, category, product, search සහ offers screens server reads වලට මාරු කරන්න",
-   "EN, SI, TA භාෂා තුනෙන් direct link, search, price, unavailable සහ unpublished states පරීක්ෂා කරන්න."
+   "EN, SI, TA භාෂා තුනෙන් direct link, search, price, unavailable සහ unpublished states පරීක්ෂා කරන්න. · catalog-editor.md"
   ],
   [
-   "",
+   "✓",
    "03.05",
    "Catalog, storefront සහ website editor",
    "Staff category create/edit, product draft, pack SKU, price, media reference සහ publish controls සම්බන්ධ කරන්න",
-   "CSV import පසු Python fixture නැතිව staff screen එකෙන් publish, revise, unpublish කරන්න."
+   "CSV import පසු Python fixture නැතිව staff screen එකෙන් publish, revise, unpublish කරන්න. · catalog-editor.md"
   ],
   [
-   "",
+   "✓",
    "03.06",
    "Catalog, storefront සහ website editor",
    "CMS slots, revisions, scheduled offers, asset storage, preview සහ restore සම්පූර්ණ කරන්න",
-   "Draft එක public නොවිය යුතුයි. Published revision එක customer browser එකකින් බලන්න."
+   "Draft එක public නොවිය යුතුයි. Published revision එක customer browser එකකින් බලන්න. · catalog-editor.md"
   ],
   [
-   "",
+   "✓",
    "03.07",
    "Catalog, storefront සහ website editor",
    "මුල් URL, redirects, localized metadata හා offline shelf refresh එකම published catalog එකට සම්බන්ධ කරන්න",
-   "පැරණි deep link එකෙන් නිවැරදි product එකට යා යුතුයි. Offline snapshot එකෙන් checkout price තීරණය නොකරන්න."
+   "පැරණි deep link එකෙන් නිවැරදි product එකට යා යුතුයි. Offline snapshot එකෙන් checkout price තීරණය නොකරන්න. · catalog-editor.md"
   ],
   [
    "✓",
@@ -588,7 +588,7 @@ const data=[
    "Render one localized visible heading with published overrides",
    "Published pages and guides exist. Verify each storefront slot, locale and policy text against the approved source.",
    "Verify Home from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/home/Hero.tsx"
+   "src/features/home/Hero.tsx · API build: src/features/catalog/PublishedCatalog.tsx, catalog/Editor.tsx · catalog-editor.md"
   ],
   [
    "UX-01-002",
@@ -603,7 +603,7 @@ const data=[
    "Filter visible products and open a selected result",
    "Catalog categories and products have API reads. Reconcile product sets, locale and category links for each demo collection.",
    "Verify Shop from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/catalog/Shopping.tsx"
+   "src/features/catalog/Shopping.tsx · API build: src/features/catalog/PublishedCatalog.tsx, catalog/Editor.tsx · catalog-editor.md"
   ],
   [
    "UX-01-003",
@@ -618,7 +618,7 @@ const data=[
    "Published categories only, resolve direct entry and back",
    "Catalog categories and products have API reads. Reconcile product sets, locale and category links for each demo collection.",
    "Verify Tea collection from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/catalog/navigation.ts"
+   "src/features/catalog/navigation.ts · API build: src/features/catalog/PublishedCatalog.tsx, catalog/Editor.tsx · catalog-editor.md"
   ],
   [
    "UX-01-004",
@@ -678,7 +678,7 @@ const data=[
    "Select quantity and enlarge original photo, preserve selection",
    "Product detail read and two sample checkouts tested. Migrate generated product URLs or keep a redirect map.",
    "Verify Product details from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/catalog/Shopping.tsx"
+   "src/features/catalog/Shopping.tsx · API build: src/features/catalog/PublishedCatalog.tsx, catalog/Editor.tsx · catalog-editor.md"
   ],
   [
    "UX-01-008",
@@ -723,7 +723,7 @@ const data=[
    "Apply the best active price and respect expiration",
    "Campaign creation and coupon checkout tested. Storefront offers placement needs parity checks.",
    "Verify Offers from the original route against the expected source. Check reload and the unavailable state.",
-   "src/features/promotions/flash.ts"
+   "src/features/promotions/flash.ts · API build: src/features/catalog/PublishedCatalog.tsx, catalog/Editor.tsx · catalog-editor.md"
   ],
   [
    "UX-01-011",
@@ -6348,7 +6348,7 @@ const data=[
    "Offline catalog",
    "Intentional snapshot. Online shelf capture and Chromium offline read tested.",
    "Preserve existing behavior",
-   "src/features/mobile/bk-sw.ts"
+   "src/features/mobile/bk-sw.ts · API build: src/features/catalog/Shelf.tsx, mobile/Offline.tsx · catalog-editor.md"
   ],
   [
    "EXT-005",
@@ -6408,7 +6408,7 @@ const data=[
    "Website revisions",
    "Check whether page publishing covers editor revisions, rollback and media.",
    "Preserve existing behavior",
-   "src/features/website-editor/releases.ts"
+   "src/features/website-editor/releases.ts · API build: src/features/engagement/Club.tsx · catalog-editor.md"
   ],
   [
    "EXT-009",
@@ -6476,6 +6476,13 @@ const data=[
    "PATCH",
    "/api/v1/addresses/{id}",
    "Retain regression. Check authorization, payload and business result."
+  ],
+  [
+   "✓",
+   "✓",
+   "GET",
+   "/api/v1/assets/{outlet}/{asset_id}",
+   "Paired sandbox · tests/browser_editor.mjs, tests/browser_catalog.mjs and tests/test_catalog.py"
   ],
   [
    "✓",
@@ -6628,6 +6635,13 @@ const data=[
    "✓",
    "✓",
    "GET",
+   "/api/v1/offers",
+   "Paired sandbox · tests/browser_editor.mjs, tests/browser_catalog.mjs and tests/test_catalog.py"
+  ],
+  [
+   "✓",
+   "✓",
+   "GET",
    "/api/v1/orders",
    "Retain regression. Check authorization, payload and business result."
   ],
@@ -6668,45 +6682,73 @@ const data=[
   ],
   [
    "✓",
-   "",
+   "✓",
+   "POST",
+   "/api/v1/outlets/{outlet}/catalog/aliases/{slug}",
+   "Paired sandbox · tests/browser_editor.mjs, tests/browser_catalog.mjs and tests/test_catalog.py"
+  ],
+  [
+   "✓",
+   "✓",
+   "POST",
+   "/api/v1/outlets/{outlet}/catalog/assets",
+   "Paired sandbox · tests/browser_editor.mjs, tests/browser_catalog.mjs and tests/test_catalog.py"
+  ],
+  [
+   "✓",
+   "✓",
+   "GET",
+   "/api/v1/outlets/{outlet}/catalog/assets/{asset_id}",
+   "Paired sandbox · tests/browser_editor.mjs, tests/browser_catalog.mjs and tests/test_catalog.py"
+  ],
+  [
+   "✓",
+   "✓",
    "GET",
    "/api/v1/outlets/{outlet}/catalog/categories",
-   "Check indirect calls. Wire operator controls where required."
+   "Paired sandbox · tests/browser_editor.mjs, tests/browser_catalog.mjs and tests/test_catalog.py"
   ],
   [
    "✓",
-   "",
+   "✓",
    "POST",
    "/api/v1/outlets/{outlet}/catalog/categories/{slug}",
-   "Check indirect calls. Wire operator controls where required."
+   "Paired sandbox · tests/browser_editor.mjs, tests/browser_catalog.mjs and tests/test_catalog.py"
   ],
   [
    "✓",
    "✓",
    "GET",
    "/api/v1/outlets/{outlet}/catalog/imports",
-   "Retain regression. Check authorization, payload and business result."
+   "Paired sandbox · tests/browser_editor.mjs, tests/browser_catalog.mjs and tests/test_catalog.py"
   ],
   [
    "✓",
    "✓",
    "POST",
    "/api/v1/outlets/{outlet}/catalog/imports",
-   "Retain regression. Check authorization, payload and business result."
+   "Paired sandbox · tests/browser_editor.mjs, tests/browser_catalog.mjs and tests/test_catalog.py"
   ],
   [
    "✓",
    "✓",
    "POST",
    "/api/v1/outlets/{outlet}/catalog/imports/preview",
-   "Retain regression. Check authorization, payload and business result."
+   "Paired sandbox · tests/browser_editor.mjs, tests/browser_catalog.mjs and tests/test_catalog.py"
   ],
   [
    "✓",
    "✓",
    "GET",
    "/api/v1/outlets/{outlet}/catalog/imports/{batch}",
-   "Retain regression. Check authorization, payload and business result."
+   "Paired sandbox · tests/browser_editor.mjs, tests/browser_catalog.mjs and tests/test_catalog.py"
+  ],
+  [
+   "✓",
+   "✓",
+   "GET",
+   "/api/v1/outlets/{outlet}/catalog/products",
+   "Paired sandbox · tests/browser_editor.mjs, tests/browser_catalog.mjs and tests/test_catalog.py"
   ],
   [
    "✓",
@@ -6717,17 +6759,24 @@ const data=[
   ],
   [
    "✓",
-   "",
+   "✓",
    "POST",
    "/api/v1/outlets/{outlet}/catalog/products/{slug}",
-   "Check indirect calls. Wire operator controls where required."
+   "Paired sandbox · tests/browser_editor.mjs, tests/browser_catalog.mjs and tests/test_catalog.py"
   ],
   [
    "✓",
-   "",
+   "✓",
+   "GET",
+   "/api/v1/outlets/{outlet}/catalog/products/{slug}/history",
+   "Paired sandbox · tests/browser_editor.mjs, tests/browser_catalog.mjs and tests/test_catalog.py"
+  ],
+  [
+   "✓",
+   "✓",
    "POST",
    "/api/v1/outlets/{outlet}/catalog/products/{slug}/{action}",
-   "Check indirect calls. Wire operator controls where required."
+   "Paired sandbox · tests/browser_editor.mjs, tests/browser_catalog.mjs and tests/test_catalog.py"
   ],
   [
    "✓",
