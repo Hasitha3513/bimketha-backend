@@ -161,3 +161,7 @@ The [opening data rehearsal](resource/opening-map.md) creates a transactional ve
 ## Stage A · Quotation receipt, staff and cost allocation
 
 [Stage A](resource/stage-a.md) extends the records feature with reviewed recipient assignment and an authenticated outlet inbox. Only the designated account may acknowledge an issued quotation. Governance owns outlet grants. The employee link checks the current role and cannot grant authority. Records calculates monthly depreciation, reviewed offsets and net tagged spending. Finance consumes posted entries with their original reversal references. Browser estimates have no posting authority. Migration 0031 indexes the buyer projection. Existing unallocated journals remain valid.
+
+## Stage B · Source-backed reviews
+
+[Stage B](resource/stage-b.md) keeps source selection and assessment in records. The server verifies outlet, current values and proof at each transition. Delivery events, sent allocations, bank receipts and net refund eligibility come from the owning domains. Physical inventory and unreserved availability are separate measures. Approved calculations and evidence remain immutable revision snapshots. Only an explicit domain command can post changes. No storage migration is required.

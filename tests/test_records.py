@@ -424,12 +424,12 @@ def test_partner_sources(flow: Flow) -> None:
 
 
 def test_dispatched(flow: Flow) -> None:
-    order = home(flow)
-    for code in ("11-007", "12-013"):
-        assert lookup(flow, code)[0]["id"] == order
+    home(flow)
+    assert not lookup(flow, "11-007")  # Dispatch alone cannot prove delivery.
+    assert not lookup(flow, "12-013")  # Dispatched orders need the returns workflow.
 
 
 def test_payment_source(flow: Flow) -> None:
     order = checkout(flow)
     send(flow, "payments", status=201, order_id=order, method="cash", key=key())
-    assert lookup(flow, "12-011")[0]["fields"]["Payment due"] == "3200"
+    assert not lookup(flow, "12-011")  # Cash has no bank receipt.

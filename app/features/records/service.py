@@ -37,6 +37,8 @@ def fresh(db: Session, row: WorkspaceRecord) -> None:
         check(source in sources(db, row.outlet, row.code))
     elif metadata["lookup"]:
         raise HTTPException(422)
+    if source and row.code in ("UX-09-012", "UX-11-007"):
+        check(row.evidence == source.id, 422)
     check(row.evidence and row.assessment["allowed"])
     check(policy.assess(row.code, row.fields, source) == row.assessment)
     if policy.spec(row.code)["action"]:

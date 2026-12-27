@@ -1,6 +1,7 @@
 from collections import defaultdict
 from collections.abc import Mapping
 from decimal import Decimal
+from hashlib import sha256
 from uuid import UUID
 
 from sqlalchemy import select
@@ -8,13 +9,16 @@ from sqlalchemy.orm import Session
 
 from app.features.catalog import repository as catalog
 from app.features.catalog.domain import priced
-from app.features.delivery.models import Shipment
+from app.features.delivery.models import Shipment, Step
 from app.features.inventory import repository as inventory
 from app.features.inventory.commands import check, lock, now, today
+from app.features.inventory.models import Allocation, Movement
+from app.features.packaging.models import Batch
 from app.features.partners import repository as partners
 from app.features.partners import rewards
 from app.features.partners.models import Agreement, Attribution, Entry
-from app.features.payments.models import Payment
+from app.features.payments.credits import remaining
+from app.features.payments.models import Payment, Refund
 from app.features.pos.models import Shift
 from app.features.warehouse.models import Materials, Purchase
 
@@ -26,6 +30,11 @@ from .schemas import Source
 
 def value(x: object) -> str:
     return format(x.normalize(), "f") if isinstance(x, Decimal) else str(x)
+
+
+def stock_version(revision: UUID, versions: list[str]) -> str:
+    snapshot = "|".join([str(revision), *sorted(versions)])
+    return sha256(snapshot.encode()).hexdigest()
 
 
 def sources(db: Session, outlet: str, code: str) -> list[Source]:
@@ -67,11 +76,46 @@ def sources(db: Session, outlet: str, code: str) -> list[Source]:
                     "Expected float": s.expected,
                 },
             )
+    elif code == "UX-09-012":
+        lock(db, "outlet:" + outlet)
+        for allocation, batch, movement in db.execute(
+            select(Allocation, Batch, Movement)
+            .join(Batch, Batch.id == Allocation.batch)
+            .join(Movement, Movement.reference == Allocation.id)
+            .where(
+                Allocation.outlet == outlet,
+                Allocation.kind == "transfer",
+                Allocation.state == "sent",
+                Movement.outlet == outlet,
+                Movement.action == "transfer",
+                Movement.batch == Batch.id,
+            )
+            .with_for_update(of=Allocation)
+        ):
+            add(
+                allocation.id,
+                f"In transit · {batch.code} · {allocation.destination}",
+                allocation.state,
+                {
+                    "Source": outlet,
+                    "Destination": allocation.destination,
+                    "SKU": batch.sku,
+                    "Batch": batch.code,
+                    "Quantity": allocation.units,
+                    "Free units": movement.balance
+                    - movement.reserved
+                    + movement.reserved_delta,
+                },
+            )
     elif group == "stock":
         lock(db, "outlet:" + outlet)
         free: dict[tuple[UUID, str], int] = defaultdict(int)
+        versions: dict[tuple[UUID, str], list[str]] = defaultdict(list)
+        physical: dict[tuple[UUID, str], int] = defaultdict(int)
         for balance, b in inventory.rows(db, outlet):
             if inventory.usable(b):
+                versions[balance.product, b.sku].append(f"{b.id}:{balance.version}")
+                physical[balance.product, b.sku] += balance.units
                 free[balance.product, b.sku] += balance.units - balance.reserved
         at = now()
         for product, rev, _ in catalog.public(db, outlet, at, 2**31 - 1):
@@ -81,11 +125,14 @@ def sources(db: Session, outlet: str, code: str) -> list[Source]:
                 add(
                     product.slug + "/" + pack.sku,
                     rev.name["en"] + " · " + pack.sku,
-                    rev.id,
+                    stock_version(rev.id, versions[product.id, pack.sku])
+                    if code not in ("UX-12-008", "UX-07-024")
+                    else rev.id,
                     {
                         "Product": rev.name["en"],
                         "Price": price,
                         "Current price": price,
+                        "System qty": physical[product.id, pack.sku],
                         "Location": outlet,
                         "Source": outlet,
                         "SKU": pack.sku,
@@ -98,7 +145,6 @@ def sources(db: Session, outlet: str, code: str) -> list[Source]:
                                 "Free stock",
                                 "Available units",
                                 "Unreserved stock",
-                                "System qty",
                             ],
                             qty,
                         ),
@@ -126,6 +172,27 @@ def sources(db: Session, outlet: str, code: str) -> list[Source]:
                 ):
                     continue
                 published = catalog.public(db, outlet, now(), 1, slug=p.slug)
+                if code == "UX-08-010":
+                    if published:
+                        revision = published[0][1]
+                        for variant in catalog.packs(db, [revision.id]).get(
+                            revision.id, []
+                        ):
+                            if variant.unit in ("g", "kg"):
+                                grams = variant.size * (
+                                    1000 if variant.unit == "kg" else 1
+                                )
+                                add(
+                                    f"{p.id}/{variant.sku}",
+                                    f"{p.code} · {variant.sku} · {p.remaining} g · {count} pouches",
+                                    f"{revision.id}/{p.remaining}/{count}",
+                                    {
+                                        "Source batch": p.code,
+                                        "Pack SKU": variant.sku,
+                                        "Fill grams": grams,
+                                    },
+                                )
+                    continue
                 name = published[0][1].name["en"] if published else p.slug
                 add(
                     p.id,
@@ -198,14 +265,49 @@ def sources(db: Session, outlet: str, code: str) -> list[Source]:
             )
             .with_for_update()
         ):
-            ship = db.get(Shipment, pay.order_id)
-            if code == "UX-11-007" and (not ship or ship.stage != "dispatched"):
+            ship = db.get(
+                Shipment,
+                pay.order_id,
+                with_for_update=code in ("UX-11-007", "UX-12-013"),
+            )
+            if code == "UX-12-013" and (not ship or ship.stage != "queued"):
+                continue
+            if code == "UX-12-011" and (
+                pay.method != "transfer"
+                or not pay.evidence
+                or pay.receipt_total is None
+            ):
+                continue
+            if code == "UX-12-013" and db.scalar(
+                select(Refund.id).where(
+                    Refund.payment_id == pay.id,
+                    Refund.state.not_in(("partial", "rejected")),
+                )
+            ):
+                continue
+            proof = None
+            if code == "UX-11-007":
+                proof = db.scalar(
+                    select(Step.id).where(
+                        Step.order_id == pay.order_id,
+                        Step.action == "deliver",
+                        Step.stage == "delivered",
+                    )
+                )
+
+            if code == "UX-11-007" and (
+                not ship or ship.stage != "delivered" or not proof
+            ):
                 continue
             if code == "UX-05-010" and not db.get(Attribution, pay.order_id):
                 continue
             add(
-                pay.order_id,
-                str(pay.order_id),
+                proof or pay.order_id,
+                f"Delivered order · {pay.order_id}"
+                if proof
+                else pay.reference
+                if code == "UX-12-011" and pay.reference
+                else str(pay.order_id),
                 f"{pay.id}/{ship.version if ship else 0}",
                 {
                     "Order": pay.order_id,
@@ -214,7 +316,13 @@ def sources(db: Session, outlet: str, code: str) -> list[Source]:
                     "Eligible value": pay.amount,
                     "Refunded portion": 0,
                     "Captured amount": pay.amount,
-                    "Already refunded": 0,
+                    "Already refunded": pay.amount - remaining(db, pay)
+                    if code == "UX-12-013"
+                    else 0,
+                    "Bank receipt total": pay.receipt_total,
+                    "Proof order reference": pay.order_id,
+                    "OTP": "",
+                    "Photo": "",
                     "Payment due": pay.amount,
                 },
             )

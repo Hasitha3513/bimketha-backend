@@ -1,6 +1,7 @@
 import json
 import shutil
 import subprocess
+from decimal import Decimal
 from hashlib import sha256
 from pathlib import Path
 from typing import Any
@@ -113,6 +114,20 @@ def assess(code: str, fields: dict[str, str], source: Source | None) -> dict[str
     )[0]
     if result is None:
         raise HTTPException(422)
+    if source and code == "UX-08-010":
+        _, grams, pouches = source.version.split("/")
+        planned = Decimal(fields["Planned units"])
+        if planned > int(pouches) or planned * int(fields["Fill grams"]) > int(grams):
+            result.update(
+                allowed=False, summary="Insufficient batch mass or free pouches"
+            )
+    if source and code == "UX-09-012":
+        result["summary"] = (
+            f"{fields['Quantity']} units in transit · {fields['Batch']} · {fields['Destination']}"
+        )
+    if source and spec(code)["lookup"] and not spec(code)["action"]:
+        result["proof_label"] = spec(code)["proof"]
+        result["source_id"] = source.id
     result["policy_version"] = VERSION
     if "amount" in result:
         result["amount"] = str(result["amount"])

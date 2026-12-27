@@ -40,6 +40,7 @@ from app.workers.notifications import drain
 @pytest.mark.parametrize(
     ("browser", "item"),
     [
+        pytest.param("chromium", -10, id="stage-b"),
         pytest.param("chromium", -9, id="stage-a"),
         pytest.param("chromium", -8, id="information"),
         pytest.param("firefox", -8, id="information-firefox"),
@@ -176,6 +177,7 @@ def test_storefront(
                         "workspaces",
                         "club",
                         "stage_a",
+                        "stage_b",
                         "earned",
                         "reversed",
                         "silver",
@@ -189,7 +191,11 @@ def test_storefront(
                     else flow.tokens[3] + " " + flow.tokens[2]
                 ).encode(),
                 cwd=frontend,
-                timeout=900 if mode == "workspaces" else 90,
+                timeout=900
+                if mode == "workspaces"
+                else 240
+                if mode == "stage_b"
+                else 90,
                 check=True,
             )
             if api_build:
@@ -214,6 +220,27 @@ def test_storefront(
                         )
                     )
                 check("identity")
+            if item == -10:
+                if not api_build:
+                    pytest.skip("Requires API storefront")
+                from test_stage_b import persisted, submissions
+
+                shop.c.post(shop.cat, json=CAT).raise_for_status()
+                shop.release()
+                flow.setup()
+                reviews = submissions(flow)
+                monkeypatch.setenv(
+                    "REVIEW_CASES",
+                    json.dumps(
+                        [
+                            {k: r[k] for k in ("id", "code", "assessment", "evidence")}
+                            for r in reviews
+                        ]
+                    ),
+                )
+                check("stage_b")
+                persisted(flow, reviews)
+                return
             if item == -9:
                 if not api_build:
                     pytest.skip("Requires API storefront")

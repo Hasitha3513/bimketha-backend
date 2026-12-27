@@ -46,12 +46,12 @@ def test_counts(flow: Flow) -> None:
         ("05-007", "Available inventory"),
         ("06-011", "Outlet stock"),
         ("09-011", "Unreserved stock"),
-        ("09-012", "Free units"),
         ("09-014", "System qty"),
         ("09-020", "Free stock"),
         ("12-039", "Available units"),
     ]:
         assert lookup(f, code)[0]["fields"][field] == "9"
+    assert not lookup(f, "09-012")  # On-hand stock is not a transfer.
     assert lookup(f, "12-008")[0]["fields"]["Current price"] == "1600"
 
 
@@ -127,8 +127,7 @@ def test_business_register() -> None:
     assert {r["ID"] for r in rows} == policy.DIRECTORY.keys()
     assert Counter(r["Evidence class"] for r in rows) == {
         "Business effect": 20,
-        "Verified read": 8,
-        "Source only": 19,
+        "Verified read": 27,
         "Reference required": 101,
         "Review only": 162,
     }
@@ -142,9 +141,7 @@ def test_business_register() -> None:
         assert row["Apply verified"] == ("✓" if spec["action"] else "")
         assert spec["action"] == (kind == "Business effect")
         assert bool(spec["reference"]) == (kind == "Reference required")
-        assert bool(spec["lookup"] and not spec["action"]) == (
-            kind in ("Verified read", "Source only")
-        )
+        assert bool(spec["lookup"] and not spec["action"]) == (kind == "Verified read")
         complete = kind in ("Business effect", "Verified read")
         assert row["Complete"] == ("✓" if complete else "")
         assert bool(row["Next check"]) != complete

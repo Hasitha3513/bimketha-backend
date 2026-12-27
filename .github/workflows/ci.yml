@@ -40,7 +40,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: Hasitha3513/bimketha-frontend
-          ref: 4f9d96ed4bf260d9efbf9691b1c989f92cef40e5
+          ref: 2ab3f75a1399728673c314770f1d1120927108cc
           path: frontend
           persist-credentials: false
       - name: Build and test isolated API views
@@ -56,7 +56,7 @@ jobs:
         env:
           FRONTEND_DIR: frontend
           BIMKETHA_API_BUILD: "1"
-        run: uv run --locked pytest -q 'tests/browser_catalog.py::test_storefront[chromium-None]' 'tests/browser_catalog.py::test_storefront[chromium-0]' 'tests/browser_catalog.py::test_storefront[delivery]' 'tests/browser_catalog.py::test_storefront[register]' 'tests/browser_catalog.py::test_storefront[network]' 'tests/browser_catalog.py::test_storefront[workspaces]' 'tests/browser_catalog.py::test_storefront[club]' 'tests/browser_catalog.py::test_storefront[rewards]' 'tests/browser_catalog.py::test_storefront[collections]' 'tests/browser_catalog.py::test_storefront[information]' 'tests/browser_catalog.py::test_storefront[stage-a]'
+        run: uv run --locked pytest -q 'tests/browser_catalog.py::test_storefront[chromium-None]' 'tests/browser_catalog.py::test_storefront[chromium-0]' 'tests/browser_catalog.py::test_storefront[delivery]' 'tests/browser_catalog.py::test_storefront[register]' 'tests/browser_catalog.py::test_storefront[network]' 'tests/browser_catalog.py::test_storefront[workspaces]' 'tests/browser_catalog.py::test_storefront[club]' 'tests/browser_catalog.py::test_storefront[rewards]' 'tests/browser_catalog.py::test_storefront[collections]' 'tests/browser_catalog.py::test_storefront[information]' 'tests/browser_catalog.py::test_storefront[stage-a]' 'tests/browser_catalog.py::test_storefront[stage-b]'
 
   staging-test:
     runs-on: ubuntu-24.04
@@ -69,7 +69,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: Hasitha3513/bimketha-frontend
-          ref: 4f9d96ed4bf260d9efbf9691b1c989f92cef40e5
+          ref: 2ab3f75a1399728673c314770f1d1120927108cc
           path: frontend
           persist-credentials: false
       - uses: actions/setup-node@v5
