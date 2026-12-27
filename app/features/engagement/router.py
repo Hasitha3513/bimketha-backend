@@ -1,12 +1,15 @@
-from fastapi import APIRouter, Query
+from datetime import date
+
+from fastapi import APIRouter, Query, Response
 
 from app.db.session import DB
+from app.features.governance.audit import record
 from app.features.governance.schemas import Key
 from app.features.governance.service import require
 from app.features.identity.dependencies import User
 from app.features.inventory.commands import REVIEWERS
 
-from . import reporting, service
+from . import analytics, reporting, service
 from . import repository as repo
 from .schemas import (
     EngagementView,
@@ -37,10 +40,14 @@ def assistant(
 
 @router.get("/mine")
 def mine(db: DB, user: User, outlet: Key) -> list[EngagementView]:
-    return [
-        EngagementView.model_validate(r)
-        for r in repo.rows(db, outlet, repo.PERSONAL, user.id)
-    ]
+    history = repo.timeline(db, outlet, user.id)
+    result = []
+    for row in repo.rows(db, outlet, repo.PERSONAL, user.id):
+        view = EngagementView.model_validate(row)
+        if row.id in history:
+            view.details = {**view.details, "timeline": history[row.id]}
+        result.append(view)
+    return result
 
 
 @router.post("/mine")
@@ -63,3 +70,42 @@ def staff(db: DB, user: User, outlet: Key, data: StaffCommand) -> EngagementView
 def report(db: DB, user: User, outlet: Key) -> Report:
     require(db, user.id, outlet, *REVIEWERS)
     return reporting.report(db, outlet)
+
+
+@router.get("/period")
+def period(
+    db: DB,
+    user: User,
+    outlet: Key,
+    start: date,
+    end: date,
+    area: analytics.Area = "all",
+) -> list[analytics.Metric]:
+    require(db, user.id, outlet, *REVIEWERS)
+    return analytics.period(db, outlet, start, end, area)
+
+
+@router.get(
+    "/period.csv",
+    response_class=Response,
+    responses={200: {"content": {"text/csv": {}}}},
+)
+def export(
+    db: DB,
+    user: User,
+    outlet: Key,
+    start: date,
+    end: date,
+    area: analytics.Area = "all",
+) -> Response:
+    require(db, user.id, outlet, "manager")
+    rows = analytics.period(db, outlet, start, end, area)
+    record(db, user.id, "engagement.export", user.id, outlet, f"{start}/{end}/{area}")
+    return Response(
+        analytics.export(outlet, start, end, rows),
+        media_type="text/csv",
+        headers={
+            "Cache-Control": "no-store",
+            "Content-Disposition": "attachment; filename=period.csv",
+        },
+    )

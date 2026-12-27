@@ -2,9 +2,9 @@
 
 Baseline frontend [751fdd3](https://github.com/Hasitha3513/bimketha-frontend/tree/751fdd3474babe25eb6da2b35590065d47cc6c2b) · Backend 9931240 · [Audit 192b3ab](completion-audit.md) · PostgreSQL / Alembic 0022
 
-**✓** ලකුණ අදාළ පියවරට පමණයි. හිස් තැනක් කියන්නේ තවම සම්පූර්ණ කළ යුතු හෝ ක්‍රියාකාරී බව තහවුරු කළ යුතු වැඩක්. කොටස් 13 අලුත් phase අංක නොවේ. පියවර 77න් 68ක් සඳහා සාක්ෂි ඇත. ඉතිරි 9 සඳහා acceptance checks දක්වා ඇත. මේ ගණන්වලින් system completion ප්‍රතිශතයක් ගණනය නොකරන්න.
+**✓** ලකුණ අදාළ පියවරට පමණයි. හිස් තැනක් කියන්නේ තවම සම්පූර්ණ කළ යුතු හෝ ක්‍රියාකාරී බව තහවුරු කළ යුතු වැඩක්. කොටස් 13 අලුත් phase අංක නොවේ. පියවර 77න් 72ක් සඳහා සාක්ෂි ඇත. ඉතිරි 5 සඳහා acceptance checks දක්වා ඇත. මේ ගණන්වලින් system completion ප්‍රතිශතයක් ගණනය නොකරන්න.
 
-[Searchable checklist](backend-checklist.html) · [77 steps](backend-steps.csv) · [391 requirements](backend-by-screen.csv) · [150 API operations](backend-api-checks.csv) · [149 page checks](audit-pages.csv) · [60 integration fixtures](integrations.csv) · [14 owner decisions](decisions.md)
+[Searchable checklist](backend-checklist.html) · [77 steps](backend-steps.csv) · [391 requirements](backend-by-screen.csv) · [152 API operations](backend-api-checks.csv) · [149 page checks](audit-pages.csv) · [60 integration fixtures](integrations.csv) · [14 owner decisions](decisions.md)
 
 ## භාවිත කරන පිළිවෙළ
 
@@ -150,7 +150,7 @@ API CSV එකේ Contract යනු OpenAPI තුළ ඇති method + path �
 
 ## 11 · Admin workspaces, HR සහ approvals
 
-[11.04–11.08 evidence](workspace-controls.md) · API 0.29.0 · Alembic 0029 · 8/8 ✓ · Checklist 68/77 (88.31%).
+[11.04–11.08 evidence](workspace-controls.md) · API 0.29.0 · Alembic 0029 · 8/8 ✓.
 
 | ✓ | ID | වැඩේ | සාක්ෂිය හෝ පරීක්ෂණය |
 |---|---|---|---|
@@ -165,13 +165,17 @@ API CSV එකේ Contract යනු OpenAPI තුළ ඇති method + path �
 
 ## 12 · Engagement, reports සහ automation
 
+[12.02–12.05 evidence](engagement-operations.md) · API 0.30.0 · Alembic 0030 · 5/5 ✓ · Checklist 72/77 (93.51%).
+
+Sandbox inbox delivery තහවුරු කර ඇත. Live email, SMS සහ push provider delivery තවම පරීක්ෂා කර නැත.
+
 | ✓ | ID | වැඩේ | සාක්ෂිය හෝ පරීක්ෂණය |
 |---|---|---|---|
 | ✓ | 12.01 | Gifts, refill plans, reviews, moderation, courses, consent, assistant සහ sandbox analytics backend | tests/test_engagement.py |
-|  | 12.02 | Subscriptions, gift redemption, community, recipes, support content, quiz සහ certificates customer screens වලට සම්බන්ධ කරන්න | Duplicate renewal, unapproved content, lesson eligibility සහ revoked consent පරීක්ෂා කරන්න. |
-|  | 12.03 | Campaign audience, permission, scheduling, opt-out සහ message history සම්බන්ධ කරන්න | Marketing consent සහ order consent වෙන්ව පරීක්ෂා කරන්න. Provider delivery වෙනම තහවුරු කරන්න. |
-|  | 12.04 | Finance, stock, sales, outlet, staff හා partner analytics සඳහා canonical queries, filters සහ exports හදන්න | Period totals SQL source එකට ගැළපිය යුතුයි. Demo forecast වෙනම පෙන්වන්න. |
-|  | 12.05 | AI search, automation, alerts සහ scheduled tasks සඳහා scope, retries, duplicate prevention සහ manual intervention සම්පූර්ණ කරන්න | Unauthorized data නොපෙන්වන්න. එකම rule run දෙවරක් කළ විට duplicate business action නොවිය යුතුයි. |
+| ✓ | 12.02 | Subscriptions, gift redemption, community, recipes, support content, quiz සහ certificates customer screens වලට සම්බන්ධ කරන්න | Duplicate renewal, unapproved content, lesson eligibility සහ revoked consent පරීක්ෂා කරන්න. [Evidence](engagement-operations.md) |
+| ✓ | 12.03 | Campaign audience, permission, scheduling, opt-out සහ message history සම්බන්ධ කරන්න | Marketing consent සහ order consent වෙන්ව පරීක්ෂා කරන්න. Provider delivery වෙනම තහවුරු කරන්න. [Evidence](engagement-operations.md) |
+| ✓ | 12.04 | Finance, stock, sales, outlet, staff හා partner analytics සඳහා canonical queries, filters සහ exports හදන්න | Period totals SQL source එකට ගැළපිය යුතුයි. Demo forecast වෙනම පෙන්වන්න. [Evidence](engagement-operations.md) |
+| ✓ | 12.05 | AI search, automation, alerts සහ scheduled tasks සඳහා scope, retries, duplicate prevention සහ manual intervention සම්පූර්ණ කරන්න | Unauthorized data නොපෙන්වන්න. එකම rule run දෙවරක් කළ විට duplicate business action නොවිය යුතුයි. [Evidence](engagement-operations.md) |
 
 ## 13 · Final acceptance සහ data migration
 

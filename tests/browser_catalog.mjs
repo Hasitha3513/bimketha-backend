@@ -13,7 +13,10 @@ try {
   const apiBuild = process.env.BIMKETHA_API_BUILD === '1'
   const url = origin + (apiBuild ? '/?outlet=' : '/catalog.html?outlet=') + outlet
   await page.goto(url)
-  if(mode==='workspaces'){
+  if(mode==='club'){
+    const {club}=await import('./browser_club.mjs')
+    await club({page,origin,outlet,expect,tokens:readFileSync(0,'utf8').split(' ')})
+  }else if(mode==='workspaces'){
     const {workspaces}=await import('./browser_workspaces.mjs')
     await workspaces({page,browser,origin,outlet,expect,tokens:readFileSync(0,'utf8').split(' ')})
   }else if(mode==='network'){

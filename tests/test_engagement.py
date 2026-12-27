@@ -254,6 +254,8 @@ def test_analytics(flow: Flow) -> None:
             refund_id=refund["id"],
         )
     assert float(get(f, path)["net"]) == 3200
+    period = get(f, root(f) + f"period?start={today()}&end={today()}&area=outlet")
+    assert float(next(r for r in period if r["metric"] == "net")["value"]) == 3200
 
 
 def test_release_requires_current_grants(flow: Flow) -> None:
@@ -294,3 +296,155 @@ def test_refill_cart_rollback(flow: Flow) -> None:
     assert cmd(f, "prepare", plan, member=True) == renewal
     cmd(f, "cancel", plan, member=True)
     assert all(r["state"] == "cancelled" for r in get(f, root(f) + "mine"))
+
+
+def test_campaign_permissions_and_replay(flow: Flow) -> None:
+    from test_order_mail import consent, path
+
+    from app.features.inventory.commands import now
+
+    f = flow
+    consent(f)
+    template = publish(
+        f,
+        cmd(
+            f,
+            "template",
+            title="Offers",
+            en="Hi {name}",
+            si="Hello {name}",
+            ta="Welcome {name}",
+        ),
+    )
+    due = now().isoformat()
+    cmd(f, "schedule", template, status=422, due=due)
+    for who in [0, 2, 3]:
+        cmd(
+            f,
+            "consent",
+            who=who,
+            member=True,
+            enabled=True,
+            locale="en" if who != 3 else "ta",
+            version=0,
+        )
+    cmd(f, "schedule", template, 1, 403, due=due)
+    job = cmd(f, "schedule", template, due=due, audience="en")
+    assert job["details"]["eligible"] == 2
+    cmd(f, "consent", member=True, enabled=False, locale="en", version=1)
+    assert get(f, path(f))["enabled"]
+    changes = next(r for r in get(f, root(f) + "mine") if r["kind"] == "consent")
+    assert [x["state"] for x in changes["details"]["timeline"]] == [
+        "disabled",
+        "enabled",
+    ]
+    assert len(get(f, root(f) + "mine", 2)[0]["details"]["timeline"]) == 1
+    cmd(f, "run_due", job, 1, 403)
+    token = key()
+    result = cmd(f, "run_due", job, key=token)
+    assert cmd(f, "run_due", job, key=token) == result
+    assert result["details"]["history"][0]["sent"] == 1
+    cmd(f, "run_due", job, status=409)
+    for who in [0, 2, 3]:
+        messages = [r for r in get(f, root(f) + "mine", who) if r["kind"] == "message"]
+        assert len(messages) == int(who == 2)
+    more = cmd(f, "schedule", template, due=now().isoformat(), audience="en")
+    assert cmd(f, "run_due", more)["details"]["history"][0]["sent"] == 0
+
+
+def test_worker_recovery(flow: Flow) -> None:
+    from uuid import UUID
+
+    from app.features.engagement.jobs import dispatch
+    from app.features.engagement.models import Entry
+    from app.features.inventory.commands import now
+
+    f = flow
+    rule = publish(
+        f, cmd(f, "rule", metric="stock", threshold="0", operator="ge", task="risk")
+    )
+    future = cmd(f, "schedule", rule, due=(now() + timedelta(days=1)).isoformat())
+    cmd(f, "run_due", future, status=409)
+    assert cmd(f, "stop_job", future)["state"] == "cancelled"
+    jobs = [cmd(f, "schedule", rule, due=now().isoformat()) for _ in range(2)]
+
+    def run(_: int) -> bool:
+        with Session(f.engine) as db, db.begin():
+            return dispatch(db, f.src)
+
+    with ThreadPoolExecutor(3) as pool:
+        assert sum(pool.map(run, range(3))) == 2
+    assert get(f, root(f) + "report")["open_tasks"] == 1
+    cmd(f, "run_due", jobs[0], status=409)
+    overdue = cmd(f, "schedule", rule, due=now().isoformat())
+    cmd(f, "unpublish", rule)
+    for state in ("retry", "retry", "blocked"):
+        with Session(f.engine) as db, db.begin():
+            db.get_one(Entry, UUID(overdue["id"])).due_at = now()
+        assert run(0)
+        current = next(r for r in get(f, root(f) + "staff") if r["id"] == overdue["id"])
+        assert current["state"] == state
+    assert not run(0)
+    assert len(current["details"]["history"]) == 3
+    cmd(f, "retry_job", current, 1, 403)
+    cmd(f, "stop_job", cmd(f, "retry_job", current))
+
+
+def test_period_scope(flow: Flow) -> None:
+    from test_orders import API
+
+    f = flow
+    shift = setup(f)
+    send(f, f"outlets/{f.src}/pos/receipts", **bill(shift))
+    order = send(f, "orders", status=201, quote_id=prepare(f, units=1), key=key())
+    pay(f, order["id"])
+    path = root(f) + "period"
+    params = f"?start={today()}&end={today()}"
+    get(f, path + params, 2, 403)
+    get(f, path + "?start=2026-01-02&end=2026-01-01", 0, 422)
+    rows = get(f, path + params, 1)
+    assert any(r["area"] == "stock" for r in rows)
+    assert sum(float(r["value"]) for r in rows if r["area"] == "sales") == 2
+    assert sum(float(r["value"]) for r in rows if r["area"] == "finance") == 4800
+    for query, total in [(params, 4800), ("?start=2000-01-01&end=2000-01-01", 0)]:
+        data = get(f, path + query + "&area=outlet")
+        assert all(r["area"] == "outlet" for r in data)
+        assert float(next(r["value"] for r in data if r["metric"] == "net")) == total
+    assert (
+        f.c.get(API + path + ".csv" + params, headers=f.headers(1)).status_code == 403
+    )
+    csv = f.c.get(API + path + ".csv" + params, headers=f.headers(0))
+    assert csv.status_code == 200 and "outlet,net,LKR,4800" in csv.text
+
+
+def test_course_origin_reversal(flow: Flow) -> None:
+    from test_workspace_controls import apply_record, reverse
+
+    row = apply_record(flow, "14-014", {"title": "Tea quiz", "content": "Tea lesson"})
+    course = publish(flow, cmd(flow, "course", origin=row["result"], locale="en"))
+    assert get(flow, root(flow) + "published")[0]["details"]["title"]
+    reverse(flow, row)
+    assert not get(flow, root(flow) + "published")
+    cmd(flow, "attempt", course, 2, 422, True, answer="Tea")
+
+
+def test_staff_and_partner_ledgers(flow: Flow) -> None:
+    from test_partners import activate, handover, sale
+    from test_records import find, op
+
+    f = flow
+    f.release()
+    handover(f, sale(f, activate(f, "agent", rate=5)))
+    employee = post(
+        f, "06-009", {"rate": "100"}, None, Outlet=f.src, **{"Assigned outlet": f.src}
+    )
+    op(f, "hire", find(f, employee))
+    op(f, "present", op(f, "shift", employee=employee, day=str(today())))
+    path = root(f) + f"period?start={today()}&end={today()}&area="
+    staff = get(f, path + "staff")
+    assert any(r["metric"] == "shift present" and int(r["value"]) == 1 for r in staff)
+    assert any(
+        r["metric"] == "commission" and float(r["value"]) == 80
+        for r in get(f, path + "partner")
+    )
+    assert not get(f, path.replace(f.src, f.dest) + "partner", 2)

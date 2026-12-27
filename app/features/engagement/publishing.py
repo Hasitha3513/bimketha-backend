@@ -44,8 +44,8 @@ def draft(
         slot = str(data.origin)
         d = original.details
         details.update(
-            title=d.get("Course") or d.get("title"),
-            body=d.get("Lesson") or d.get("content"),
+            title=d.get("Course") or d.get("title") or d.get("Question"),
+            body=d.get("Lesson") or d.get("content") or "",
             question=d.get("question") or d.get("Question"),
             answer=d.get("answer") or d.get("Correct answer"),
             options=d.get("Answer options"),
@@ -53,8 +53,15 @@ def draft(
     return repo.create(db, outlet, actor, data.action, "draft", details, slot)
 
 
+def eligible(db: Session, row: Entry) -> bool:
+    origin = item(db, row.outlet, UUID(row.details["origin"]))
+    return origin.kind in ("lesson", "quiz") and origin.state == "draft"
+
+
 def verify(db: Session, row: Entry) -> None:
     active_account(db, row.owner)
+    if row.kind == "course":
+        check(eligible(db, row))
     if row.kind not in STORIES:
         require(db, row.owner, row.outlet, "manager")
     if row.reviewer:

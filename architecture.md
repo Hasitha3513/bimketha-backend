@@ -145,3 +145,7 @@ Catalog owns CSV parsing, validation, immutable batch decisions and draft creati
 ## Admin workspace boundaries
 
 [Steps 11.04–11.08](resource/workspace-controls.md) use the same record and revision store for the admin selector and operations page. Routing identifies review-only work, live lookups, references to existing domain objects and explicit commands. Recheck references at submission and approval. The owning operation and its receipt share a transaction. A separate reviewed correction preserves the original effect and audit trail. Staff links rely on existing outlet grants. The personal file and manager export have separate projections.
+
+## Scheduled engagement and reporting
+
+[Steps 12.02–12.05](resource/engagement-operations.md) reuse engagement entries for one-shot jobs with indexed due times and sealed, revision-specific consent snapshots. The worker and operator share the outlet transaction lock and the same execution logic. Templates use the existing local inbox and rules use the existing alert slot. Orders keeps separate transactional consent. Customers owns gift card balance redemption and cart owns bundle collection. Aggregate reports read posted journals, inventory movements, staff revisions and partner ledger entries for one authorized outlet. The UI forecast never enters those queries.

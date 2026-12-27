@@ -3,7 +3,7 @@ from decimal import Decimal
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field, StrictBool, StringConstraints
+from pydantic import AwareDatetime, BaseModel, Field, StrictBool, StringConstraints
 
 from app.features.cart.schemas import Item
 from app.features.catalog.schemas import Slug
@@ -132,6 +132,16 @@ class ContentEdit(Change):
     body: Body
 
 
+class EngagementSchedule(Change):
+    action: Literal["schedule"]
+    due: AwareDatetime
+    audience: Literal["all", "en", "si", "ta"] = "all"
+
+
+class JobControl(Change):
+    action: Literal["run_due", "retry_job", "stop_job"]
+
+
 class Delivery(Change):
     action: Literal["notify"]
     recipient: UUID
@@ -142,7 +152,15 @@ MemberCommand = Annotated[
     Field(discriminator="action"),
 ]
 StaffCommand = Annotated[
-    ContentDraft | Lesson | Template | Rule | StaffChange | ContentEdit | Delivery,
+    ContentDraft
+    | Lesson
+    | Template
+    | Rule
+    | StaffChange
+    | ContentEdit
+    | Delivery
+    | EngagementSchedule
+    | JobControl,
     Field(discriminator="action"),
 ]
 

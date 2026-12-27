@@ -59,13 +59,15 @@ Contract,Browser 2xx,Method,Path,Next verification
 ✓,✓,GET,/api/v1/outlets/{outlet}/delivery/options,Paired sandbox · tests/browser_delivery.mjs and tests/test_delivery_desk.py
 ✓,✓,POST,/api/v1/outlets/{outlet}/delivery/options,Paired sandbox · tests/browser_delivery.mjs and tests/test_delivery_desk.py
 ✓,✓,POST,/api/v1/outlets/{outlet}/delivery/{id},"Retain regression. Check authorization, payload and business result."
-✓,,GET,/api/v1/outlets/{outlet}/engagement/assistant,Exercise the existing link or adapter with the relevant role.
-✓,✓,GET,/api/v1/outlets/{outlet}/engagement/mine,"Retain regression. Check authorization, payload and business result."
-✓,,POST,/api/v1/outlets/{outlet}/engagement/mine,Exercise the existing link or adapter with the relevant role.
-✓,✓,GET,/api/v1/outlets/{outlet}/engagement/published,"Retain regression. Check authorization, payload and business result."
-✓,✓,GET,/api/v1/outlets/{outlet}/engagement/report,"Retain regression. Check authorization, payload and business result."
-✓,✓,GET,/api/v1/outlets/{outlet}/engagement/staff,"Retain regression. Check authorization, payload and business result."
-✓,✓,POST,/api/v1/outlets/{outlet}/engagement/staff,"Retain regression. Check authorization, payload and business result."
+✓,✓,GET,/api/v1/outlets/{outlet}/engagement/assistant,"Paired sandbox · tests/browser_club.mjs, tests/browser_catalog.mjs and tests/test_engagement.py"
+✓,✓,GET,/api/v1/outlets/{outlet}/engagement/mine,"Paired sandbox · tests/browser_club.mjs, tests/browser_catalog.mjs and tests/test_engagement.py"
+✓,✓,POST,/api/v1/outlets/{outlet}/engagement/mine,"Paired sandbox · tests/browser_club.mjs, tests/browser_catalog.mjs and tests/test_engagement.py"
+✓,✓,GET,/api/v1/outlets/{outlet}/engagement/period,"Paired sandbox · tests/browser_club.mjs, tests/browser_catalog.mjs and tests/test_engagement.py"
+✓,✓,GET,/api/v1/outlets/{outlet}/engagement/period.csv,"Paired sandbox · tests/browser_club.mjs, tests/browser_catalog.mjs and tests/test_engagement.py"
+✓,✓,GET,/api/v1/outlets/{outlet}/engagement/published,"Paired sandbox · tests/browser_club.mjs, tests/browser_catalog.mjs and tests/test_engagement.py"
+✓,✓,GET,/api/v1/outlets/{outlet}/engagement/report,"Paired sandbox · tests/browser_club.mjs, tests/browser_catalog.mjs and tests/test_engagement.py"
+✓,✓,GET,/api/v1/outlets/{outlet}/engagement/staff,"Paired sandbox · tests/browser_club.mjs, tests/browser_catalog.mjs and tests/test_engagement.py"
+✓,✓,POST,/api/v1/outlets/{outlet}/engagement/staff,"Paired sandbox · tests/browser_club.mjs, tests/browser_catalog.mjs and tests/test_engagement.py"
 ✓,✓,GET,/api/v1/outlets/{outlet}/finance,Paired sandbox · tests/browser_finance.mjs and tests/test_finance_desk.py
 ✓,✓,POST,/api/v1/outlets/{outlet}/finance/cases/{id}/resolve,Paired sandbox · tests/browser_finance.mjs and tests/test_finance_desk.py
 ✓,✓,POST,/api/v1/outlets/{outlet}/finance/cash,Paired sandbox · tests/browser_finance.mjs and tests/test_finance_desk.py

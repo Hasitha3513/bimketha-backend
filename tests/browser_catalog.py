@@ -39,6 +39,7 @@ from app.workers.notifications import drain
 @pytest.mark.parametrize(
     ("browser", "item"),
     [
+        pytest.param("chromium", -5, id="club"),
         pytest.param("chromium", -4, id="workspaces"),
         pytest.param("chromium", -3, id="network"),
         pytest.param("chromium", -2, id="register"),
@@ -166,6 +167,7 @@ def test_storefront(
                         "deliverydesk",
                         "network",
                         "workspaces",
+                        "club",
                         "register",
                         "supply",
                     )
@@ -197,6 +199,72 @@ def test_storefront(
                         )
                     )
                 check("identity")
+            if item == -5:
+                if not api_build:
+                    pytest.skip("Requires API storefront")
+                from test_engagement import cmd, publish
+                from test_records import post
+
+                shop.c.post(shop.cat, json=CAT).raise_for_status()
+                shop.release()
+                flow.setup()
+                flow.release()
+                for kind in ("guide", "recipe"):
+                    publish(
+                        flow,
+                        cmd(
+                            flow,
+                            kind,
+                            title="Tea " + kind,
+                            locale="en",
+                            slug="tea",
+                            body="Brew carefully",
+                            base=0,
+                        ),
+                    )
+                lesson = post(flow, "14-012", {"question": "Drink?", "answer": "Tea"})
+                publish(flow, cmd(flow, "course", origin=lesson, locale="en"))
+                publish(
+                    flow,
+                    cmd(
+                        flow,
+                        "template",
+                        title="Tea news",
+                        en="Hello {name}",
+                        si="Hello {name}",
+                        ta="Hello {name}",
+                    ),
+                )
+                publish(
+                    flow,
+                    cmd(
+                        flow,
+                        "rule",
+                        metric="stock",
+                        operator="ge",
+                        threshold="0",
+                        task="risk",
+                    ),
+                )
+                from test_members import issue
+
+                issue(flow, "gift_card")
+                check("club")
+                with Session(flow.engine) as db:
+                    entries = list(
+                        db.scalars(select(Entry).where(Entry.outlet == shop.outlet))
+                    )
+                    for kind, state in [
+                        ("message", "read"),
+                        ("renewal", "collected"),
+                        ("gift", "collected"),
+                        ("task", "resolved"),
+                        ("certificate", "awarded"),
+                        ("community_recipe", "submitted"),
+                        ("consent", "disabled"),
+                    ]:
+                        assert [r.state for r in entries if r.kind == kind] == [state]
+                return
             if item == -4:
                 if not api_build:
                     pytest.skip("Requires API storefront")

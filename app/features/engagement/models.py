@@ -2,7 +2,14 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID, uuid4
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, UniqueConstraint
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    UniqueConstraint,
+    text,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -14,6 +21,9 @@ class Entry(Base):
     __table_args__ = (
         UniqueConstraint("outlet", "kind", "slot"),
         Index("ix_engagement_library", "outlet", "state", "created"),
+        Index(
+            "ix_engagement_due", "due_at", postgresql_where=text("due_at IS NOT NULL")
+        ),
         Index("ix_engagement_personal", "outlet", "owner", "created"),
         CheckConstraint("version>0"),
     )
@@ -27,6 +37,7 @@ class Entry(Base):
     state: Mapped[str]
     version: Mapped[int] = mapped_column(default=1)
     details: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    due_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 

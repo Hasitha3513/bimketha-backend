@@ -8,7 +8,7 @@ from app.features.governance.audit import record
 from app.features.governance.service import require
 from app.features.inventory.commands import REVIEWERS, check, lock, now
 
-from . import publishing, subscriptions
+from . import jobs, publishing, subscriptions
 from . import repository as repo
 from .models import Entry, Event
 from .schemas import (
@@ -16,8 +16,10 @@ from .schemas import (
     Consent,
     ContentDraft,
     ContentEdit,
+    EngagementSchedule,
     EngagementView,
     Gift,
+    JobControl,
     Lesson,
     MemberChange,
     MemberCommand,
@@ -33,6 +35,8 @@ def public(db: Session, outlet: str, locale: str) -> list[EngagementView]:
     result = []
     for row in repo.rows(db, outlet, repo.PUBLIC, state="published"):
         if row.details["locale"] != locale:
+            continue
+        if row.kind == "course" and not publishing.eligible(db, row):
             continue
         view = EngagementView.model_validate(row)
         view.details = {
@@ -97,10 +101,9 @@ def member(db: Session, outlet: str, actor: UUID, data: MemberCommand) -> Entry:
         check(target.version == data.version)
         slot = f"{target.id}/{actor}"
         if isinstance(data, Attempt):
+            check(target.kind == "course" and publishing.eligible(db, target), 422)
             check(
-                target.kind == "course"
-                and target.details["answer"].strip().casefold()
-                == data.answer.casefold(),
+                target.details["answer"].strip().casefold() == data.answer.casefold(),
                 422,
             )
             return repo.create(
@@ -143,6 +146,8 @@ def staff(db: Session, outlet: str, actor: UUID, data: StaffCommand) -> Entry:
         row.reviewer = None
         repo.change(row, "draft", title=data.title, body=data.body)
         return row
+    if isinstance(data, (EngagementSchedule, JobControl)):
+        return jobs.control(db, row, actor, data)
     return publishing.change(db, row, actor, data)
 
 

@@ -93,6 +93,7 @@ with socket.socket() as sock, tempfile.TemporaryFile() as log:
         "0.27.0",
         "0.28.0",
         "0.29.0",
+        "0.30.0",
     ):
         log.seek(0)
         events = [

@@ -10,7 +10,7 @@ from app.features.inventory.commands import check, now
 from .models import Entry
 
 PUBLIC = {"review", "community_recipe", "page", "guide", "recipe", "course"}
-STAFF = PUBLIC | {"rule", "task", "template", "flag", "consent"}
+STAFF = PUBLIC | {"job", "rule", "task", "template", "flag", "consent"}
 PERSONAL = {
     "gift",
     "plan",
@@ -85,3 +85,31 @@ def change(row: Entry, state: str, **values: Any) -> None:
     row.version += 1
     row.state = state
     row.details = row.details | values
+
+
+def timeline(db: Session, outlet: str, owner: UUID) -> dict[UUID, list[dict[str, str]]]:
+    """Member-visible changes only. Never expose a staff command or audience."""
+    from .models import Event
+
+    result: dict[UUID, list[dict[str, str]]] = {}
+    events = db.scalars(
+        select(Event)
+        .join(Entry, Entry.id == Event.target)
+        .where(
+            Entry.outlet == outlet,
+            Entry.owner == owner,
+            Entry.kind.in_(("consent", "message")),
+            Event.actor == owner,
+            Event.outlet == outlet,
+        )
+        .order_by(Event.at.desc())
+    )
+    for event in events:
+        result.setdefault(event.target, []).append(
+            {
+                "at": event.at.isoformat(),
+                "state": event.snapshot["state"],
+                "locale": event.snapshot["details"]["locale"],
+            }
+        )
+    return result
