@@ -152,6 +152,7 @@ def staff(db: Session, outlet: str, actor: UUID, data: StaffCommand) -> Entry:
     if isinstance(data, ContentEdit):
         check(row.kind in publishing.PAGES and row.owner == actor, 403)
         check(row.state in ("draft", "rejected"))
+        publishing.validate_display(row.kind, row.details["slug"], data.body)
         row.reviewer = None
         repo.change(row, "draft", title=data.title, body=data.body)
         return row

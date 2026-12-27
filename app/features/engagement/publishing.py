@@ -24,12 +24,23 @@ def current(
     return repo.find(db, outlet, kind, locale + "/" + slug)
 
 
+def validate_display(kind: str, slug: str, body: str) -> None:
+    """Constrain public presentation settings even when revising an old draft."""
+    if kind != "page":
+        return
+    if slug == "seasonal-theme":
+        check(body in ("classic", "festive"), 422)
+    if slug == "agent-example":
+        check(body in {str(rate) for rate in range(1, 101)}, 422)
+
+
 def draft(
     db: Session, outlet: str, actor: UUID, data: ContentDraft | Lesson | Rule | Template
 ) -> Entry:
     details = data.model_dump(mode="json", exclude={"key", "reason", "action"})
     slot = None
     if isinstance(data, ContentDraft):
+        validate_display(data.action, data.slug, data.body)
         if data.media:
             validate(db, outlet, data.media)
         live = current(db, outlet, data.action, data.slug, data.locale)
@@ -73,6 +84,7 @@ def release(db: Session, row: Entry) -> None:
     verify(db, row)
     d = row.details
     if row.kind in PAGES:
+        validate_display(row.kind, d["slug"], d["body"])
         live = current(db, row.outlet, row.kind, d["slug"], d["locale"])
         check(d["base"] == (live.details["release"] if live else 0))
         if live:

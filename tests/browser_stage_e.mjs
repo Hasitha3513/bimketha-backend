@@ -1,0 +1,87 @@
+import assert from 'node:assert/strict'
+
+export async function stageE({page,origin,outlet,url,mode,expect,token}){
+  const main=page.locator('main.published')
+  await expect(page.locator('article')).toHaveCount(1)
+  await expect(main).toHaveAttribute('data-season',mode==='classic'?'classic':'festive')
+  if(mode!=='stage_e')return
+
+  const appearance=page.getByLabel('Appearance')
+  await appearance.selectOption('light')
+  await expect(page.locator('.dayGarden')).toBeVisible()
+  await appearance.selectOption('dark')
+  await page.reload()
+  await expect(page.locator('.nightGarden')).toBeVisible()
+  await appearance.selectOption('auto')
+  const hour=await page.evaluate(()=>new Date().getHours())
+  await expect(page.locator(hour>=6&&hour<18?'.dayGarden':'.nightGarden')).toBeVisible()
+
+  await page.getByText('Sample agent earnings').click()
+  const sales=page.getByLabel('Sample sales (LKR)')
+  await sales.fill('1200')
+  await expect(page.locator('.storeInfo output')).toHaveText('LKR 84.00')
+  await sales.fill('-1')
+  await expect(page.locator('.storeInfo output')).toHaveText('—')
+  await page.getByRole('link',{name:'Tea finder'}).click()
+  await page.getByText('Plain black tea',{exact:true}).click()
+  await expect(page.locator('.teaFinder')).toContainText('OP1')
+  await page.locator('.teaFinder nav button').last().click()
+  await expect(page.getByText('No available matches on this page')).toBeVisible()
+  await page.getByText('With milk',{exact:true}).click()
+  await page.getByText('Compare tea photos').click()
+  const left=page.getByLabel('Left sample')
+  await left.selectOption('3')
+  await page.reload()
+  const comparison=page.locator('#comparison')
+  if(!await comparison.evaluate(el=>el.open))await comparison.locator(':scope > summary').click()
+  await expect(left).toHaveValue('3')
+  await page.locator('.bgSamplePhoto img').evaluateAll(images=>Promise.all(images.map(i=>i.decode())))
+  await page.locator('.bgSamplePhoto').first().click()
+  await expect(page.locator('dialog[open]')).toBeVisible()
+  await page.getByLabel('Close photo').click()
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  await page.getByText('Add to bag',{exact:true}).click()
+  await expect(page.getByText('Bag · 1',{exact:true})).toBeVisible()
+  for(const [lang,heading] of [['si','ඔබේ රසයට තේ තෝරමු'],['ta','உங்கள் சுவைக்கேற்ற தேநீர்']]){
+    await page.goto(origin+'/'+lang+'/guide/tea/?outlet='+outlet)
+    await expect(page.getByText(heading)).toBeVisible()
+  }
+
+  await page.context().addCookies([{url:origin+'/',name:'__Host-bimketha',value:token,secure:true,httpOnly:true,sameSite:'Strict'}])
+  const target=url+'&discover=designer'
+  // A new context avoids an already decoded module or a service worker masking the outage.
+  const cold=await page.context().browser().newPage({ignoreHTTPSErrors:true,serviceWorkers:'block'})
+  const modulePath=/\/assets\/PublishedCatalog-.*\.js(?:\?.*)?$/
+  let attempts=0
+  let outage=true
+  await cold.route(modulePath,route=>{attempts++;return outage?route.fulfill({status:503,headers:{'cache-control':'no-store'}}):route.continue()})
+  await cold.goto(target)
+  const retry=cold.getByRole('alert').getByRole('button',{name:'Retry'})
+  await expect(retry).toBeVisible()
+  await retry.click()
+  await expect(retry).toBeEnabled()
+  outage=false
+  await retry.click()
+  await expect(cold.getByText('Design your gift box')).toBeVisible({timeout:12000})
+  assert(attempts>=3)
+  assert.equal(cold.url(),target)
+  await cold.close()
+  await page.goto(target)
+  const bag=page.locator('#my-bag')
+  await expect(bag).toContainText('Bag · 1')
+  await page.getByRole('button',{name:'Add to gift'}).click()
+  await expect(bag).toContainText('Bag · 2')
+  await bag.getByLabel('Gift recipient').fill('Test recipient')
+  await bag.getByLabel('Gift ribbon').selectOption('Ocean')
+  await bag.getByLabel('Gift style').selectOption('hamper')
+  await bag.getByLabel('Packages').fill('3')
+  await expect(bag.getByText('Review order')).toBeDisabled()
+  await bag.getByLabel('Packages').fill('2')
+  await bag.getByText('Review order').click()
+  await expect(bag).toContainText('Subtotal · LKR 4700.00')
+  await expect(bag).toContainText('TEA1')
+  await bag.getByText('Place test order').click()
+  await expect(page.locator('.orderLine')).toContainText('Test recipient')
+  await page.reload()
+  await expect(page.locator('.orderLine')).toContainText('2 × hamper')
+}

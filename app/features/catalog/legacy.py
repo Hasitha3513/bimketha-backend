@@ -58,3 +58,9 @@ def shop(request: Request, locale: Locale = "en") -> RedirectResponse:
 @router.get("/{locale}/offers/")
 def offers(request: Request, locale: Locale = "en") -> RedirectResponse:
     return destination(request, "offers", "1", locale)
+
+
+@router.get("/guide/tea/")
+@router.get("/{locale}/guide/tea/")
+def tea_guide(request: Request, locale: Locale = "en") -> RedirectResponse:
+    return destination(request, "guide", "tea", locale)

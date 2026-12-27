@@ -40,6 +40,9 @@ from app.workers.notifications import drain
 @pytest.mark.parametrize(
     ("browser", "item"),
     [
+        pytest.param("chromium", -14, id="stage-e"),
+        pytest.param("firefox", -14, id="stage-e-firefox"),
+        pytest.param("webkit", -14, id="stage-e-webkit"),
         pytest.param("chromium", -13, id="followups"),
         pytest.param("chromium", -12, id="stage-d"),
         pytest.param("chromium", -11, id="stage-c"),
@@ -331,6 +334,66 @@ def test_storefront(
                         str(g.account) == employee.details["account"] and g.revoked
                         for g in db.scalars(select(Grant).filter_by(outlet=flow.src))
                     )
+                return
+            if item == -14:
+                if not api_build:
+                    pytest.skip("Requires API storefront")
+                from test_engagement import cmd, publish
+
+                shop.c.post(shop.cat, json=CAT).raise_for_status()
+                shop.release()
+                flow.setup()
+                flow.release()
+
+                def theme(value: str, base: int) -> dict[str, object]:
+                    return dict(
+                        cmd(
+                            flow,
+                            "page",
+                            slug="seasonal-theme",
+                            title="Season",
+                            body=value,
+                            locale="en",
+                            base=base,
+                        )
+                    )
+
+                publish(flow, theme("festive", 0))
+                publish(
+                    flow,
+                    cmd(
+                        flow,
+                        "page",
+                        slug="agent-example",
+                        title="Example",
+                        body="7",
+                        locale="en",
+                        base=0,
+                    ),
+                )
+                pending = theme("classic", 1)
+                check("stage_e")
+                with Session(flow.engine) as db:
+                    order, quote = db.execute(
+                        select(Order, Quote).join(Quote).where(Quote.outlet == flow.src)
+                    ).one()
+                    assert order.state == "pending" and quote.total == 4700
+                    assert (
+                        len(quote.lines) == 1
+                        and quote.lines[0]["sku"] == "TEA1"
+                        and quote.lines[0]["units"] == 2
+                    )
+                    assert quote.options and quote.options["packaging"] == "1500.00"
+                    gift = quote.options["selected"]["gift"]
+                    assert (
+                        gift["quantity"] == 2 and gift["recipient"] == "Test recipient"
+                    )
+                    assert gift["ribbon"] == "Ocean" and gift["kind"] == "hamper"
+                assert flow.free() == 7
+                publish(flow, pending)
+                check("classic")
+                publish(flow, theme("festive", 2))
+                check("restored")
                 return
             if item == -8:
                 if not api_build:

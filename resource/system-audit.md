@@ -2,7 +2,13 @@
 
 [Interactive results](system-audit.html) · [391 requirements](system-audit-screens.csv) · [154 API operations](system-audit-api.csv)
 
-**Decision — keep release on hold.** The local API build passed 382 mapped database checkpoints and two additional UI checks against published content. Seven requirements still need work or confirmation. The staging package omits two entry points used in the audit. No deployment or production data was used.
+## Current status after Stage E
+
+[Stage E](stage-e.md) verified the seven outstanding requirements on Chromium, Firefox and WebKit. The [current register](system-audit-screens.csv) combines the earlier 384 checks with these seven for 391/391 scoped requirements (100%). The storefront now covers 23/23 public and 10/10 additional features, bringing the customer-facing subtotal to 81/81. The package, manual workflows and release gates below remain separate. No deployment was made.
+
+## Original audit before Stage E
+
+**Decision at baseline — keep release on hold.** The local API build passed 382 mapped database checkpoints and two additional UI checks against published content. Seven requirements still need work or confirmation. The staging package omits two entry points used in the audit. No deployment or production data was used.
 
 This snapshot covers frontend `6596dda37148` and backend `db31958fc80a` on a disposable PostgreSQL 17 database at Alembic 0031. The denominator is the unique IDs in the frontend FINAL-FRONTEND-REQUIREMENTS.csv. Several IDs share one screen. One successful checkpoint can cover a narrower behavior than the entire original demo. These figures measure evidence coverage, not a probability of correctness or launch readiness.
 
@@ -18,7 +24,7 @@ This snapshot covers frontend `6596dda37148` and backend `db31958fc80a` on a dis
 
 The customer-facing subtotal is 74/81 (91.36%). Direct SQL coverage is 382/391 (97.70%) from 72 [screen checkpoints](../tests/screen_proofs.py) and 310 persisted admin drafts with revision history. EXT-001 opened published media at 2× and EXT-004 loaded the saved Sinhala catalog offline. Both use existing data without a separate SQL write. No missing foreign keys or database migrations can be inferred from the remaining seven UI findings.
 
-## Work in priority order
+## Original findings · item 1 remains open, items 2–4 closed by Stage E
 
 1. **Resolve packaging before release testing.** The local API build exposes nine HTML entry points. The frontend Dockerfile uses the standard build and copies seven. Nginx maps the root to catalog.html. The [restricted staging probe](../deploy/staging_probe.py) explicitly requires 404 for admin.html and index.html. Decide where authenticated admin and full storefront will run, retain access restrictions and exercise the exact packaged artifact including sign-in. This is a configuration review. No external environment was probed.
 2. **Restore missing customer paths (3/391, 0.77%).** UX-01-008 returned 404 at /guide/tea/. EXT-002 lacked a reachable comparison entry. Verify guide photos, eligible products, saved comparisons and cart selection. UX-01-018 had no public earnings calculator observed on the API home. Test an approved policy preview with zero ledger impact. A staff preview does not establish public availability.
@@ -31,7 +37,7 @@ All 310 IDs saved an API draft in the correct outlet. Browser and database check
 
 **138/310 (44.52%)** rely on staff-supplied values and independent approval. Confirm with owners which require automated reconciliation. The other 172/310 (55.48%) have a source read, reference or business action. Only 44/310 (14.19%) are in the two execution groups. Reads and approvals should not be counted as automatic postings. Negative tests covered the 290 paths without direct Apply.
 
-## Test record and limits
+## Baseline test record and limits
 
 - Both frontend builds, lint and 30 unit tests passed. Demo mode passed 357 Playwright cases across Chromium, Firefox and WebKit plus 310 local workflow checks. Demo results alone earn no API credit.
 - Backend Ruff, format, mypy, double upgrade, schema drift check and 261 pytest cases passed. The nonposting audit passed separately. The [paired suite](../tests/browser_catalog.py) passed 20 cases using FULL_WORKSPACES=1 and BIMKETHA_API_BUILD=1. The large workflow sets ran in Chromium. Individual IDs were not repeated on every browser.

@@ -494,3 +494,38 @@ def test_public_directory_requires_both_outlets(flow: Flow) -> None:
     assert len(get(f, path)) == 1
     configure(0, 1, False)
     assert not get(f, path)
+
+
+def test_storefront_settings(flow: Flow) -> None:
+    for slug, valid, invalid in [
+        ("seasonal-theme", "festive", "external.css"),
+        ("agent-example", "5", "101"),
+    ]:
+
+        def make(body: str, status: int = 200, slug: str = slug) -> Any:
+            return cmd(
+                flow,
+                "page",
+                slug=slug,
+                locale="en",
+                base=0,
+                title="Display",
+                body=body,
+                status=status,
+            )
+
+        make(invalid, 422)
+        row = make(valid)
+        cmd(flow, "revise", row, title="Invalid", body=invalid, status=422)
+        sent = cmd(flow, "submit", row)
+        cmd(flow, "approve", sent, status=403)
+        assert publish(flow, sent)["details"]["body"] == valid
+
+    for prefix, locale in [("", "en"), ("/si", "si"), ("/ta", "ta")]:
+        response = flow.c.get(
+            prefix + "/guide/tea/?outlet=test&next=bad", follow_redirects=False
+        )
+        assert response.status_code == 307
+        assert (
+            response.headers["location"] == f"/?outlet=test&guide=tea&locale={locale}"
+        )
