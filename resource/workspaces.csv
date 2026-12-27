@@ -203,7 +203,7 @@ UX-12-003,Business targets,Record,verified,tests/test_records.py test_directory 
 UX-12-004,Customer 360,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
 UX-12-005,Users & roles,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
 UX-12-006,Identity reviews,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
-UX-12-007,Products & variants,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-12-007,Products & variants,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox / tests/test_catalog_imports.py test_import passed in sandbox
 UX-12-008,Pricing & price lists,Lookup,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
 UX-12-009,Product profitability,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
 UX-12-010,Orders command center,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox

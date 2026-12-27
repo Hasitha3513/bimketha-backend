@@ -2,6 +2,8 @@
 
 P00 covers repository setup and planning. [P01 foundation](foundation.md) is implemented. [P02 identity and governance](identity.md) is implemented for the backend. [P03 catalog](catalog.md) is implemented with an isolated API storefront. [P04 supply and inventory](inventory.md) is implemented. [P05 customer orders](orders.md) is implemented for test orders. [P06 payments and accounting](payments.md) is implemented for sandbox orders. [P07 fulfillment](fulfillment.md) is implemented for sandbox orders. [P08 POS](pos.md) is implemented for sandbox sales. [P09 partners and trade](partners.md) is implemented in the sandbox. [P10 admin and operations](records.md) is implemented in the sandbox. [P11 engagement](engagement.md) is implemented in the sandbox. [P12 release verification](release.md) covers the local staging rehearsal. [P13 controls](controls.md) adds sandbox API coverage for the remaining ten scenarios. [P14 staging infrastructure](staging.md) is prepared for isolated verification. Deployment is deferred by owner request until project completion. Live release still requires environment, hardware and business approvals. Follow [governance](../agent.md) and [architecture](../architecture.md). Deliver each phase as small tested changes. Start integration with the matching frontend screen during each phase.
 
+The [original roadmap](https://github.com/Hasitha3513/bimketha-backend/blob/41ff9e652ab7cc5ff484195249e0ca28a3be927a/resource/roadmap.md) included P00 planning and twelve delivery phases ending at P12. P13 onward records later extensions. Hardware checks, owner approvals and external deployment are tracked separately.
+
 | Phase | Development sequence | Exit evidence |
 |---|---|---|
 | P00 Baseline | Compare client features with workflows, record owner decisions and establish Git tracking | 310 distinct workspaces and 60 integration cases inventoried |
@@ -23,6 +25,7 @@ P00 covers repository setup and planning. [P01 foundation](foundation.md) is imp
 | P16 Order notifications | [Worker, customer inbox and exhausted delivery recovery](notifications.md) | Concurrent claims, read isolation, bounded retries and audited manager requeue. D10 remains open |
 | P17 Order email sandbox | [Preferences, localized capture, automatic retries and history](order-mail.md) | Consent withdrawal, scoped history and concurrent workers. No external delivery |
 | P18 Order email templates | [Localized preview, review, publication and history](order-templates.md) | Independent review, pinned jobs and demo checkout through PostgreSQL. No external delivery |
+| P19 Catalog import | [CSV dry run, independent review and draft reconciliation](catalog-import.md) | Duplicate and stale data rejection, atomic rollback and separate publication |
 
 ## First implementation milestone
 

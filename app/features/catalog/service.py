@@ -60,6 +60,7 @@ def categories(db: Session, outlet: str, locale: Locale) -> list[CategoryView]:
 
 def save(db: Session, actor: UUID, outlet: str, slug: str, data: ProductDraft) -> State:
     require(db, actor, outlet, "editor", "manager")
+    repo.lock(db, outlet, "@product-writes")
     repo.lock(db, outlet, slug)
     p = repo.product(db, outlet, slug)
     if (p.version if p else 0) != data.version:

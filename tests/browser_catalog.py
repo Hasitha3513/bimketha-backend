@@ -127,7 +127,8 @@ def test_storefront(
                 ],
                 input=(
                     " ".join(flow.tokens)
-                    if mode in ("partners", "operations", "engagement", "project")
+                    if mode
+                    in ("partners", "operations", "engagement", "project", "import")
                     else flow.tokens[0]
                     if mode == "pos"
                     else flow.tokens[3] + " " + flow.tokens[2]
@@ -170,18 +171,21 @@ def test_storefront(
                     ).status_code
                     == 200
                 )
-                shop.release(
-                    name=localized(product["name"]),
-                    description=localized(product["desc"]),
-                    media=["/" + product["img"]],
-                    packs=[
-                        {
-                            "size": 100,
-                            "unit": "g",
-                            "price": product["price"],
-                            "sku": "TEA1",
-                        }
-                    ],
+                check("import")
+                assert (
+                    shop.c.get(shop.public + "/black", params=shop.params).status_code
+                    == 404
+                )
+                draft = shop.c.get(shop.product).json()
+                assert draft["published"] is None and draft["name"] == localized(
+                    product["name"]
+                )
+                assert (
+                    shop.c.post(
+                        shop.product + "/publish",
+                        json={"version": 1, "reason": "Sandbox release"},
+                    ).status_code
+                    == 200
                 )
                 flow.setup()
                 flow.release()

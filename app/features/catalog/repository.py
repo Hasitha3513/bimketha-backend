@@ -2,9 +2,10 @@ from datetime import datetime
 from uuid import UUID
 
 from sqlalchemy import and_, or_, select, text
+from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
-from .models import Category, Pack, Product, Revision
+from .models import CatalogImportEvent, Category, Pack, Product, Revision
 
 
 def lock(db: Session, outlet: str, slug: str) -> None:
@@ -81,3 +82,64 @@ def packs(db: Session, ids: list[UUID]) -> dict[UUID, list[Pack]]:
     ):
         result.setdefault(pack.revision, []).append(pack)
     return result
+
+
+def import_batches(db: Session, outlet: str, page: int) -> list[CatalogImportEvent]:
+    latest = (
+        select(CatalogImportEvent.id)
+        .where(CatalogImportEvent.outlet == outlet)
+        .ext(distinct_on(CatalogImportEvent.batch))
+        .order_by(CatalogImportEvent.batch, CatalogImportEvent.version.desc())
+    )
+    return list(
+        db.scalars(
+            select(CatalogImportEvent)
+            .where(CatalogImportEvent.id.in_(latest))
+            .order_by(CatalogImportEvent.at.desc(), CatalogImportEvent.id)
+            .offset(page * 20)
+            .limit(20)
+        )
+    )
+
+
+def import_steps(db: Session, outlet: str, batch: UUID) -> list[CatalogImportEvent]:
+    return list(
+        db.scalars(
+            select(CatalogImportEvent)
+            .where(
+                CatalogImportEvent.outlet == outlet, CatalogImportEvent.batch == batch
+            )
+            .order_by(CatalogImportEvent.version)
+        )
+    )
+
+
+def existing_skus(db: Session, outlet: str, skus: set[str]) -> set[str]:
+    return set(
+        db.scalars(
+            select(Pack.sku)
+            .join(Revision, Revision.id == Pack.revision)
+            .where(Revision.outlet == outlet, Pack.sku.in_(skus))
+        )
+    )
+
+
+def import_sources(
+    db: Session, outlet: str, slugs: set[str], categories: set[str]
+) -> tuple[set[str], dict[str, int]]:
+    products = set(
+        db.scalars(
+            select(Product.slug).where(
+                Product.outlet == outlet, Product.slug.in_(slugs)
+            )
+        )
+    )
+    versions = {
+        slug: version
+        for slug, version in db.execute(
+            select(Category.slug, Category.version).where(
+                Category.outlet == outlet, Category.slug.in_(categories)
+            )
+        )
+    }
+    return products, versions

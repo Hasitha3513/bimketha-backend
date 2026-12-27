@@ -1,12 +1,21 @@
 from typing import Annotated, Literal
+from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query
 
 from app.db.session import DB
 from app.features.governance.schemas import Key
+from app.features.governance.service import require
 from app.features.identity.dependencies import User
 
-from . import service
+from . import imports, service
+from .import_schemas import (
+    ImportBatch,
+    ImportCommand,
+    ImportDesk,
+    ImportFile,
+    ImportPreview,
+)
 from .schemas import (
     CategoryEdit,
     CategoryState,
@@ -60,6 +69,30 @@ def publish_product(
     data: Change,
 ) -> State:
     return service.release(db, user.id, outlet, slug, data, action == "publish")
+
+
+@admin.get("/imports")
+def import_desk(
+    db: DB, user: User, outlet: Key, page: int = Query(0, ge=0, le=1000000)
+) -> ImportDesk:
+    return imports.desk(db, user.id, outlet, page)
+
+
+@admin.get("/imports/{batch}")
+def import_detail(db: DB, user: User, outlet: Key, batch: UUID) -> ImportBatch:
+    require(db, user.id, outlet, *imports.STAFF)
+    return imports.detail(db, outlet, batch)
+
+
+@admin.post("/imports/preview")
+def preview_import(db: DB, user: User, outlet: Key, data: ImportFile) -> ImportPreview:
+    require(db, user.id, outlet, "manager")
+    return imports.preview(db, outlet, data)
+
+
+@admin.post("/imports")
+def catalog_import(db: DB, user: User, outlet: Key, data: ImportCommand) -> ImportBatch:
+    return imports.command(db, user.id, outlet, data)
 
 
 router.include_router(admin)

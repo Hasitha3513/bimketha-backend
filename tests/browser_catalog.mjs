@@ -12,7 +12,34 @@ try {
   page.setDefaultTimeout(12000)
   const url = origin + '/catalog.html?outlet=' + outlet
   await page.goto(url)
-  if(mode==='project'){
+  if(mode==='import'){
+    const p=JSON.parse(process.argv[12])
+    const [manager,reviewer]=readFileSync(0,'utf8').split(' ')
+    async function openAs(token){
+      await page.context().addCookies([{url:origin+'/',name:'__Host-bimketha',value:token,secure:true,httpOnly:true,sameSite:'Strict'}])
+      await page.goto(origin+'/controls.html?outlet='+outlet+'&staff=1')
+      await page.getByText('Catalog imports').click()
+    }
+    async function act(label,action){
+      await page.getByLabel('Import reason').fill('Demo catalog')
+      await page.getByRole('button',{name:label,exact:true}).click()
+      await expect(page.getByRole('status')).toHaveText('Saved · '+action)
+    }
+    await openAs(manager)
+    const header=decodeURIComponent((await page.getByText('Download CSV header').getAttribute('href')).split(',').slice(1).join(','))
+    const line=['black','tea','TEA1',100,'g',p.price,'/'+p.img,...p.name,...p.desc].map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')
+    await page.getByLabel('CSV file').setInputFiles({name:'demo.csv',mimeType:'text/csv',buffer:Buffer.from(header+line)})
+    await page.getByText('Run dry check').click()
+    await expect(page.getByRole('status')).toHaveText('Dry run passed')
+    await act('Submit import','submit')
+    await openAs(reviewer)
+    await page.getByText(/^submit · Demo catalog/).click()
+    await act('Approve import','approve')
+    await openAs(manager)
+    await page.getByText(/^approve · Demo catalog/).click()
+    await act('Create drafts','apply')
+    await expect(page.getByText('Unpublished drafts · 1')).toBeVisible()
+  } else if(mode==='project'){
     const product=JSON.parse(process.argv[12])
     const [manager,reviewer,,buyer]=readFileSync(0,'utf8').split(' ')
     const controls=origin+'/controls.html?outlet='+outlet

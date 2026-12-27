@@ -101,3 +101,7 @@ Orders snapshots an opted-in account and outlet preference revision when emittin
 ## Localized order templates
 
 Orders owns an append-only per-outlet template history. The preview and sandbox worker share a plain-text renderer. A queued job pins the publication at order-event creation. The worker independently rechecks order email consent. See [Phase 18 review and recovery](resource/order-templates.md).
+
+## Catalog import
+
+Catalog owns CSV parsing, validation, immutable batch decisions and draft creation. An outlet lock serializes import application with ordinary product saves. Draft creation uses the existing catalog service and shared transaction. The import never publishes a product. See [review, reconciliation and recovery](resource/catalog-import.md).

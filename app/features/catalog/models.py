@@ -93,3 +93,22 @@ class Pack(Base):
     unit: Mapped[str]
     price: Mapped[Decimal] = mapped_column(Numeric(12, 0))
     offers: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+
+
+class CatalogImportEvent(Base):
+    __tablename__ = "catalog_import_events"
+    __table_args__ = (
+        UniqueConstraint("actor", "key"),
+        UniqueConstraint("batch", "version"),
+    )
+    id: Mapped[UUID] = mapped_column(primary_key=True)
+    batch: Mapped[UUID]
+    outlet: Mapped[str] = mapped_column(index=True)
+    version: Mapped[int]
+    actor: Mapped[UUID] = mapped_column(ForeignKey("accounts.id"))
+    grant_id: Mapped[UUID]
+    key: Mapped[UUID]
+    action: Mapped[str]
+    reason: Mapped[str]
+    payload: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

@@ -51,7 +51,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         finally:
             engine.dispose()
 
-    app = FastAPI(title="BIMKETHA API", version="0.18.0", lifespan=lifespan)
+    app = FastAPI(title="BIMKETHA API", version="0.19.0", lifespan=lifespan)
     install_handlers(app)
     app.state.config = config
     app.add_middleware(

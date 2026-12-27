@@ -1,5 +1,5 @@
 id,frontend_scenario,frontend_reference,backend_status,evidence
-INT-01,"Create while paused, publish, enable, reopen → Only released products listed",e2e/availability.spec.ts,verified,tests/test_catalog.py test_publication_and_saved_path and tests/browser_catalog.py passed
+INT-01,"Create while paused, publish, enable, reopen → Only released products listed",e2e/availability.spec.ts,verified,tests/test_catalog.py test_publication_and_saved_path and tests/browser_catalog.py passed / tests/test_catalog_imports.py test_import passed in sandbox
 INT-02,"Disable, publish, follow saved path → No bypass",e2e/availability.spec.ts + e2e/routing.spec.ts,verified,tests/test_catalog.py test_publication_and_saved_path and tests/browser_catalog.py passed
 INT-03,"Publish 2000, open, add, sign in → Active 20% applies throughout",e2e/business.spec.ts,verified,tests/test_catalog.py test_packs_and_prices and tests/browser_catalog.py passed
 INT-04,Receive BULK-84 twice and inspect → Single usable receipt,tests/bimketha-frontend-flows.test.mjs:195,verified,tests/test_inventory.py test_receipt_and_qc passed
