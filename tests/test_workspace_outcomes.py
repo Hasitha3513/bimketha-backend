@@ -126,9 +126,8 @@ def test_business_register() -> None:
     assert len(rows) == len(policy.DIRECTORY) == 310
     assert {r["ID"] for r in rows} == policy.DIRECTORY.keys()
     assert Counter(r["Evidence class"] for r in rows) == {
-        "Business effect": 15,
+        "Business effect": 20,
         "Verified read": 8,
-        "Partial action": 5,
         "Source only": 19,
         "Reference required": 101,
         "Review only": 162,
@@ -141,7 +140,7 @@ def test_business_register() -> None:
         assert row["Reference or lookup"] == (spec["reference"] or spec["lookup"] or "")
         assert row["Correction"] == (spec["reversal"] or "")
         assert row["Apply verified"] == ("✓" if spec["action"] else "")
-        assert spec["action"] == (kind in ("Business effect", "Partial action"))
+        assert spec["action"] == (kind == "Business effect")
         assert bool(spec["reference"]) == (kind == "Reference required")
         assert bool(spec["lookup"] and not spec["action"]) == (
             kind in ("Verified read", "Source only")

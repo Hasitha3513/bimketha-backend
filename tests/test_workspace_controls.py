@@ -269,7 +269,13 @@ def test_drafts_reversal(flow: Flow) -> None:
 def test_staff_files(flow: Flow) -> None:
     f = flow
     employee = post(
-        f, "06-009", {"rate": "100"}, None, Outlet=f.src, **{"Assigned outlet": f.src}
+        f,
+        "06-009",
+        {"rate": "100"},
+        None,
+        Outlet=f.src,
+        Role="warehouse",
+        **{"Assigned outlet": f.src},
     )
     person = op(f, "hire", find(f, employee))
     worker = get(f, "auth/me", 3)["id"]

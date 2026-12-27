@@ -157,3 +157,7 @@ Catalog owns CSV parsing, validation, immutable batch decisions and draft creati
 The [opening data rehearsal](resource/opening-map.md) creates a transactional verification schema on local PostgreSQL. No API writes, Alembic application tables, background workers or live import routes are added. Only the disposable recovery drill persists synthetic rows in a separate database. Activation and rollback are governed separately by the [release plan](resource/rollout-hold.md).
 
 [Storefront information](resource/storefront-information.md) uses approved engagement pages per outlet and locale. Delivery owns mutual site visibility and checkout capacity. Public opening hours remain editorial. Catalog owns original product media, the customer cart owns quantities, and authenticated operations owns support tickets. Checkout displays the same published policies as the storefront.
+
+## Stage A · Quotation receipt, staff and cost allocation
+
+[Stage A](resource/stage-a.md) extends the records feature with reviewed recipient assignment and an authenticated outlet inbox. Only the designated account may acknowledge an issued quotation. Governance owns outlet grants. The employee link checks the current role and cannot grant authority. Records calculates monthly depreciation, reviewed offsets and net tagged spending. Finance consumes posted entries with their original reversal references. Browser estimates have no posting authority. Migration 0031 indexes the buyer projection. Existing unallocated journals remain valid.

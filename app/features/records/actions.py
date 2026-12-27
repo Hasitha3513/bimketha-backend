@@ -237,7 +237,7 @@ def apply(db: Session, actor: UUID, row: WorkspaceRecord, reason: str) -> UUID:
             state="draft",
             origin=row.id,
         ).id
-    if code in ("13-010", "13-012"):
+    if code in ("13-010", "13-012") or (code == "13-004" and d):
         check(re.fullmatch(r"[1-9]\d{3}-(0[1-9]|1[0-2])", d["month"]), 422)
         if code == "13-012":
             return create(
@@ -266,7 +266,7 @@ def apply(db: Session, actor: UUID, row: WorkspaceRecord, reason: str) -> UUID:
             actor,
             "journal",
             v["Reference"],
-            {"debit": debit, "credit": credit},
+            {**d, "debit": debit, "credit": credit},
             amount,
             origin=row.id,
         ).id

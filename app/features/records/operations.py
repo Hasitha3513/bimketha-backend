@@ -11,12 +11,16 @@ from app.features.identity.service import active_account
 from app.features.inventory.commands import REVIEWERS, check, today
 from app.features.pos.models import Shift
 
-from . import people
+from . import costing, people, quotations
 from . import repository as repo
 from .models import WorkItem
 from .schemas import (
+    AddressQuote,
+    Depreciate,
     Document,
+    OffsetCharge,
     Payroll,
+    QuoteDecision,
     Schedule,
     StaffDocument,
     StaffLink,
@@ -62,6 +66,8 @@ CHART = (ASSETS | LIABILITIES | INCOME | EXPENSES | {"Equity"}) - {
     x for x in ASSETS | LIABILITIES | INCOME if x.islower()
 }
 FINANCIAL = {
+    "depreciation",
+    "charge_offset",
     "correction",
     "journal",
     "allocation",
@@ -296,7 +302,11 @@ def command(
             db,
             actor,
             outlet,
-            *(REVIEWERS if data.action in ("approve", "deny") else ("manager",)),
+            *(
+                REVIEWERS
+                if data.action in ("approve", "deny", "approve_quote", "reject_quote")
+                else ("manager",)
+            ),
         )
     if old:
         return WorkView.model_validate(old.snapshot)
@@ -310,6 +320,10 @@ def command(
             {"subject": data.subject, "message": data.message},
             state="open",
         )
+    elif isinstance(data, (AddressQuote, QuoteDecision)):
+        row = quotations.change(db, outlet, actor, data)
+    elif isinstance(data, (Depreciate, OffsetCharge)):
+        row = costing.charge(db, outlet, actor, data)
     elif isinstance(data, StaffLink):
         row = people.bind(db, outlet, actor, data)
     elif isinstance(data, StaffDocument):

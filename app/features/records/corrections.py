@@ -117,6 +117,20 @@ def compensate(db: Session, row: WorkspaceRecord, actor: UUID, reason: str) -> N
         )
         return
     item = repo.item(db, outlet, target)
+    if item.kind == "asset":
+        rows = repo.items(db, outlet)
+        reversed_ids = {
+            r.parent for r in rows if r.kind == "charge_offset" and r.state == "posted"
+        }
+        check(
+            not any(
+                r.kind == "depreciation"
+                and r.parent == item.id
+                and r.state != "denied"
+                and r.id not in reversed_ids
+                for r in rows
+            )
+        )
     if item.kind == "ticket":
         check(item.details.get("response_record") == str(row.id))
         item.details = {

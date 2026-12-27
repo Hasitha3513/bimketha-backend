@@ -10,9 +10,10 @@ from app.features.governance.service import require
 from app.features.identity.dependencies import User
 from app.features.inventory.commands import REVIEWERS
 
-from . import operations, people, policy, service
+from . import operations, people, policy, quotations, service
 from . import repository as repo
 from .schemas import (
+    BuyerQuote,
     EditRecord,
     History,
     RecordView,
@@ -166,3 +167,15 @@ def staff_export(db: DB, user: User, outlet: Key) -> Response:
             "Cache-Control": "no-store",
         },
     )
+
+
+@router.get("/outlets/{outlet}/quotations")
+def my_quotes(db: DB, user: User, outlet: Key) -> list[BuyerQuote]:
+    return quotations.inbox(db, outlet, user.id)
+
+
+@router.post("/outlets/{outlet}/quotations/{item}/receive")
+def receive_quote(
+    db: DB, user: User, outlet: Key, item: UUID, data: Versioned
+) -> BuyerQuote:
+    return quotations.receive(db, outlet, user.id, item, data)

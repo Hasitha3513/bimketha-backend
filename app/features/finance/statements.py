@@ -97,7 +97,7 @@ def report(db: Session, outlet: str) -> Statements:
                     id=w.id,
                     source=w.kind,
                     reversal_of=UUID(w.details["reversal_of"])
-                    if w.kind == "correction"
+                    if w.kind in ("correction", "charge_offset")
                     else None,
                     debit=w.details["debit"],
                     credit=w.details["credit"],

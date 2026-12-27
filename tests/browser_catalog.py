@@ -40,6 +40,7 @@ from app.workers.notifications import drain
 @pytest.mark.parametrize(
     ("browser", "item"),
     [
+        pytest.param("chromium", -9, id="stage-a"),
         pytest.param("chromium", -8, id="information"),
         pytest.param("firefox", -8, id="information-firefox"),
         pytest.param("webkit", -8, id="information-webkit"),
@@ -174,6 +175,7 @@ def test_storefront(
                         "network",
                         "workspaces",
                         "club",
+                        "stage_a",
                         "earned",
                         "reversed",
                         "silver",
@@ -212,6 +214,54 @@ def test_storefront(
                         )
                     )
                 check("identity")
+            if item == -9:
+                if not api_build:
+                    pytest.skip("Requires API storefront")
+                from test_records import approve as approve_item
+                from test_records import post as apply_item
+                from test_stage_a import PERIOD, asset, hire, journal, quotation
+
+                from app.features.governance.models import Grant
+                from app.features.records.models import WorkItem
+
+                shop.c.post(shop.cat, json=CAT).raise_for_status()
+                shop.release()
+                flow.setup()
+                quotation(flow, "05-031")
+                quotation(flow, "10-005")
+                hire(flow)
+                asset(flow)
+                apply_item(flow, "13-012", PERIOD)
+                approve_item(flow, journal(flow, PERIOD))
+                check("stage_a")
+                with Session(flow.engine) as db:
+                    items = list(
+                        db.scalars(select(WorkItem).filter_by(outlet=flow.src))
+                    )
+                    assert (
+                        len(
+                            [
+                                r
+                                for r in items
+                                if r.kind == "quote"
+                                and r.state == "received"
+                                and r.recipient
+                            ]
+                        )
+                        == 2
+                    )
+                    assert any(
+                        r.kind == "depreciation"
+                        and r.state == "posted"
+                        and str(r.amount) == "3.33"
+                        for r in items
+                    )
+                    employee = next(r for r in items if r.kind == "employee")
+                    assert any(
+                        str(g.account) == employee.details["account"] and g.revoked
+                        for g in db.scalars(select(Grant).filter_by(outlet=flow.src))
+                    )
+                return
             if item == -8:
                 if not api_build:
                     pytest.skip("Requires API storefront")

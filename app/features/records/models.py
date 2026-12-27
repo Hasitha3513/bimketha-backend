@@ -41,6 +41,7 @@ class WorkspaceRecord(Base):
 class WorkItem(Base):
     __tablename__ = "operations_items"
     __table_args__ = (
+        Index("ix_quote_inbox", "outlet", "recipient", "state"),
         UniqueConstraint("outlet", "kind", "reference"),
         CheckConstraint("amount >= 0 AND remaining BETWEEN 0 AND amount"),
     )
@@ -49,6 +50,9 @@ class WorkItem(Base):
     kind: Mapped[str]
     reference: Mapped[str]
     maker: Mapped[UUID] = mapped_column(ForeignKey("accounts.id"))
+    recipient: Mapped[UUID | None] = mapped_column(
+        ForeignKey("accounts.id", name="fk_quote_recipient")
+    )
     parent: Mapped[UUID | None] = mapped_column(ForeignKey("operations_items.id"))
     origin: Mapped[UUID | None] = mapped_column(
         ForeignKey("workspace_records.id"), unique=True

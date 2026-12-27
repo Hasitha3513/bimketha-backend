@@ -4,12 +4,15 @@ import csv
 import io
 from uuid import UUID
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.features.governance.models import Grant
 from app.features.governance.service import require
 from app.features.identity.service import active_account
-from app.features.inventory.commands import REVIEWERS, check
+from app.features.inventory.commands import REVIEWERS, check, now
 
+from . import costing
 from . import repository as repo
 from .models import WorkItem
 from .schemas import StaffLink, WorkView
@@ -26,7 +29,8 @@ def bind(db: Session, outlet: str, actor: UUID, data: StaffLink) -> WorkItem:
         and "account" not in row.details
     )
     active_account(db, data.account)
-    require(db, data.account, outlet, *STAFF)
+    grant = require(db, data.account, outlet, *STAFF)
+    check(row.details["Role"].casefold() == grant.role, 422)
     check(actor != data.account, 403)
     check(
         not any(
@@ -73,7 +77,38 @@ def visible(
             if r.kind not in ("employee", "shift", "document")
             and (r.kind not in ("payroll", "leave") or r.state == "pending")
         ]
-    return [WorkView.model_validate(r) for r in rows]
+    views = [WorkView.model_validate(r) for r in rows]
+    if not personal:
+        costing.balances(db, outlet, rows, views)
+    if personal or grant.role == "manager":
+        grants = {
+            str(g.account): g
+            for g in db.scalars(select(Grant).filter_by(outlet=outlet))
+        }
+        for v in views:
+            if v.kind == "employee":
+                linked = grants.get(v.details.get("account", ""))
+                status = (
+                    "Unlinked"
+                    if not linked
+                    else "Revoked"
+                    if linked.revoked
+                    else "Expired"
+                    if linked.expires <= now()
+                    else "Mismatch"
+                    if linked.role != v.details["Role"].casefold()
+                    else "Matched"
+                )
+                v.details = {
+                    **v.details,
+                    "Grant status": status,
+                    "Granted role": linked.role if linked else "",
+                }
+    if personal and not any(
+        v.kind == "employee" and v.details["Grant status"] == "Matched" for v in views
+    ):
+        return []
+    return views
 
 
 def export(db: Session, outlet: str, actor: UUID) -> str:

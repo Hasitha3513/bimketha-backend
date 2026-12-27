@@ -157,7 +157,50 @@ class StaffDocument(Command):
     evidence: UUID
 
 
+class BuyerQuote(BaseModel):
+    id: UUID
+    version: int
+    workflow: str
+    state: str
+    product: str
+    sku: str
+    quantity: str
+    amount: Decimal
+    valid: date
+
+
+class AddressQuote(Versioned):
+    action: Literal["address_quote"]
+    item: UUID
+    buyer: UUID
+
+
+class QuoteDecision(Versioned):
+    action: Literal["approve_quote", "reject_quote", "issue_quote"]
+    item: UUID
+
+
+class Depreciate(Versioned):
+    action: Literal["depreciate"]
+    item: UUID
+    month: str = Field(pattern=r"^[1-9]\d{3}-(0[1-9]|1[0-2])$")
+
+
+class OffsetCharge(Versioned):
+    action: Literal["offset_charge"]
+    item: UUID
+
+
 WorkCommand = Annotated[
-    Document | Schedule | Payroll | WorkDecision | StaffLink | StaffDocument,
+    Document
+    | Schedule
+    | Payroll
+    | WorkDecision
+    | StaffLink
+    | StaffDocument
+    | AddressQuote
+    | QuoteDecision
+    | Depreciate
+    | OffsetCharge,
     Field(discriminator="action"),
 ]

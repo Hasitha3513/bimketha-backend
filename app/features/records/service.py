@@ -40,7 +40,8 @@ def fresh(db: Session, row: WorkspaceRecord) -> None:
     check(row.evidence and row.assessment["allowed"])
     check(policy.assess(row.code, row.fields, source) == row.assessment)
     if policy.spec(row.code)["action"]:
-        check(set(row.options) == set(policy.ACTIONS[row.code[3:]].split()), 422)
+        if row.code != "UX-13-004" or row.options:
+            check(set(row.options) == set(policy.ACTIONS[row.code[3:]].split()), 422)
         check(source or not policy.spec(row.code)["lookup"], 422)
     for user in {row.maker, row.assignee}:
         active_account(db, user)
