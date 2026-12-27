@@ -19,6 +19,7 @@ from .schemas import (
     OrderView,
     Pouches,
     Receive,
+    Relocate,
     SupplierView,
     Vendor,
     WarehouseCommand,
@@ -143,3 +144,20 @@ def view(db: Session, actor: UUID, outlet: str) -> WarehouseView:
             for x in db.scalars(select(StorageBin).where(StorageBin.outlet == outlet))
         ],
     )
+
+
+def relocate(db: Session, actor: UUID, outlet: str, data: Relocate) -> Result:
+    def move() -> Result:
+        lot = repo.purchase(db, outlet, data.order)
+        check(
+            lot.bin == data.source_bin
+            and lot.bin != data.destination_bin
+            and lot.state == "available"
+            and not lot.recalled
+        )
+        # Reserved input still occupies space, even when remaining is zero.
+        repo.fit(db, outlet, data.destination_bin, repo.occupied(db, lot))
+        lot.bin = data.destination_bin
+        return Result(id=lot.id, state="relocated")
+
+    return execute(db, actor, outlet, "relocate", data, OPERATORS, move)

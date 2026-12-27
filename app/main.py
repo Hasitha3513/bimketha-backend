@@ -17,6 +17,7 @@ from app.features.engagement.router import router as engagement
 from app.features.finance.router import router as finance
 from app.features.governance.router import router as governance
 from app.features.health.router import router
+from app.features.health.service import rules_ready
 from app.features.identity.dependencies import guard
 from app.features.identity.router import router as identity
 from app.features.inventory.router import router as inventory
@@ -39,6 +40,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         scripts = ScriptDirectory(
             str(Path(__file__).resolve().parents[1] / "migrations")
         )
+        app.state.rules_ready = rules_ready()
         app.state.head = scripts.get_current_head()
         engine = build_engine(config)
         app.state.engine = engine
@@ -47,7 +49,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         finally:
             engine.dispose()
 
-    app = FastAPI(title="BIMKETHA API", version="0.11.0", lifespan=lifespan)
+    app = FastAPI(title="BIMKETHA API", version="0.12.0", lifespan=lifespan)
     install_handlers(app)
     app.state.config = config
     app.add_middleware(

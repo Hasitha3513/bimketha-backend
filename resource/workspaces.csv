@@ -100,7 +100,7 @@ UX-07-012,Cash payment,Record,verified,tests/test_pos.py test_offline passed in 
 UX-07-013,Card & QR payment,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
 UX-07-014,Split payment,Record,verified,tests/test_pos.py test_split_reference_and_limit passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
 UX-07-015,Hold & resume bills,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
-UX-07-016,Receipt preview,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-07-016,Receipt preview,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox / tests/browser_catalog.mjs POS print PDF passed in sandbox
 UX-07-017,Payment success,Record,verified,tests/test_pos.py test_split_reverse_close passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
 UX-07-018,Payment failure,Record,verified,tests/test_pos.py test_policy passed in sandbox / tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
 UX-07-019,Returns & exchanges,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
@@ -129,7 +129,7 @@ UX-08-008,Packaging materials,Lookup,verified,tests/test_records.py test_directo
 UX-08-009,Packaging specifications & BOM,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
 UX-08-010,Packaging order creation,Lookup,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
 UX-08-011,Packaging orders,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
-UX-08-012,Planning & scheduling,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-08-012,Planning & scheduling,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox / tests/test_release.py test_machine_and_staff passed in sandbox
 UX-08-013,Bulk & material reservation,Lookup + Action,verified,tests/test_records.py test_directory and test_all_manual_drafts and test_supply_actions passed in sandbox
 UX-08-014,Staff assignments,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
 UX-08-015,Packaging workbench,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
@@ -160,7 +160,7 @@ UX-09-005,Quotation comparison,Record,verified,tests/test_records.py test_direct
 UX-09-006,Purchase order,Action,verified,tests/test_records.py test_directory and test_all_manual_drafts and test_supply_actions passed in sandbox
 UX-09-007,GRN receiving,Lookup + Action,verified,tests/test_records.py test_directory and test_all_manual_drafts and test_supply_actions passed in sandbox
 UX-09-008,Quality receiving,Lookup + Action,verified,tests/test_records.py test_directory and test_all_manual_drafts and test_supply_actions passed in sandbox
-UX-09-009,Bulk zones & bins,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-09-009,Bulk zones & bins,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox / tests/test_release.py test_bin_capacity passed in sandbox
 UX-09-010,Finished goods,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
 UX-09-011,Stock reservation,Lookup,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
 UX-09-012,Stock transfer,Lookup,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
@@ -306,6 +306,6 @@ UX-15-008,Feature flags,Record,verified,tests/test_records.py test_directory and
 UX-15-009,Configuration versions,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
 UX-15-010,Notification templates,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox / tests/test_engagement.py test_messages passed in sandbox
 UX-15-011,Device management,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
-UX-15-012,System health,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
-UX-15-013,Backup & recovery,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox
+UX-15-012,System health,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox / tests/test_foundation.py test_runtime_failure passed in sandbox
+UX-15-013,Backup & recovery,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox / scripts/rehearse.sh backup and restore passed in sandbox
 UX-15-014,Business continuity,Record,verified,tests/test_records.py test_directory and test_all_manual_drafts passed in sandbox

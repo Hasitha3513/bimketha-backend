@@ -3,7 +3,14 @@ from decimal import Decimal
 from typing import Any
 from uuid import UUID, uuid4
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Numeric, UniqueConstraint
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    Numeric,
+    UniqueConstraint,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -12,6 +19,7 @@ from app.db.database import Base
 
 class WorkspaceRecord(Base):
     __tablename__ = "workspace_records"
+    __table_args__ = (Index("ix_workspace_queue", "outlet", "code", "due", "id"),)
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     outlet: Mapped[str] = mapped_column(index=True)
     code: Mapped[str]

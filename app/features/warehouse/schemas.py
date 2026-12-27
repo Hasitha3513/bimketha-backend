@@ -86,3 +86,9 @@ class WarehouseView(BaseModel):
     purchases: list[OrderView]
     bins: list[BinView]
     pouches: int
+
+
+class Relocate(Command):
+    order: UUID
+    source_bin: Code
+    destination_bin: Code

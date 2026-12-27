@@ -30,3 +30,21 @@ class Batch(Base):
     @property
     def used_g(self) -> int:
         return self.size_g * (self.units + self.rejects) + self.waste
+
+
+class Slot(Base):
+    __tablename__ = "packaging_slots"
+    __table_args__ = (
+        CheckConstraint(
+            "start_minute>=0 AND start_minute<end_minute AND end_minute<=1440 AND version>0"
+        ),
+    )
+    batch: Mapped[UUID] = mapped_column(
+        ForeignKey("packaging_batches.id"), primary_key=True
+    )
+    worker: Mapped[UUID] = mapped_column(ForeignKey("accounts.id"))
+    day: Mapped[date] = mapped_column(index=True)
+    machine: Mapped[str]
+    start_minute: Mapped[int]
+    end_minute: Mapped[int]
+    version: Mapped[int]

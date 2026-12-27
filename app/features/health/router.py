@@ -21,6 +21,6 @@ def live() -> Health:
 @router.get("/ready", responses={503: {"model": ErrorResponse}})
 def ready(request: Request) -> Health:
     state = request.app.state
-    if not is_ready(state.engine, state.head):
+    if not state.rules_ready or not is_ready(state.engine, state.head):
         raise HTTPException(503)
     return Health()

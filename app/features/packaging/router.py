@@ -6,7 +6,7 @@ from app.features.identity.dependencies import User
 from app.features.inventory.schemas import Code, Result
 
 from . import service
-from .schemas import BatchView, PackagingCommand, Passport
+from .schemas import BatchView, PackagingCommand, Passport, ScheduleBatch, SlotView
 
 router = APIRouter(prefix="/outlets/{outlet}/packaging", tags=["packaging"])
 
@@ -29,3 +29,13 @@ public = APIRouter(tags=["passport"])
 @public.get("/passport/{code}")
 def passport(db: DB, code: Code) -> Passport:
     return service.passport(db, code)
+
+
+@router.get("/schedule")
+def slots(db: DB, user: User, outlet: Key) -> list[SlotView]:
+    return service.slots(db, user.id, outlet)
+
+
+@router.post("/schedule")
+def schedule(db: DB, user: User, outlet: Key, data: ScheduleBatch) -> Result:
+    return service.schedule(db, user.id, outlet, data)

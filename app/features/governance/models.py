@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, UniqueConstraint
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.database import Base
@@ -39,6 +39,7 @@ class Policy(Base):
 
 class Audit(Base):
     __tablename__ = "audit_events"
+    __table_args__ = (Index("ix_outlet_audit_time", "outlet", "at"),)
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     outlet: Mapped[str | None] = mapped_column(index=True)
     actor: Mapped[UUID] = mapped_column(ForeignKey("accounts.id"))

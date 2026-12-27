@@ -23,6 +23,8 @@ jobs:
           --health-interval 2s --health-timeout 3s --health-retries 20
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v5
         with:
           node-version: "24"
@@ -33,3 +35,4 @@ jobs:
       - run: uv sync --locked
       - run: docker compose config --quiet
       - run: uv run --locked bash scripts/check.sh
+      - run: uv run --locked bash scripts/rehearse.sh

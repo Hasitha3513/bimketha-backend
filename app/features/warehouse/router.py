@@ -6,7 +6,7 @@ from app.features.identity.dependencies import User
 from app.features.inventory.schemas import Result
 
 from . import service
-from .schemas import WarehouseCommand, WarehouseView
+from .schemas import Relocate, WarehouseCommand, WarehouseView
 
 router = APIRouter(prefix="/outlets/{outlet}/warehouse", tags=["warehouse"])
 
@@ -21,3 +21,8 @@ def warehouse_command(
 @router.get("")
 def warehouse(db: DB, user: User, outlet: Key) -> WarehouseView:
     return service.view(db, user.id, outlet)
+
+
+@router.post("/relocate")
+def relocate(db: DB, user: User, outlet: Key, data: Relocate) -> Result:
+    return service.relocate(db, user.id, outlet, data)

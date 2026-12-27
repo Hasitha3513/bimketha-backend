@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID, uuid4
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, UniqueConstraint
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -13,6 +13,8 @@ class Entry(Base):
     __tablename__ = "engagement_entries"
     __table_args__ = (
         UniqueConstraint("outlet", "kind", "slot"),
+        Index("ix_engagement_library", "outlet", "state", "created"),
+        Index("ix_engagement_personal", "outlet", "owner", "created"),
         CheckConstraint("version>0"),
     )
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)

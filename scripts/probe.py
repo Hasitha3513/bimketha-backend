@@ -1,0 +1,95 @@
+"""Local rehearsal only. Launch the checkout in cwd on a private loopback socket."""
+
+import json
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+from concurrent.futures import ThreadPoolExecutor
+from http.client import HTTPConnection
+from statistics import quantiles
+from typing import Any
+
+version, mode = sys.argv[1:]
+with socket.socket() as sock, tempfile.TemporaryFile() as log:
+    sock.bind(("127.0.0.1", 0))
+    port = sock.getsockname()[1]
+
+    def get(path: str, expected: int = 200) -> Any:
+        connection = HTTPConnection("127.0.0.1", port, timeout=8)
+        try:
+            connection.request("GET", path)
+            response = connection.getresponse()
+            assert response.status == expected, (path, response.status)
+            return json.loads(response.read())
+        finally:
+            connection.close()
+
+    def hit(i: int) -> float:
+        start = time.perf_counter()
+        if i % 4 == 0:
+            assert get("/health/ready") == {"status": "ok"}
+        else:
+            rows = get("/api/v1/outlets/drill/engagement/published")
+            assert len(rows) == 10 and all(r["state"] == "published" for r in rows)
+        return (time.perf_counter() - start) * 1000
+
+    with subprocess.Popen(
+        [
+            sys.executable,
+            "-m",
+            "uvicorn",
+            "app.main:create_app",
+            "--factory",
+            "--no-access-log",
+            "--fd",
+            str(sock.fileno()),
+        ],
+        pass_fds=(sock.fileno(),),
+        stdout=log,
+        stderr=log,
+    ) as server:
+        try:
+            for _ in range(100):
+                if server.poll() is not None:
+                    raise RuntimeError("staging API exited")
+                try:
+                    if get("/health/live")["status"] == "ok":
+                        break
+                except ConnectionError:
+                    time.sleep(0.1)
+            else:
+                raise RuntimeError("liveness timeout")
+            assert get("/openapi.json")["info"]["version"] == version
+            get("/health/ready", 503 if mode == "pending" else 200)
+            if mode == "load":
+                start = time.perf_counter()
+                with ThreadPoolExecutor(max_workers=12) as pool:
+                    times = list(pool.map(hit, range(240)))
+                elapsed = time.perf_counter() - start
+                print(
+                    f"{len(times)} requests at 12 workers, {len(times) / elapsed:.1f} req/s, p50 {quantiles(times, n=100)[49]:.1f} ms, p95 {quantiles(times, n=100)[94]:.1f} ms, max {max(times):.1f} ms"
+                )
+            elif mode == "smoke":
+                hit(1)
+        finally:
+            if server.poll() is None:
+                server.terminate()
+            try:
+                server.wait(10)
+            except subprocess.TimeoutExpired:
+                server.kill()
+    if version == "0.12.0":
+        log.seek(0)
+        events = [
+            json.loads(line[line.index(b'{"event"') :])
+            for line in log
+            if b'{"event": "api_response"' in line
+        ]
+        assert events and all("drill" not in event["route"] for event in events)
+        if mode == "pending":
+            assert any(e["status"] == 503 for e in events)
+        if mode == "load":
+            assert len(events) >= 243 and all(e["status"] == 200 for e in events)
+    print(version, mode, "passed")

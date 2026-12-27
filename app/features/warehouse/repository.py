@@ -63,3 +63,12 @@ def fit(db: Session, outlet: str, code: str, grams: int) -> None:
         or 0
     )
     check(used - consumed + grams <= bin.capacity)
+
+
+def occupied(db: Session, lot: Purchase) -> int:
+    consumed = db.scalar(
+        select(
+            func.sum((Batch.units + Batch.rejects) * Batch.size_g + Batch.waste)
+        ).where(Batch.source == lot.id, Batch.state.in_(["released", "rejected"]))
+    )
+    return lot.grams - (consumed or 0)

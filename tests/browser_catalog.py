@@ -22,8 +22,9 @@ from app.features.identity.models import Account
 from app.main import create_app
 
 
+@pytest.mark.parametrize("browser", ["chromium", "firefox", "webkit"])
 def test_storefront(
-    shop: Shop, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    browser: str, shop: Shop, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     frontend = Path("../BIMKETHA-FRONTEND").resolve()
     key = tmp_path / "key"
@@ -93,6 +94,7 @@ def test_storefront(
                     flow.code,
                     flow.source,
                     flow.dest,
+                    browser,
                 ],
                 input=(
                     " ".join(flow.tokens)
@@ -102,7 +104,7 @@ def test_storefront(
                     else flow.tokens[3] + " " + flow.tokens[2]
                 ).encode(),
                 cwd=frontend,
-                timeout=40,
+                timeout=70,
                 check=True,
             )
 
@@ -158,6 +160,15 @@ def test_storefront(
             check("open")
             check("pos")
             check("partners")
+            flow.post("warehouse", "bin", code="B", capacity=1200)
+            flow.post(
+                "packaging",
+                "pack",
+                order=flow.order,
+                code=uuid4().hex,
+                sku="TEA1",
+                units=1,
+            )
             check("operations")
             check("engagement")
             flow.post("warehouse", "recall_source", who=1, order=flow.order)

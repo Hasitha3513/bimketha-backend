@@ -1,12 +1,13 @@
+import {execFileSync} from 'node:child_process'
 import {createRequire} from 'node:module'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-const { chromium, expect } = createRequire(process.cwd() + '/package.json')('@playwright/test')
-const [origin, outlet, mode, email, code, batch, source, desk] = process.argv.slice(2)
-const browser = await chromium.launch()
+const { chromium, firefox, webkit, expect } = createRequire(process.cwd() + '/package.json')('@playwright/test')
+const [origin, outlet, mode, email, code, batch, source, desk, engine="chromium"] = process.argv.slice(2)
+const browser = await ({chromium,firefox,webkit})[engine].launch()
 try {
   const page = await browser.newPage({ignoreHTTPSErrors:true, viewport:{width:390,height:844}})
-  page.setDefaultTimeout(6000)
+  page.setDefaultTimeout(12000)
   const url = origin + '/catalog.html?outlet=' + outlet
   await page.goto(url)
   if (mode === 'partners') {
@@ -108,6 +109,14 @@ try {
     await perform('Apply','applied')
     await page.getByText('History',{exact:true}).click()
     await expect(page.locator('details details')).toHaveCount(4)
+    for(const [name,v] of Object.entries({Machine:'M1','Work date':'2098-01-01',Starts:'10:00',Ends:'11:00','Schedule reason':'Trial'}))
+      await page.getByLabel(name,{exact:true}).fill(v)
+    await page.getByRole('button',{name:'Schedule batch'}).click()
+    await expect(page.getByText(/10:00–11:00 · M1/)).toBeVisible()
+    await page.locator('select[name=destination_bin]').selectOption('B')
+    await page.getByLabel('Move reason').fill('Relocate')
+    await page.getByRole('button',{name:'Move lot'}).click()
+    await expect(page.locator('select[name=order]')).toContainText(' · B')
     assert(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth))
   } else if (mode === 'pos') {
     await page.context().addCookies([{url:origin+'/',name:'__Host-bimketha',value:readFileSync(0,'utf8'),secure:true,httpOnly:true,sameSite:'Strict'}])
@@ -136,6 +145,24 @@ try {
     await click('Charge test sale')
     await expect(page.getByRole('status')).toContainText('Change 200')
     await expect(page.getByText('Drawer · LKR 2800.00')).toBeVisible()
+    const receipt=page.locator('details').filter({hasText:'Electronic 400'}).filter({has:page.locator('.api-ticket')}).last()
+    await receipt.locator('summary').click()
+    await page.evaluate(()=>{
+      window.print=()=>{ window.printed=document.querySelector('.api-ticket[data-print]')?.textContent }
+    })
+    await receipt.getByRole('button',{name:'Print receipt'}).click()
+    assert.match(await page.evaluate(()=>window.printed),/TEA1/)
+    await expect(page.locator('[data-print]')).toHaveCount(0)
+    if(engine==='chromium'){
+      const ticket=receipt.locator('.api-ticket')
+      await ticket.evaluate(el=>el.setAttribute('data-print','selected'))
+      const pdf=await page.pdf({width:'80mm',height:'180mm',displayHeaderFooter:false})
+      const text=execFileSync('pdftotext',['-','-'],{input:pdf,encoding:'utf8'})
+      for(const phrase of ['SANDBOX','TEA1','Total LKR 1600','Electronic 400','Change 200'])assert(text.includes(phrase),text)
+      assert(!text.includes('Close shift')&&!text.includes('Synced offline sale'))
+      assert.equal(text.split('Receipt copy').length,2)
+      await ticket.evaluate(el=>el.removeAttribute('data-print'))
+    }
     await page.getByLabel('Counted cash').fill('2800')
     await click('Close shift')
     await page.getByRole('button',{name:/Close day/}).click()

@@ -1,19 +1,34 @@
 from uuid import UUID
 
 from fastapi import HTTPException
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.features.catalog.service import published_pack
 from app.features.governance.service import require
-from app.features.inventory.commands import OPERATORS, REVIEWERS, check, execute, today
+from app.features.identity.service import active_account
+from app.features.inventory.commands import (
+    OPERATORS,
+    REVIEWERS,
+    check,
+    execute,
+    lock,
+    today,
+)
 from app.features.inventory.schemas import Result
 from app.features.inventory.service import release_stock
 from app.features.warehouse import inputs
 from app.features.warehouse.models import Purchase
 
-from .models import Batch
-from .schemas import BatchView, PackagingCommand, PackRun, Passport
+from .models import Batch, Slot
+from .schemas import (
+    BatchView,
+    PackagingCommand,
+    PackRun,
+    Passport,
+    ScheduleBatch,
+    SlotView,
+)
 
 
 def recall_source(db: Session, source: UUID) -> None:
@@ -137,3 +152,67 @@ def passport(db: Session, code: str) -> Passport:
         blocked=batch.held or batch.recalled or batch.expiry < today(),
         recalled=batch.recalled,
     )
+
+
+def slots(db: Session, actor: UUID, outlet: str) -> list[SlotView]:
+    require(db, actor, outlet, *OPERATORS, "reviewer")
+    return [
+        SlotView.model_validate(s)
+        for s in db.scalars(
+            select(Slot)
+            .join(Batch, Batch.id == Slot.batch)
+            .where(
+                Batch.outlet == outlet,
+                Batch.state.in_(("reserved", "review")),
+                ~Batch.recalled,
+            )
+            .order_by(Slot.day, Slot.start_minute)
+        )
+    ]
+
+
+def schedule(db: Session, actor: UUID, outlet: str, data: ScheduleBatch) -> Result:
+    check(data.start_minute < data.end_minute, 422)
+    require(db, actor, outlet, "manager")
+    require(db, data.worker, outlet, "warehouse")
+    active_account(db, data.worker)
+
+    def reserve() -> Result:
+        lock(db, "schedule-worker:" + str(data.worker))
+        batch = db.get(Batch, data.batch)
+        if not batch or batch.outlet != outlet:
+            raise HTTPException(404)
+        check(
+            batch.state == "reserved"
+            and not batch.recalled
+            and today() <= data.day <= batch.expiry
+        )
+        slot = db.get(Slot, batch.id)
+        check((slot.version if slot else 0) == data.version)
+        # A worker can hold grants at several outlets. Machines are local.
+        clash = db.scalar(
+            select(Slot.batch)
+            .join(Batch, Batch.id == Slot.batch)
+            .where(
+                Slot.batch != batch.id,
+                Batch.state.in_(("reserved", "review")),
+                ~Batch.recalled,
+                Slot.day == data.day,
+                Slot.start_minute < data.end_minute,
+                Slot.end_minute > data.start_minute,
+                or_(
+                    Slot.worker == data.worker,
+                    (Batch.outlet == outlet) & (Slot.machine == data.machine),
+                ),
+            )
+        )
+        check(not clash)
+        if not slot:
+            slot = Slot(batch=batch.id)
+            db.add(slot)
+        slot.worker, slot.day, slot.machine = data.worker, data.day, data.machine
+        slot.start_minute, slot.end_minute = data.start_minute, data.end_minute
+        slot.version = data.version + 1
+        return Result(id=batch.id, state="scheduled")
+
+    return execute(db, actor, outlet, "schedule", data, ("manager",), reserve)

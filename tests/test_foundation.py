@@ -74,3 +74,28 @@ def test_openapi_contract() -> None:
     assert create_app().openapi() == json.loads(
         Path("resource/openapi.json").read_text()
     )
+
+
+def test_runtime_failure(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("PATH", "")
+    with TestClient(create_app()) as client:
+        assert client.get("/health/live").status_code == 200
+        assert client.get("/health/ready").status_code == 503
+
+
+def test_redacted_monitoring(caplog: pytest.LogCaptureFixture) -> None:
+    caplog.set_level("INFO", logger="uvicorn.error")
+    with TestClient(create_app()) as client:
+        response = client.get(
+            "/api/v1/outlets/private_alias/engagement/published?q=private_text"
+        )
+    event = next(
+        json.loads(r.message)
+        for r in caplog.records
+        if r.message.startswith('{"event": "api_response"')
+    )
+    assert event["request_id"] == response.headers["x-request-id"]
+    assert event["status"] == 200 and event["duration_ms"] >= 0
+    assert event["route"].endswith("/outlets/{outlet}/engagement/published")
+    assert "private" not in json.dumps(event)
+    assert response.headers["server-timing"].startswith("app;dur=")

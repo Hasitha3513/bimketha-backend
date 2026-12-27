@@ -51,3 +51,23 @@ class Passport(BaseModel):
     sku: str
     blocked: bool
     recalled: bool
+
+
+class ScheduleBatch(Command):
+    batch: UUID
+    worker: UUID
+    day: date
+    machine: Code
+    start_minute: int = Field(strict=True, ge=0, lt=1440)
+    end_minute: int = Field(strict=True, gt=0, le=1440)
+    version: int = Field(strict=True, ge=0)
+
+
+class SlotView(BaseModel, from_attributes=True):
+    batch: UUID
+    worker: UUID
+    day: date
+    machine: str
+    start_minute: int
+    end_minute: int
+    version: int

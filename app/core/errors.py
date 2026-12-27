@@ -1,4 +1,7 @@
+import json
+import logging
 from http import HTTPStatus
+from time import perf_counter
 from uuid import uuid4
 
 from fastapi import FastAPI, Request, Response
@@ -42,7 +45,28 @@ def install_handlers(app: FastAPI) -> None:
         request: Request, call_next: RequestResponseEndpoint
     ) -> Response:
         request.state.request_id = uuid4().hex
-        response = await call_next(request)
+        start = perf_counter()
+        status = 500
+        try:
+            response = await call_next(request)
+            status = response.status_code
+        finally:
+            elapsed = round((perf_counter() - start) * 1000, 2)
+            # Use route templates only. Unknown paths and query strings may contain PII.
+            route = getattr(request.scope.get("route"), "path", "unmatched")
+            logging.getLogger("uvicorn.error").log(
+                logging.ERROR if status >= 500 else logging.INFO,
+                json.dumps(
+                    {
+                        "event": "api_response",
+                        "route": route,
+                        "status": status,
+                        "duration_ms": elapsed,
+                        "request_id": request.state.request_id,
+                    }
+                ),
+            )
+        response.headers["Server-Timing"] = f"app;dur={elapsed}"
         response.headers["X-Request-ID"] = request.state.request_id
         response.headers["Cache-Control"] = "no-store"
         return response

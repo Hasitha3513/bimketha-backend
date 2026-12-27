@@ -78,9 +78,12 @@ def spec(code: str) -> dict[str, Any]:
 def evaluate(
     items: list[tuple[str, list[str], str | None]],
 ) -> list[dict[str, Any] | None]:
+    runtime = shutil.which("node")
+    if not runtime:
+        raise HTTPException(503)
     try:
         process = subprocess.run(
-            [shutil.which("node") or "node", str(ROOT / "rules.cjs")],
+            [runtime, str(ROOT / "rules.cjs")],
             input=json.dumps({"day": str(today()), "items": items}),
             text=True,
             capture_output=True,
