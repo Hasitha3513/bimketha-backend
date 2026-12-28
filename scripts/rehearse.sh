@@ -38,6 +38,15 @@ probe "$work/old" 0.18.0 smoke
 probe "$PWD" 0.38.0 pending
 alembic upgrade head
 alembic check
+python -m scripts.db_review --plan resource/database-plan.example.json
+"${sql[@]}" -d bimketha <<'SQL'
+ANALYZE engagement_entries;
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT * FROM engagement_entries
+WHERE outlet='drill' AND state='published'
+AND kind IN ('review','community_recipe','page','guide','recipe','course')
+ORDER BY created DESC;
+SQL
 probe "$PWD" 0.38.0 load
 digest() {
   "${sql[@]}" -d "$1" -c "SELECT to_jsonb(e) FROM engagement_entries e ORDER BY id; SELECT to_jsonb(a) FROM accounts a ORDER BY id; SELECT to_jsonb(c) FROM coupon_campaigns c ORDER BY outlet,code; SELECT version_num FROM alembic_version" | sha256sum
@@ -47,6 +56,18 @@ INSERT INTO coupon_campaigns(outlet,code,category,starts,ends,consent,active,min
 VALUES ('drill','DRILL','tea',CURRENT_DATE,CURRENT_DATE,true,false,100,10);
 SQL
 before=$(digest bimketha)
+# Exercise the empty-table downgrade on a copy. Preserve the populated source.
+"${db[@]}" createdb -U bimketha -T bimketha rollback_copy
+"${sql[@]}" -d bimketha <<'SQL'
+INSERT INTO workspace_observations(id,outlet,code,provider,event,operation,subject,observed,received,fields)
+VALUES (gen_random_uuid(),'drill','UX-15-012','fixture',gen_random_uuid(),gen_random_uuid(),
+        'monitor',now(),now(),'{"Availability":"99","Error rate":"1","Queue depth":"2","Latency":"20"}');
+SQL
+observation_digest() {
+    "${sql[@]}" -d "$1" -c "SELECT to_jsonb(t) FROM workspace_observations t ORDER BY id" | sha256sum
+}
+receipt=$(observation_digest bimketha)
+
 "${db[@]}" pg_dump -U bimketha -Fc -d bimketha > "$work/backup"
 (cd "$work"; sha256sum backup > manifest; sha256sum -c manifest)
 # A late table conflict must not leave a partial restore.
@@ -62,14 +83,26 @@ echo "Conflicting restore rolled back atomically"
 "${db[@]}" createdb -U bimketha restored
 "${db[@]}" pg_restore --exit-on-error --single-transaction -U bimketha -d restored < "$work/backup"
 test "$before" = "$(digest restored)"
+test "$receipt" = "$(observation_digest restored)"
+test "$("${sql[@]}" -d restored -c "SELECT count(*) FROM workspace_observations")" = 1
+if POSTGRES_DB=restored alembic downgrade 0031 >"$work/blocked.log" 2>&1; then
+    echo "Unexpected downgrade of populated observation history" >&2
+    exit 1
+fi
+grep -q 'Preserve observation history' "$work/blocked.log"
+test "$receipt" = "$(observation_digest restored)"
+echo "Restored receipt matches and blocks history loss"
 (export POSTGRES_DB=restored; alembic check; probe "$PWD" 0.38.0 smoke)
 echo "Restored database matches all seeded rows and schema"
+(
+export POSTGRES_DB=rollback_copy
 alembic downgrade 0021
 probe "$work/old" 0.18.0 smoke
 alembic upgrade head
-test "$before" = "$(digest bimketha)"
+test "$before" = "$(digest rollback_copy)"
 probe "$PWD" 0.38.0 smoke
-echo "Rollout, rollback and re-upgrade verified"
+)
+echo "Rollback and re-upgrade verified on isolated copy"
 
 # The opening snapshot lives only in dedicated databases in this disposable project.
 python -m scripts.opening > "$work/expected"

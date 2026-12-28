@@ -8,7 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from secrets import token_hex
 from typing import Any
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from pydantic import SecretStr
@@ -24,6 +24,7 @@ from test_payments import get
 from test_records import base, draft, step, write
 from test_stage_f import preview
 
+from app.features.governance.models import Grant
 from app.features.inventory.commands import now, today
 from app.features.records.models import Observation, WorkItem
 from app.features.records.observations import READINGS
@@ -215,3 +216,28 @@ def test_disabled_and_operation_scope(flow: Flow) -> None:
     assert saved == write(f, target, **data)
     step(f, saved, "edit", status=409, **draft(f, "09-021"))
     assert get(f, f"outlets/{f.dest}/records", 2) == []
+
+
+@pytest.mark.parametrize("change", ["revoked", "expired"])
+def test_manager_access_rechecked(flow: Flow, change: str) -> None:
+    secret = configure(flow)
+    data = event(flow, "09-021")
+    post(flow, data, secret)
+    assert find(flow, data)["status"] == "recorded"
+    find(flow, data, 2, 403)
+    actor = get(flow, "auth/me")["id"]
+    with Session(flow.engine) as db, db.begin():
+        grant = db.scalars(
+            select(Grant).filter_by(
+                outlet=flow.src,
+                role="manager",
+                account=UUID(actor),
+            )
+        ).one()
+        if change == "revoked":
+            grant.revoked = True
+        else:
+            grant.expires = now() - timedelta(seconds=1)
+    # Same authenticated session and same event. A grant is checked on every read.
+    find(flow, data, status=403)
+    assert get(flow, "auth/me")["id"] == actor

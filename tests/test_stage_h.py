@@ -103,3 +103,10 @@ def test_manual_review_scope() -> None:
         assert row["Automation implemented"] == ("✓" if row["ID"] in expected else "")
         assert row["Staff evidence"] == pending[row["ID"]]["Staff fields"]
         assert row["Needed source"] and row["Acceptance test"]
+
+
+def test_production_mode_stays_disabled(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("DEPLOYMENT", "production")
+    with pytest.raises(ValidationError) as error:
+        Settings()
+    assert ("deployment",) in {item["loc"] for item in error.value.errors()}

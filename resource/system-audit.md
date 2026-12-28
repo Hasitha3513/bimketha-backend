@@ -2,7 +2,9 @@
 
 [Interactive results](system-audit.html) · [391 requirements](system-audit-screens.csv) · [154 API operations](system-audit-api.csv)
 
-## Current status after Stage I
+## Current status after Stage J
+
+[Stage J](stage-j.md) verified seven local checks including 880 loopback requests, twelve concurrent checkout retries and restoration of a Stage I.07 receipt. Target verification and release remain on hold.
 
 [Stage I](stage-i.md) covers 110/110 workflows including 10 signed test observations. All 138 review worksheets offer sources or comparisons. All 310 admin workflows now have an action, read, reference or assistance option in the sandbox. Live device and provider verification remains open for all ten. [Current API checks](backend-api-checks.csv) cover 160 operations excluding health probes.
 

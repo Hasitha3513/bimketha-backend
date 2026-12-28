@@ -64,13 +64,24 @@ with socket.socket() as sock, tempfile.TemporaryFile() as log:
             assert get("/openapi.json")["info"]["version"] == version
             get("/health/ready", 503 if mode == "pending" else 200)
             if mode == "load":
-                start = time.perf_counter()
-                with ThreadPoolExecutor(max_workers=12) as pool:
-                    times = list(pool.map(hit, range(240)))
-                elapsed = time.perf_counter() - start
-                print(
-                    f"{len(times)} requests at 12 workers, {len(times) / elapsed:.1f} req/s, p50 {quantiles(times, n=100)[49]:.1f} ms, p95 {quantiles(times, n=100)[94]:.1f} ms, max {max(times):.1f} ms"
-                )
+                total = 0
+                for phase, workers in [
+                    ("baseline", 4),
+                    ("load", 12),
+                    ("burst", 24),
+                    ("recovery", 4),
+                ]:
+                    start = time.perf_counter()
+                    with ThreadPoolExecutor(max_workers=workers) as pool:
+                        times = list(pool.map(hit, range(workers * 20)))
+                    elapsed = time.perf_counter() - start
+                    total += len(times)
+                    q = quantiles(times, n=100, method="inclusive")
+                    print(
+                        f"{phase}: {len(times)} requests at {workers} workers, "
+                        f"{len(times) / elapsed:.1f} req/s, p50 {q[49]:.1f} ms, "
+                        f"p95 {q[94]:.1f} ms, p99 {q[98]:.1f} ms, max {max(times):.1f} ms"
+                    )
             elif mode == "smoke":
                 hit(1)
         finally:
@@ -113,5 +124,5 @@ with socket.socket() as sock, tempfile.TemporaryFile() as log:
         if mode == "pending":
             assert any(e["status"] == 503 for e in events)
         if mode == "load":
-            assert len(events) >= 243 and all(e["status"] == 200 for e in events)
+            assert len(events) >= total + 3 and all(e["status"] == 200 for e in events)
     print(version, mode, "passed")

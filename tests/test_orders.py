@@ -1,5 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
+from threading import Barrier
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -193,18 +194,29 @@ def test_expiry_once(flow: Flow) -> None:
     )
 
 
-def test_concurrent_retry(flow: Flow) -> None:
+@pytest.mark.parametrize("workers", [2, 12])
+def test_concurrent_retry(flow: Flow, workers: int) -> None:
     f = flow
     f.release()
     quote = prepare(f)
     nonce = key()
+    ready = Barrier(workers, timeout=10)
 
     def submit(_: int) -> str:
+        ready.wait()
         return str(send(f, "orders", status=201, key=nonce, quote_id=quote)["id"])
 
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        assert len(set(pool.map(submit, [0, 1]))) == 1
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        ids = set(pool.map(submit, range(workers)))
+    assert len(ids) == 1
     assert f.free() == 7 and len(f.get("inventory")["allocations"]) == 1
+    with Session(f.engine) as db:
+        order = db.scalars(select(Order).filter_by(quote_id=UUID(quote))).one()
+        assert str(order.id) in ids and order.key == UUID(nonce)
+        assert (
+            db.scalars(select(Event).filter_by(order_id=order.id)).one().state
+            == "pending"
+        )
 
 
 def test_price_revision_and_immutable_history(flow: Flow) -> None:
