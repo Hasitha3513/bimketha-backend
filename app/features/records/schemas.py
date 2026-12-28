@@ -29,6 +29,8 @@ class EvidenceLookup(Input):
 
 
 class WorkspaceSpec(BaseModel):
+    assumptions: dict[str, str] | None = None
+    terms: list[str] | None = None
     registry: str | None = None
     period: str | None = None
     preview: bool = False
@@ -73,6 +75,15 @@ class PreviewResult(BaseModel):
     verified_fields: list[str]
     supplied_fields: list[str]
     policy_version: str
+
+
+class ScenarioInput(Input):
+    fields: dict[Name, Text] = Field(max_length=60)
+    source: Source
+
+
+class ScenarioPreview(PreviewResult):
+    source: Source
 
 
 class SaveRecord(Command):

@@ -11,7 +11,16 @@ from app.features.governance.service import require
 from app.features.identity.dependencies import User
 from app.features.inventory.commands import REVIEWERS
 
-from . import evidence, operations, people, periods, policy, quotations, service
+from . import (
+    evidence,
+    operations,
+    people,
+    periods,
+    policy,
+    quotations,
+    scenarios,
+    service,
+)
 from . import repository as repo
 from .references import choices
 from .schemas import (
@@ -24,6 +33,8 @@ from .schemas import (
     RecordView,
     ReviewRecord,
     SaveRecord,
+    ScenarioInput,
+    ScenarioPreview,
     Source,
     Ticket,
     Versioned,
@@ -48,7 +59,11 @@ def directory(db: DB, user: User, outlet: Key) -> list[WorkspaceSpec]:
 @router.get("/outlets/{outlet}/workspaces/{code}/sources")
 def lookup(db: DB, user: User, outlet: Key, code: Key) -> list[Source]:
     require(db, user.id, outlet, *REVIEWERS)
-    if policy.spec(code)["registry"]:
+    metadata = policy.spec(code)
+    if metadata["terms"] or metadata["assumptions"]:
+        require(db, user.id, outlet, "manager")
+        return scenarios.choices(db, outlet, code)
+    if metadata["registry"]:
         require(db, user.id, outlet, "manager")
         return evidence.choices(db, outlet, code, user.id)
     if policy.spec(code)["assistance"]:
@@ -57,6 +72,25 @@ def lookup(db: DB, user: User, outlet: Key, code: Key) -> list[Source]:
         require(db, user.id, outlet, "manager")
         return choices(db, outlet, code)
     return sources(db, outlet, code)
+
+
+@router.post("/outlets/{outlet}/workspaces/{code}/scenario")
+def scenario(
+    db: DB, user: User, outlet: Key, code: Key, data: ScenarioInput
+) -> ScenarioPreview:
+    require(db, user.id, outlet, "manager")
+    policy.spec(code)
+    bound, result = scenarios.calculate(
+        db, outlet, code, data.fields, data.source, preview=True
+    )
+    return ScenarioPreview(
+        source=bound,
+        allowed=result["allowed"],
+        summary=result["summary"],
+        policy_version=result["policy_version"],
+        verified_fields=sorted(bound.fields),
+        supplied_fields=sorted(data.fields.keys() - bound.fields.keys()),
+    )
 
 
 @router.post("/outlets/{outlet}/workspaces/{code}/evidence")

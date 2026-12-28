@@ -40,6 +40,7 @@ from app.workers.notifications import drain
 @pytest.mark.parametrize(
     ("browser", "item"),
     [
+        pytest.param("chromium", -18, id="scenarios"),
         pytest.param("chromium", -17, id="evidence"),
         pytest.param("chromium", -16, id="stage-i"),
         pytest.param("chromium", -15, id="stage-f"),
@@ -179,6 +180,7 @@ def test_storefront(
                         "followups",
                         "stage_f",
                         "stage_i",
+                        "scenarios",
                         "evidence",
                     )
                     else " ".join(flow.tokens)
@@ -221,6 +223,7 @@ def test_storefront(
                     "followups",
                     "stage_f",
                     "stage_i",
+                    "scenarios",
                     "evidence",
                 )
                 else 240
@@ -250,7 +253,7 @@ def test_storefront(
                         )
                     )
                 check("identity")
-            if item in (-17, -16):
+            if item in (-18, -17, -16):
                 if not api_build:
                     pytest.skip("Requires API storefront")
                 from test_stage_i import cases as period_cases
@@ -258,7 +261,12 @@ def test_storefront(
                 shop.c.post(shop.cat, json=CAT).raise_for_status()
                 shop.release()
                 flow.setup()
-                if item == -17:
+                if item == -18:
+                    from test_scenarios import cases as scenario_cases
+
+                    linked_cases = scenario_cases(flow)
+                    check("scenarios")
+                elif item == -17:
                     from test_evidence import cases as evidence_cases
 
                     linked_cases = evidence_cases(flow)
@@ -274,7 +282,9 @@ def test_storefront(
                         )
                         if r.source and r.state == "approved"
                     }
-                    assert len(matches) == (30 if item == -17 else 41)
+                    assert len(matches) == (
+                        29 if item == -18 else 30 if item == -17 else 41
+                    )
                     for case in linked_cases:
                         saved = matches[str(case["code"])]
                         assert not saved.result and saved.source == case["source"]

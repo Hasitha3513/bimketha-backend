@@ -22,6 +22,7 @@ from . import (
     plans,
     policy,
     routing,
+    scenarios,
 )
 from . import repository as repo
 from .models import Revision, WorkspaceRecord
@@ -45,15 +46,18 @@ def preview(
     check(metadata["preview"], 422)
     check(not data.fields.get("Manager PIN"), 422)
     evidence.reject_personal_numbers(code[3:], data.fields)
+    result = None
     if data.statement is not None:
         check(bool(data.source) and metadata["period"] == "reconcile", 422)
     if data.source and metadata["period"]:
         periods.verify(db, outlet, code, data.source, data.statement)
+    elif data.source and (metadata["terms"] or metadata["assumptions"]):
+        _, result = scenarios.calculate(db, outlet, code, data.fields, data.source)
     elif data.source and metadata["registry"]:
         evidence.verify(db, outlet, code, actor, data.source, data.fields)
     elif data.source:
         check(metadata["assistance"] and data.source in sources(db, outlet, code))
-    result = policy.assess(code, data.fields, data.source)
+    result = result or policy.assess(code, data.fields, data.source)
     linked = data.source.fields if data.source else {}
     return PreviewResult(
         allowed=result["allowed"],
@@ -80,6 +84,7 @@ def unchanged(saved: dict[str, Any], current: dict[str, Any]) -> bool:
 def fresh(db: Session, row: WorkspaceRecord) -> None:
     source = Source.model_validate(row.source) if row.source else None
     metadata = policy.spec(row.code)
+    current = None
     if metadata["reference"]:
         check(
             source
@@ -89,6 +94,8 @@ def fresh(db: Session, row: WorkspaceRecord) -> None:
         periods.verify(
             db, row.outlet, row.code, source, row.options.get("Statement total")
         )
+    elif source and (metadata["terms"] or metadata["assumptions"]):
+        _, current = scenarios.calculate(db, row.outlet, row.code, row.fields, source)
     elif source and metadata["registry"]:
         evidence.verify(db, row.outlet, row.code, row.maker, source, row.fields)
     elif source:
@@ -98,7 +105,11 @@ def fresh(db: Session, row: WorkspaceRecord) -> None:
     if source and row.code in ("UX-09-012", "UX-11-007"):
         check(row.evidence == source.id, 422)
     check(row.evidence and row.assessment["allowed"])
-    check(unchanged(row.assessment, policy.assess(row.code, row.fields, source)))
+    check(
+        unchanged(
+            row.assessment, current or policy.assess(row.code, row.fields, source)
+        )
+    )
     if policy.spec(row.code)["action"]:
         if row.code != "UX-13-004" or row.options:
             check(set(row.options) == set(policy.ACTIONS[row.code[3:]].split()), 422)
@@ -171,9 +182,15 @@ def command(
         check(row.maker == actor, 403)
         check(not id or (row.state in ("draft", "rejected") and data.code == row.code))
         check(not data.fields.get("Manager PIN"), 422)
+        assessment = None
         metadata = policy.spec(data.code)
         evidence.reject_personal_numbers(data.code[3:], data.fields)
-        if metadata["registry"] and data.source:
+        if data.source and (metadata["terms"] or metadata["assumptions"]):
+            check(not data.options, 422)
+            _, assessment = scenarios.calculate(
+                db, outlet, data.code, data.fields, data.source
+            )
+        elif metadata["registry"] and data.source:
             check(not data.options, 422)
             evidence.verify(db, outlet, data.code, actor, data.source, data.fields)
         elif metadata["registry"] and data.options:
@@ -189,6 +206,8 @@ def command(
             data.source
             and not data.business_id
             and not metadata["period"]
+            and not metadata["terms"]
+            and not metadata["assumptions"]
             and not metadata["registry"]
         ):
             check(
@@ -201,7 +220,7 @@ def command(
             source = routing.reference(db, outlet, row.code, data.business_id)
             check(not data.source or data.source == source)
         row.fields = data.fields
-        row.assessment = policy.assess(data.code, data.fields, source)
+        row.assessment = assessment or policy.assess(data.code, data.fields, source)
         row.source = source.model_dump() if source else None
         row.options = data.options
         row.assignee = data.assignee or actor

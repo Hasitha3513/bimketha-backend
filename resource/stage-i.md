@@ -1,6 +1,6 @@
-# Stage I • Reporting, reconciliation and evidence review
+# Stage I • Reporting, evidence and scenario reviews
 
-[71 workflow checks](stage-i.csv) · [Stage H review](stage-h-review.csv) · [Interactive checklist](backend-checklist.html) · [API contract](openapi.json)
+[100 verified workflows](stage-i.csv) · [Stage H review](stage-h-review.csv) · [Interactive checklist](backend-checklist.html) · [API contract](openapi.json)
 
 | Step | Verified locally | Acceptance |
 |---|---:|---|
@@ -8,8 +8,31 @@
 | ✓ I.02 | 15/15 (100%) | Inspect opening balance and movements, match the closing total to independent evidence and verify approval without posting |
 | ✓ I.03 | 10/10 (100%) | Look up an exact authorized reference, verify the source and reject expired or revoked authority |
 | ✓ I.04 | 20/20 (100%) | Bind issuer, edition, effective dates and evidence. Reject withdrawn and superseded copies |
+| ✓ I.05 | 13/13 (100%) | Change a measured input, compare the outcome and keep the original intact |
+| ✓ I.06 | 16/16 (100%) | Bind sample inputs to an independently approved sandbox policy and repeat preview after revision |
+| I.07 | 0/10 | Device or provider evidence remains open in the [Stage H register](stage-h-review.csv) |
 
-The 71 workflows cover 64.55% of the 110 manual worksheets identified in Stage H. Of 138 reviews, 99 (71.74%) offer system evidence. The remaining 39 cover assumptions (13), simulations (16) and device or provider evidence (10). Across 310 workflows, 271 (87.42%) have a system operation or evidence option. The 74/77 release checklist is unchanged. Physical receipt checks, owner decisions and rollout approval remain open.
+The 100 verified workflows cover 90.91% of Stage H's 110. 128/138 reviews (92.75%) offer sources or comparisons. Across 310 workflows, 300 (96.77%) have a system operation or assistance option. Staff remain responsible for the accuracy of assumptions and evidence. The release checklist stays at 74/77, with physical receipt checks, owner decisions and rollout approval open.
+
+## Compare staff assumptions
+
+1. Use Operations to save a manual worksheet with explicit amounts, quantities and evidence. Have another authorized person verify it. This approved original is the baseline. The [matrix](stage-i.csv) gives the units and inputs for each workflow.
+2. Choose the original in the same workflow and outlet. Change at least one numeric assumption. The remaining context stays fixed. Select Check worksheet to see the original outcome, changed values, units and new outcome. Equivalent numbers such as 10 and 10.00 do not count as a change.
+3. Save the comparison separately and submit for independent review. The original is preserved. A withdrawn or version-changed original requires a new preview. There is no purchase, quotation acceptance, stock movement or external AI request.
+
+## Simulate an approved policy
+
+1. Under Simulation policy, enter an action reason and the policy terms. Draft the revision. Another authorized staff member uses Review policy and history to inspect and approve it. Governance key `sim-UX-xx-xxx` holds only the term fields listed in the matrix, as a JSON object of strings. An unapproved or structurally invalid latest revision leaves no eligible selection.
+2. Refresh Operations, select the approved revision and enter sample inputs. Only the locked fields come from the policy. Other entries, including sample dates, describe the test. Check the worksheet, then save and submit an eligible outcome separately. A new revision prevents stale approvals even when the values match. For example, the rollout test changes the preview for 100 sample users from 10 to 25 without enabling a feature.
+3. Manual worksheets remain available as staff evidence. They cannot establish policy authority. No simulation changes governance, prices, access, risk decisions, payouts, royalties, points, settings or flags. The commercial sandbox and the [owner register](decisions.md) remain separate, including D01, D02, D08, D09, D10 and D13. The fee sample does not change INT-55.
+
+### Scenario API and verification
+
+API 0.37.0 uses the manager-only sources route for original records and simulation templates. POST `/api/v1/outlets/{outlet}/workspaces/{code}/scenario` with `fields` and the selected `source`. The response includes the recalculated summary, allowed state and a new source bound to the inputs and rules. Save that returned source with unchanged fields. The server repeats the calculation on save, submit and approval. Invalid comparisons return 422, stale selections return 409 and unauthorized lookups return 403.
+
+Run `pytest -q tests/test_scenarios.py` and `BIMKETHA_API_BUILD=1 pytest -q tests/browser_catalog.py -k scenarios` against the paired build. The [API suite](../tests/test_scenarios.py) checks all 29 workflows, permission and edit boundaries, unchanged originals, policy replacement and blocked self-referral. The [browser suite](../tests/browser_stage_d.mjs) checks independent approvals, input invalidation and a new policy revision. [PostgreSQL assertions](../tests/browser_catalog.py) compare stored fields and sources and check that no execution result exists.
+
+No new schema migration is needed. For rollback hold pending comparisons and simulations, revert the paired frontend and backend, keep the governance and record history, and restore compatible versions before resuming.
 
 ## Restricted and document evidence
 

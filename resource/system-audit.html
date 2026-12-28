@@ -7,9 +7,9 @@
 <strong>391 of 391</strong> requirements with scoped evidence · 100%
 <p>Stage E closed seven storefront findings in three browser engines. The original 384 checks are retained. Each row represents a requirement, and multiple rows may share one page.</p></header>
 <aside><b>Release on hold</b> · Stage H passed 6/6 local preparation checks. Production data and database settings remain unverified. Physical printing, owner decisions and rollout approval remain open. Synthetic data only. No deployment.</aside>
-<p>Of 310 admin workflows, 138 have worksheet previews. 28 offer lookups, 26 offer period reports, 15 offer statement checks, 10 have restricted lookups, 20 have document checks and 39 require manual evidence. Only 20 Apply actions and 24 separate executions were classified as business actions. Baseline paired HTTP traffic covered 151 of 154 API operations. The remaining three passed backend tests.</p>
+<p>Of 310 admin workflows, 138 have worksheet previews. 28 offer lookups, 26 offer period reports, 15 offer statement checks, 10 have restricted lookups, 20 have document checks, 13 compare assumptions, 16 simulate policies and 10 require manual evidence. Only 20 Apply actions and 24 separate executions were classified as business actions. Baseline paired HTTP traffic covered 151 of 154 API operations. The remaining three passed backend tests.</p>
 <p><a href="stage-i.md">Stage I checklist</a> · <a href="stage-h.md">Stage H checklist</a> · <a href="stage-h-review.csv">110 reviews</a> · <a href="stage-g.md">Stage G checks</a> · <a href="stage-f.md">Stage F checks</a> · <a href="stage-e.md">Stage E checklist</a> · <a href="system-audit.md">Scope and release gates</a> · <a href="system-audit-screens.csv">Requirements CSV</a> · <a href="system-audit-api.csv">API CSV</a></p>
-<nav><button>Stage E · 7 verified</button><button>All requirements</button><button>Manual · 39</button><button>Baseline API</button><button>Assisted · 28</button><button>Reports · 26</button><button>Reconcile · 15</button><button>Restricted · 10</button><button>Documents · 20</button><select aria-label="Area"><option value="">All areas</option></select><input type=search placeholder="Find an ID, task or route" aria-label="Search"></nav>
+<nav><button>Stage E · 7 verified</button><button>All requirements</button><button>Manual · 10</button><button>Baseline API</button><button>Assisted · 28</button><button>Reports · 26</button><button>Reconcile · 15</button><button>Restricted · 10</button><button>Documents · 20</button><button>Assumptions · 13</button><button>Simulations · 16</button><select aria-label="Area"><option value="">All areas</option></select><input type=search placeholder="Find an ID, task or route" aria-label="Search"></nav>
 <output aria-live="polite"></output><section></section></main>
 <script>
 const screens=[
@@ -1152,8 +1152,8 @@ const screens=[
   "Outlet opportunities",
   "Form + check + route. /admin.html#records?module=UX-05-033",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Assumptions",
+  "Stage I · Vary the original assumptions with explicit units and save a separate comparison. No live action.",
   "Evaluate the retail location with Site review / Record / Evaluate the retail location",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -1218,8 +1218,8 @@ const screens=[
   "AI sales assistant",
   "Form + check + route. AgentDesk / Partners",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Assumptions",
+  "Stage I · Vary the original assumptions with explicit units and save a separate comparison. No live action.",
   "INT-42 active owner follow-up suggestion and persisted dismissal",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -1548,8 +1548,8 @@ const screens=[
   "Loyalty & promotions",
   "Form + check + route. Branches / Programs / Operations",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Simulation",
+  "Stage I · Select the latest approved sandbox revision and recheck after any change. No live action.",
   "Scoped manager discount, outlet sale, loyalty and reversal reconciled",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -1669,8 +1669,8 @@ const screens=[
   "Sales targets & incentives",
   "Form + check + route. Branches / Programs / Operations",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Simulation",
+  "Stage I · Select the latest approved sandbox revision and recheck after any change. No live action.",
   "Dated goal with real signed receipt and incentive preview reversible on refund",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -1724,8 +1724,8 @@ const screens=[
   "Business planner",
   "Form + check + route. /admin.html#records?module=UX-06-046",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Assumptions",
+  "Stage I · Vary the original assumptions with explicit units and save a separate comparison. No live action.",
   "Test expansion assumptions with Scenario name / Record / Test expansion assumptions",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -1735,8 +1735,8 @@ const screens=[
   "AI business assistant",
   "Form + check + route. Branches / Programs / Operations",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Assumptions",
+  "Stage I · Vary the original assumptions with explicit units and save a separate comparison. No live action.",
   "Scoped demand recommendation, reversed sale removed and paused access denied",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -2175,8 +2175,8 @@ const screens=[
   "Units of measure",
   "Form + check + route. /admin.html#records?module=UX-08-007",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Assumptions",
+  "Stage I · Vary the original assumptions with explicit units and save a separate comparison. No live action.",
   "Verify weight conversion with Grams per unit / Record / Verify weight conversion",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -2527,8 +2527,8 @@ const screens=[
   "Quotation comparison",
   "Form + check + route. /admin.html#records?module=UX-09-005",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Assumptions",
+  "Stage I · Vary the original assumptions with explicit units and save a separate comparison. No live action.",
   "Compare landed costs with Chosen quotation / Record / Compare landed costs",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -2813,8 +2813,8 @@ const screens=[
   "Reseller management",
   "Form + check + route. Partners / Trade / Reconciliation",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Simulation",
+  "Stage I · Select the latest approved sandbox revision and recheck after any change. No live action.",
   "Approved active reseller only sees eligible paid deliveries in settlement review",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -2890,8 +2890,8 @@ const screens=[
   "Delivery zones",
   "Form + check + route. /admin.html#records?module=UX-11-003",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Assumptions",
+  "Stage I · Vary the original assumptions with explicit units and save a separate comparison. No live action.",
   "Check service coverage with Zone and fee / Record / Check service coverage",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -2901,8 +2901,8 @@ const screens=[
   "Courier management",
   "Form + check + route. Orders / Fulfilment",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Assumptions",
+  "Stage I · Vary the original assumptions with explicit units and save a separate comparison. No live action.",
   "INT-35 rate snapshot and retirement on a paid order",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -3132,8 +3132,8 @@ const screens=[
   "Loyalty rule builder",
   "Form + check + route. /admin.html#records?module=UX-12-015",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Simulation",
+  "Stage I · Select the latest approved sandbox revision and recheck after any change. No live action.",
   "Test point awards with Loyalty rule / Record / Test point awards",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -3143,8 +3143,8 @@ const screens=[
   "Membership tiers",
   "Form + check + route. /admin.html#records?module=UX-12-016",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Simulation",
+  "Stage I · Select the latest approved sandbox revision and recheck after any change. No live action.",
   "Review tier eligibility with Tier threshold / Record / Review tier eligibility",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -3154,8 +3154,8 @@ const screens=[
   "Referral rule builder",
   "Form + check + route. /admin.html#records?module=UX-12-017",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Simulation",
+  "Stage I · Select the latest approved sandbox revision and recheck after any change. No live action.",
   "Test referral criteria with Referral outcome / Record / Test referral criteria",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -3231,8 +3231,8 @@ const screens=[
   "Commission rule builder",
   "Form + check + route. /admin.html#records?module=UX-12-024",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Simulation",
+  "Stage I · Select the latest approved sandbox revision and recheck after any change. No live action.",
   "Test commission terms with Effective rate / Record / Test commission terms",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -3242,8 +3242,8 @@ const screens=[
   "Commission simulator",
   "Form + check + route. /admin.html#records?module=UX-12-025",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Simulation",
+  "Stage I · Select the latest approved sandbox revision and recheck after any change. No live action.",
   "Compare payout scenarios with Estimated payout / Record / Compare payout scenarios",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -3330,8 +3330,8 @@ const screens=[
   "Fees & royalties",
   "Form + check + route. Operations / linked business tools | Operations > Policies > Royalty",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Simulation",
+  "Stage I · Select the latest approved sandbox revision and recheck after any change. No live action.",
   "INT-55. Approve a dated franchise or outlet agreement, compute turnover fees and preview adjustments without deduction.",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -3429,8 +3429,8 @@ const screens=[
   "Business expansion map",
   "Form + check + route. /admin.html#records?module=UX-12-042",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Assumptions",
+  "Stage I · Vary the original assumptions with explicit units and save a separate comparison. No live action.",
   "Evaluate territory expansion with Location assessment / Record / Evaluate territory expansion",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -3506,8 +3506,8 @@ const screens=[
   "Workflow automation",
   "Form + check + route. /admin.html#records?module=UX-12-049",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Simulation",
+  "Stage I · Select the latest approved sandbox revision and recheck after any change. No live action.",
   "Test an automation rule with Matched records / Record / Test an automation rule",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -3517,8 +3517,8 @@ const screens=[
   "Fraud & risk cases",
   "Form + check + route. /admin.html#records?module=UX-12-050",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Simulation",
+  "Stage I · Select the latest approved sandbox revision and recheck after any change. No live action.",
   "Investigate suspicious activity with Case finding / Record / Investigate suspicious activity",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -3550,8 +3550,8 @@ const screens=[
   "System settings",
   "Form + check + route. Operations / linked business tools",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Simulation",
+  "Stage I · Select the latest approved sandbox revision and recheck after any change. No live action.",
   "INT-60 maker-checked report timezone propagated across branch reports and CRM. Restored through fresh decision.",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -3594,8 +3594,8 @@ const screens=[
   "AI executive assistant",
   "Form + check + route. Operations / linked business tools",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Assumptions",
+  "Stage I · Vary the original assumptions with explicit units and save a separate comparison. No live action.",
   "Period report and source totals preserved on follow-up, stale review rejected",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -3605,8 +3605,8 @@ const screens=[
   "Business simulator",
   "Form + check + route. /admin.html#records?module=UX-12-058",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Assumptions",
+  "Stage I · Vary the original assumptions with explicit units and save a separate comparison. No live action.",
   "Compare operating assumptions with Scenario delta / Record / Compare operating assumptions",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -3616,8 +3616,8 @@ const screens=[
   "Digital twin",
   "Form + check + route. /admin.html#records?module=UX-12-059",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Assumptions",
+  "Stage I · Vary the original assumptions with explicit units and save a separate comparison. No live action.",
   "Model capacity and demand with Simulation outcome / Record / Model capacity and demand",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -3891,8 +3891,8 @@ const screens=[
   "Campaign builder",
   "Form + check + route. /admin.html#records?module=UX-14-002",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Assumptions",
+  "Stage I · Vary the original assumptions with explicit units and save a separate comparison. No live action.",
   "Verify campaign terms with Campaign reference / Record / Verify campaign terms",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -3902,8 +3902,8 @@ const screens=[
   "Promotions & coupons",
   "Form + check + route. Campaigns / Insights",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Simulation",
+  "Stage I · Select the latest approved sandbox revision and recheck after any change. No live action.",
   "INT-47 one redemption, better offer retained, cancellation history",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -4100,8 +4100,8 @@ const screens=[
   "Risk case review",
   "Form + check + route. /admin.html#records?module=UX-15-005",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Simulation",
+  "Stage I · Select the latest approved sandbox revision and recheck after any change. No live action.",
   "Review the risk finding with Case decision / Record / Review the risk finding",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -4122,8 +4122,8 @@ const screens=[
   "Approval policies",
   "Form + check + route. Approvals / Campaigns / Recovery",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Simulation",
+  "Stage I · Select the latest approved sandbox revision and recheck after any change. No live action.",
   "INT-45/58 time-bound delegation enforced on journal, voucher, statement, dispute and report clock review ",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -4133,8 +4133,8 @@ const screens=[
   "Feature flags",
   "Form + check + route. Approvals / Campaigns / Recovery",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Simulation",
+  "Stage I · Select the latest approved sandbox revision and recheck after any change. No live action.",
   "INT-48 scheduled member coupon availability, independent rollback",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -5406,7 +5406,7 @@ const group=$('section');group.replaceChildren();
 for(const row of mode===3?api:screens){
 const [id,a,title,path,status,scope,note,scenario,proof]=row;
 const gap=!['Checked','Linked'].includes(status);
-if(mode!==3&&((area.value&&area.value!==a)||(!mode&&scope!=='Stage E')||(mode===2&&scope!=='Manual review')||(mode===4&&scope!=='Assisted review')||(mode===5&&scope!=='Period report')||(mode===6&&scope!=='Reconciliation')||(mode===7&&scope!=='Restricted lookup')||(mode===8&&scope!=='Document')))continue;
+if(mode!==3&&((area.value&&area.value!==a)||(!mode&&scope!=='Stage E')||(mode===2&&scope!=='Manual review')||(mode===4&&scope!=='Assisted review')||(mode===5&&scope!=='Period report')||(mode===6&&scope!=='Reconciliation')||(mode===7&&scope!=='Restricted lookup')||(mode===8&&scope!=='Document')||(mode===9&&scope!=='Assumptions')||(mode===10&&scope!=='Simulation')))continue;
 if(!row.join(' ').toLowerCase().includes(query.value.trim().toLowerCase()))continue;
 const item=add(group,'article','');
 if(mode===3){add(item,'span',status,+title?'':'warn');add(item,'b',id+' '+a);add(item,'div',title+' paired / '+path+' total successful responses');continue}

@@ -12168,6 +12168,79 @@
         "title": "SaveRecord",
         "type": "object"
       },
+      "ScenarioInput": {
+        "additionalProperties": false,
+        "properties": {
+          "fields": {
+            "maxProperties": 60,
+            "patternProperties": {
+              "^[^\\x00-\\x1f]+$": {
+                "maxLength": 180,
+                "pattern": "^[^\\x00-\\x1f]*$",
+                "type": "string"
+              }
+            },
+            "propertyNames": {
+              "maxLength": 80,
+              "minLength": 1
+            },
+            "title": "Fields",
+            "type": "object"
+          },
+          "source": {
+            "$ref": "#/components/schemas/Source"
+          }
+        },
+        "required": [
+          "fields",
+          "source"
+        ],
+        "title": "ScenarioInput",
+        "type": "object"
+      },
+      "ScenarioPreview": {
+        "properties": {
+          "allowed": {
+            "title": "Allowed",
+            "type": "boolean"
+          },
+          "policy_version": {
+            "title": "Policy Version",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/Source"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "supplied_fields": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Supplied Fields",
+            "type": "array"
+          },
+          "verified_fields": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Verified Fields",
+            "type": "array"
+          }
+        },
+        "required": [
+          "allowed",
+          "summary",
+          "verified_fields",
+          "supplied_fields",
+          "policy_version",
+          "source"
+        ],
+        "title": "ScenarioPreview",
+        "type": "object"
+      },
       "Schedule": {
         "additionalProperties": false,
         "properties": {
@@ -15188,6 +15261,20 @@
             ],
             "title": "Assistance"
           },
+          "assumptions": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assumptions"
+          },
           "code": {
             "title": "Code",
             "type": "string"
@@ -15294,6 +15381,20 @@
             "title": "Task",
             "type": "string"
           },
+          "terms": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terms"
+          },
           "title": {
             "title": "Title",
             "type": "string"
@@ -15338,7 +15439,7 @@
   },
   "info": {
     "title": "BIMKETHA API",
-    "version": "0.36.0"
+    "version": "0.37.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -30706,6 +30807,129 @@
           }
         },
         "summary": "Worksheet Preview",
+        "tags": [
+          "records"
+        ]
+      }
+    },
+    "/api/v1/outlets/{outlet}/workspaces/{code}/scenario": {
+      "post": {
+        "operationId": "scenario_api_v1_outlets__outlet__workspaces__code__scenario_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScenarioInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Scenario",
         "tags": [
           "records"
         ]

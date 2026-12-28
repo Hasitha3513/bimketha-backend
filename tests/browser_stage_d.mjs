@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 
-export async function stageD({desk,page,browser,origin,outlet,expect,tokens,cases,execute,assisted,period,evidence}){
+export async function stageD({desk,page,browser,origin,outlet,expect,tokens,cases,execute,assisted,period,evidence,scenarios}){
   const url=origin+'/admin.html?outlet='+outlet+'#records?module='
   const root=origin+'/api/v1/'
   const reviewer=await browser.newPage({ignoreHTTPSErrors:true})
@@ -27,7 +27,7 @@ export async function stageD({desk,page,browser,origin,outlet,expect,tokens,case
     await expect(reason(p)).toHaveValue('')
     return response.json()
   }
-  assert.equal(cases.length,evidence?30:period?41:assisted?28:execute?24:162)
+  assert.equal(cases.length,scenarios?29:evidence?30:period?41:assisted?28:execute?24:162)
   let previews=0
   const results=new Map()
   for(const data of cases){
@@ -94,6 +94,21 @@ export async function stageD({desk,page,browser,origin,outlet,expect,tokens,case
       await expect(result).toContainText('Ready for review')
       if(assisted)await expect(result).toContainText(Object.keys(data.source.fields).sort().join(', '))
       else await expect(result).toContainText(data.expected)
+      if(scenarios){
+        await expect(result).toContainText(data.source.label)
+        const save=form.getByRole('button',{name:'Save draft'})
+        await expect(save).toBeEnabled()
+        const field=code==='UX-05-033'?'Projected monthly sales':code==='UX-15-008'?'Target users':null
+        if(field){
+          const input=form.locator('[name="value-'+field+'"]')
+          await input.fill('41')
+          await expect(save).toBeDisabled()
+          await expect(result).toHaveCount(0)
+          await input.fill(data.fields[field])
+          await preview.click()
+          await expect(result).toContainText(data.source.label)
+        }
+      }
       previews++
     }
     await form.evaluate(f=>f.requestSubmit())
@@ -138,8 +153,28 @@ export async function stageD({desk,page,browser,origin,outlet,expect,tokens,case
     }
   }
   await page.reload()
-  assert.equal(previews,evidence?30:period?41:assisted?28:execute?0:138)
+  assert.equal(previews,scenarios?29:evidence?30:period?41:assisted?28:execute?0:138)
   const last=cases.at(-1)
+  if(scenarios){
+    const policy=page.locator('details.periodReview')
+    await policy.locator('summary').click()
+    await policy.locator('input[name=Policy]').fill('Test rollout')
+    await policy.locator('input[name="Rollout percent"]').fill('25')
+    await reason(page).fill('Change sandbox rollout')
+    await policy.getByRole('button',{name:'Draft simulation policy'}).click()
+    await expect(policy.locator('summary')).toContainText('v2 pending')
+    await expect(page.locator('select[name=assistance] option')).toHaveCount(1)
+    await reviewer.reload()
+    await reviewer.locator('details.periodReview summary').click()
+    await reviewer.getByRole('link',{name:'Review policy and history'}).click()
+    await reviewer.getByLabel('Decision reason').fill('Checked sample')
+    await reviewer.getByRole('button',{name:'Approve policy'}).click()
+    await expect(reviewer.getByRole('status')).toHaveText('Confirmed by server')
+    await page.reload()
+    await expect(page.locator('select[name=assistance]')).toContainText('v2')
+    await reviewer.close()
+    return
+  }
   if(evidence){
     await expect(page.locator('details[data-record] summary').filter({hasText:'approved'})).toHaveCount(2)
     const form=page.locator('form[data-workspace="'+last.code+'"]')

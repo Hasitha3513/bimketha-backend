@@ -4,7 +4,7 @@
 
 ## Current status after Stage I
 
-[Stage I](stage-i.md) added 26 reports, 15 statement checks, 10 restricted lookups and 20 document checks. Of 138 review worksheets, 99 now offer system evidence and 39 remain manual. Across the 310 admin workflows, 271 (87.42%) have an action, read, reference or optional system source. This measures available functionality only. [Current API checks](backend-api-checks.csv) cover 157 operations.
+[Stage I](stage-i.md) added 26 reports, 15 statement checks, 10 restricted lookups, 20 document checks, 13 assumption comparisons and 16 policy simulations. Of 138 review worksheets, 128 now support linked sources or comparisons and 10 remain manual. Across the 310 admin workflows, 300 (96.77%) have an action, read, reference or optional system source. This measures available functionality only. [Current API checks](backend-api-checks.csv) cover 158 operations.
 
 ## Earlier results
 

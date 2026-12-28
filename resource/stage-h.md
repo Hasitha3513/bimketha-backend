@@ -27,7 +27,7 @@ Run `python -m scripts.db_review --plan resource/database-plan.example.json` fro
 
 ## Automation review
 
-All 110 assessments preserve independent review. The implementation column now records [Stage I](stage-i.md) for 71 rows. The other 39 stay blank. No new posting actions are enabled.
+All 110 assessments preserve independent review. The implementation column now records [Stage I](stage-i.md) for 100 rows. The other 10 stay blank. No new posting actions are enabled.
 
 | Proposed treatment | Count | Required first step |
 | --- | ---: | --- |
