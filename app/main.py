@@ -31,6 +31,7 @@ from app.features.partners.router import router as partners
 from app.features.payments.router import provider
 from app.features.payments.router import router as payments
 from app.features.pos.router import router as pos
+from app.features.records.observations import bridge
 from app.features.records.router import router as records
 from app.features.warehouse.router import router as warehouse
 
@@ -52,7 +53,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         finally:
             engine.dispose()
 
-    app = FastAPI(title="BIMKETHA API", version="0.37.0", lifespan=lifespan)
+    app = FastAPI(title="BIMKETHA API", version="0.38.0", lifespan=lifespan)
     install_handlers(app)
     app.state.config = config
     app.add_middleware(
@@ -92,6 +93,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 for status in (401, 403, 404, 409, 422, 429, 503)
             },
         )
+    app.include_router(bridge, prefix="/api/v1")
     app.include_router(provider, prefix="/api/v1")
     app.include_router(router)
     app.include_router(legacy)

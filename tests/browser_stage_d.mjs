@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 
-export async function stageD({desk,page,browser,origin,outlet,expect,tokens,cases,execute,assisted,period,evidence,scenarios}){
+export async function stageD({desk,page,browser,origin,outlet,expect,tokens,cases,execute,assisted,period,evidence,scenarios,observations}){
   const url=origin+'/admin.html?outlet='+outlet+'#records?module='
   const root=origin+'/api/v1/'
   const reviewer=await browser.newPage({ignoreHTTPSErrors:true})
@@ -27,7 +27,7 @@ export async function stageD({desk,page,browser,origin,outlet,expect,tokens,case
     await expect(reason(p)).toHaveValue('')
     return response.json()
   }
-  assert.equal(cases.length,scenarios?29:evidence?30:period?41:assisted?28:execute?24:162)
+  assert.equal(cases.length,observations?10:scenarios?29:evidence?30:period?41:assisted?28:execute?24:162)
   let previews=0
   const results=new Map()
   for(const data of cases){
@@ -38,7 +38,25 @@ export async function stageD({desk,page,browser,origin,outlet,expect,tokens,case
     await page.goto(url+code)
     const form=page.locator('form[data-workspace="'+code+'"]')
     if(assisted){
-      if(evidence&&await page.locator('[name=referenceCheck]').count()){
+      if(observations){
+        await page.getByText('Device or provider evidence',{exact:true}).click()
+        const op=page.getByLabel('Operation UUID')
+        const subject=page.getByLabel('Subject alias')
+        const lookup=page.getByRole('button',{name:'Check event'})
+        await op.fill(data.options.Operation)
+        await subject.fill('WRONG')
+        await lookup.click()
+        await expect(page.getByText(/No matching event/)).toBeVisible()
+        await expect(form.locator('[name=proof]')).toBeEnabled()
+        await subject.fill(data.options.Subject)
+        await op.fill(data.late)
+        await lookup.click()
+        await expect(page.getByText(/Delayed event/)).toBeVisible()
+        await expect(form.locator('[name=proof]')).toBeEnabled()
+        await op.fill(data.options.Operation)
+        await lookup.click()
+        await expect(page.getByText(data.source.label,{exact:true})).toBeVisible()
+      }else if(evidence&&await page.locator('[name=referenceCheck]').count()){
         const reference=page.locator('[name=referenceCheck]')
         await reference.fill('MISSING')
         await page.getByRole('button',{name:'Check reference'}).click()
@@ -81,7 +99,7 @@ export async function stageD({desk,page,browser,origin,outlet,expect,tokens,case
         const input=f.elements.namedItem('value-'+key)
         input.value=value
       }
-      for(const [key,value] of Object.entries(d.options))if(key!=='Statement total')f.elements.namedItem('option-'+key).value=value
+      for(const [key,value] of Object.entries(d.options))if(!d.late&&key!=='Statement total')f.elements.namedItem('option-'+key).value=value
       f.elements.due.value=d.due
       f.elements.proof.value=d.evidence
       if(!f.checkValidity())throw Error(d.code+' invalid control '+f.querySelector(':invalid').name)
@@ -153,7 +171,7 @@ export async function stageD({desk,page,browser,origin,outlet,expect,tokens,case
     }
   }
   await page.reload()
-  assert.equal(previews,scenarios?29:evidence?30:period?41:assisted?28:execute?0:138)
+  assert.equal(previews,observations?10:scenarios?29:evidence?30:period?41:assisted?28:execute?0:138)
   const last=cases.at(-1)
   if(scenarios){
     const policy=page.locator('details.periodReview')

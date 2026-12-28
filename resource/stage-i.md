@@ -1,6 +1,6 @@
 # Stage I • Reporting, evidence and scenario reviews
 
-[100 verified workflows](stage-i.csv) · [Stage H review](stage-h-review.csv) · [Interactive checklist](backend-checklist.html) · [API contract](openapi.json)
+[110 sandbox workflows](stage-i.csv) · [Stage H review](stage-h-review.csv) · [Interactive checklist](backend-checklist.html) · [API contract](openapi.json)
 
 | Step | Verified locally | Acceptance |
 |---|---:|---|
@@ -10,9 +10,21 @@
 | ✓ I.04 | 20/20 (100%) | Bind issuer, edition, effective dates and evidence. Reject withdrawn and superseded copies |
 | ✓ I.05 | 13/13 (100%) | Change a measured input, compare the outcome and keep the original intact |
 | ✓ I.06 | 16/16 (100%) | Bind sample inputs to an independently approved sandbox policy and repeat preview after revision |
-| I.07 | 0/10 | Device or provider evidence remains open in the [Stage H register](stage-h-review.csv) |
+| ✓ I.07 | 10/10 (100%) | Bind a signed test event to the same operation and subject. Keep manual review available for missing and delayed results |
 
-The 100 verified workflows cover 90.91% of Stage H's 110. 128/138 reviews (92.75%) offer sources or comparisons. Across 310 workflows, 300 (96.77%) have a system operation or assistance option. Staff remain responsible for the accuracy of assumptions and evidence. The release checklist stays at 74/77, with physical receipt checks, owner decisions and rollout approval open.
+Stage I covers 110/110 sandbox workflows. All 138 reviews offer sources or comparisons. All 310 admin workflows have an operation or assistance option. These counts measure software coverage. Live device and provider evidence is still 0/10. Release checks remain 74/77 (96.10%) with physical receipts (09.05), owner decisions (13.03) and rollout approval (13.06) open.
+
+## Review a device or provider result
+
+1. Use synthetic aliases only. Configure the API outside Git with `OBSERVATION_KEYS`, a JSON map from `outlet/UX-07-029/provider` to an independent random secret of at least 32 characters per scope. Substitute the actual test identifiers. The default empty map disables intake. Give the matching test adapter only its own secret through `OBSERVATION_SECRET`.
+2. Provide a JSON object with UUID strings `event` and `operation`, identifiers `outlet`, `code`, `provider`, an opaque `subject` alias, timezone-aware `observed` and a `fields` object. Use exactly the signed field names in the [matrix](stage-i.csv) and string values. Keep thresholds and staff inputs separate. Use LKR, minutes, °C, percentages, integer counts and milliseconds for latency. Use safe references in place of customer, card or backup details.
+3. Send a test fixture with `python -m scripts.observation_adapter https://localhost:8443 --ca-file test-ca.pem < event.json` against a local TLS listener. POST `/api/v1/observations/callback` takes Unix seconds in X-Timestamp and lowercase hex HMAC-SHA256 in X-Signature over the timestamp, a dot and exact body bytes. The sandbox allows five minutes of signature skew. Future observations fail. Delivery more than five minutes after observation produces a delayed receipt. This test window measures delivery time only. A historical result does not establish current availability.
+4. Retry with the same event and payload and a fresh signature to recover a lost receipt. Each operation accepts one terminal event per outlet and workflow. Changed retries and conflicting results return 409. Preserve the original and investigate discrepancies.
+5. In Operations, enter the operation UUID and subject. A manager can POST these to `/api/v1/outlets/{outlet}/workspaces/{code}/observation`. Missing or delayed events cannot supply verified fields. Keep unknown results manual. Check signed values and remaining inputs, preview, save and submit. A different authorized reviewer verifies the evidence. Approval records an assessment only.
+
+The [business checklist](backend-business.csv) separates the software check from the blank live evidence column. Verify actual provider acknowledgements for payment selection, held bills and failures. Observe the display, POS peripherals, warehouse sensors and calibration on real equipment. Obtain integration, restore and system health results from the responsible services before recording live acceptance.
+
+Run `pytest -q tests/test_observations.py` and `BIMKETHA_API_BUILD=1 pytest -q tests/browser_catalog.py -k observations` with the paired API build and disposable PostgreSQL. The browser fixture uses a loopback HTTPS adapter and independent accounts. Back up before migration. Downgrade 0032 only on an empty observation table. Preserve existing receipts and use a forward fix if populated.
 
 ## Compare staff assumptions
 

@@ -157,3 +157,5 @@ Contract,Browser 2xx,Method,Path,Next verification
 ✓,✓,GET,/api/v1/outlets/{outlet}/workspaces/{code}/period,"Stage I · 26 reports and 15 reconciliations. Check access, dates, stale data and mismatches."
 ✓,✓,POST,/api/v1/outlets/{outlet}/workspaces/{code}/evidence,"Stage I.03–04 · exact reference, validity, outlet, revocation and edition checks."
 ✓,✓,POST,/api/v1/outlets/{outlet}/workspaces/{code}/scenario,"Stage I.05–06 · compare assumptions and check sandbox policy versions, inputs and approval."
+✓,,POST,/api/v1/observations/callback,Server callback · verified over loopback HTTPS with scoped test adapter signature. No browser credentials.
+✓,✓,POST,/api/v1/outlets/{outlet}/workspaces/{code}/observation,Stage I.07 · manager lookup by operation and subject. Missing and delayed events stay unlinked.

@@ -40,6 +40,7 @@ from app.workers.notifications import drain
 @pytest.mark.parametrize(
     ("browser", "item"),
     [
+        pytest.param("chromium", -19, id="observations"),
         pytest.param("chromium", -18, id="scenarios"),
         pytest.param("chromium", -17, id="evidence"),
         pytest.param("chromium", -16, id="stage-i"),
@@ -85,6 +86,8 @@ def test_storefront(
             "openssl",
             "req",
             "-x509",
+            "-addext",
+            "subjectAltName=IP:127.0.0.1",
             "-nodes",
             "-newkey",
             "rsa:2048",
@@ -181,6 +184,7 @@ def test_storefront(
                         "stage_f",
                         "stage_i",
                         "scenarios",
+                        "observations",
                         "evidence",
                     )
                     else " ".join(flow.tokens)
@@ -224,6 +228,7 @@ def test_storefront(
                     "stage_f",
                     "stage_i",
                     "scenarios",
+                    "observations",
                     "evidence",
                 )
                 else 240
@@ -253,7 +258,7 @@ def test_storefront(
                         )
                     )
                 check("identity")
-            if item in (-18, -17, -16):
+            if item in (-19, -18, -17, -16):
                 if not api_build:
                     pytest.skip("Requires API storefront")
                 from test_stage_i import cases as period_cases
@@ -261,7 +266,26 @@ def test_storefront(
                 shop.c.post(shop.cat, json=CAT).raise_for_status()
                 shop.release()
                 flow.setup()
-                if item == -18:
+                if item == -19:
+                    from test_observations import cases as observation_cases
+
+                    from scripts.observation_adapter import deliver
+
+                    def via_https(payload: dict[str, object]) -> dict[str, str]:
+                        config.observation_keys = (
+                            flow.c.app.state.config.observation_keys  # type: ignore[attr-defined]
+                        )
+                        scope = f"{flow.src}/{payload['code']}/{payload['provider']}"
+                        return deliver(
+                            origin,
+                            config.observation_keys[scope].get_secret_value(),
+                            json.dumps(payload).encode(),
+                            str(cert),
+                        )
+
+                    linked_cases = observation_cases(flow, adapter=via_https)
+                    check("observations")
+                elif item == -18:
                     from test_scenarios import cases as scenario_cases
 
                     linked_cases = scenario_cases(flow)
@@ -282,9 +306,7 @@ def test_storefront(
                         )
                         if r.source and r.state == "approved"
                     }
-                    assert len(matches) == (
-                        29 if item == -18 else 30 if item == -17 else 41
-                    )
+                    assert len(matches) == ({-19: 10, -18: 29, -17: 30, -16: 41}[item])
                     for case in linked_cases:
                         saved = matches[str(case["code"])]
                         assert not saved.result and saved.source == case["source"]

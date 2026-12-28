@@ -215,3 +215,9 @@ Managers use exact restricted references. Customer offers and POS shifts are che
 The [scenario workflows](resource/stage-i.md) use approved original worksheets or the latest independently approved outlet governance revision under a workflow-specific simulation key. The records service owns the source projection and rechecks changes against the existing worksheet rules. The governance repository serializes policy reads and revisions. A newer pending policy pauses simulation. Each bound source records the selected ID, the calculation and a version derived from the template, rules and submitted fields. A comparison is saved as a separate review. Existing record commands supply the audit, retry and independent approval boundaries.
 
 There is no execution route for these 29 reviews. The separate commercial feature remains authoritative for its own sandbox calculations. Scenario results cannot apply a commercial policy or change any live decision. API 0.37.0 reuses the policy and worksheet revision tables at Alembic 0031.
+
+## Stage I.07 device and provider evidence
+
+The records feature accepts signed sandbox evidence for ten reviews through a dedicated server callback. It authenticates the exact request bytes with an outlet, workflow and issuer key. The callback has no browser session or posting authority. Alembic 0032 stores immutable observations with separate operation and event uniqueness constraints. API 0.38.0 uses an exact manager lookup and rechecks the linked fields at review boundaries. Missing and late readings keep the manual route available.
+
+The [adapter contract](resource/stage-i.md) covers evidence only. It cannot charge payments, actuate hardware, run restores or establish live health. INT-07, INT-24 and INT-54 retain their existing ownership. D04, D07, D08 and D10 still require owner decisions.

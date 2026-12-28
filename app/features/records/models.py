@@ -75,3 +75,23 @@ class Revision(Base):
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     command: Mapped[dict[str, Any]] = mapped_column(JSONB)
     snapshot: Mapped[dict[str, Any]] = mapped_column(JSONB)
+
+
+class Observation(Base):
+    """A terminal observation, never a payment acknowledgement for settlement."""
+
+    __tablename__ = "workspace_observations"
+    __table_args__ = (
+        UniqueConstraint("outlet", "code", "operation", name="uq_observed_operation"),
+        UniqueConstraint("outlet", "provider", "event", name="uq_observation_event"),
+    )
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    outlet: Mapped[str]
+    code: Mapped[str]
+    provider: Mapped[str]
+    event: Mapped[UUID]
+    operation: Mapped[UUID]
+    subject: Mapped[str]
+    observed: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    received: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    fields: Mapped[dict[str, str]] = mapped_column(JSONB)

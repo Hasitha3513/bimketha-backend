@@ -49,6 +49,13 @@ def sign_off(row: WorkspaceRecord, data: ReviewRecord, spec: dict[str, Any]) -> 
         raise HTTPException(422, "Verify the evidence and assessment before approval.")
     check(row.evidence == proof.evidence and row.assessment["summary"] == proof.summary)
     follow_up = HANDOFFS.get(row.code[3:])
+    note = None
+    if spec.get("readings"):
+        note = (
+            "Signed test observation. No operational action performed."
+            if row.source
+            else "Manual review only. Device or provider result unverified."
+        )
     scope = "Calculation" if "amount" in row.assessment else "Decision"
     row.assessment = {
         **row.assessment,
@@ -59,6 +66,8 @@ def sign_off(row: WorkspaceRecord, data: ReviewRecord, spec: dict[str, Any]) -> 
             "proof": spec["proof"],
             "submitted_version": data.version,
             "scope": "Proposal" if follow_up else scope,
-            "follow_up": follow_up or "Review complete. No transaction performed.",
+            "follow_up": note
+            or follow_up
+            or "Review complete. No transaction performed.",
         },
     }

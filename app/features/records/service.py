@@ -18,6 +18,7 @@ from . import (
     decisions,
     evidence,
     execution,
+    observations,
     periods,
     plans,
     policy,
@@ -53,6 +54,8 @@ def preview(
         periods.verify(db, outlet, code, data.source, data.statement)
     elif data.source and (metadata["terms"] or metadata["assumptions"]):
         _, result = scenarios.calculate(db, outlet, code, data.fields, data.source)
+    elif data.source and metadata["readings"]:
+        observations.verify(db, outlet, code, data.source)
     elif data.source and metadata["registry"]:
         evidence.verify(db, outlet, code, actor, data.source, data.fields)
     elif data.source:
@@ -96,6 +99,8 @@ def fresh(db: Session, row: WorkspaceRecord) -> None:
         )
     elif source and (metadata["terms"] or metadata["assumptions"]):
         _, current = scenarios.calculate(db, row.outlet, row.code, row.fields, source)
+    elif source and metadata["readings"]:
+        observations.verify(db, row.outlet, row.code, source, row.options, row.id)
     elif source and metadata["registry"]:
         evidence.verify(db, row.outlet, row.code, row.maker, source, row.fields)
     elif source:
@@ -185,7 +190,11 @@ def command(
         assessment = None
         metadata = policy.spec(data.code)
         evidence.reject_personal_numbers(data.code[3:], data.fields)
-        if data.source and (metadata["terms"] or metadata["assumptions"]):
+        if metadata["readings"] and row.source:
+            check(data.source and data.source.model_dump() == row.source)
+        if data.source and metadata["readings"]:
+            observations.verify(db, outlet, data.code, data.source, data.options, id)
+        elif data.source and (metadata["terms"] or metadata["assumptions"]):
             check(not data.options, 422)
             _, assessment = scenarios.calculate(
                 db, outlet, data.code, data.fields, data.source
@@ -206,6 +215,7 @@ def command(
             data.source
             and not data.business_id
             and not metadata["period"]
+            and not metadata["readings"]
             and not metadata["terms"]
             and not metadata["assumptions"]
             and not metadata["registry"]

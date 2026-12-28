@@ -8,5 +8,5 @@
   "automatic_backups": true,
   "restore_tested": true,
   "secrets_external": true,
-  "schema_revision": "0031"
+  "schema_revision": "0032"
 }

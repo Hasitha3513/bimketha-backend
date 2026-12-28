@@ -3,7 +3,7 @@
 set -euo pipefail
 ruff check .
 ruff format --check .
-mypy app tests migrations scripts/probe.py scripts/opening.py scripts/db_review.py deploy/staging_probe.py
+mypy app tests migrations scripts/probe.py scripts/opening.py scripts/db_review.py scripts/observation_adapter.py deploy/staging_probe.py
 alembic upgrade head
 alembic upgrade head
 alembic current --check-heads

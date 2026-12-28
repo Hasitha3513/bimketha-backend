@@ -12,6 +12,7 @@ from app.db.database import build_engine
 from app.features.catalog.import_schemas import ImportFile
 from app.features.catalog.imports import COLUMNS, parse
 from app.features.records.evidence import DOCUMENTS, LIVE, RESTRICTED
+from app.features.records.observations import READINGS
 from app.features.records.periods import CHECKS, REPORTS
 from app.features.records.scenarios import ASSUMPTIONS, TERMS
 from scripts.db_review import DatabasePlan, inventory
@@ -92,9 +93,10 @@ def test_manual_review_scope() -> None:
     expected.update({"UX-" + c: "I.04" for c in DOCUMENTS})
     expected.update({"UX-" + c: "I.05" for c in ASSUMPTIONS})
     expected.update({"UX-" + c: "I.06" for c in TERMS})
+    expected.update({"UX-" + c: "I.07" for c in READINGS})
     with (ROOT / "stage-i.csv").open() as src:
         rows = list(csv.DictReader(src))
-    assert len(rows) == len(expected) == 100
+    assert len(rows) == len(expected) == 110
     assert {r["ID"]: r["Stage"] for r in rows if r["Verified"] == "✓"} == expected
     for row in reviewed:
         assert row["Reviewed"] == "✓"

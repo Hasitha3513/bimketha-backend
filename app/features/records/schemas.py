@@ -29,6 +29,7 @@ class EvidenceLookup(Input):
 
 
 class WorkspaceSpec(BaseModel):
+    readings: tuple[str, ...] | None = None
     assumptions: dict[str, str] | None = None
     terms: list[str] | None = None
     registry: str | None = None

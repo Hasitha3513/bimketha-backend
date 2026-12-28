@@ -10,7 +10,7 @@ from fastapi import HTTPException
 
 from app.features.inventory.commands import check, today
 
-from . import assistance, evidence, periods, plans, routing, scenarios
+from . import assistance, evidence, observations, periods, plans, routing, scenarios
 from .schemas import Source
 
 ROOT = Path(__file__).parent
@@ -76,6 +76,7 @@ def spec(code: str) -> dict[str, Any]:
         and short not in routing.REFERENCES
         and short not in plans.INPUTS,
         registry=evidence.kind(short),
+        readings=observations.READINGS.get(short),
         assumptions=scenarios.ASSUMPTIONS.get(short),
         terms=scenarios.TERMS.get(short),
         period="report"

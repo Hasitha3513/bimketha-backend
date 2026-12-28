@@ -13,6 +13,7 @@ from app.features.inventory.commands import REVIEWERS
 
 from . import (
     evidence,
+    observations,
     operations,
     people,
     periods,
@@ -72,6 +73,14 @@ def lookup(db: DB, user: User, outlet: Key, code: Key) -> list[Source]:
         require(db, user.id, outlet, "manager")
         return choices(db, outlet, code)
     return sources(db, outlet, code)
+
+
+@router.post("/outlets/{outlet}/workspaces/{code}/observation")
+def observation(
+    db: DB, user: User, outlet: Key, code: Key, data: observations.Query
+) -> observations.Result:
+    require(db, user.id, outlet, "manager")
+    return observations.lookup(db, outlet, code, data)
 
 
 @router.post("/outlets/{outlet}/workspaces/{code}/scenario")

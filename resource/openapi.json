@@ -4595,7 +4595,76 @@
         "title": "Estimate",
         "type": "object"
       },
-      "Event": {
+      "Event-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+            "title": "Code",
+            "type": "string"
+          },
+          "event": {
+            "format": "uuid",
+            "title": "Event",
+            "type": "string"
+          },
+          "fields": {
+            "maxProperties": 8,
+            "patternProperties": {
+              "^[^\\x00-\\x1f]+$": {
+                "maxLength": 80,
+                "minLength": 1,
+                "pattern": "^[^\\x00-\\x1f]+$",
+                "type": "string"
+              }
+            },
+            "propertyNames": {
+              "maxLength": 80,
+              "minLength": 1
+            },
+            "title": "Fields",
+            "type": "object"
+          },
+          "observed": {
+            "format": "date-time",
+            "title": "Observed",
+            "type": "string"
+          },
+          "operation": {
+            "format": "uuid",
+            "title": "Operation",
+            "type": "string"
+          },
+          "outlet": {
+            "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+            "title": "Outlet",
+            "type": "string"
+          },
+          "provider": {
+            "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+            "title": "Provider",
+            "type": "string"
+          },
+          "subject": {
+            "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation",
+          "subject",
+          "outlet",
+          "code",
+          "provider",
+          "event",
+          "observed",
+          "fields"
+        ],
+        "title": "Event",
+        "type": "object"
+      },
+      "Event-Output": {
         "properties": {
           "action": {
             "title": "Action",
@@ -9820,6 +9889,27 @@
         "title": "Publication",
         "type": "object"
       },
+      "Query": {
+        "additionalProperties": false,
+        "properties": {
+          "operation": {
+            "format": "uuid",
+            "title": "Operation",
+            "type": "string"
+          },
+          "subject": {
+            "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation",
+          "subject"
+        ],
+        "title": "Query",
+        "type": "object"
+      },
       "QueueItem": {
         "properties": {
           "context": {
@@ -10183,19 +10273,6 @@
           "reason"
         ],
         "title": "Reason",
-        "type": "object"
-      },
-      "Receipt": {
-        "properties": {
-          "result": {
-            "title": "Result",
-            "type": "string"
-          }
-        },
-        "required": [
-          "result"
-        ],
-        "title": "Receipt",
         "type": "object"
       },
       "Receive": {
@@ -11009,25 +11086,6 @@
           "values"
         ],
         "title": "Restore",
-        "type": "object"
-      },
-      "Result": {
-        "properties": {
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "state": {
-            "title": "State",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "state"
-        ],
-        "title": "Result",
         "type": "object"
       },
       "RetryNotice": {
@@ -15344,6 +15402,20 @@
             "title": "Proof",
             "type": "string"
           },
+          "readings": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Readings"
+          },
           "reference": {
             "anyOf": [
               {
@@ -15434,12 +15506,101 @@
         ],
         "title": "ZoneChoices",
         "type": "object"
+      },
+      "app__features__inventory__schemas__Result": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "state"
+        ],
+        "title": "Result",
+        "type": "object"
+      },
+      "app__features__payments__schemas__Receipt": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "Receipt",
+        "type": "object"
+      },
+      "app__features__records__observations__Receipt": {
+        "properties": {
+          "event": {
+            "format": "uuid",
+            "title": "Event",
+            "type": "string"
+          },
+          "operation": {
+            "format": "uuid",
+            "title": "Operation",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "recorded",
+              "delayed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "operation",
+          "status"
+        ],
+        "title": "Receipt",
+        "type": "object"
+      },
+      "app__features__records__observations__Result": {
+        "properties": {
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Source"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "enum": [
+              "missing",
+              "delayed",
+              "recorded"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "Result",
+        "type": "object"
       }
     }
   },
   "info": {
     "title": "BIMKETHA API",
-    "version": "0.37.0"
+    "version": "0.38.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -18174,6 +18335,69 @@
         ]
       }
     },
+    "/api/v1/observations/callback": {
+      "post": {
+        "operationId": "callback_api_v1_observations_callback_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-timestamp",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9]{10}$",
+              "title": "X-Timestamp",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-signature",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-f0-9]{64}$",
+              "title": "X-Signature",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Event-Input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__features__records__observations__Receipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Callback",
+        "tags": [
+          "records"
+        ]
+      }
+    },
     "/api/v1/offers": {
       "get": {
         "operationId": "offers_api_v1_offers_get",
@@ -18987,7 +19211,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/Event"
+                    "$ref": "#/components/schemas/Event-Output"
                   },
                   "title": "Response Audit Api V1 Outlets  Outlet  Audit Get",
                   "type": "array"
@@ -24259,7 +24483,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Result"
+                  "$ref": "#/components/schemas/app__features__inventory__schemas__Result"
                 }
               }
             },
@@ -26445,7 +26669,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Result"
+                  "$ref": "#/components/schemas/app__features__inventory__schemas__Result"
                 }
               }
             },
@@ -26663,7 +26887,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Result"
+                  "$ref": "#/components/schemas/app__features__inventory__schemas__Result"
                 }
               }
             },
@@ -29675,7 +29899,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Result"
+                  "$ref": "#/components/schemas/app__features__inventory__schemas__Result"
                 }
               }
             },
@@ -29916,7 +30140,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Result"
+                  "$ref": "#/components/schemas/app__features__inventory__schemas__Result"
                 }
               }
             },
@@ -30029,7 +30253,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Result"
+                  "$ref": "#/components/schemas/app__features__inventory__schemas__Result"
                 }
               }
             },
@@ -30547,6 +30771,129 @@
           }
         },
         "summary": "Find Evidence",
+        "tags": [
+          "records"
+        ]
+      }
+    },
+    "/api/v1/outlets/{outlet}/workspaces/{code}/observation": {
+      "post": {
+        "operationId": "observation_api_v1_outlets__outlet__workspaces__code__observation_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Query"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__features__records__observations__Result"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Observation",
         "tags": [
           "records"
         ]
@@ -31492,7 +31839,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Receipt"
+                  "$ref": "#/components/schemas/app__features__payments__schemas__Receipt"
                 }
               }
             },
@@ -31535,7 +31882,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Receipt"
+                  "$ref": "#/components/schemas/app__features__payments__schemas__Receipt"
                 }
               }
             },
@@ -31854,7 +32201,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Receipt"
+                  "$ref": "#/components/schemas/app__features__payments__schemas__Receipt"
                 }
               }
             },

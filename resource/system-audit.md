@@ -4,7 +4,7 @@
 
 ## Current status after Stage I
 
-[Stage I](stage-i.md) added 26 reports, 15 statement checks, 10 restricted lookups, 20 document checks, 13 assumption comparisons and 16 policy simulations. Of 138 review worksheets, 128 now support linked sources or comparisons and 10 remain manual. Across the 310 admin workflows, 300 (96.77%) have an action, read, reference or optional system source. This measures available functionality only. [Current API checks](backend-api-checks.csv) cover 158 operations.
+[Stage I](stage-i.md) covers 110/110 workflows including 10 signed test observations. All 138 review worksheets offer sources or comparisons. All 310 admin workflows now have an action, read, reference or assistance option in the sandbox. Live device and provider verification remains open for all ten. [Current API checks](backend-api-checks.csv) cover 160 operations excluding health probes.
 
 ## Earlier results
 

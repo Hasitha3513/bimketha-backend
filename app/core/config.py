@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
     deployment: Literal["sandbox", "staging"] = "sandbox"
     postgres_password: SecretStr = Field(min_length=1)
+    observation_keys: dict[str, SecretStr] = Field(default_factory=dict)
     sandbox_callback_secret: SecretStr | None = Field(default=None, min_length=32)
     postgres_host: str = "127.0.0.1"
     postgres_port: int = Field(default=55432, ge=1, le=65535)

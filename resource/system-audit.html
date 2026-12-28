@@ -7,9 +7,9 @@
 <strong>391 of 391</strong> requirements with scoped evidence · 100%
 <p>Stage E closed seven storefront findings in three browser engines. The original 384 checks are retained. Each row represents a requirement, and multiple rows may share one page.</p></header>
 <aside><b>Release on hold</b> · Stage H passed 6/6 local preparation checks. Production data and database settings remain unverified. Physical printing, owner decisions and rollout approval remain open. Synthetic data only. No deployment.</aside>
-<p>Of 310 admin workflows, 138 have worksheet previews. 28 offer lookups, 26 offer period reports, 15 offer statement checks, 10 have restricted lookups, 20 have document checks, 13 compare assumptions, 16 simulate policies and 10 require manual evidence. Only 20 Apply actions and 24 separate executions were classified as business actions. Baseline paired HTTP traffic covered 151 of 154 API operations. The remaining three passed backend tests.</p>
+<p>Of 310 admin workflows, 138 have worksheet previews. 28 offer lookups, 26 offer period reports, 15 offer statement checks, 10 have restricted lookups, 20 have document checks, 13 compare assumptions, 16 simulate policies and 10 accept signed test events. Live checks remain open for those 10. Only 20 Apply actions and 24 separate executions were classified as business actions. Baseline paired HTTP traffic covered 151 of 154 API operations. The remaining three passed backend tests.</p>
 <p><a href="stage-i.md">Stage I checklist</a> · <a href="stage-h.md">Stage H checklist</a> · <a href="stage-h-review.csv">110 reviews</a> · <a href="stage-g.md">Stage G checks</a> · <a href="stage-f.md">Stage F checks</a> · <a href="stage-e.md">Stage E checklist</a> · <a href="system-audit.md">Scope and release gates</a> · <a href="system-audit-screens.csv">Requirements CSV</a> · <a href="system-audit-api.csv">API CSV</a></p>
-<nav><button>Stage E · 7 verified</button><button>All requirements</button><button>Manual · 10</button><button>Baseline API</button><button>Assisted · 28</button><button>Reports · 26</button><button>Reconcile · 15</button><button>Restricted · 10</button><button>Documents · 20</button><button>Assumptions · 13</button><button>Simulations · 16</button><select aria-label="Area"><option value="">All areas</option></select><input type=search placeholder="Find an ID, task or route" aria-label="Search"></nav>
+<nav><button>Stage E · 7 verified</button><button>All requirements</button><button>Event reviews · 10</button><button>Baseline API</button><button>Assisted · 28</button><button>Reports · 26</button><button>Reconcile · 15</button><button>Restricted · 10</button><button>Documents · 20</button><button>Assumptions · 13</button><button>Simulations · 16</button><select aria-label="Area"><option value="">All areas</option></select><input type=search placeholder="Find an ID, task or route" aria-label="Search"></nav>
 <output aria-live="polite"></output><section></section></main>
 <script>
 const screens=[
@@ -1856,8 +1856,8 @@ const screens=[
   "Payment selection",
   "Form + check + route. /admin.html#records?module=UX-07-011",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Event review",
+  "Stage I.07 · Signed test adapter event by operation and subject. Missing or delayed evidence remains manual. Live device or provider verification pending.",
   "Confirm tender method with Tender type / Record / Confirm tender method",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -1900,8 +1900,8 @@ const screens=[
   "Hold & resume bills",
   "Form + check + route. /admin.html#records?module=UX-07-015",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Event review",
+  "Stage I.07 · Signed test adapter event by operation and subject. Missing or delayed evidence remains manual. Live device or provider verification pending.",
   "Check parked items with Bill ID / Record / Check parked items",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -1933,8 +1933,8 @@ const screens=[
   "Payment failure",
   "Form + check + route. /admin.html#records?module=UX-07-018",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Event review",
+  "Stage I.07 · Signed test adapter event by operation and subject. Missing or delayed evidence remains manual. Live device or provider verification pending.",
   "Check unsuccessful payment with Retry result / Record / Check unsuccessful payment",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -2021,8 +2021,8 @@ const screens=[
   "Customer display",
   "Form + check + route. /admin.html#records?module=UX-07-026",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Event review",
+  "Stage I.07 · Signed test adapter event by operation and subject. Missing or delayed evidence remains manual. Live device or provider verification pending.",
   "Confirm screen pairing with Display terminal / Record / Confirm screen pairing",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -2054,8 +2054,8 @@ const screens=[
   "Hardware settings",
   "Form + check + route. /admin.html#records?module=UX-07-029",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Event review",
+  "Stage I.07 · Signed test adapter event by operation and subject. Missing or delayed evidence remains manual. Live device or provider verification pending.",
   "Check print and scanner settings with Device result / Record / Check print and scanner settings",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -2703,8 +2703,8 @@ const screens=[
   "Warehouse sensors",
   "Form + check + route. /admin.html#records?module=UX-09-021",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Event review",
+  "Stage I.07 · Signed test adapter event by operation and subject. Missing or delayed evidence remains manual. Live device or provider verification pending.",
   "Check storage conditions with Reading and unit / Record / Check storage conditions",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -2714,8 +2714,8 @@ const screens=[
   "Equipment & calibration",
   "Form + check + route. /admin.html#records?module=UX-09-022",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Event review",
+  "Stage I.07 · Signed test adapter event by operation and subject. Missing or delayed evidence remains manual. Live device or provider verification pending.",
   "Verify calibration status with Service due date / Record / Verify calibration status",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -3539,8 +3539,8 @@ const screens=[
   "Integration health",
   "Form + check + route. Operations / linked business tools",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Event review",
+  "Stage I.07 · Signed test adapter event by operation and subject. Missing or delayed evidence remains manual. Live device or provider verification pending.",
   "operations86 local storage, media and worker diagnostic failures, history and recovery. Local integrations only",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -3561,8 +3561,8 @@ const screens=[
   "Security & backup",
   "Form + check + route. Operations / linked business tools",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Event review",
+  "Stage I.07 · Signed test adapter event by operation and subject. Missing or delayed evidence remains manual. Live device or provider verification pending.",
   "INT-50 isolated profile checkpoint and undo. Separate stored media and website releases remain untouched.",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -4177,8 +4177,8 @@ const screens=[
   "System health",
   "Form + check + route. Approvals / Campaigns / Recovery",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Event review",
+  "Stage I.07 · Signed test adapter event by operation and subject. Missing or delayed evidence remains manual. Live device or provider verification pending.",
   "operations86 simulated service failures, recovery and retained guidance. Browser health only",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -5406,7 +5406,7 @@ const group=$('section');group.replaceChildren();
 for(const row of mode===3?api:screens){
 const [id,a,title,path,status,scope,note,scenario,proof]=row;
 const gap=!['Checked','Linked'].includes(status);
-if(mode!==3&&((area.value&&area.value!==a)||(!mode&&scope!=='Stage E')||(mode===2&&scope!=='Manual review')||(mode===4&&scope!=='Assisted review')||(mode===5&&scope!=='Period report')||(mode===6&&scope!=='Reconciliation')||(mode===7&&scope!=='Restricted lookup')||(mode===8&&scope!=='Document')||(mode===9&&scope!=='Assumptions')||(mode===10&&scope!=='Simulation')))continue;
+if(mode!==3&&((area.value&&area.value!==a)||(!mode&&scope!=='Stage E')||(mode===2&&scope!=='Event review')||(mode===4&&scope!=='Assisted review')||(mode===5&&scope!=='Period report')||(mode===6&&scope!=='Reconciliation')||(mode===7&&scope!=='Restricted lookup')||(mode===8&&scope!=='Document')||(mode===9&&scope!=='Assumptions')||(mode===10&&scope!=='Simulation')))continue;
 if(!row.join(' ').toLowerCase().includes(query.value.trim().toLowerCase()))continue;
 const item=add(group,'article','');
 if(mode===3){add(item,'span',status,+title?'':'warn');add(item,'b',id+' '+a);add(item,'div',title+' paired / '+path+' total successful responses');continue}
