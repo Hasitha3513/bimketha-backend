@@ -24,7 +24,12 @@ class WorkspaceField(BaseModel):
     options: list[str] | None = None
 
 
+class EvidenceLookup(Input):
+    reference: Key
+
+
 class WorkspaceSpec(BaseModel):
+    registry: str | None = None
     period: str | None = None
     preview: bool = False
     assistance: str | None = None

@@ -16,6 +16,7 @@ from . import (
     actions,
     corrections,
     decisions,
+    evidence,
     execution,
     periods,
     plans,
@@ -38,15 +39,18 @@ from .sources import sources
 
 
 def preview(
-    db: Session, outlet: str, code: str, data: WorksheetPreview
+    db: Session, outlet: str, code: str, data: WorksheetPreview, actor: UUID
 ) -> PreviewResult:
     metadata = policy.spec(code)
     check(metadata["preview"], 422)
     check(not data.fields.get("Manager PIN"), 422)
+    evidence.reject_personal_numbers(code[3:], data.fields)
     if data.statement is not None:
         check(bool(data.source) and metadata["period"] == "reconcile", 422)
     if data.source and metadata["period"]:
         periods.verify(db, outlet, code, data.source, data.statement)
+    elif data.source and metadata["registry"]:
+        evidence.verify(db, outlet, code, actor, data.source, data.fields)
     elif data.source:
         check(metadata["assistance"] and data.source in sources(db, outlet, code))
     result = policy.assess(code, data.fields, data.source)
@@ -85,6 +89,8 @@ def fresh(db: Session, row: WorkspaceRecord) -> None:
         periods.verify(
             db, row.outlet, row.code, source, row.options.get("Statement total")
         )
+    elif source and metadata["registry"]:
+        evidence.verify(db, row.outlet, row.code, row.maker, source, row.fields)
     elif source:
         check(source in sources(db, row.outlet, row.code))
     elif metadata["lookup"]:
@@ -166,14 +172,25 @@ def command(
         check(not id or (row.state in ("draft", "rejected") and data.code == row.code))
         check(not data.fields.get("Manager PIN"), 422)
         metadata = policy.spec(data.code)
-        if data.source and metadata["period"]:
+        evidence.reject_personal_numbers(data.code[3:], data.fields)
+        if metadata["registry"] and data.source:
+            check(not data.options, 422)
+            evidence.verify(db, outlet, data.code, actor, data.source, data.fields)
+        elif metadata["registry"] and data.options:
+            evidence.register(data.code[3:], data.options, data.fields)
+        elif data.source and metadata["period"]:
             check(set(data.options) <= {"Statement total"}, 422)
             periods.verify(
                 db, outlet, data.code, data.source, data.options.get("Statement total")
             )
         else:
             check(set(data.options) <= set(metadata["options"]), 422)
-        if data.source and not data.business_id and not metadata["period"]:
+        if (
+            data.source
+            and not data.business_id
+            and not metadata["period"]
+            and not metadata["registry"]
+        ):
             check(
                 (metadata["lookup"] or metadata["assistance"])
                 and data.source in sources(db, outlet, data.code)
@@ -210,6 +227,8 @@ def command(
         if data.decision == "approve":
             fresh(db, row)
         decisions.sign_off(row, data, policy.spec(row.code))
+        if data.decision == "approve" and "Evidence ID" in row.options:
+            evidence.approve(db, row, actor)
         row.reviewer = actor
         row.state = "approved" if data.decision == "approve" else "rejected"
     elif action == "execute":
@@ -282,6 +301,7 @@ def command(
     else:
         check(action == "restore" and row.maker == actor and row.state == "archived")
         assert row.archived_from
+        check(not (row.archived_from == "approved" and "Evidence ID" in row.options))
         row.state = row.archived_from
         row.archived_from = None
         distinct(db, row)
@@ -292,6 +312,14 @@ def command(
 
 
 def can_read(row: WorkspaceRecord, actor: UUID, role: str) -> bool:
+    if (row.code[3:] in evidence.RESTRICTED or row.code[3:] in evidence.LIVE) and (
+        row.source or "Evidence ID" in row.options
+    ):
+        return (
+            row.maker == actor
+            or row.reviewer == actor
+            or (row.state == "submitted" and row.assignee in (row.maker, actor))
+        )
     if role == "manager" or row.code not in {
         "UX-06-009",
         "UX-06-010",

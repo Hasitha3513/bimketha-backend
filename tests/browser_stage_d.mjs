@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 
-export async function stageD({desk,page,browser,origin,outlet,expect,tokens,cases,execute,assisted,period}){
+export async function stageD({desk,page,browser,origin,outlet,expect,tokens,cases,execute,assisted,period,evidence}){
   const url=origin+'/admin.html?outlet='+outlet+'#records?module='
   const root=origin+'/api/v1/'
   const reviewer=await browser.newPage({ignoreHTTPSErrors:true})
@@ -27,7 +27,7 @@ export async function stageD({desk,page,browser,origin,outlet,expect,tokens,case
     await expect(reason(p)).toHaveValue('')
     return response.json()
   }
-  assert.equal(cases.length,period?41:assisted?28:execute?24:162)
+  assert.equal(cases.length,evidence?30:period?41:assisted?28:execute?24:162)
   let previews=0
   const results=new Map()
   for(const data of cases){
@@ -38,7 +38,16 @@ export async function stageD({desk,page,browser,origin,outlet,expect,tokens,case
     await page.goto(url+code)
     const form=page.locator('form[data-workspace="'+code+'"]')
     if(assisted){
-      if(period){
+      if(evidence&&await page.locator('[name=referenceCheck]').count()){
+        const reference=page.locator('[name=referenceCheck]')
+        await reference.fill('MISSING')
+        await page.getByRole('button',{name:'Check reference'}).click()
+        await expect(page.getByText(/No current evidence/)).toBeVisible()
+        await expect(form).toHaveCount(0)
+        await reference.fill(data.source.id)
+        await page.getByRole('button',{name:'Check reference'}).click()
+        await expect(page.getByText(/Current evidence ·/)).toBeVisible()
+      }else if(period){
         await page.locator('.periodReview summary').click()
         await page.getByRole('button',{name:'Load period'}).click()
         await page.locator('select[name=period]').selectOption(data.source.id)
@@ -129,8 +138,34 @@ export async function stageD({desk,page,browser,origin,outlet,expect,tokens,case
     }
   }
   await page.reload()
-  assert.equal(previews,period?41:assisted?28:execute?0:138)
+  assert.equal(previews,evidence?30:period?41:assisted?28:execute?0:138)
   const last=cases.at(-1)
+  if(evidence){
+    await expect(page.locator('details[data-record] summary').filter({hasText:'approved'})).toHaveCount(2)
+    const form=page.locator('form[data-workspace="'+last.code+'"]')
+    await form.getByLabel('Register a checked copy for reuse').check()
+    const fields={...last.fields}
+    for(const [key,value] of Object.entries(fields))await form.locator('[name="value-'+key+'"]').fill(value)
+    for(const [key,value] of Object.entries({'Evidence ID':last.source.id,Edition:'2',Issuer:'Copy desk',Effective:'2020-01-01',Expires:'2099-12-31'})){
+      await form.locator('[name="register-'+key+'"]').fill(value)
+    }
+    await form.locator('[name=due]').fill(last.due)
+    await form.locator('[name=proof]').fill('Updated original')
+    await reason(page).fill('Register edition 2')
+    const save=page.waitForResponse(r=>r.url()===root+'outlets/'+outlet+'/records'&&r.request().method()==='POST')
+    await form.getByRole('button',{name:'Save draft'}).click()
+    const res=await save
+    assert.equal(res.status(),200)
+    const submitted=await action(page,await res.json(),'submit')
+    await reviewer.reload()
+    const registered=await action(reviewer,submitted,'approve')
+    await page.reload()
+    await expect(page.locator('select[name=assistance]')).toContainText('Copy desk · v2')
+    await action(page,registered,'archive')
+    await expect(page.locator('select[name=assistance] option')).toHaveCount(1)
+    await reviewer.close()
+    return
+  }
   await expect(page.locator('details[data-record] summary').first()).toContainText(execute?'executed':'approved')
   await page.locator('details[data-record] summary').first().click()
   await expect(page.getByText(last.evidence,{exact:true}).first()).toBeVisible()

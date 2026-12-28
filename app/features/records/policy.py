@@ -10,7 +10,7 @@ from fastapi import HTTPException
 
 from app.features.inventory.commands import check, today
 
-from . import assistance, periods, plans, routing
+from . import assistance, evidence, periods, plans, routing
 from .schemas import Source
 
 ROOT = Path(__file__).parent
@@ -75,6 +75,7 @@ def spec(code: str) -> dict[str, Any]:
         and short not in LOOKUPS
         and short not in routing.REFERENCES
         and short not in plans.INPUTS,
+        registry=evidence.kind(short),
         period="report"
         if short in periods.REPORTS
         else "reconcile"

@@ -40,6 +40,7 @@ from app.workers.notifications import drain
 @pytest.mark.parametrize(
     ("browser", "item"),
     [
+        pytest.param("chromium", -17, id="evidence"),
         pytest.param("chromium", -16, id="stage-i"),
         pytest.param("chromium", -15, id="stage-f"),
         pytest.param("chromium", -14, id="stage-e"),
@@ -171,7 +172,15 @@ def test_storefront(
                 ],
                 input=(
                     json.dumps([flow.tokens, linked_cases])
-                    if mode in ("stage_c", "stage_d", "followups", "stage_f", "stage_i")
+                    if mode
+                    in (
+                        "stage_c",
+                        "stage_d",
+                        "followups",
+                        "stage_f",
+                        "stage_i",
+                        "evidence",
+                    )
                     else " ".join(flow.tokens)
                     if mode
                     in (
@@ -212,6 +221,7 @@ def test_storefront(
                     "followups",
                     "stage_f",
                     "stage_i",
+                    "evidence",
                 )
                 else 240
                 if mode == "stage_b"
@@ -240,7 +250,7 @@ def test_storefront(
                         )
                     )
                 check("identity")
-            if item == -16:
+            if item in (-17, -16):
                 if not api_build:
                     pytest.skip("Requires API storefront")
                 from test_stage_i import cases as period_cases
@@ -248,8 +258,14 @@ def test_storefront(
                 shop.c.post(shop.cat, json=CAT).raise_for_status()
                 shop.release()
                 flow.setup()
-                linked_cases = period_cases(flow)
-                check("stage_i")
+                if item == -17:
+                    from test_evidence import cases as evidence_cases
+
+                    linked_cases = evidence_cases(flow)
+                    check("evidence")
+                else:
+                    linked_cases = period_cases(flow)
+                    check("stage_i")
                 with Session(flow.engine) as db:
                     matches = {
                         r.code: r
@@ -258,7 +274,7 @@ def test_storefront(
                         )
                         if r.source and r.state == "approved"
                     }
-                    assert len(matches) == 41
+                    assert len(matches) == (30 if item == -17 else 41)
                     for case in linked_cases:
                         saved = matches[str(case["code"])]
                         assert not saved.result and saved.source == case["source"]

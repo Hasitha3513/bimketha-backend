@@ -203,3 +203,9 @@ The web image serves the API build from the same TLS origin as FastAPI. Nginx re
 The [41 worksheet scopes](resource/stage-i.csv) are read projections in the records feature. The manager-only period endpoint reads authorized outlet events, posted journals and approved evidence. It uses Colombo dates, decimal totals and the existing worksheet source snapshot. The client may select evidence and supply a control total. The server independently re-reads the source at preview, save, submit and approval. A mismatch requires a new review. Other outlets require separate grants and never enter the saved snapshot. Review cannot execute a posting.
 
 [Stage I](resource/stage-i.md) describes scope exclusions, daily statements, test evidence and rollback. API 0.35.0 is additive. Alembic stays at 0031.
+
+## Stage I.03–04 • Restricted and document evidence
+
+The [evidence register](resource/stage-i.md) uses the records command, approval and revision boundaries. A manually checked extract has a stable key per outlet and workflow. The records lock serializes edition approval, withdrawal and linked decisions. A registered approval binds the maker and independent signer's current grants. A newer approved edition, archive, expiry or grant change invalidates existing selections. The server checks the latest edition before filtering out withdrawn copies to prevent fallback.
+
+Managers use exact restricted references. Customer offers and POS shifts are checked against the owning tables. For the other restricted workflows, the registering manager can retrieve only the configured projection. Document review keeps comparison fields separate from registered values. Reviewers can inspect assigned submissions. The lookup confers no execution authority. External verification stays with staff and the issuer. Existing API 0.35.0 period reads continue in 0.36.0. No migration is required.

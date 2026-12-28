@@ -155,3 +155,4 @@ Contract,Browser 2xx,Method,Path,Next verification
 ✓,✓,GET,/api/v1/storefronts/{code}/spotlight,"Retain regression. Check authorization, payload and business result."
 ✓,✓,POST,/api/v1/outlets/{outlet}/workspaces/{code}/preview,"Stage F browser and PostgreSQL checks. Verify permission, snapshot freshness and no writes."
 ✓,✓,GET,/api/v1/outlets/{outlet}/workspaces/{code}/period,"Stage I · 26 reports and 15 reconciliations. Check access, dates, stale data and mismatches."
+✓,✓,POST,/api/v1/outlets/{outlet}/workspaces/{code}/evidence,"Stage I.03–04 · exact reference, validity, outlet, revocation and edition checks."

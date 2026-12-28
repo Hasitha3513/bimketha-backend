@@ -11,12 +11,13 @@ from app.features.governance.service import require
 from app.features.identity.dependencies import User
 from app.features.inventory.commands import REVIEWERS
 
-from . import operations, people, periods, policy, quotations, service
+from . import evidence, operations, people, periods, policy, quotations, service
 from . import repository as repo
 from .references import choices
 from .schemas import (
     BuyerQuote,
     EditRecord,
+    EvidenceLookup,
     History,
     PeriodLine,
     PreviewResult,
@@ -47,12 +48,24 @@ def directory(db: DB, user: User, outlet: Key) -> list[WorkspaceSpec]:
 @router.get("/outlets/{outlet}/workspaces/{code}/sources")
 def lookup(db: DB, user: User, outlet: Key, code: Key) -> list[Source]:
     require(db, user.id, outlet, *REVIEWERS)
+    if policy.spec(code)["registry"]:
+        require(db, user.id, outlet, "manager")
+        return evidence.choices(db, outlet, code, user.id)
     if policy.spec(code)["assistance"]:
         require(db, user.id, outlet, "manager")
     if policy.spec(code)["reference"]:
         require(db, user.id, outlet, "manager")
         return choices(db, outlet, code)
     return sources(db, outlet, code)
+
+
+@router.post("/outlets/{outlet}/workspaces/{code}/evidence")
+def find_evidence(
+    db: DB, user: User, outlet: Key, code: Key, data: EvidenceLookup
+) -> list[Source]:
+    require(db, user.id, outlet, "manager")
+    policy.spec(code)
+    return evidence.choices(db, outlet, code, user.id, data.reference)
 
 
 @router.get("/outlets/{outlet}/workspaces/{code}/period")
@@ -68,7 +81,7 @@ def worksheet_preview(
     db: DB, user: User, outlet: Key, code: Key, data: WorksheetPreview
 ) -> PreviewResult:
     require(db, user.id, outlet, "manager")
-    return service.preview(db, outlet, code, data)
+    return service.preview(db, outlet, code, data, user.id)
 
 
 @router.get("/outlets/{outlet}/records")
@@ -90,7 +103,13 @@ def export(db: DB, user: User, outlet: Key, code: Key | None = None) -> Response
     require(db, user.id, outlet, "manager")
     record(db, user.id, "records.export", user.id, outlet, code or "all")
     return Response(
-        service.export(repo.records(db, outlet, code)),
+        service.export(
+            [
+                r
+                for r in repo.records(db, outlet, code)
+                if service.can_read(r, user.id, "manager")
+            ]
+        ),
         media_type="text/csv",
         headers={
             "Content-Disposition": "attachment; filename=records.csv",

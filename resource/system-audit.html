@@ -7,9 +7,9 @@
 <strong>391 of 391</strong> requirements with scoped evidence · 100%
 <p>Stage E closed seven storefront findings in three browser engines. The original 384 checks are retained. Each row represents a requirement, and multiple rows may share one page.</p></header>
 <aside><b>Release on hold</b> · Stage H passed 6/6 local preparation checks. Production data and database settings remain unverified. Physical printing, owner decisions and rollout approval remain open. Synthetic data only. No deployment.</aside>
-<p>Of 310 admin workflows, 138 have worksheet previews. 28 offer lookups, 26 offer period reports, 15 offer statement checks and 69 require manual evidence. Only 20 Apply actions and 24 separate executions were classified as business actions. Baseline paired HTTP traffic covered 151 of 154 API operations. The remaining three passed backend tests.</p>
+<p>Of 310 admin workflows, 138 have worksheet previews. 28 offer lookups, 26 offer period reports, 15 offer statement checks, 10 have restricted lookups, 20 have document checks and 39 require manual evidence. Only 20 Apply actions and 24 separate executions were classified as business actions. Baseline paired HTTP traffic covered 151 of 154 API operations. The remaining three passed backend tests.</p>
 <p><a href="stage-i.md">Stage I checklist</a> · <a href="stage-h.md">Stage H checklist</a> · <a href="stage-h-review.csv">110 reviews</a> · <a href="stage-g.md">Stage G checks</a> · <a href="stage-f.md">Stage F checks</a> · <a href="stage-e.md">Stage E checklist</a> · <a href="system-audit.md">Scope and release gates</a> · <a href="system-audit-screens.csv">Requirements CSV</a> · <a href="system-audit-api.csv">API CSV</a></p>
-<nav><button>Stage E · 7 verified</button><button>All requirements</button><button>Manual · 69</button><button>Baseline API</button><button>Assisted · 28</button><button>Reports · 26</button><button>Reconcile · 15</button><select aria-label="Area"><option value="">All areas</option></select><input type=search placeholder="Find an ID, task or route" aria-label="Search"></nav>
+<nav><button>Stage E · 7 verified</button><button>All requirements</button><button>Manual · 39</button><button>Baseline API</button><button>Assisted · 28</button><button>Reports · 26</button><button>Reconcile · 15</button><button>Restricted · 10</button><button>Documents · 20</button><select aria-label="Area"><option value="">All areas</option></select><input type=search placeholder="Find an ID, task or route" aria-label="Search"></nav>
 <output aria-live="polite"></output><section></section></main>
 <script>
 const screens=[
@@ -921,8 +921,8 @@ const screens=[
   "Customers",
   "Form + check + route. /admin.html#records?module=UX-05-012",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Restricted lookup",
+  "Stage I · Check an exact authorized reference and its validity. A match grants no permission. No automatic posting.",
   "Check contact permissions with Customer alias / Record / Check contact permissions",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -1009,8 +1009,8 @@ const screens=[
   "Bank accounts",
   "Form + check + route. /admin.html#records?module=UX-05-020",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Restricted lookup",
+  "Stage I · Check an exact authorized reference and its validity. A match grants no permission. No automatic posting.",
   "Verify payout destination with Masked reference / Record / Verify payout destination",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -1108,8 +1108,8 @@ const screens=[
   "Campaigns",
   "Form + check + route. /admin.html#records?module=UX-05-029",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Document",
+  "Stage I · Select the current independently approved edition and verify the original. No automatic posting.",
   "Check the campaign audience with Offer code / Record / Check the campaign audience",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -1163,8 +1163,8 @@ const screens=[
   "Academy",
   "Form + check + route. /admin.html#records?module=UX-05-034",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Document",
+  "Stage I · Select the current independently approved edition and verify the original. No automatic posting.",
   "Review learning progress with Course result / Record / Review learning progress",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -1174,8 +1174,8 @@ const screens=[
   "Certificates",
   "Form + check + route. /admin.html#records?module=UX-05-035",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Document",
+  "Stage I · Select the current independently approved edition and verify the original. No automatic posting.",
   "Validate certification with Certificate ID / Record / Validate certification",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -1240,8 +1240,8 @@ const screens=[
   "Business profile",
   "Form + check + route. /admin.html#records?module=UX-06-002",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Restricted lookup",
+  "Stage I · Check an exact authorized reference and its validity. A match grants no permission. No automatic posting.",
   "Confirm trading details with Business reference / Record / Confirm trading details",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -1251,8 +1251,8 @@ const screens=[
   "Business verification",
   "Form + check + route. /admin.html#records?module=UX-06-003",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Restricted lookup",
+  "Stage I · Check an exact authorized reference and its validity. A match grants no permission. No automatic posting.",
   "Verify business documents with Review result / Record / Verify business documents",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -1306,8 +1306,8 @@ const screens=[
   "Opening hours",
   "Form + check + route. /admin.html#records?module=UX-06-008",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Document",
+  "Stage I · Select the current independently approved edition and verify the original. No automatic posting.",
   "Review trading hours with Approved schedule / Record / Review trading hours",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -1647,8 +1647,8 @@ const screens=[
   "Brand guidelines",
   "Form + check + route. /admin.html#records?module=UX-06-039",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Document",
+  "Stage I · Select the current independently approved edition and verify the original. No automatic posting.",
   "Check brand compliance with Brand review / Record / Check brand compliance",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -1680,8 +1680,8 @@ const screens=[
   "Training & certificates",
   "Form + check + route. /admin.html#records?module=UX-06-042",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Document",
+  "Stage I · Select the current independently approved edition and verify the original. No automatic posting.",
   "Verify course completion with Training evidence / Record / Verify course completion",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -1746,8 +1746,8 @@ const screens=[
   "POS login",
   "Form + check + route. /admin.html#records?module=UX-07-001",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Restricted lookup",
+  "Stage I · Check an exact authorized reference and its validity. A match grants no permission. No automatic posting.",
   "Confirm cashier identity with Operator alias / Record / Confirm cashier identity",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -1801,8 +1801,8 @@ const screens=[
   "Customer identification",
   "Form + check + route. /admin.html#records?module=UX-07-006",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Restricted lookup",
+  "Stage I · Check an exact authorized reference and its validity. A match grants no permission. No automatic posting.",
   "Match a membership with Member alias / Record / Match a membership",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -1845,8 +1845,8 @@ const screens=[
   "Discount approval",
   "Form + check + route. /admin.html#records?module=UX-07-010",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Restricted lookup",
+  "Stage I · Check an exact authorized reference and its validity. A match grants no permission. No automatic posting.",
   "Check discount authority with Manager reference / Record / Check discount authority",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -1955,8 +1955,8 @@ const screens=[
   "Manager approval",
   "Form + check + route. /admin.html#records?module=UX-07-020",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Restricted lookup",
+  "Stage I · Check an exact authorized reference and its validity. A match grants no permission. No automatic posting.",
   "Review till exception with Review decision / Record / Review till exception",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -2472,8 +2472,8 @@ const screens=[
   "Packaging audit",
   "Form + check + route. /admin.html#records?module=UX-08-034",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Document",
+  "Stage I · Select the current independently approved edition and verify the original. No automatic posting.",
   "Verify batch activity with Audit finding / Record / Verify batch activity",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -2505,8 +2505,8 @@ const screens=[
   "Supplier agreements",
   "Form + check + route. /admin.html#records?module=UX-09-003",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Document",
+  "Stage I · Select the current independently approved edition and verify the original. No automatic posting.",
   "Verify contract terms with Agreement version / Record / Verify contract terms",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -2516,8 +2516,8 @@ const screens=[
   "Purchase requisition",
   "Form + check + route. /admin.html#records?module=UX-09-004",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Document",
+  "Stage I · Select the current independently approved edition and verify the original. No automatic posting.",
   "Validate replenishment need with Requisition ID / Record / Validate replenishment need",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -3033,8 +3033,8 @@ const screens=[
   "Identity reviews",
   "Form + check + route. /admin.html#records?module=UX-12-006",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Restricted lookup",
+  "Stage I · Check an exact authorized reference and its validity. A match grants no permission. No automatic posting.",
   "Review identity evidence with Verification result / Record / Review identity evidence",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -3121,8 +3121,8 @@ const screens=[
   "Subscriptions",
   "Form + check + route. /admin.html#records?module=UX-12-014",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Document",
+  "Stage I · Select the current independently approved edition and verify the original. No automatic posting.",
   "Check recurring order status with Subscription ID / Record / Check recurring order status",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -3297,8 +3297,8 @@ const screens=[
   "Franchise network",
   "Form + check + route. /admin.html#records?module=UX-12-030",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Document",
+  "Stage I · Select the current independently approved edition and verify the original. No automatic posting.",
   "Check franchise coverage with Network report / Record / Check franchise coverage",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -3341,8 +3341,8 @@ const screens=[
   "Compliance inspection",
   "Form + check + route. /admin.html#records?module=UX-12-034",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Document",
+  "Stage I · Select the current independently approved edition and verify the original. No automatic posting.",
   "Review corrective action with Inspection outcome / Record / Review corrective action",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -3418,8 +3418,8 @@ const screens=[
   "Delivery control",
   "Form + check + route. /admin.html#records?module=UX-12-041",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Document",
+  "Stage I · Select the current independently approved edition and verify the original. No automatic posting.",
   "Check delivery exceptions with Dispatch action / Record / Check delivery exceptions",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -3462,8 +3462,8 @@ const screens=[
   "Marketing asset library",
   "Form + check + route. /admin.html#records?module=UX-12-045",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Document",
+  "Stage I · Select the current independently approved edition and verify the original. No automatic posting.",
   "Check asset rights with Usage agreement / Record / Check asset rights",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -3528,8 +3528,8 @@ const screens=[
   "Audit log",
   "Form + check + route. /admin.html#records?module=UX-12-051",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Document",
+  "Stage I · Select the current independently approved edition and verify the original. No automatic posting.",
   "Inspect activity history with Audit reference / Record / Inspect activity history",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -3935,8 +3935,8 @@ const screens=[
   "Email SMS push messaging",
   "Form + check + route. /admin.html#records?module=UX-14-006",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Restricted lookup",
+  "Stage I · Check an exact authorized reference and its validity. A match grants no permission. No automatic posting.",
   "Review message consent with Audience ID / Record / Review message consent",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -3946,8 +3946,8 @@ const screens=[
   "Asset library",
   "Form + check + route. /admin.html#records?module=UX-14-007",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Document",
+  "Stage I · Select the current independently approved edition and verify the original. No automatic posting.",
   "Verify usage permissions with Asset reference / Record / Verify usage permissions",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -3957,8 +3957,8 @@ const screens=[
   "Personalized poster generator",
   "Form + check + route. /admin.html#records?module=UX-14-008",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Document",
+  "Stage I · Select the current independently approved edition and verify the original. No automatic posting.",
   "Review personalized artwork with Poster version / Record / Review personalized artwork",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -4034,8 +4034,8 @@ const screens=[
   "Certificate management",
   "Form + check + route. /admin.html#records?module=UX-14-015",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Document",
+  "Stage I · Select the current independently approved edition and verify the original. No automatic posting.",
   "Verify completion criteria with Certificate number / Record / Verify completion criteria",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -4144,8 +4144,8 @@ const screens=[
   "Configuration versions",
   "Form + check + route. /admin.html#records?module=UX-15-009",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Document",
+  "Stage I · Select the current independently approved edition and verify the original. No automatic posting.",
   "Check configuration changes with Change summary / Record / Check configuration changes",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -4155,8 +4155,8 @@ const screens=[
   "Notification templates",
   "Form + check + route. Approvals / Campaigns / Recovery",
   "Checked",
-  "Manual review",
-  "Staff evidence required. Stage F preview and independent review. No automatic posting.",
+  "Document",
+  "Stage I · Select the current independently approved edition and verify the original. No automatic posting.",
   "INT-49 versioned localized preview, opted-in inbox and duplicate prevention",
   "frontend/scripts/verify-workspace-evidence.mjs + backend/tests/browser_workspaces.mjs + backend/tests/browser_catalog.py + tests/audit_workspaces.py::test_nonposting_paths + tests/test_stage_d.py::test_manual_reviews"
  ],
@@ -5406,7 +5406,7 @@ const group=$('section');group.replaceChildren();
 for(const row of mode===3?api:screens){
 const [id,a,title,path,status,scope,note,scenario,proof]=row;
 const gap=!['Checked','Linked'].includes(status);
-if(mode!==3&&((area.value&&area.value!==a)||(!mode&&scope!=='Stage E')||(mode===2&&scope!=='Manual review')||(mode===4&&scope!=='Assisted review')||(mode===5&&scope!=='Period report')||(mode===6&&scope!=='Reconciliation')))continue;
+if(mode!==3&&((area.value&&area.value!==a)||(!mode&&scope!=='Stage E')||(mode===2&&scope!=='Manual review')||(mode===4&&scope!=='Assisted review')||(mode===5&&scope!=='Period report')||(mode===6&&scope!=='Reconciliation')||(mode===7&&scope!=='Restricted lookup')||(mode===8&&scope!=='Document')))continue;
 if(!row.join(' ').toLowerCase().includes(query.value.trim().toLowerCase()))continue;
 const item=add(group,'article','');
 if(mode===3){add(item,'span',status,+title?'':'warn');add(item,'b',id+' '+a);add(item,'div',title+' paired / '+path+' total successful responses');continue}
