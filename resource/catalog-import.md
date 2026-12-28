@@ -34,4 +34,12 @@ Alembic 0022 adds an immutable catalog_import_events table. Back up before migra
 
 Run `bash scripts/check.sh` against disposable PostgreSQL. tests/test_catalog_imports.py checks validation, revoked access, self-review denial, concurrent replay, stale sources, unpublished drafts and rollback. The Chromium project cases in tests/browser_catalog.py import the paired frontend's demo Ceylon Black Tea and Whole Black Pepper in separate test outlets. They confirm public reads fail before an explicit test publication, then exercise checkout, simulated payment, stock and sandbox email records.
 
-CI pairs the API with [frontend 751fdd3](https://github.com/Hasitha3513/bimketha-frontend/commit/751fdd3474babe25eb6da2b35590065d47cc6c2b).
+CI pairs the API with [frontend 52ae667](https://github.com/Hasitha3513/bimketha-frontend/commit/52ae667974183f08af261e7cde9c9d7fc66dc9e4).
+
+## Stage H • File preparation
+
+[Download the empty template](catalog-template.csv) or examine the [synthetic two-row sample](catalog-synthetic.csv). The sample assumes the tea and pepper categories and the packaged demo images. Keep the sample out of any real catalog. No product file or identity data needs to be committed.
+
+Prepare one outlet per batch. Obtain a signed SKU list, localized copy, pack units, whole LKR prices, media rights and an independent expected count of products and categories. Compare those counts with the preview. The browser checks each distinct image for decoding errors. A missing image blocks Submit import on this screen. Direct API callers still need to verify the media package separately. Correcting the CSV invalidates the previous preview. Verify the approved batch, draft mapping, pack prices and publication separately. Never use this file for opening stock or balances.
+
+See the [cleanup sequence](stage-h-cleanup.md) for terminal queues and the [Stage H checklist](stage-h.md) for production limits.

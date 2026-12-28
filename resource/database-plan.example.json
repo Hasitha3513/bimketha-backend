@@ -1,0 +1,12 @@
+{
+  "postgres_major": 17,
+  "runtime_role": "store_runtime",
+  "migration_role": "store_migrations",
+  "sslmode": "verify-full",
+  "trusted_ca": true,
+  "private_network": true,
+  "automatic_backups": true,
+  "restore_tested": true,
+  "secrets_external": true,
+  "schema_revision": "0031"
+}

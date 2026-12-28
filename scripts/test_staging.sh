@@ -38,6 +38,7 @@ check_ticket() {
     test "$(sql "$1" "SELECT count(*) FROM operations_items i JOIN outlet_grants g ON i.maker=g.account AND i.outlet=g.outlet WHERE g.role='manager' AND i.outlet='hq' AND i.kind='ticket' AND i.details->>'subject'='Package verification' AND i.details->>'message'='Local test of outlet records'")" = 1
 }
 check_ticket bimketha_stage
+compose exec -T api sh /srv/entrypoint.sh python - --fixture <scripts/db_review.py >"$work/inventory-before.json"
 deploy/staging.sh backup
 latest=$(find "$STAGE_HOME/backups" -name manifest | sort | tail -1)
 (cd "$(dirname "$latest")"; sha256sum -c manifest)
@@ -57,5 +58,8 @@ deploy/staging.sh rollback
 test "$(cat "$STAGE_HOME/current")" = "$RELEASE"
 test "$(sql bimketha_stage 'SELECT count(*) FROM accounts')" = 1
 check_ticket bimketha_stage
+compose exec -T api sh /srv/entrypoint.sh python - --fixture <scripts/db_review.py >"$work/inventory-after.json"
+cmp "$work/inventory-before.json" "$work/inventory-after.json"
+echo "Read-only database inventory and runtime checks match after rollback"
 deploy/monitor.sh
 echo "Paired image switch and rollback passed"

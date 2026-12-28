@@ -1,0 +1,88 @@
+import csv
+import json
+from decimal import Decimal
+from pathlib import Path
+
+import pytest
+from pydantic import ValidationError
+from sqlalchemy import event
+
+from app.core.config import Settings
+from app.db.database import build_engine
+from app.features.catalog.import_schemas import ImportFile
+from app.features.catalog.imports import COLUMNS, parse
+from scripts.db_review import DatabasePlan, inventory
+
+ROOT = Path("resource")
+
+
+def test_products() -> None:
+    assert (ROOT / "catalog-template.csv").read_text().splitlines() == [
+        ",".join(COLUMNS)
+    ]
+    result = parse(ImportFile(csv_text=(ROOT / "catalog-synthetic.csv").read_text()))
+    assert not result.errors
+    assert [(r.draft.packs[0].size, r.draft.packs[0].price) for r in result.rows] == [
+        (100, Decimal(1250)),
+        (100, Decimal(750)),
+    ]
+
+
+def test_offline_plan() -> None:
+    data = json.loads((ROOT / "database-plan.example.json").read_text())
+    plan = DatabasePlan.model_validate(data)
+    for invalid in [
+        {"sslmode": "prefer"},
+        {"runtime_role": plan.migration_role},
+        {"runtime_role": "postgres"},
+        {"schema_revision": "0001"},
+        {"private_network": False},
+        {"automatic_backups": False},
+        {"trusted_ca": False},
+        {"password": "example"},
+        {"restore_tested": False},
+        {"secrets_external": False},
+        {"postgres_major": 16},
+    ]:
+        with pytest.raises(ValidationError):
+            DatabasePlan.model_validate(data | invalid)
+
+
+def test_inventory_read_only() -> None:
+    engine = build_engine(Settings())
+    statements: list[str] = []
+    event.listen(
+        engine,
+        "before_cursor_execute",
+        lambda conn, cursor, statement, params, ctx, many: statements.append(statement),
+    )
+    try:
+        report = inventory(engine)
+        assert statements[0].endswith("READ ONLY")
+        assert all(
+            s.strip().startswith(("SELECT ", "SHOW ", "SET ")) for s in statements
+        )
+        assert report["release_authorized"] is False
+        rows = report["rows"]
+        assert (
+            isinstance(rows, dict)
+            and "accounts" in rows
+            and "catalog_import_events" in rows
+        )
+        assert all(type(n) is int and n >= 0 for n in rows.values())
+        assert report["tables"] == len(rows)
+    finally:
+        engine.dispose()
+
+
+def test_manual_review_scope() -> None:
+    with (ROOT / "stage-f.csv").open() as src:
+        pending = {r["ID"]: r for r in csv.DictReader(src) if not r["Outlet fields"]}
+    with (ROOT / "stage-h-review.csv").open() as src:
+        reviewed = list(csv.DictReader(src))
+    assert len(reviewed) == len(pending) == 110
+    assert set(pending) == {r["ID"] for r in reviewed}
+    for row in reviewed:
+        assert row["Reviewed"] == "✓" and not row["Automation implemented"]
+        assert row["Staff evidence"] == pending[row["ID"]]["Staff fields"]
+        assert row["Needed source"] and row["Acceptance test"]

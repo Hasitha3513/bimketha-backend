@@ -2,7 +2,9 @@
 
 [Interactive results](system-audit.html) · [391 requirements](system-audit-screens.csv) · [154 API operations](system-audit-api.csv)
 
-## Current status after Stage G
+## Current status after Stage H
+
+[Stage H](stage-h.md) completed six local preparation checks. The [110 manual workflows](stage-h-review.csv) still require staff inputs. Target verification and rollout remain on hold. The [inventory](stage-h-cleanup.md) covers demo sources and disposable fixtures only.
 
 [Stage G](stage-g.md) closed the packaging gap locally. All nine API entries load in the Docker fixture. The packaged admin uses authenticated, outlet-scoped data. A browser ticket survived reload, restore and the release pointer drill. Deployment remains on hold.
 

@@ -193,3 +193,7 @@ The records feature exposes a manager-only worksheet preview. It runs the same s
 ## Stage G • Paired Docker package
 
 The web image serves the API build from the same TLS origin as FastAPI. Nginx resolves the storefront and admin entry points and their supported aliases. Unknown routes retain 404 responses. The public admin HTML contains no grant or session. The server resolves account, outlet and role for each protected request. The [local verification](resource/stage-g.md) runs on disposable volumes with a synthetic, short-lived manager grant. It verifies a ticket through Chromium, FastAPI, PostgreSQL and a separate restored database. No API or schema change is required.
+
+## Stage H • Data preparation and release review
+
+[Stage H](resource/stage-h.md) keeps catalog validation and independent approval in the existing import service. The browser checks image availability on the package and reports local storage counts on demand. Neither signal grants authority. The database inventory uses a read-only repeatable snapshot in a disposable fixture and returns table counts without row values. A separate offline plan checks proposed database settings without opening a connection. The runtime remains sandbox or staging only. Any future live connection, import or cleanup needs a separate release decision.
