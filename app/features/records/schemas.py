@@ -25,6 +25,7 @@ class WorkspaceField(BaseModel):
 
 
 class WorkspaceSpec(BaseModel):
+    period: str | None = None
     preview: bool = False
     assistance: str | None = None
     execution_hint: str | None = None
@@ -49,7 +50,14 @@ class Source(Input):
     version: str
 
 
+class PeriodLine(BaseModel):
+    source: Source
+    closing: Decimal | None
+    unit: str | None
+
+
 class WorksheetPreview(Input):
+    statement: Text | None = None
     fields: dict[Name, Text] = Field(max_length=60)
     source: Source | None = None
 

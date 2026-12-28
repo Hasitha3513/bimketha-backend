@@ -12,7 +12,16 @@ from app.features.governance.service import require
 from app.features.identity.service import active_account
 from app.features.inventory.commands import REVIEWERS, check, lock, today
 
-from . import actions, corrections, decisions, execution, plans, policy, routing
+from . import (
+    actions,
+    corrections,
+    decisions,
+    execution,
+    periods,
+    plans,
+    policy,
+    routing,
+)
 from . import repository as repo
 from .models import Revision, WorkspaceRecord
 from .schemas import (
@@ -34,7 +43,11 @@ def preview(
     metadata = policy.spec(code)
     check(metadata["preview"], 422)
     check(not data.fields.get("Manager PIN"), 422)
-    if data.source:
+    if data.statement is not None:
+        check(bool(data.source) and metadata["period"] == "reconcile", 422)
+    if data.source and metadata["period"]:
+        periods.verify(db, outlet, code, data.source, data.statement)
+    elif data.source:
         check(metadata["assistance"] and data.source in sources(db, outlet, code))
     result = policy.assess(code, data.fields, data.source)
     linked = data.source.fields if data.source else {}
@@ -67,6 +80,10 @@ def fresh(db: Session, row: WorkspaceRecord) -> None:
         check(
             source
             and source == routing.reference(db, row.outlet, row.code, UUID(source.id))
+        )
+    elif source and metadata["period"]:
+        periods.verify(
+            db, row.outlet, row.code, source, row.options.get("Statement total")
         )
     elif source:
         check(source in sources(db, row.outlet, row.code))
@@ -149,8 +166,14 @@ def command(
         check(not id or (row.state in ("draft", "rejected") and data.code == row.code))
         check(not data.fields.get("Manager PIN"), 422)
         metadata = policy.spec(data.code)
-        check(set(data.options) <= set(metadata["options"]), 422)
-        if data.source and not data.business_id:
+        if data.source and metadata["period"]:
+            check(set(data.options) <= {"Statement total"}, 422)
+            periods.verify(
+                db, outlet, data.code, data.source, data.options.get("Statement total")
+            )
+        else:
+            check(set(data.options) <= set(metadata["options"]), 422)
+        if data.source and not data.business_id and not metadata["period"]:
             check(
                 (metadata["lookup"] or metadata["assistance"])
                 and data.source in sources(db, outlet, data.code)

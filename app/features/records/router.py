@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Literal
 from uuid import UUID
 
@@ -10,13 +11,14 @@ from app.features.governance.service import require
 from app.features.identity.dependencies import User
 from app.features.inventory.commands import REVIEWERS
 
-from . import operations, people, policy, quotations, service
+from . import operations, people, periods, policy, quotations, service
 from . import repository as repo
 from .references import choices
 from .schemas import (
     BuyerQuote,
     EditRecord,
     History,
+    PeriodLine,
     PreviewResult,
     RecordView,
     ReviewRecord,
@@ -51,6 +53,14 @@ def lookup(db: DB, user: User, outlet: Key, code: Key) -> list[Source]:
         require(db, user.id, outlet, "manager")
         return choices(db, outlet, code)
     return sources(db, outlet, code)
+
+
+@router.get("/outlets/{outlet}/workspaces/{code}/period")
+def period_report(
+    db: DB, user: User, outlet: Key, code: Key, start: date, end: date
+) -> list[PeriodLine]:
+    require(db, user.id, outlet, "manager")
+    return periods.lines(db, outlet, code, start, end)
 
 
 @router.post("/outlets/{outlet}/workspaces/{code}/preview")

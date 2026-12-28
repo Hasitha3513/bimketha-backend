@@ -11,6 +11,7 @@ from app.core.config import Settings
 from app.db.database import build_engine
 from app.features.catalog.import_schemas import ImportFile
 from app.features.catalog.imports import COLUMNS, parse
+from app.features.records.periods import CHECKS, REPORTS
 from scripts.db_review import DatabasePlan, inventory
 
 ROOT = Path("resource")
@@ -82,7 +83,15 @@ def test_manual_review_scope() -> None:
         reviewed = list(csv.DictReader(src))
     assert len(reviewed) == len(pending) == 110
     assert set(pending) == {r["ID"] for r in reviewed}
+    expected = {
+        "UX-" + code: "I.01" if code in REPORTS else "I.02" for code in REPORTS | CHECKS
+    }
+    with (ROOT / "stage-i.csv").open() as src:
+        rows = list(csv.DictReader(src))
+    assert len(rows) == len(expected) == 41
+    assert {r["ID"]: r["Stage"] for r in rows if r["Verified"] == "✓"} == expected
     for row in reviewed:
-        assert row["Reviewed"] == "✓" and not row["Automation implemented"]
+        assert row["Reviewed"] == "✓"
+        assert row["Automation implemented"] == ("✓" if row["ID"] in expected else "")
         assert row["Staff evidence"] == pending[row["ID"]]["Staff fields"]
         assert row["Needed source"] and row["Acceptance test"]

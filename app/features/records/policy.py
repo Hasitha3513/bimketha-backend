@@ -10,7 +10,7 @@ from fastapi import HTTPException
 
 from app.features.inventory.commands import check, today
 
-from . import assistance, plans, routing
+from . import assistance, periods, plans, routing
 from .schemas import Source
 
 ROOT = Path(__file__).parent
@@ -75,6 +75,11 @@ def spec(code: str) -> dict[str, Any]:
         and short not in LOOKUPS
         and short not in routing.REFERENCES
         and short not in plans.INPUTS,
+        period="report"
+        if short in periods.REPORTS
+        else "reconcile"
+        if short in periods.CHECKS
+        else None,
         assistance=assistance.GROUPS.get(short),
         desk=routing.desk(short),
         reference=routing.REFERENCES.get(short)
@@ -135,6 +140,11 @@ def assess(code: str, fields: dict[str, str], source: Source | None) -> dict[str
             result.update(
                 allowed=False, summary="Insufficient batch mass or free pouches"
             )
+    if source and code == "UX-09-016":
+        result.update(
+            amount=fields["Amount"],
+            summary=f"Inventory carrying value · {fields['Amount']} LKR",
+        )
     if source and code == "UX-09-012":
         result["summary"] = (
             f"{fields['Quantity']} units in transit · {fields['Batch']} · {fields['Destination']}"

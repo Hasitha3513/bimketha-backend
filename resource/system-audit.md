@@ -2,13 +2,17 @@
 
 [Interactive results](system-audit.html) · [391 requirements](system-audit-screens.csv) · [154 API operations](system-audit-api.csv)
 
-## Current status after Stage H
+## Current status after Stage I
 
-[Stage H](stage-h.md) completed six local preparation checks. The [110 manual workflows](stage-h-review.csv) still require staff inputs. Target verification and rollout remain on hold. The [inventory](stage-h-cleanup.md) covers demo sources and disposable fixtures only.
+[Stage I](stage-i.md) added 26 reports and 15 statement checks. Of 138 review worksheets, 69 now offer system evidence and 69 remain manual. Across the 310 admin workflows, 241 (77.74%) have an action, read, reference or optional system source. This measures available functionality only. [Current API checks](backend-api-checks.csv) cover 156 operations.
+
+## Earlier results
+
+[Stage H](stage-h.md) completed six local preparation checks. The [110 manual workflows](stage-h-review.csv) were classified before Stage I. Target verification and rollout remain on hold. The [inventory](stage-h-cleanup.md) covers demo sources and disposable fixtures only.
 
 [Stage G](stage-g.md) closed the packaging gap locally. All nine API entries load in the Docker fixture. The packaged admin uses authenticated, outlet-scoped data. A browser ticket survived reload, restore and the release pointer drill. Deployment remains on hold.
 
-[Stage F](stage-f.md) added worksheet previews for all 138 reviews. Of these, 28 support optional outlet evidence and 110 require staff inputs. [Current API checks](backend-api-checks.csv) include the new preview operation (155 total). The earlier traffic counts below remain historical.
+[Stage F](stage-f.md) added worksheet previews for all 138 reviews. Of these, 28 support optional outlet evidence and 110 require staff inputs. The API reached 155 operations at that point. The earlier traffic counts below remain historical.
 
 [Stage E](stage-e.md) verified the seven outstanding requirements on Chromium, Firefox and WebKit. The [current register](system-audit-screens.csv) combines the earlier 384 checks with these seven for 391/391 scoped requirements (100%). The storefront now covers 23/23 public and 10/10 additional features, bringing the customer-facing subtotal to 81/81. The package, manual workflows and release gates below remain separate. No deployment was made.
 

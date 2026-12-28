@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 
-export async function stageD({page,browser,origin,outlet,expect,tokens,cases,execute,assisted}){
+export async function stageD({desk,page,browser,origin,outlet,expect,tokens,cases,execute,assisted,period}){
   const url=origin+'/admin.html?outlet='+outlet+'#records?module='
   const root=origin+'/api/v1/'
   const reviewer=await browser.newPage({ignoreHTTPSErrors:true})
@@ -27,7 +27,7 @@ export async function stageD({page,browser,origin,outlet,expect,tokens,cases,exe
     await expect(reason(p)).toHaveValue('')
     return response.json()
   }
-  assert.equal(cases.length,assisted?28:execute?24:162)
+  assert.equal(cases.length,period?41:assisted?28:execute?24:162)
   let previews=0
   const results=new Map()
   for(const data of cases){
@@ -38,7 +38,25 @@ export async function stageD({page,browser,origin,outlet,expect,tokens,cases,exe
     await page.goto(url+code)
     const form=page.locator('form[data-workspace="'+code+'"]')
     if(assisted){
-      await page.locator('select[name=assistance]').selectOption(data.source.id)
+      if(period){
+        await page.locator('.periodReview summary').click()
+        await page.getByRole('button',{name:'Load period'}).click()
+        await page.locator('select[name=period]').selectOption(data.source.id)
+        if(code==='UX-06-045'){
+          await page.getByLabel('Compare outlet').selectOption(desk)
+          await expect(page.locator('.periodReview aside')).toContainText(desk)
+          await expect(page.locator('.periodReview aside dd')).toHaveText(['1','0','0','0'])
+        }
+        const amount=data.options['Statement total']
+        if(amount){
+          const input=page.locator('input[name=statement]')
+          await input.fill('99999999')
+          await expect(page.getByText(/On hold · difference/)).toBeVisible()
+          await expect(form).toHaveCount(0)
+          await input.fill(amount)
+          await expect(page.getByText(/Matched · attach/)).toBeVisible()
+        }
+      }else await page.locator('select[name=assistance]').selectOption(data.source.id)
       for(const [name,value] of Object.entries(data.source.fields)){
         const input=form.locator('[name="value-'+name+'"]')
         await expect(input).toHaveValue(value)
@@ -54,7 +72,7 @@ export async function stageD({page,browser,origin,outlet,expect,tokens,cases,exe
         const input=f.elements.namedItem('value-'+key)
         input.value=value
       }
-      for(const [key,value] of Object.entries(d.options))f.elements.namedItem('option-'+key).value=value
+      for(const [key,value] of Object.entries(d.options))if(key!=='Statement total')f.elements.namedItem('option-'+key).value=value
       f.elements.due.value=d.due
       f.elements.proof.value=d.evidence
       if(!f.checkValidity())throw Error(d.code+' invalid control '+f.querySelector(':invalid').name)
@@ -111,7 +129,7 @@ export async function stageD({page,browser,origin,outlet,expect,tokens,cases,exe
     }
   }
   await page.reload()
-  assert.equal(previews,assisted?28:execute?0:138)
+  assert.equal(previews,period?41:assisted?28:execute?0:138)
   const last=cases.at(-1)
   await expect(page.locator('details[data-record] summary').first()).toContainText(execute?'executed':'approved')
   await page.locator('details[data-record] summary').first().click()

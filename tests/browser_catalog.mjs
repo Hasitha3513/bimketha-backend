@@ -16,10 +16,10 @@ try {
   if(mode==='stage_e'||mode==='classic'||mode==='restored'){
     const {stageE}=await import('./browser_stage_e.mjs')
     await stageE({page,origin,outlet,url,mode,expect,token:readFileSync(0,'utf8').split(' ')[0]})
-  }else if(mode==='stage_f'||mode==='stage_d'||mode==='followups'){
+  }else if(mode==='stage_i'||mode==='stage_f'||mode==='stage_d'||mode==='followups'){
     const {stageD}=await import('./browser_stage_d.mjs')
     const [tokens,cases]=JSON.parse(readFileSync(0,'utf8'))
-    await stageD({page,browser,origin,outlet,expect,tokens,cases,assisted:mode==='stage_f',execute:mode==='followups'})
+    await stageD({desk,page,browser,origin,outlet,expect,tokens,cases,period:mode==='stage_i',assisted:mode==='stage_f'||mode==='stage_i',execute:mode==='followups'})
   }else if(mode==='stage_c'){
     const {stageC}=await import('./browser_stage_c.mjs')
     const [tokens,cases]=JSON.parse(readFileSync(0,'utf8'))

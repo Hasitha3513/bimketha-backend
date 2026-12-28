@@ -40,6 +40,7 @@ from app.workers.notifications import drain
 @pytest.mark.parametrize(
     ("browser", "item"),
     [
+        pytest.param("chromium", -16, id="stage-i"),
         pytest.param("chromium", -15, id="stage-f"),
         pytest.param("chromium", -14, id="stage-e"),
         pytest.param("firefox", -14, id="stage-e-firefox"),
@@ -170,7 +171,7 @@ def test_storefront(
                 ],
                 input=(
                     json.dumps([flow.tokens, linked_cases])
-                    if mode in ("stage_c", "stage_d", "followups", "stage_f")
+                    if mode in ("stage_c", "stage_d", "followups", "stage_f", "stage_i")
                     else " ".join(flow.tokens)
                     if mode
                     in (
@@ -203,7 +204,15 @@ def test_storefront(
                 ).encode(),
                 cwd=frontend,
                 timeout=900
-                if mode in ("workspaces", "stage_c", "stage_d", "followups", "stage_f")
+                if mode
+                in (
+                    "workspaces",
+                    "stage_c",
+                    "stage_d",
+                    "followups",
+                    "stage_f",
+                    "stage_i",
+                )
                 else 240
                 if mode == "stage_b"
                 else 90,
@@ -231,6 +240,33 @@ def test_storefront(
                         )
                     )
                 check("identity")
+            if item == -16:
+                if not api_build:
+                    pytest.skip("Requires API storefront")
+                from test_stage_i import cases as period_cases
+
+                shop.c.post(shop.cat, json=CAT).raise_for_status()
+                shop.release()
+                flow.setup()
+                linked_cases = period_cases(flow)
+                check("stage_i")
+                with Session(flow.engine) as db:
+                    matches = {
+                        r.code: r
+                        for r in db.scalars(
+                            select(WorkspaceRecord).filter_by(outlet=flow.src)
+                        )
+                        if r.source and r.state == "approved"
+                    }
+                    assert len(matches) == 41
+                    for case in linked_cases:
+                        saved = matches[str(case["code"])]
+                        assert not saved.result and saved.source == case["source"]
+                        assert (
+                            saved.options == case["options"]
+                            and saved.fields == case["fields"]
+                        )
+                return
             if item == -15:
                 if not api_build:
                     pytest.skip("Requires API storefront")

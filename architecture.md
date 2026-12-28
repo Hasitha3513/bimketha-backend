@@ -197,3 +197,9 @@ The web image serves the API build from the same TLS origin as FastAPI. Nginx re
 ## Stage H • Data preparation and release review
 
 [Stage H](resource/stage-h.md) keeps catalog validation and independent approval in the existing import service. The browser checks image availability on the package and reports local storage counts on demand. Neither signal grants authority. The database inventory uses a read-only repeatable snapshot in a disposable fixture and returns table counts without row values. A separate offline plan checks proposed database settings without opening a connection. The runtime remains sandbox or staging only. Any future live connection, import or cleanup needs a separate release decision.
+
+## Stage I • Period evidence and statement matching
+
+The [41 worksheet scopes](resource/stage-i.csv) are read projections in the records feature. The manager-only period endpoint reads authorized outlet events, posted journals and approved evidence. It uses Colombo dates, decimal totals and the existing worksheet source snapshot. The client may select evidence and supply a control total. The server independently re-reads the source at preview, save, submit and approval. A mismatch requires a new review. Other outlets require separate grants and never enter the saved snapshot. Review cannot execute a posting.
+
+[Stage I](resource/stage-i.md) describes scope exclusions, daily statements, test evidence and rollback. API 0.35.0 is additive. Alembic stays at 0031.
