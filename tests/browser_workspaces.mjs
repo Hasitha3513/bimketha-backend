@@ -20,6 +20,8 @@ export async function workspaces({page,browser,origin,outlet,expect,tokens}){
   await label('Find module').fill('')
   const scope=Object.keys(vectors).filter(code=>process.env.FULL_WORKSPACES||directory[code].fields.some(f=>f.label==='Reason')||['UX-14-012','UX-05-001'].includes(code))
   assert.equal(Object.values(directory).filter(x=>x.fields.some(f=>f.label==='Reason')).length,46)
+  const savedIds=new Map()
+  const summary=(p,code)=>p.locator('details[data-record="'+savedIds.get(code)+'"] > summary')
   for(const code of scope){
     await page.locator('[data-module="'+code+'"]').evaluate(b=>b.click())
     const form=page.locator('form[data-workspace="'+code+'"]')
@@ -43,25 +45,28 @@ export async function workspaces({page,browser,origin,outlet,expect,tokens}){
     const result=await saved
     assert.equal(result.status(),200,code+' '+await result.text())
     await expect(form.locator('[name=proof]')).toBeEnabled()
-    await expect(page.locator('summary').first()).toContainText('draft')
+    const record=await result.json()
+    assert.equal(record.code,code)
+    savedIds.set(code,record.id)
+    await expect(summary(page,code)).toContainText('draft')
   }
   const second=await browser.newPage({ignoreHTTPSErrors:true})
   const code='UX-05-030'
   await visit(page,0,code)
   await visit(second,0,code)
   for(const p of [page,second]){
-    await p.locator('summary').first().click()
+    await summary(p,code).click()
     await button('Edit',p).click()
     await label('Action reason',p).fill('Save correction')
     await label('Reason',p).fill(p===page?'Corrected business reason':'Older revision')
   }
   await button('Save draft').click()
-  await expect(page.locator('summary').first()).toContainText('v2')
+  await expect(summary(page,code)).toContainText('v2')
   await button('Save draft',second).click()
   await expect(second.getByRole('alert')).toContainText('conflicts')
   await expect(label('Reason',second)).toHaveValue('Older revision')
   await button('Reload latest revision',second).click()
-  await expect(second.locator('summary').first()).toContainText('v2')
+  await expect(summary(second,code)).toContainText('v2')
   await button('History',second).click()
   await expect(second.locator('details details')).toHaveCount(2)
   const rows=await (await second.request.get(endpoint+'?code='+code)).json()
@@ -69,25 +74,25 @@ export async function workspaces({page,browser,origin,outlet,expect,tokens}){
   const act=async(p,name,state)=>{
     await label('Action reason',p).fill('Action '+name)
     await button(name,p).click()
-    await expect(p.locator('summary').first()).toContainText(state)
+    await expect(summary(p,'UX-14-012')).toContainText(state)
   }
   const open=async(p,i)=>{
     await visit(p,i,'UX-14-012')
-    await p.locator('summary').first().click()
+    await summary(p,'UX-14-012').click()
   }
   await open(page,0)
   await act(page,'submit','submitted')
   await open(second,1)
   await act(second,'approve','approved')
   await page.reload()
-  await page.locator('summary').first().click()
+  await summary(page,'UX-14-012').click()
   await act(page,'apply','applied')
   await act(page,'Request reverse','reversal_requested')
   await second.reload()
-  await second.locator('summary').first().click()
+  await summary(second,'UX-14-012').click()
   await act(second,'Approve reverse','reversal_approved')
   await page.reload()
-  await page.locator('summary').first().click()
+  await summary(page,'UX-14-012').click()
   await act(page,'Reverse','reversed')
   for(const name of ['Export CSV','Export workforce CSV']){
     const downloaded=page.waitForEvent('download')
