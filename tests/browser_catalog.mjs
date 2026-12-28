@@ -13,7 +13,40 @@ try {
   const apiBuild = process.env.BIMKETHA_API_BUILD === '1'
   const url = origin + (apiBuild ? '/?outlet=' : '/catalog.html?outlet=') + outlet
   await page.goto(url)
-  if(mode==='stage_e'||mode==='classic'||mode==='restored'){
+  if(mode==='coverage'){
+    const [tokens,[{order,event}]]=JSON.parse(readFileSync(0,'utf8'))
+    const controls=origin+'/controls.html?outlet='+outlet
+    const base='/api/v1/outlets/'+outlet
+    async function visit(who,suffix){
+      await page.context().addCookies([{url:origin+'/',name:'__Host-bimketha',value:tokens[who],secure:true,httpOnly:true,sameSite:'Strict'}])
+      await page.goto(controls+suffix)
+    }
+    async function read(path){
+      return page.evaluate(async path=>{
+        const response=await fetch(path,{cache:'no-store'})
+        if(response.status!==200)throw Error(path+' HTTP '+response.status)
+        return response.json()
+      },path)
+    }
+    await visit(2,'')
+    await page.getByText('My saved bonus and royalty previews').click()
+    const statement=page.waitForResponse(origin+base+'/commercial/D01/mine')
+    await page.getByRole('button',{name:'Agent bonus',exact:true}).click()
+    const result=await statement
+    assert.equal(result.status(),200)
+    assert.equal((await result.json())[0].result.amount,'60.00')
+    await expect(page.locator('.amounts')).toContainText('Amount 60.00')
+    await visit(0,'&staff=1&notices=1')
+    // Direct authenticated reads, separate from the UI actions above and below.
+    assert.equal((await read('/api/v1/orders/'+order)).id,order)
+    assert.equal((await read(base+'/catalog/products/black')).packs[0].sku,'TEA1')
+    await page.getByLabel('Review reason').fill('Recipient restored')
+    const retry=page.waitForResponse(origin+base+'/order-notices/'+event+'/retry')
+    await page.getByRole('button',{name:'Requeue as manager'}).click()
+    assert.equal((await retry).status(),200)
+    await expect(page.getByRole('status')).toHaveText('Queued for delivery')
+    await expect(page.locator('.notices article')).toHaveCount(0)
+  }else if(mode==='stage_e'||mode==='classic'||mode==='restored'){
     const {stageE}=await import('./browser_stage_e.mjs')
     await stageE({page,origin,outlet,url,mode,expect,token:readFileSync(0,'utf8').split(' ')[0]})
   }else if(mode==='observations'||mode==='scenarios'||mode==='evidence'||mode==='stage_i'||mode==='stage_f'||mode==='stage_d'||mode==='followups'){

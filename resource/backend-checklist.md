@@ -17,7 +17,7 @@ Baseline frontend [751fdd3](https://github.com/Hasitha3513/bimketha-frontend/tre
 
 API build එකේ admin selector හරහා workspace 310ම save කර PostgreSQL records සහ revisions සමඟ සසඳා ඇත. Draft SQL, lookup, apply සහ Original E2E වෙන වෙනම වාර්තා කර ඇත. [Workspace decisions](workspace-decisions.csv)
 
-API CSV එකේ Contract යනු OpenAPI තුළ ඇති method + path එකයි. Browser 2xx යනු Chromium audit, account, catalog හෝ membership workflow එකේ success response එකක් ලැබුණු operation එකයි. හිස් Browser 2xx යනු එම trace එකේ evidence නැති බවයි. Provider callback server-to-server පරීක්ෂා කරන්න.
+[API CSV](backend-api-checks.csv) එකේ Contract 160/160. Browser 2xx 158/160 (98.75%). Browser එකෙන් භාවිත කළ හැකි operations 158/158ට HTTP success evidence ඇත. Order detail සහ product edit detail දෙක direct authenticated reads. ඉතිරි දෙක server callbacks නිසා Browser 2xx හිස්ව තබා ඇත. [Test evidence](system-audit.md#browser-api-coverage).
 
 
 ## 01 · Data ownership සහ FastAPI පදනම

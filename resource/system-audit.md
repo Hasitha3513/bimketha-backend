@@ -6,6 +6,19 @@
 
 [Stage I](stage-i.md) covers 110/110 workflows including 10 signed test observations. All 138 review worksheets offer sources or comparisons. All 310 admin workflows now have an action, read, reference or assistance option in the sandbox. Live device and provider verification remains open for all ten. [Current API checks](backend-api-checks.csv) cover 160 operations excluding health probes.
 
+## Browser API coverage
+
+The [current register](backend-api-checks.csv) records successful browser HTTP responses for 158/160 operations (98.75%) across runs. The two signed server callbacks are outside the browser scope. This gives 158/158 eligible operations with response evidence. The historical [baseline trace](system-audit-api.csv) remains unchanged. A response alone does not prove that a UI exposes every API action.
+
+| Added Chromium check | Evidence |
+| --- | --- |
+| Agent bonus (D01) | A partner opened the saved sandbox calculation in Controls. Both the response and displayed amount matched LKR 60.00. Production approval remains open. |
+| Order notification retry | After three failed attempts and account recovery, a manager requeued the event. PostgreSQL held one retry receipt for the manager. The worker delivered one inbox item and the next drain found nothing. |
+| Owner order detail | A direct authenticated GET matched the fixture order ID. The customer UI also uses history and activity views. |
+| Catalog edit detail | A direct manager GET returned the expected pack SKU. The editor uses the list and history routes. |
+
+Reproduce with the pinned frontend API build, disposable PostgreSQL and `BIMKETHA_API_BUILD=1 pytest -q tests/browser_catalog.py -k coverage`. The [Chromium checks](../tests/browser_catalog.mjs) and [SQL fixture](../tests/browser_catalog.py) use synthetic data. No external delivery is required. [Contract tests](../tests/test_foundation.py) compare the HTML and CSV register against OpenAPI. The [payment](../tests/test_payments.py) and [observation](../tests/test_observations.py) callbacks use server authentication. Their browser columns remain empty.
+
 ## Earlier results
 
 [Stage H](stage-h.md) completed six local preparation checks. The [110 manual workflows](stage-h-review.csv) were classified before Stage I. Target verification and rollout remain on hold. The [inventory](stage-h-cleanup.md) covers demo sources and disposable fixtures only.

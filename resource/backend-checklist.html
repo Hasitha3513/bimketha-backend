@@ -6661,10 +6661,10 @@ const data=[
   ],
   [
    "✓",
-   "",
+   "✓",
    "GET",
    "/api/v1/orders/{id}",
-   "Confirm whether list and detail need separate calls."
+   "Direct authenticated Chromium GET for the order owner. Matched order ID. No UI action claimed."
   ],
   [
    "✓",
@@ -6766,10 +6766,10 @@ const data=[
   ],
   [
    "✓",
-   "",
+   "✓",
    "GET",
    "/api/v1/outlets/{outlet}/catalog/products/{slug}",
-   "Check indirect calls. Wire operator controls where required."
+   "Direct authenticated Chromium GET as manager. Verified the draft pack SKU. No UI action claimed."
   ],
   [
    "✓",
@@ -6808,10 +6808,10 @@ const data=[
   ],
   [
    "✓",
-   "",
+   "✓",
    "GET",
    "/api/v1/outlets/{outlet}/commercial/{decision}/mine",
-   "Exercise the existing link or adapter with the relevant role."
+   "Controls → Agent bonus. Matched the signed-in partner’s saved D01 sandbox amount to LKR 60.00."
   ],
   [
    "✓",
@@ -7102,10 +7102,10 @@ const data=[
   ],
   [
    "✓",
-   "",
+   "✓",
    "POST",
    "/api/v1/outlets/{outlet}/order-notices/{event}/retry",
-   "Exercise the existing link or adapter with the relevant role."
+   "Manager requeued a failed notice. Verified one SQL receipt and one inbox delivery after recovery."
   ],
   [
    "✓",
@@ -7392,7 +7392,7 @@ const data=[
    "",
    "POST",
    "/api/v1/payments/callback",
-   "Verify signed server callback and replay handling."
+   "Server callback · tests/test_payments.py test_callback checks signatures, mismatches and concurrent retries."
   ],
   [
    "✓",
@@ -15975,7 +15975,7 @@ let tab,headers,rows,columns,groupIndex;
 function add(el,tag,label=''){const n=document.createElement(tag);n.textContent=label;el.append(n);return n}
 function openTab(i){
 tab=i;buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
-q('#note').textContent=['✓ අදාළ පියවර සඳහා සාක්ෂි ඇත. ඉතිරි වැඩ පමණක් බැලීමට Remaining තෝරන්න.','Screen නම විවෘත කර fields සහ checks බලන්න. Draft SQL සහ mappings සඳහා ඇති ✓ ලකුණු මුල් UI එකේ අවසාන ප්‍රතිඵලය තහවුරු කරන්නේ නැහැ. Original E2E සඳහා එක් එක් requirement එකට වෙනම සාක්ෂි අවශ්‍යයි.','Contract යනු OpenAPI හි ඇති operation එකකි. Browser 2xx යනු audit හෝ paired test එකේ සාර්ථක HTTP response එකක් ලැබීමයි.','✓ යනු අදාළ business result හෝ live read තහවුරු කළ බවයි. Stage F preview 138 සහ outlet option 28 අදාළ workflows සඳහා පමණයි. Stage I reports 26, reconciliations 15, restricted lookups 10, documents 20, assumptions 13, simulations 16 සහ test events 10 සඳහා අදාළ filter එක තෝරන්න. Apply verified 20 සහ Stage D execution 24 වෙනම බලන්න.'][i];
+q('#note').textContent=['✓ අදාළ පියවර සඳහා සාක්ෂි ඇත. ඉතිරි වැඩ පමණක් බැලීමට Remaining තෝරන්න.','Screen නම විවෘත කර fields සහ checks බලන්න. Draft SQL සහ mappings සඳහා ඇති ✓ ලකුණු මුල් UI එකේ අවසාන ප්‍රතිඵලය තහවුරු කරන්නේ නැහැ. Original E2E සඳහා එක් එක් requirement එකට වෙනම සාක්ෂි අවශ්‍යයි.','Contract යනු OpenAPI හි ඇති operation එකකි. Browser 2xx 158/160. Direct reads දෙක ඇතුළත්. Server callbacks දෙක වෙනම පරීක්ෂා කර ඇත.','✓ යනු අදාළ business result හෝ live read තහවුරු කළ බවයි. Stage F preview 138 සහ outlet option 28 අදාළ workflows සඳහා පමණයි. Stage I reports 26, reconciliations 15, restricted lookups 10, documents 20, assumptions 13, simulations 16 සහ test events 10 සඳහා අදාළ filter එක තෝරන්න. Apply verified 20 සහ Stage D execution 24 වෙනම බලන්න.'][i];
 q('#csv').href='backend-'+['steps','by-screen','api-checks','business'][i]+'.csv';
 [headers,...rows]=data[i];columns=i===3?[0,1,2,3,4,5]:i===1?[0,1,2,3,4,5,6]:headers.map((_,n)=>n);groupIndex=[2,1,2,3][i];
 field.replaceChildren();for(const n of [[0],[3,4,5,6],[1,0],[0,5,14,15,16,17,18,19,20,21,22,23]][i])field.add(new Option(headers[n],n));

@@ -29,7 +29,7 @@ Contract,Browser 2xx,Method,Path,Next verification
 ✓,✓,GET,/api/v1/offers,"Paired sandbox · tests/browser_editor.mjs, tests/browser_catalog.mjs and tests/test_catalog.py"
 ✓,✓,GET,/api/v1/orders,"Retain regression. Check authorization, payload and business result."
 ✓,✓,POST,/api/v1/orders,"Retain regression. Check authorization, payload and business result."
-✓,,GET,/api/v1/orders/{id},Confirm whether list and detail need separate calls.
+✓,✓,GET,/api/v1/orders/{id},Direct authenticated Chromium GET for the order owner. Matched order ID. No UI action claimed.
 ✓,✓,GET,/api/v1/orders/{id}/activity,Paired sandbox · tests/browser_checkout.mjs and tests/test_checkout_center.py
 ✓,✓,POST,/api/v1/orders/{id}/cancel,"Retain regression. Check authorization, payload and business result."
 ✓,✓,POST,/api/v1/orders/{id}/returns,"Retain regression. Check authorization, payload and business result."
@@ -44,13 +44,13 @@ Contract,Browser 2xx,Method,Path,Next verification
 ✓,✓,POST,/api/v1/outlets/{outlet}/catalog/imports/preview,"Paired sandbox · tests/browser_editor.mjs, tests/browser_catalog.mjs and tests/test_catalog.py"
 ✓,✓,GET,/api/v1/outlets/{outlet}/catalog/imports/{batch},"Paired sandbox · tests/browser_editor.mjs, tests/browser_catalog.mjs and tests/test_catalog.py"
 ✓,✓,GET,/api/v1/outlets/{outlet}/catalog/products,"Paired sandbox · tests/browser_editor.mjs, tests/browser_catalog.mjs and tests/test_catalog.py"
-✓,,GET,/api/v1/outlets/{outlet}/catalog/products/{slug},Check indirect calls. Wire operator controls where required.
+✓,✓,GET,/api/v1/outlets/{outlet}/catalog/products/{slug},Direct authenticated Chromium GET as manager. Verified the draft pack SKU. No UI action claimed.
 ✓,✓,POST,/api/v1/outlets/{outlet}/catalog/products/{slug},"Paired sandbox · tests/browser_editor.mjs, tests/browser_catalog.mjs and tests/test_catalog.py"
 ✓,✓,GET,/api/v1/outlets/{outlet}/catalog/products/{slug}/history,"Paired sandbox · tests/browser_editor.mjs, tests/browser_catalog.mjs and tests/test_catalog.py"
 ✓,✓,POST,/api/v1/outlets/{outlet}/catalog/products/{slug}/{action},"Paired sandbox · tests/browser_editor.mjs, tests/browser_catalog.mjs and tests/test_catalog.py"
 ✓,✓,GET,/api/v1/outlets/{outlet}/commercial/{decision},"Retain regression. Check authorization, payload and business result."
 ✓,✓,POST,/api/v1/outlets/{outlet}/commercial/{decision},"Retain regression. Check authorization, payload and business result."
-✓,,GET,/api/v1/outlets/{outlet}/commercial/{decision}/mine,Exercise the existing link or adapter with the relevant role.
+✓,✓,GET,/api/v1/outlets/{outlet}/commercial/{decision}/mine,Controls → Agent bonus. Matched the signed-in partner’s saved D01 sandbox amount to LKR 60.00.
 ✓,✓,POST,/api/v1/outlets/{outlet}/commercial/{decision}/preview,"Retain regression. Check authorization, payload and business result."
 ✓,✓,POST,/api/v1/outlets/{outlet}/commercial/{decision}/{target}/adjustment,"Paired sandbox · tests/browser_catalog.mjs · revised refund preview, frozen snapshot unchanged"
 ✓,✓,GET,/api/v1/outlets/{outlet}/controls,"Retain regression. Check authorization, payload and business result."
@@ -92,7 +92,7 @@ Contract,Browser 2xx,Method,Path,Next verification
 ✓,✓,POST,/api/v1/outlets/{outlet}/order-notices/email/templates/preview,"Retain regression. Check authorization, payload and business result."
 ✓,✓,GET,/api/v1/outlets/{outlet}/order-notices/failed,"Retain regression. Check authorization, payload and business result."
 ✓,✓,POST,/api/v1/outlets/{outlet}/order-notices/{event}/read,"Retain regression. Check authorization, payload and business result."
-✓,,POST,/api/v1/outlets/{outlet}/order-notices/{event}/retry,Exercise the existing link or adapter with the relevant role.
+✓,✓,POST,/api/v1/outlets/{outlet}/order-notices/{event}/retry,Manager requeued a failed notice. Verified one SQL receipt and one inbox delivery after recovery.
 ✓,✓,GET,/api/v1/outlets/{outlet}/packaging,Paired sandbox · tests/browser_supply.mjs and tests/test_supply_desk.py
 ✓,✓,POST,/api/v1/outlets/{outlet}/packaging,Paired sandbox · tests/browser_supply.mjs and tests/test_supply_desk.py
 ✓,✓,GET,/api/v1/outlets/{outlet}/packaging/schedule,Paired sandbox · tests/browser_supply.mjs and tests/test_supply_desk.py
@@ -133,7 +133,7 @@ Contract,Browser 2xx,Method,Path,Next verification
 ✓,✓,GET,/api/v1/passport/{code},"Retain regression. Check authorization, payload and business result."
 ✓,✓,GET,/api/v1/payments,"Retain regression. Check authorization, payload and business result."
 ✓,✓,POST,/api/v1/payments,"Retain regression. Check authorization, payload and business result."
-✓,,POST,/api/v1/payments/callback,Verify signed server callback and replay handling.
+✓,,POST,/api/v1/payments/callback,"Server callback · tests/test_payments.py test_callback checks signatures, mismatches and concurrent retries."
 ✓,✓,POST,/api/v1/payments/{id}/decline,Paired sandbox · tests/browser_finance.mjs and tests/test_finance_desk.py
 ✓,✓,GET,/api/v1/payments/{id}/invoice,"Retain regression. Check authorization, payload and business result."
 ✓,✓,POST,/api/v1/payments/{id}/refunds,"Retain regression. Check authorization, payload and business result."

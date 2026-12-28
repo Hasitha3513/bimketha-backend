@@ -1,3 +1,4 @@
+import csv
 import json
 from pathlib import Path
 
@@ -99,3 +100,28 @@ def test_redacted_monitoring(caplog: pytest.LogCaptureFixture) -> None:
     assert event["route"].endswith("/outlets/{outlet}/engagement/published")
     assert "private" not in json.dumps(event)
     assert response.headers["server-timing"].startswith("app;dur=")
+
+
+def test_api_checklist() -> None:
+    root = Path("resource")
+    paths = json.loads((root / "openapi.json").read_text())["paths"]
+    expected = {
+        (verb.upper(), path)
+        for path, methods in paths.items()
+        if path.startswith("/api/")
+        for verb in methods
+    }
+    with (root / "backend-api-checks.csv").open(newline="") as src:
+        rows = list(csv.reader(src))
+    html = (root / "backend-checklist.html").read_text()
+    data, _ = json.JSONDecoder().raw_decode(html.split("const data=", 1)[1])
+    assert data[2] == rows
+    assert len(rows) - 1 == len(expected)
+    assert {(r[2], r[3]) for r in rows[1:]} == expected
+    callbacks = {"/api/v1/payments/callback", "/api/v1/observations/callback"}
+    for contract, browser, method, path, evidence in rows[1:]:
+        assert contract == "✓" and evidence.strip()
+        if path in callbacks:
+            assert method == "POST" and not browser
+        else:
+            assert browser in ("", "✓")

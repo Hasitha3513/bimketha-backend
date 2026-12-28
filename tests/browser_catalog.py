@@ -40,6 +40,7 @@ from app.workers.notifications import drain
 @pytest.mark.parametrize(
     ("browser", "item"),
     [
+        pytest.param("chromium", -20, id="coverage"),
         pytest.param("chromium", -19, id="observations"),
         pytest.param("chromium", -18, id="scenarios"),
         pytest.param("chromium", -17, id="evidence"),
@@ -184,6 +185,7 @@ def test_storefront(
                         "stage_f",
                         "stage_i",
                         "scenarios",
+                        "coverage",
                         "observations",
                         "evidence",
                     )
@@ -258,6 +260,56 @@ def test_storefront(
                         )
                     )
                 check("identity")
+            if item == -20:
+                if not api_build:
+                    pytest.skip("Requires API storefront")
+                from test_commercial import SAMPLE, apply, plan, write
+                from test_notifications import failed_notice
+                from test_partners import activate, owner
+                from test_payments import get
+
+                from app.features.orders.models import NoticeRetry
+
+                shop.c.post(shop.cat, json=CAT).raise_for_status()
+                shop.release()
+                flow.setup()
+                activate(flow, "agent", rate=5)
+                partner_id = owner(flow)
+                rule = apply(
+                    flow,
+                    "D01",
+                    plan("D01", "percent", rate=5, scope="agent", target=partner_id),
+                )
+                frozen = write(
+                    flow,
+                    "D01",
+                    "freeze",
+                    4,
+                    target=rule["id"],
+                    period_start="2026-05-01",
+                    subject=partner_id,
+                    sample=SAMPLE,
+                )
+                assert frozen["calculation"]["amount"] == "60.00"
+                path, event, recipient = failed_notice(flow)
+                with Session(flow.engine) as db, db.begin():
+                    db.get_one(Account, recipient).active = True
+                    order_id = db.get_one(OrderEvent, event).order_id
+                linked_cases = [{"order": str(order_id), "event": str(event)}]
+                check("coverage")
+                with Session(flow.engine) as db:
+                    receipt = db.scalars(
+                        select(NoticeRetry).filter_by(event=event)
+                    ).one()
+                    assert (
+                        receipt.actor == recipient
+                        and receipt.reason == "Recipient restored"
+                    )
+                assert get(flow, path + "/failed") == []
+                assert drain(flow.engine, 2, flow.src) == 1
+                assert [r["order_id"] for r in get(flow, path)] == [str(order_id)]
+                assert drain(flow.engine, 2, flow.src) == 0
+                return
             if item in (-19, -18, -17, -16):
                 if not api_build:
                     pytest.skip("Requires API storefront")

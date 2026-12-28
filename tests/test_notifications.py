@@ -56,11 +56,8 @@ def test_inbox(flow: Flow) -> None:
     send(f, f"{path}/{event}/retry", status=409, key=key(), cycle=0, reason="Invalid")
 
 
-def test_recovery(flow: Flow) -> None:
-    f = flow
+def failed_notice(f: Flow) -> tuple[str, UUID, UUID]:
     path, event, owner = setup_notice(f)
-    queue = path + "/failed"
-    retry = f"{path}/{event}/retry"
     with Session(f.engine) as db, db.begin():
         db.get_one(Account, owner).active = False
     for attempt in [1, 2, 3]:
@@ -77,6 +74,14 @@ def test_recovery(flow: Flow) -> None:
                 e.due = None
             else:
                 assert e.due is None
+    return path, event, owner
+
+
+def test_recovery(flow: Flow) -> None:
+    f = flow
+    path, event, owner = failed_notice(f)
+    queue = path + "/failed"
+    retry = f"{path}/{event}/retry"
     assert get(f, queue, 1)[0]["failure"] == "recipient_unavailable"
     assert not get(f, queue, 1)[0]["can_retry"]
     get(f, queue, 0, 401)
