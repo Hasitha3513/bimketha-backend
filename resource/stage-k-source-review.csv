@@ -1,0 +1,107 @@
+Repository,File,Marker lines,Disposition
+frontend,src/api-entry.ts,3,Review only
+frontend,src/features/account/MemberTools.tsx,59 185 205,Review only
+frontend,src/features/account/SignIn.tsx,2 6 13 36 37 47 56 60 62 63,Review only
+frontend,src/features/account/customer.ts,19 294 301 376 498 507,Review only
+frontend,src/features/account/labels.ts,74 75 76,Review only
+frontend,src/features/account/profiles.ts,21 27 64 68 71 87 88 132 178,Review only
+frontend,src/features/account/security.ts,67 73 81 108 165 169,Review only
+frontend,src/features/account/services.ts,37 41 58 60 63 85 86 88 89,Review only
+frontend,src/features/admin/Admin.tsx,155 159,Review only
+frontend,src/features/admin/Staff.tsx,13 30,Review only
+frontend,src/features/admin/assignments.ts,5 12 17 23 31,Review only
+frontend,src/features/automation/Automation.tsx,103,Review only
+frontend,src/features/buying-guides/PhotoCompare.tsx,67 68,Review only
+frontend,src/features/buying-guides/lessons.ts,124,Review only
+frontend,src/features/buying-guides/photos.ts,159 165,Review only
+frontend,src/features/cart/Checkout.tsx,87 99 143 203 207 272 285,Review only
+frontend,src/features/cart/checkout.ts,16 115,Review only
+frontend,src/features/catalog/CustomerBag.tsx,360 363,Review only
+frontend,src/features/catalog/StoreExtras.tsx,47 53 55 62 64 93,Review only
+frontend,src/features/catalog/StoreInformation.tsx,1 53,Review only
+frontend,src/features/catalog/details.ts,16 93,Review only
+frontend,src/features/catalog/storeData.ts,76,Review only
+frontend,src/features/community/moderation.ts,32 33 47,Review only
+frontend,src/features/customers/Customers.tsx,47 70 77 92 95 101 104,Review only
+frontend,src/features/delivery/Routes.tsx,77,Review only
+frontend,src/features/delivery/guide.ts,24 78 79 84 85 88 112 119 128 153,Review only
+frontend,src/features/delivery/routes.ts,15,Review only
+frontend,src/features/engagement/Club.tsx,210,Review only
+frontend,src/features/engagement/Engagement.tsx,72,Review only
+frontend,src/features/engagement/Insights.tsx,33,Review only
+frontend,src/features/explore/club-data.ts,28 29 35,Review only
+frontend,src/features/explore/club.ts,43 68 467,Review only
+frontend,src/features/finance/Finance.tsx,105 118 138,Review only
+frontend,src/features/finance/FinanceDesk.tsx,41 225,Review only
+frontend,src/features/finance/Reconciliation.tsx,21,Review only
+frontend,src/features/finance/adjustments.ts,87,Review only
+frontend,src/features/finance/books.ts,20 114 122 129,Review only
+frontend,src/features/finance/operations.ts,44,Review only
+frontend,src/features/finance/reconciliation.ts,26 50,Review only
+frontend,src/features/gifting/designer.ts,169 170 218 271,Review only
+frontend,src/features/gifting/editor.ts,8,Review only
+frontend,src/features/gifting/hamper.ts,34 93 114 262 324 330 332 336 414 430 530,Review only
+frontend,src/features/governance/Governance.tsx,49 118 131,Review only
+frontend,src/features/governance/Policies.tsx,16 50 56 65 67 68 70 76 91 93 185 276 407 447 460 576 577,Review only
+frontend,src/features/governance/Quality.tsx,38 40 45 56,Review only
+frontend,src/features/governance/Recovery.tsx,38 48 55,Review only
+frontend,src/features/governance/Statements.tsx,29 42,Review only
+frontend,src/features/governance/policy.ts,20 79 83 115 250,Review only
+frontend,src/features/governance/quality.ts,71 81 82 85 86 99,Review only
+frontend,src/features/governance/restore.ts,80 93,Review only
+frontend,src/features/governance/statements.ts,142,Review only
+frontend,src/features/inventory/lots.ts,78 82 84,Review only
+frontend,src/features/inventory/stock.ts,32,Review only
+frontend,src/features/mobile/bk-sw.ts,20,Review only
+frontend,src/features/operations/Operations.tsx,232,Review only
+frontend,src/features/orders/Orders.tsx,111,Review only
+frontend,src/features/orders/fulfillment.ts,199 274,Review only
+frontend,src/features/partners/AgentDesk.tsx,27 80,Review only
+frontend,src/features/partners/Portal.tsx,87 173 176,Review only
+frontend,src/features/partners/Programs.tsx,16,Review only
+frontend,src/features/partners/agent.ts,26 66 76,Review only
+frontend,src/features/partners/enrol.ts,14 52,Review only
+frontend,src/features/partners/programs.ts,22,Review only
+frontend,src/features/passport/lookup.ts,32 34,Review only
+frontend,src/features/people/People.tsx,30 147 187,Review only
+frontend,src/features/pos/Terminal.tsx,97 233 327 406 488,Review only
+frontend,src/features/promotions/offers-editor.ts,50,Review only
+frontend,src/features/promotions/sales.ts,34 122,Review only
+frontend,src/features/records/CatalogImports.tsx,69 71 120,Review only
+frontend,src/features/records/Commercial.tsx,5 16 28 57 134 191 211 219 223,Review only
+frontend,src/features/records/Controls.tsx,21 23 119 122,Review only
+frontend,src/features/records/Insight.tsx,97,Review only
+frontend,src/features/records/Operations.tsx,273,Review only
+frontend,src/features/records/Workspace.tsx,71 189,Review only
+frontend,src/features/records/actions.ts,173 176,Review only
+frontend,src/features/records/links.ts,50,Review only
+frontend,src/features/records/policies/agent.ts,70 126 127,Review only
+frontend,src/features/records/policies/governance.ts,40,Review only
+frontend,src/features/records/policies/warehouse.ts,56,Review only
+frontend,src/features/storefront/Help.tsx,28 35 57,Review only
+frontend,src/features/storefront/actions.ts,108 109 254 255,Review only
+frontend,src/features/storefront/footer.tsx,2 52,Review only
+frontend,src/features/storefront/site-model.ts,17 126 150 181,Review only
+frontend,src/features/storefront/start.ts,86 88 401,Review only
+frontend,src/features/trade/Trade.tsx,16,Review only
+frontend,src/features/website-editor/settings.ts,40 50 81 99 109 144 149,Review only
+frontend,src/features/website-editor/studio.ts,216 218 532 534 764,Review only
+frontend,src/main.tsx,38,Review only
+backend,app/features/commercial/domain.py,43 45 46 47,Review only
+backend,app/features/commercial/router.py,51,Review only
+backend,app/features/commercial/schemas.py,170 201 209,Review only
+backend,app/features/commercial/service.py,99 101 124 125 131 141 200 268 269 297,Review only
+backend,app/features/finance/service.py,40 175,Review only
+backend,app/features/inventory/service.py,432 449 461 476 483 503,Review only
+backend,app/features/operations/repository.py,19,Review only
+backend,app/features/operations/schemas.py,20 21 88,Review only
+backend,app/features/operations/service.py,24 58 65 66 80 89 122 167,Review only
+backend,app/features/orders/mail.py,25 26,Review only
+backend,app/features/orders/templates.py,22 47,Review only
+backend,app/features/partners/network.py,207 209 214 281 293 296,Review only
+backend,app/features/partners/schemas.py,50 58 59,Review only
+backend,app/features/partners/service.py,308,Review only
+backend,app/features/records/actions.py,195,Review only
+backend,app/features/records/operations.py,43 50,Review only
+backend,app/features/records/routing.py,87,Review only
+backend,app/features/records/rules.cjs,186 231 232 518 900 966,Review only

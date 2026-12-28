@@ -221,3 +221,9 @@ There is no execution route for these 29 reviews. The separate commercial featur
 The records feature accepts signed sandbox evidence for ten reviews through a dedicated server callback. It authenticates the exact request bytes with an outlet, workflow and issuer key. The callback has no browser session or posting authority. Alembic 0032 stores immutable observations with separate operation and event uniqueness constraints. API 0.38.0 uses an exact manager lookup and rechecks the linked fields at review boundaries. Missing and late readings keep the manual route available.
 
 The [adapter contract](resource/stage-i.md) covers evidence only. It cannot charge payments, actuate hardware, run restores or establish live health. INT-07, INT-24 and INT-54 retain their existing ownership. D04, D07, D08 and D10 still require owner decisions.
+
+## Stage K • Migration preparation
+
+The [preparation tools](resource/stage-k.md) have no API route, execution mode or release authority. Catalog owns the CSV schema and draft review. An offline comparison checks the supplied SKU controls. Opening stock references scoped catalog packs by SKU, product slug and grams. Financial controls remain per outlet. A paired rehearsal uses the existing transactional opening schema and rolls it back. Count-only cleanup review uses the read-only inventory, never a record-selection or deletion query. CI checks an empty application schema before any fixtures.
+
+The API bundle excludes the named demo providers. The demo graph remains available independently. Neither a static marker, a browser key nor a source label proves that stored data is disposable. The owner retains authority over data provenance, commercial terms, media, retention and rollout.

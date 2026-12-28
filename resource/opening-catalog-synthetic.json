@@ -1,0 +1,116 @@
+{
+  "cutoff": "2026-01-01",
+  "outlets": [
+    {
+      "code": "sample-hq"
+    },
+    {
+      "code": "sample-west"
+    }
+  ],
+  "users": [
+    {
+      "id": "u1",
+      "email": "manager@example.invalid"
+    },
+    {
+      "id": "u2",
+      "email": "partner@example.invalid"
+    }
+  ],
+  "grants": [
+    {
+      "outlet": "sample-hq",
+      "user_id": "u1",
+      "role": "manager",
+      "expires": "2026-03-31"
+    }
+  ],
+  "partners": [
+    {
+      "outlet": "sample-hq",
+      "user_id": "u2",
+      "kind": "agent"
+    }
+  ],
+  "suppliers": [
+    {
+      "outlet": "sample-hq",
+      "id": "s1",
+      "name": "Sample supplier"
+    }
+  ],
+  "packs": [
+    {
+      "outlet": "sample-hq",
+      "sku": "TEST-TEA100",
+      "product": "ceylon-black",
+      "grams": 100
+    }
+  ],
+  "lots": [
+    {
+      "outlet": "sample-hq",
+      "id": "lot1",
+      "supplier": "s1",
+      "product": "ceylon-black",
+      "grams": 2000,
+      "expiry": "2027-01-01"
+    }
+  ],
+  "stock": [
+    {
+      "outlet": "sample-hq",
+      "batch": "a1",
+      "lot": "lot1",
+      "sku": "TEST-TEA100",
+      "units": 12,
+      "reserved": 2
+    }
+  ],
+  "balances": [
+    {
+      "outlet": "sample-hq",
+      "account": "inventory",
+      "debit_cents": 1500000,
+      "credit_cents": 0
+    },
+    {
+      "outlet": "sample-hq",
+      "account": "opening-equity",
+      "debit_cents": 0,
+      "credit_cents": 1500000
+    }
+  ],
+  "controls": {
+    "counts": {
+      "outlets": 2,
+      "users": 2,
+      "grants": 1,
+      "partners": 1,
+      "suppliers": 1,
+      "packs": 1,
+      "lots": 1,
+      "stock": 1,
+      "balances": 2
+    },
+    "outlets": {
+      "sample-hq": [
+        2000,
+        1200,
+        12,
+        2,
+        1500000,
+        1500000
+      ],
+      "sample-west": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  }
+}

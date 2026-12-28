@@ -159,6 +159,8 @@ try {
     }
     await openAs(manager)
     const header=decodeURIComponent((await page.getByText('Download CSV header').getAttribute('href')).split(',').slice(1).join(','))
+    await expect(page.getByText(/Sandbox only\. Use synthetic CSV/)).toBeVisible()
+    assert.equal(header.trim(),readFileSync(new URL('../resource/catalog-template.csv',import.meta.url),'utf8').trim())
     const line=['black','tea','TEA1',100,'g',p.price,'/'+p.img,...p.name,...p.desc].map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')
     await page.getByText('Check browser storage before migration').click()
     const stored=()=>page.evaluate(()=>JSON.stringify(localStorage))

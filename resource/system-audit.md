@@ -2,7 +2,9 @@
 
 [Interactive results](system-audit.html) · [391 requirements](system-audit-screens.csv) · [154 API operations](system-audit-api.csv)
 
-## Current status after Stage J
+## Current status after Stage K
+
+[Stage K](stage-k.md) completed seven migration preparation checks. All 78 application tables remained empty after the synthetic opening rehearsal on a fresh database. Real data migration and cleanup remain on hold.
 
 [Stage J](stage-j.md) verified seven local checks including 880 loopback requests, twelve concurrent checkout retries and restoration of a Stage I.07 receipt. Target verification and release remain on hold.
 
