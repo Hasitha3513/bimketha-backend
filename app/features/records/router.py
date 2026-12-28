@@ -17,6 +17,7 @@ from .schemas import (
     BuyerQuote,
     EditRecord,
     History,
+    PreviewResult,
     RecordView,
     ReviewRecord,
     SaveRecord,
@@ -24,6 +25,7 @@ from .schemas import (
     Ticket,
     Versioned,
     WorkCommand,
+    WorksheetPreview,
     WorkspaceSpec,
     WorkView,
 )
@@ -43,10 +45,20 @@ def directory(db: DB, user: User, outlet: Key) -> list[WorkspaceSpec]:
 @router.get("/outlets/{outlet}/workspaces/{code}/sources")
 def lookup(db: DB, user: User, outlet: Key, code: Key) -> list[Source]:
     require(db, user.id, outlet, *REVIEWERS)
+    if policy.spec(code)["assistance"]:
+        require(db, user.id, outlet, "manager")
     if policy.spec(code)["reference"]:
         require(db, user.id, outlet, "manager")
         return choices(db, outlet, code)
     return sources(db, outlet, code)
+
+
+@router.post("/outlets/{outlet}/workspaces/{code}/preview")
+def worksheet_preview(
+    db: DB, user: User, outlet: Key, code: Key, data: WorksheetPreview
+) -> PreviewResult:
+    require(db, user.id, outlet, "manager")
+    return service.preview(db, outlet, code, data)
 
 
 @router.get("/outlets/{outlet}/records")

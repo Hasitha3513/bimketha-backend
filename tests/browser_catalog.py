@@ -40,6 +40,7 @@ from app.workers.notifications import drain
 @pytest.mark.parametrize(
     ("browser", "item"),
     [
+        pytest.param("chromium", -15, id="stage-f"),
         pytest.param("chromium", -14, id="stage-e"),
         pytest.param("firefox", -14, id="stage-e-firefox"),
         pytest.param("webkit", -14, id="stage-e-webkit"),
@@ -169,7 +170,7 @@ def test_storefront(
                 ],
                 input=(
                     json.dumps([flow.tokens, linked_cases])
-                    if mode in ("stage_c", "stage_d", "followups")
+                    if mode in ("stage_c", "stage_d", "followups", "stage_f")
                     else " ".join(flow.tokens)
                     if mode
                     in (
@@ -202,7 +203,7 @@ def test_storefront(
                 ).encode(),
                 cwd=frontend,
                 timeout=900
-                if mode in ("workspaces", "stage_c", "stage_d", "followups")
+                if mode in ("workspaces", "stage_c", "stage_d", "followups", "stage_f")
                 else 240
                 if mode == "stage_b"
                 else 90,
@@ -230,6 +231,29 @@ def test_storefront(
                         )
                     )
                 check("identity")
+            if item == -15:
+                if not api_build:
+                    pytest.skip("Requires API storefront")
+                from test_stage_f import linked
+
+                shop.c.post(shop.cat, json=CAT).raise_for_status()
+                shop.release()
+                flow.setup()
+                linked_cases = linked(flow)
+                check("stage_f")
+                with Session(flow.engine) as db:
+                    outcomes = {
+                        r.code: r
+                        for r in db.scalars(
+                            select(WorkspaceRecord).filter_by(outlet=flow.src)
+                        )
+                    }
+                    assert len(outcomes) == len(linked_cases) == 28
+                    for d in linked_cases:
+                        row = outcomes[str(d["code"])]
+                        assert row.source == d["source"] and row.state == "approved"
+                        assert row.fields == d["fields"] and not row.result
+                return
             if item == -13:
                 if not api_build:
                     pytest.skip("Requires API storefront")

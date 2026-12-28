@@ -425,7 +425,7 @@ exports.franchise = {
     // Goods received
     'UX-06-017': (0, checks_ts_1.stock)('Ordered quantity', 'Received quantity', 'Units still due'),
     // Outlet inventory
-    'UX-06-018': (0, checks_ts_1.stock)('Physical count', 'Reserved units', 'Free outlet stock'),
+    'UX-06-018': (0, checks_ts_1.formula)([(0, checks_ts_1.units)('Physical count'), (0, checks_ts_1.units)('Reserved units')], (x, y) => (0, checks_ts_1.result)('Free outlet stock', x - y, 'units', y <= x, 'Reserved units exceeds Physical count')),
     // Batch & expiry
     'UX-06-019': (0, checks_ts_1.expires)('Expiry date', 'Remaining shelf life'),
     // Stock adjustments

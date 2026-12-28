@@ -10,7 +10,7 @@ from fastapi import HTTPException
 
 from app.features.inventory.commands import check, today
 
-from . import plans, routing
+from . import assistance, plans, routing
 from .schemas import Source
 
 ROOT = Path(__file__).parent
@@ -71,6 +71,11 @@ def spec(code: str) -> dict[str, Any]:
     return dict(
         DIRECTORY[code],
         code=code,
+        preview=short not in ACTIONS
+        and short not in LOOKUPS
+        and short not in routing.REFERENCES
+        and short not in plans.INPUTS,
+        assistance=assistance.GROUPS.get(short),
         desk=routing.desk(short),
         reference=routing.REFERENCES.get(short)
         if short not in LOOKUPS and short not in ACTIONS
@@ -115,6 +120,14 @@ def assess(code: str, fields: dict[str, str], source: Source | None) -> dict[str
     )[0]
     if result is None:
         raise HTTPException(422)
+    if (
+        source
+        and code == "UX-06-018"
+        and Decimal(fields["Physical count"]) != Decimal(fields["Units"])
+    ):
+        result.update(
+            allowed=False, summary="Reconcile the physical count with outlet stock."
+        )
     if source and code == "UX-08-010":
         _, grams, pouches = source.version.split("/")
         planned = Decimal(fields["Planned units"])

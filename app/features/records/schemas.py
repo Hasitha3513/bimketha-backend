@@ -25,6 +25,8 @@ class WorkspaceField(BaseModel):
 
 
 class WorkspaceSpec(BaseModel):
+    preview: bool = False
+    assistance: str | None = None
     execution_hint: str | None = None
     desk: str = "review"
     reference: str | None = None
@@ -45,6 +47,19 @@ class Source(Input):
     label: str
     fields: dict[str, str]
     version: str
+
+
+class WorksheetPreview(Input):
+    fields: dict[Name, Text] = Field(max_length=60)
+    source: Source | None = None
+
+
+class PreviewResult(BaseModel):
+    allowed: bool
+    summary: str
+    verified_fields: list[str]
+    supplied_fields: list[str]
+    policy_version: str
 
 
 class SaveRecord(Command):

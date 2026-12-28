@@ -22,6 +22,7 @@ from app.features.payments.models import Payment, Refund
 from app.features.pos.models import Shift
 from app.features.warehouse.models import Materials, Purchase
 
+from . import assistance
 from .operations import trial
 from .policy import spec
 from .repository import items
@@ -39,6 +40,8 @@ def stock_version(revision: UUID, versions: list[str]) -> str:
 
 def sources(db: Session, outlet: str, code: str) -> list[Source]:
     metadata = spec(code)
+    if metadata["assistance"]:
+        return assistance.choices(db, outlet, code)
     group = metadata["lookup"]
     check(group, 422)
     names = {i["label"] for i in metadata["fields"]}

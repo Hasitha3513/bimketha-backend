@@ -185,3 +185,7 @@ Warehouse, packaging, delivery, partner, engagement, identity and operations ret
 ## Stage E · Storefront recovery and presentation
 
 [Stage E](resource/stage-e.md) links the published tea catalog to the guest bag and the existing authenticated gift quote. Only orders computes packaging and confirms inventory. The browser retains reference photo choices and device appearance. Engagement validates two outlet and locale scoped page slugs at draft, revision and publication. The seasonal value selects a fixed presentation. The sample percentage is educational and has no financial authority. Module retry accepts only the current build’s same-origin catalog preload. Admin and public builds retain their existing access boundaries.
+
+## Stage F • Review worksheets
+
+The records feature exposes a manager-only worksheet preview. It runs the same server policy as save, without writing a draft. The outlet projections in records/assistance.py read existing domain data for the [listed workflows](resource/stage-f.csv). Use an explicit selection, bind the outlet, ID, version and projected fields, and re-read on save, submission and approval. Reject mismatches. Never infer that the remaining staff observations were verified. Signed review and domain execution stay separate. Preserve existing snapshots at revision 0031. See [compatibility and verification](resource/stage-f.md).

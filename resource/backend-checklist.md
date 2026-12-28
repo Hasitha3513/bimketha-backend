@@ -4,7 +4,7 @@ Baseline frontend [751fdd3](https://github.com/Hasitha3513/bimketha-frontend/tre
 
 **✓** ලකුණ අදාළ පියවරට පමණයි. හිස් තැනක් කියන්නේ තවම සම්පූර්ණ කළ යුතු හෝ ක්‍රියාකාරී බව තහවුරු කළ යුතු වැඩක්. කොටස් 13 අලුත් phase අංක නොවේ. පියවර 77න් 74ක් සඳහා සාක්ෂි ඇත. ඉතිරි 3 සඳහා acceptance checks දක්වා ඇත. මේ ගණන්වලින් system completion ප්‍රතිශතයක් ගණනය නොකරන්න.
 
-[Stage A ✓ 5/5](stage-a.md) · [Stage B ✓ 19/19](stage-b.md) · [Stage C ✓ 101/101](stage-c.md) · [Stage D ✓ 162/162](stage-d.md) · [Stage D actions ✓ 24/24](stage-d-actions.md) · [Stage E ✓ 7/7](stage-e.md) · [Current integration status](system-audit.html) · [Admin business audit · 310/310](admin-business-audit.md) · [310 workflows CSV](backend-business.csv) · [Storefront ✓ 8/8 · Individual screen audit](individual-acceptance.md) · [Searchable checklist](backend-checklist.html) · [77 steps](backend-steps.csv) · [391 requirements](backend-by-screen.csv) · [152 API operations](backend-api-checks.csv) · [149 page checks](audit-pages.csv) · [60 integration fixtures](integrations.csv) · [14 owner decisions](decisions.md)
+[Stage A ✓ 5/5](stage-a.md) · [Stage B ✓ 19/19](stage-b.md) · [Stage C ✓ 101/101](stage-c.md) · [Stage D ✓ 162/162](stage-d.md) · [Stage D actions ✓ 24/24](stage-d-actions.md) · [Stage E ✓ 7/7](stage-e.md) · [Stage F ✓ 138/138](stage-f.md) · [Current integration status](system-audit.html) · [Admin business audit · 310/310](admin-business-audit.md) · [310 workflows CSV](backend-business.csv) · [Storefront ✓ 8/8 · Individual screen audit](individual-acceptance.md) · [Searchable checklist](backend-checklist.html) · [77 steps](backend-steps.csv) · [391 requirements](backend-by-screen.csv) · [155 API operations](backend-api-checks.csv) · [149 page checks](audit-pages.csv) · [60 integration fixtures](integrations.csv) · [14 owner decisions](decisions.md)
 
 ## භාවිත කරන පිළිවෙළ
 
@@ -149,6 +149,8 @@ API CSV එකේ Contract යනු OpenAPI තුළ ඇති method + path �
 | ✓ | 10.06 | Wholesale quote, approval, credit limit, allocation, aging, distributor orders සහ settlements සම්බන්ධ කරන්න | එකවර orders දෙකක් දමා credit limit ඉක්මවීම අවහිර කරන්න. Partial payment balance බලන්න. [Evidence](partner-network.md) |
 
 ## 11 · Admin workspaces, HR සහ approvals
+
+[Stage F](stage-f.csv) මගින් review workflows 138ම preview කළ හැකියි. 28කට outlet records තෝරාගත හැකියි. ඉතිරි 110 සඳහා staff evidence අවශ්‍යයි.
 
 [Business · 310](backend-checklist.html) සඳහා ✓ සලකුණ යොදා ඇත්තේ business effect 20, verified read 27, verified reference 101 සහ manual review 162 සඳහායි. එම 162 අතරින් වෙනම ක්‍රියාවක් අවශ්‍ය 24ම Execute පියවරෙන් sandbox එකේ තහවුරු කළා. පියවර 11.01–11.08 මගින් තහවුරු කළ draft, mapping සහ review controls වල ප්‍රතිඵල පහත දැක්වේ. [Audit report](admin-business-audit.md)
 

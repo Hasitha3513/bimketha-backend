@@ -1,6 +1,7 @@
 import csv
 import io
 from decimal import DecimalException
+from typing import Any
 from uuid import UUID
 
 from fastapi import HTTPException
@@ -16,13 +17,47 @@ from . import repository as repo
 from .models import Revision, WorkspaceRecord
 from .schemas import (
     History,
+    PreviewResult,
     RecordView,
     ReviewRecord,
     SaveRecord,
     Source,
     Versioned,
+    WorksheetPreview,
 )
 from .sources import sources
+
+
+def preview(
+    db: Session, outlet: str, code: str, data: WorksheetPreview
+) -> PreviewResult:
+    metadata = policy.spec(code)
+    check(metadata["preview"], 422)
+    check(not data.fields.get("Manager PIN"), 422)
+    if data.source:
+        check(metadata["assistance"] and data.source in sources(db, outlet, code))
+    result = policy.assess(code, data.fields, data.source)
+    linked = data.source.fields if data.source else {}
+    return PreviewResult(
+        allowed=result["allowed"],
+        summary=result["summary"],
+        policy_version=result["policy_version"],
+        verified_fields=sorted(linked),
+        supplied_fields=sorted(data.fields.keys() - linked.keys()),
+    )
+
+
+def unchanged(saved: dict[str, Any], current: dict[str, Any]) -> bool:
+    # The only policy change between these exact bundles allows zero reservations.
+    # Preserve existing reviews only when every recomputed result still agrees.
+    if (
+        saved.get("policy_version")
+        == "f6c24e7d7871fdccc99363cb2f01d4b6581375ab9f6bfd00657601383ae4c968"
+        and current.get("policy_version")
+        == "cb8dd1e12f307351c6cb344c94f02c11d2eca20436c48edcd8335672168a047c"
+    ):
+        current = current | {"policy_version": saved["policy_version"]}
+    return saved == current
 
 
 def fresh(db: Session, row: WorkspaceRecord) -> None:
@@ -40,7 +75,7 @@ def fresh(db: Session, row: WorkspaceRecord) -> None:
     if source and row.code in ("UX-09-012", "UX-11-007"):
         check(row.evidence == source.id, 422)
     check(row.evidence and row.assessment["allowed"])
-    check(policy.assess(row.code, row.fields, source) == row.assessment)
+    check(unchanged(row.assessment, policy.assess(row.code, row.fields, source)))
     if policy.spec(row.code)["action"]:
         if row.code != "UX-13-004" or row.options:
             check(set(row.options) == set(policy.ACTIONS[row.code[3:]].split()), 422)
@@ -112,10 +147,14 @@ def command(
     if isinstance(data, SaveRecord):
         check(row.maker == actor, 403)
         check(not id or (row.state in ("draft", "rejected") and data.code == row.code))
+        check(not data.fields.get("Manager PIN"), 422)
         metadata = policy.spec(data.code)
         check(set(data.options) <= set(metadata["options"]), 422)
         if data.source and not data.business_id:
-            check(metadata["lookup"] and data.source in sources(db, outlet, data.code))
+            check(
+                (metadata["lookup"] or metadata["assistance"])
+                and data.source in sources(db, outlet, data.code)
+            )
         source = data.source
         if data.business_id:
             check(metadata["reference"], 422)
@@ -176,8 +215,10 @@ def command(
         )
         check(set(row.options) == set(plans.INPUTS[row.code[3:]]))
         check(
-            row.assessment
-            == policy.assess(row.code, row.fields, None) | {"signoff": sign}
+            unchanged(
+                row.assessment,
+                policy.assess(row.code, row.fields, None) | {"signoff": sign},
+            )
             and row.assessment["allowed"]
         )
         try:

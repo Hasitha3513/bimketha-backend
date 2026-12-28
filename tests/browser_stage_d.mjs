@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 
-export async function stageD({page,browser,origin,outlet,expect,tokens,cases,execute}){
+export async function stageD({page,browser,origin,outlet,expect,tokens,cases,execute,assisted}){
   const url=origin+'/admin.html?outlet='+outlet+'#records?module='
   const root=origin+'/api/v1/'
   const reviewer=await browser.newPage({ignoreHTTPSErrors:true})
@@ -27,7 +27,8 @@ export async function stageD({page,browser,origin,outlet,expect,tokens,cases,exe
     await expect(reason(p)).toHaveValue('')
     return response.json()
   }
-  assert.equal(cases.length,execute?24:162)
+  assert.equal(cases.length,assisted?28:execute?24:162)
+  let previews=0
   const results=new Map()
   for(const data of cases){
     const {code}=data
@@ -36,11 +37,20 @@ export async function stageD({page,browser,origin,outlet,expect,tokens,cases,exe
     }
     await page.goto(url+code)
     const form=page.locator('form[data-workspace="'+code+'"]')
+    if(assisted){
+      await page.locator('select[name=assistance]').selectOption(data.source.id)
+      for(const [name,value] of Object.entries(data.source.fields)){
+        const input=form.locator('[name="value-'+name+'"]')
+        await expect(input).toHaveValue(value)
+        assert(await input.evaluate(el=>el.readOnly||el.disabled))
+      }
+    }
     await expect(form.locator('[name=proof]')).toBeEnabled()
     await reason(page).fill('Review '+code)
     const saved=page.waitForResponse(r=>r.url()===root+'outlets/'+outlet+'/records'&&r.request().method()==='POST')
     await form.evaluate((f,d)=>{
       for(const [key,value] of Object.entries(d.fields)){
+        if(d.source?.fields[key]!=null)continue
         const input=f.elements.namedItem('value-'+key)
         input.value=value
       }
@@ -48,16 +58,27 @@ export async function stageD({page,browser,origin,outlet,expect,tokens,cases,exe
       f.elements.due.value=d.due
       f.elements.proof.value=d.evidence
       if(!f.checkValidity())throw Error(d.code+' invalid control '+f.querySelector(':invalid').name)
-      f.requestSubmit()
+
     },data)
+    const preview=form.getByRole('button',{name:'Check worksheet'})
+    if(await preview.count()){
+      await preview.click()
+      const result=form.locator('[data-preview]')
+      await expect(result).toContainText('Ready for review')
+      if(assisted)await expect(result).toContainText(Object.keys(data.source.fields).sort().join(', '))
+      else await expect(result).toContainText(data.expected)
+      previews++
+    }
+    await form.evaluate(f=>f.requestSubmit())
     const response=await saved
     assert.equal(response.status(),200,code)
     const row=await response.json()
-    assert.equal(row.source,null)
+    assert.deepEqual(row.source,data.source??null)
     if(execute){
       assert.deepEqual(row.options,data.options)
       data.expected=row.assessment.summary
-    }else assert.equal(row.assessment.summary,data.expected,code)
+    }else if(assisted)data.expected=row.assessment.summary
+    else assert.equal(row.assessment.summary,data.expected,code)
     const sent=await action(page,row,'submit')
     if(code===cases[0].code)await reviewer.reload()
     else await reviewer.goto(url+code)
@@ -90,6 +111,7 @@ export async function stageD({page,browser,origin,outlet,expect,tokens,cases,exe
     }
   }
   await page.reload()
+  assert.equal(previews,assisted?28:execute?0:138)
   const last=cases.at(-1)
   await expect(page.locator('details[data-record] summary').first()).toContainText(execute?'executed':'approved')
   await page.locator('details[data-record] summary').first().click()
