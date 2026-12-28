@@ -34,6 +34,10 @@ sql() {
     compose exec -T db psql -X -At -v ON_ERROR_STOP=1 -U stage_owner -d "$1" -c "$2"
 }
 test "$(sql bimketha_stage "SELECT has_table_privilege('bimketha_api','alembic_version','update')")" = f
+check_ticket() {
+    test "$(sql "$1" "SELECT count(*) FROM operations_items i JOIN outlet_grants g ON i.maker=g.account AND i.outlet=g.outlet WHERE g.role='manager' AND i.outlet='hq' AND i.kind='ticket' AND i.details->>'subject'='Package verification' AND i.details->>'message'='Local test of outlet records'")" = 1
+}
+check_ticket bimketha_stage
 deploy/staging.sh backup
 latest=$(find "$STAGE_HOME/backups" -name manifest | sort | tail -1)
 (cd "$(dirname "$latest")"; sha256sum -c manifest)
@@ -41,6 +45,7 @@ compose exec -T db createdb -U stage_owner restored
 compose exec -T db pg_restore --no-owner --no-acl --exit-on-error --single-transaction -U stage_owner -d restored < "$(dirname "$latest")/data.dump"
 test "$(sql restored 'SELECT count(*) FROM accounts')" = 1
 test "$(sql restored 'SELECT version_num FROM alembic_version')" = "$(sql bimketha_stage 'SELECT version_num FROM alembic_version')"
+check_ticket restored
 echo "Least privilege and backup restore passed"
 # Two tags of the same tested image exercise the release pointer without deploying.
 for svc in api web; do
@@ -51,5 +56,6 @@ test "$(cat "$STAGE_HOME/current")" = "$STAGE_PROJECT"
 deploy/staging.sh rollback
 test "$(cat "$STAGE_HOME/current")" = "$RELEASE"
 test "$(sql bimketha_stage 'SELECT count(*) FROM accounts')" = 1
+check_ticket bimketha_stage
 deploy/monitor.sh
 echo "Paired image switch and rollback passed"

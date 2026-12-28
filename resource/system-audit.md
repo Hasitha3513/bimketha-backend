@@ -2,7 +2,9 @@
 
 [Interactive results](system-audit.html) · [391 requirements](system-audit-screens.csv) · [154 API operations](system-audit-api.csv)
 
-## Current status after Stage F
+## Current status after Stage G
+
+[Stage G](stage-g.md) closed the packaging gap locally. All nine API entries load in the Docker fixture. The packaged admin uses authenticated, outlet-scoped data. A browser ticket survived reload, restore and the release pointer drill. Deployment remains on hold.
 
 [Stage F](stage-f.md) added worksheet previews for all 138 reviews. Of these, 28 support optional outlet evidence and 110 require staff inputs. [Current API checks](backend-api-checks.csv) include the new preview operation (155 total). The earlier traffic counts below remain historical.
 
@@ -26,7 +28,7 @@ This snapshot covers frontend `6596dda37148` and backend `db31958fc80a` on a dis
 
 The customer-facing subtotal is 74/81 (91.36%). Direct SQL coverage is 382/391 (97.70%) from 72 [screen checkpoints](../tests/screen_proofs.py) and 310 persisted admin drafts with revision history. EXT-001 opened published media at 2× and EXT-004 loaded the saved Sinhala catalog offline. Both use existing data without a separate SQL write. No missing foreign keys or database migrations can be inferred from the remaining seven UI findings.
 
-## Original findings · item 1 partially addressed by Stage F, items 2–4 closed by Stage E
+## Original findings · item 1 closed locally by Stage G, items 2–4 closed by Stage E
 
 1. **Resolve packaging before release testing.** The local API build exposes nine HTML entry points. The frontend Dockerfile uses the standard build and copies seven. Nginx maps the root to catalog.html. The [restricted staging probe](../deploy/staging_probe.py) explicitly requires 404 for admin.html and index.html. Decide where authenticated admin and full storefront will run, retain access restrictions and exercise the exact packaged artifact including sign-in. This is a configuration review. No external environment was probed.
 2. **Restore missing customer paths (3/391, 0.77%).** UX-01-008 returned 404 at /guide/tea/. EXT-002 lacked a reachable comparison entry. Verify guide photos, eligible products, saved comparisons and cart selection. UX-01-018 had no public earnings calculator observed on the API home. Test an approved policy preview with zero ledger impact. A staff preview does not establish public availability.

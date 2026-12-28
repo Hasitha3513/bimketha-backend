@@ -18,13 +18,14 @@ export RELEASE=${2:-$(cat "$STAGE_HOME/current" 2>/dev/null || echo unconfigured
 valid_tag() { [[ $1 =~ ^[a-z0-9][a-z0-9_.-]{0,95}$ && $1 != unconfigured && $1 != latest ]]; }
 compose() { docker compose --env-file /dev/null -p "$project" -f compose.staging.yaml "$@"; }
 smoke() {
-    local status
+    local page
     local -a https=(curl -fsS --max-time 10 --cacert "$STAGE_HOME/cert.pem")
     "${https[@]}" "$STAGE_ORIGIN/health/ready" | grep -q '"status":"ok"' || return 1
-    "${https[@]}" "$STAGE_ORIGIN/catalog.html" | grep -q '/assets/catalog-' || return 1
+    "${https[@]}" "$STAGE_ORIGIN/catalog.html" | grep -q '/assets/PublishedCatalog-' || return 1
     "${https[@]}" "$STAGE_ORIGIN/api/v1/products?outlet=hq" | grep -q '"items"' || return 1
-    status=$(curl -sS --max-time 10 --cacert "$STAGE_HOME/cert.pem" -o /dev/null -w '%{http_code}' "$STAGE_ORIGIN/admin.html") || return 1
-    [[ $status == 404 ]]
+    for page in / /index.html /admin.html; do
+        "${https[@]}" "$STAGE_ORIGIN$page" | grep -q "/assets/api-entry-" || return 1
+    done
 }
 apply_images() {
     compose up -d --wait --wait-timeout 90 mail api web backup && smoke

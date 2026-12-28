@@ -189,3 +189,7 @@ Warehouse, packaging, delivery, partner, engagement, identity and operations ret
 ## Stage F • Review worksheets
 
 The records feature exposes a manager-only worksheet preview. It runs the same server policy as save, without writing a draft. The outlet projections in records/assistance.py read existing domain data for the [listed workflows](resource/stage-f.csv). Use an explicit selection, bind the outlet, ID, version and projected fields, and re-read on save, submission and approval. Reject mismatches. Never infer that the remaining staff observations were verified. Signed review and domain execution stay separate. Preserve existing snapshots at revision 0031. See [compatibility and verification](resource/stage-f.md).
+
+## Stage G • Paired Docker package
+
+The web image serves the API build from the same TLS origin as FastAPI. Nginx resolves the storefront and admin entry points and their supported aliases. Unknown routes retain 404 responses. The public admin HTML contains no grant or session. The server resolves account, outlet and role for each protected request. The [local verification](resource/stage-g.md) runs on disposable volumes with a synthetic, short-lived manager grant. It verifies a ticket through Chromium, FastAPI, PostgreSQL and a separate restored database. No API or schema change is required.
