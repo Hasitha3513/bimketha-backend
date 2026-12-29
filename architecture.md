@@ -231,3 +231,7 @@ The API bundle excludes the named demo providers. The demo graph remains availab
 ## Stage L • Offline owner review
 
 [Owner review preparation](resource/stage-l.md) uses the public questions and register as read-only input. The private CSV validator reports structure and date groups only. It has no application credentials, database access, signature verification or commercial execution path. The production register and deployment hold remain independent of worksheet contents.
+
+## Stage M • Business operation evidence
+
+The [business audit](resource/stage-m.md) checks scoped frontend operations, service outcomes and PostgreSQL revisions. A full workspace run reports its verified row count. The offline evidence checker requires all 310 and compares separate admin and integration registers to local test reports. The single-order reconciliation test uses existing commands and checks the resulting stock, fulfillment, partner, payment and accounting records. No new write path, schema revision or commercial authority is introduced.

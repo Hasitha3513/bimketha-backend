@@ -2,7 +2,9 @@
 
 [Interactive results](system-audit.html) · [391 requirements](system-audit-screens.csv) · [154 API operations](system-audit-api.csv)
 
-## Current status after Stage L
+## Current status after Stage M
+
+[Stage M](stage-m.md) covers 391 scoped requirements and 60 overlapping integration scenarios. The admin browser run checked 310 first revisions against PostgreSQL. The [evidence list](stage-m.csv) separates direct actions, reads, reference checks and reviews. Release checks remain 74/77.
 
 [Stage L](stage-l.md) prepared 14 owner review questions and an offline evidence check. The production register remains open for all 14 decisions. Section 13.03 stays pending.
 

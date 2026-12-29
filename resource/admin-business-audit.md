@@ -1,5 +1,7 @@
 # Admin business operations audit
 
+[Stage M business audit](stage-m.md) · [Current evidence by ID](stage-m.csv)
+
 **Workflows inspected 310/310. Verified workspace outcomes 310/310 (100%).** [Stage D](stage-d.md) verified 162 manual reviews, including 24 proposals with [verified separate actions](stage-d-actions.md). [Stage C](stage-c.md) verified 101 linked reviews. [Stage B](stage-b.md) verified 19 live reviews. [Stage A](stage-a.md) verified five additional outcomes with frontend [4f9d96e](https://github.com/Hasitha3513/bimketha-frontend/tree/4f9d96ed4bf260d9efbf9691b1c989f92cef40e5), API 0.31.0 and Alembic 0031. The initial audit used synthetic records, the [paired frontend f093ac2](https://github.com/Hasitha3513/bimketha-frontend/tree/f093ac21599626fddd31d34b3ab0576fb14b8013), the backend at 9526170 plus audit tests, API 0.30.0 and disposable PostgreSQL at Alembic 0030. No deployment or production changes.
 
 Open [Business · 310](backend-checklist.html) in a browser or filter [the full CSV](backend-business.csv) by area and evidence class. Expand a workflow to see its task, observed result, next check, desk, source, test and correction rules. Select **Complete** for business outcomes or **Apply verified** for execution evidence. Empty cells remain unchecked.

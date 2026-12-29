@@ -6,6 +6,7 @@ import json
 import os
 import socket
 import subprocess
+from collections.abc import Callable
 from pathlib import Path
 from threading import Event, Thread
 from time import sleep
@@ -77,6 +78,7 @@ def test_storefront(
     shop: Shop,
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
+    record_testsuite_property: Callable[[str, object], None],
 ) -> None:
     frontend = Path(os.getenv("FRONTEND_DIR", "../BIMKETHA-FRONTEND")).resolve()
     key = tmp_path / "key"
@@ -832,6 +834,7 @@ def test_storefront(
                         if r.code == "UX-05-030":
                             fields["Reason"] = "Corrected business reason"
                         assert r.fields == fields
+                record_testsuite_property("workspace_sql_count", len(rows))
                 return
             if item in (-1, -2, -3):
                 if not api_build:
