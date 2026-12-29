@@ -227,3 +227,7 @@ The [adapter contract](resource/stage-i.md) covers evidence only. It cannot char
 The [preparation tools](resource/stage-k.md) have no API route, execution mode or release authority. Catalog owns the CSV schema and draft review. An offline comparison checks the supplied SKU controls. Opening stock references scoped catalog packs by SKU, product slug and grams. Financial controls remain per outlet. A paired rehearsal uses the existing transactional opening schema and rolls it back. Count-only cleanup review uses the read-only inventory, never a record-selection or deletion query. CI checks an empty application schema before any fixtures.
 
 The API bundle excludes the named demo providers. The demo graph remains available independently. Neither a static marker, a browser key nor a source label proves that stored data is disposable. The owner retains authority over data provenance, commercial terms, media, retention and rollout.
+
+## Stage L • Offline owner review
+
+[Owner review preparation](resource/stage-l.md) uses the public questions and register as read-only input. The private CSV validator reports structure and date groups only. It has no application credentials, database access, signature verification or commercial execution path. The production register and deployment hold remain independent of worksheet contents.

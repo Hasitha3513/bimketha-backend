@@ -2,7 +2,9 @@
 
 [Interactive results](system-audit.html) · [391 requirements](system-audit-screens.csv) · [154 API operations](system-audit-api.csv)
 
-## Current status after Stage K
+## Current status after Stage L
+
+[Stage L](stage-l.md) prepared 14 owner review questions and an offline evidence check. The production register remains open for all 14 decisions. Section 13.03 stays pending.
 
 [Stage K](stage-k.md) completed seven migration preparation checks. All 78 application tables remained empty after the synthetic opening rehearsal on a fresh database. Real data migration and cleanup remain on hold.
 
