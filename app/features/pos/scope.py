@@ -4,6 +4,7 @@ from uuid import UUID
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
+from app.features.governance import refunds
 from app.features.governance.boundaries import enforce, window
 from app.features.governance.roles import current
 from app.features.governance.schemas import Scope
@@ -76,5 +77,13 @@ def limit(db: Session, actor: UUID, r: Review) -> None:
             else receipt.total
         )
         if r.kind == "reverse":
+            refunds.check_case(
+                db,
+                r.outlet,
+                "reverse",
+                sold=receipt.at,
+                restock=r.payload["restock"],
+                sealed=r.payload.get("sealed", False),
+            )
             enforce(db, actor, r.outlet, "cancellation", value)
-        enforce(db, actor, r.outlet, "refund", value)
+        refunds.limit(db, actor, r.outlet, value)

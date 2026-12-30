@@ -6,7 +6,7 @@ from uuid import UUID
 from pydantic import BaseModel, Field, model_validator
 
 from app.features.governance.schemas import Reason
-from app.features.identity.schemas import Input
+from app.features.identity.schemas import Input, Name
 
 
 class Intent(Input):
@@ -64,6 +64,7 @@ class RefundRequest(Reason):
 
 
 class Review(Reason):
+    reference: Name | None = None
     action: Literal[
         "approve", "reject", "post", "approve_refund", "reject_refund", "post_refund"
     ]

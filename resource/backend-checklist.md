@@ -1,5 +1,7 @@
 # BIMKETHA · Frontend අනුව backend වැඩ ලැයිස්තුව
 
+[D08 · Refund settings](d08.md) · ✓ Owner settings · ✓ independent approval · ✓ cumulative caps · ✓ inspected reversals · ✓ POS exchange estimates
+
 [D06 · Delivery and returns](d06.md) · ✓ Owner settings · ✓ independent review · ✓ checkout and COD · ✓ returns and cancellation
 
 [D10 · Role administration and verification](d10.md) · 20 profiles · 20 areas · 18 action and visibility checks · ✓ 7 approval limits · ✓ timed sensitive access · ✓ shifts and warehouse bins
@@ -23,7 +25,7 @@ Baseline frontend [751fdd3](https://github.com/Hasitha3513/bimketha-frontend/tre
 
 API build එකේ admin selector හරහා workspace 310ම save කර PostgreSQL records සහ revisions සමඟ සසඳා ඇත. Draft SQL, lookup, apply සහ Original E2E වෙන වෙනම වාර්තා කර ඇත. [Workspace decisions](workspace-decisions.csv)
 
-[API CSV](backend-api-checks.csv) එකේ Contract 167/167. Browser 2xx 165/167 (98.80%). Browser එකෙන් භාවිත කළ හැකි operations 165/165ට HTTP success evidence ඇත. Order detail සහ product edit detail දෙක direct authenticated reads. ඉතිරි දෙක server callbacks නිසා Browser 2xx හිස්ව තබා ඇත. [Test evidence](system-audit.md#browser-api-coverage).
+[API CSV](backend-api-checks.csv) එකේ Contract 169/169. Browser 2xx 167/169 (98.82%). Browser එකෙන් භාවිත කළ හැකි operations 167/167ට HTTP success evidence ඇත. Order detail සහ product edit detail දෙක direct authenticated reads. ඉතිරි දෙක server callbacks නිසා Browser 2xx හිස්ව තබා ඇත. [Test evidence](system-audit.md#browser-api-coverage).
 
 
 ## 01 · Data ownership සහ FastAPI පදනම

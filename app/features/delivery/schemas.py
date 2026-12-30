@@ -49,6 +49,8 @@ class CustomerRequest(ReturnRequest):
 
 
 class Fulfill(ReturnRequest):
+    sealed: StrictBool = False
+    reference: Name | None = None
     driver: UUID | None = None
     cash: Decimal | None = Field(default=None, gt=0, decimal_places=2, max_digits=20)
     shift: UUID | None = None

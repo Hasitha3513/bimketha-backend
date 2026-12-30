@@ -166,3 +166,5 @@ Contract,Browser 2xx,Method,Path,Next verification
 ✓,✓,POST,/api/v1/outlets/{outlet}/staff/{grant_id}/boundaries,"D10 · tests/browser_d10.mjs · grant, revoke and scope a staff assignment."
 ✓,✓,GET,/api/v1/outlets/{outlet}/delivery/policy,D06 · tests/browser_d06.mjs and tests/test_d06.py · reviewed tariffs and return terms
 ✓,✓,POST,/api/v1/outlets/{outlet}/delivery/policy,D06 · tests/browser_d06.mjs and tests/test_d06.py · reviewed tariffs and return terms
+✓,✓,GET,/api/v1/outlets/{outlet}/refund-policy,D08 · tests/browser_d08.mjs and tests/test_d08.py · refund settings and approval limits
+✓,✓,POST,/api/v1/outlets/{outlet}/refund-policy,D08 · tests/browser_d08.mjs and tests/test_d08.py · refund settings and approval limits

@@ -5,7 +5,7 @@ from fastapi import APIRouter
 from app.db.session import DB
 from app.features.identity.dependencies import User
 
-from . import boundaries, roles, service
+from . import boundaries, refunds, roles, service
 from .schemas import (
     Assignment,
     Delegation,
@@ -95,3 +95,15 @@ def change_scope(
     db: DB, user: User, outlet: Key, grant_id: UUID, data: ScopeChange | Elevation
 ) -> None:
     boundaries.change(db, user.id, outlet, grant_id, data)
+
+
+@router.get("/refund-policy")
+def refund_policy(db: DB, user: User, outlet: Key) -> refunds.Panel:
+    return refunds.panel(db, user.id, outlet)
+
+
+@router.post("/refund-policy")
+def revise_refunds(
+    db: DB, user: User, outlet: Key, data: refunds.Proposal | refunds.Approval
+) -> refunds.Revision:
+    return refunds.change(db, user.id, outlet, data)

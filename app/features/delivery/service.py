@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.features.finance.service import recognize
 from app.features.governance import delivery as policies
+from app.features.governance import refunds
 from app.features.governance.audit import record
 from app.features.governance.boundaries import enforce
 from app.features.governance.roles import admin
@@ -306,15 +307,50 @@ def advance(
                 "manager",
                 area="delivery",
             )
+        if action in ("inspect", "approve", "post"):
+            sealed = (
+                data.sealed
+                if action == "inspect"
+                else next(
+                    (
+                        e.data.get("sealed", False)
+                        for e in reversed(repo.history(db, id))
+                        if e.action == "inspect"
+                    ),
+                    False,
+                )
+            )
+            refunds.check_case(
+                db,
+                s.outlet,
+                "returned",
+                restock=bool(data.restock if action == "inspect" else s.restock),
+                sealed=sealed,
+            )
+        if action in ("approve", "post"):
+            balance = remaining(db, payment)
         if action == "approve":
-            enforce(db, actor, s.outlet, "refund", remaining(db, payment))
+            refunds.limit(
+                db,
+                actor,
+                s.outlet,
+                balance,
+                payment.amount - balance,
+            )
         if action == "post":
             check(s.reviewer)
             check(s.reviewer != row.owner, 403)
             assert s.reviewer
             require(db, s.reviewer, s.outlet, *REVIEWERS, area="delivery")
             active_account(db, s.reviewer)
-            enforce(db, s.reviewer, s.outlet, "refund", remaining(db, payment))
+            refunds.limit(
+                db,
+                s.reviewer,
+                s.outlet,
+                balance,
+                payment.amount - balance,
+            )
+            refunds.proof(db, actor, s.outlet, id, data.reference)
         transition(db, actor, s, data)
         post = cod.process(db, actor, s, row, q, payment, data)
         if action in ("collect", "deliver"):

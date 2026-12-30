@@ -44,6 +44,7 @@ class Drawer(Command):
 
 
 class RequestReversal(Command):
+    sealed: StrictBool = False
     action: Literal["reverse"]
     shift: UUID
     receipt: UUID
@@ -58,6 +59,7 @@ class Estimate(Command):
 
 
 class Decide(Command):
+    reference: Name | None = None
     action: Literal["approve", "reject", "post"]
     review: UUID
 

@@ -7,8 +7,8 @@ from sqlalchemy.orm import Session
 
 from app.features.delivery.planning import before_pick
 from app.features.finance import service as finance
+from app.features.governance import refunds
 from app.features.governance.audit import record
-from app.features.governance.boundaries import enforce
 from app.features.governance.service import require
 from app.features.identity.service import active_account
 from app.features.inventory.commands import REVIEWERS, check, now
@@ -200,6 +200,7 @@ def refund(db: Session, actor: UUID, id: UUID, data: RefundRequest) -> RefundVie
             )
         )
     )
+    refunds.check_case(db, p.outlet, "partial" if data.line is not None else "full")
     row = Refund(
         amount=credits.amount(db, p, data.line, data.units),
         id=uuid4(),
@@ -239,12 +240,13 @@ def review(
             raise HTTPException(404)
         target = r
         if action.startswith("approve"):
-            enforce(
+            refunds.check_case(db, outlet, "partial" if r.line is not None else "full")
+            refunds.limit(
                 db,
                 actor,
                 outlet,
-                "refund",
                 r.amount if r.amount is not None else p.amount,
+                p.amount - credits.remaining(db, p),
             )
     else:
         check(data.refund_id is None and p.method not in ("sandbox", "cod"))
@@ -258,13 +260,17 @@ def review(
             db, target.reviewer, outlet, *REVIEWERS, area="payments", action="review"
         )
         if isinstance(target, Refund):
-            enforce(
+            refunds.check_case(
+                db, outlet, "partial" if target.line is not None else "full"
+            )
+            refunds.limit(
                 db,
                 target.reviewer,
                 outlet,
-                "refund",
                 target.amount if target.amount is not None else p.amount,
+                p.amount - credits.remaining(db, p),
             )
+            refunds.proof(db, actor, outlet, target.id, data.reference)
             check(p.state == "paid")
             row, q = orders.payment_order(db, p.order_id)
             check(before_pick(db, p.order_id))

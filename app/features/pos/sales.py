@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.features.cart.schemas import Item
 from app.features.catalog.service import listing
 from app.features.finance import service as finance
+from app.features.governance import refunds
 from app.features.governance.audit import record
 from app.features.governance.service import require
 from app.features.identity.service import active_account
@@ -72,7 +73,28 @@ def estimate(db: Session, r: Receipt, data: Estimate) -> dict[str, Any]:
         count += item.units
     check(count < sum(i["units"] for i in r.lines))
     lines, replacement = price(db, r.outlet, data.replacements)
+    same = {(i.slug, i.sku) for i in data.returns} == {
+        (i.slug, i.sku) for i in data.replacements
+    }
+    policy = refunds.check_case(
+        db, r.outlet, "same" if same else "different", sold=r.at
+    )
+    split: dict[str, str] = {}
+    if policy:
+        gross = sum((Decimal(i["subtotal"]) for i in r.lines), Decimal())
+        returned = (returned * r.total / gross).quantize(Decimal(".01"))
+        check(0 < returned <= r.total)
+        if policy.difference is not None:
+            check(abs(replacement - returned) <= policy.difference)
+        surplus = max(Decimal(0), returned - replacement)
+        cash = (surplus * r.cash / r.total).quantize(Decimal(".01"))
+        split = {
+            "refund_cash": str(cash),
+            "refund_electronic": str(surplus - cash),
+            "collect": str(max(Decimal(0), replacement - returned)),
+        }
     return {
+        **split,
         "original": str(returned),
         "replacement": str(replacement),
         "difference": str(replacement - returned),

@@ -259,3 +259,9 @@ The API browser caches the current shift window and stock. It serializes queue u
 [Owner delivery settings](resource/d06.md) use the governance policy log and a separate approval under the outlet delivery lock. Delivery owns serviceability, tariffs and shipment transitions. Orders pass discounted merchandise and packaging to the delivery calculation, revalidate the quote on checkout and freeze the result in order options. Payments enforce the selected COD mode. A delivery step and its optional customer inbox event commit together. Returns use the original terms, fulfillment stock inspection and existing independent disposition and settlement controls.
 
 API 0.42.0 extends the 0034 schema through existing versioned policies, quote options and fulfillment evidence. No backfill or migration is required. Keep the previous paired API and UI only for outlets without D06 orders. For an active outlet restore earlier rates through another approved revision so old orders remain readable.
+
+## D08 · Refund settings
+
+[Refund governance](resource/d08.md) owns the outlet policy stream `d08:refunds`. Its key cannot be written with a generic policy key. The Business Owner proposes a version and an independent administrator approves it. The latest approved policy supplements D10 controls when requesting, reviewing and posting a refund. The original order, receipt, inventory and tender records stay authoritative. A policy revision has no posting side effects.
+
+Payments computes the cumulative refund against the invoice. POS owns net exchange estimates, review and original tender reversal. Delivery checks the last inspection before posting and retains the D06 handover window and COD settlement requirements. Each posting records its evidence in the same transaction. API 0.43.0 reuses the 0034 policy, audit, action and shipment tables. No data rewrite or schema change is required.

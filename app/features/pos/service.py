@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.features.finance import service as finance
 from app.features.governance import offline as policies
+from app.features.governance import refunds
 from app.features.governance.audit import record
 from app.features.governance.boundaries import window
 from app.features.governance.roles import DEFAULTS, LEGACY, current
@@ -180,7 +181,13 @@ def command(db: Session, actor: UUID, outlet: str, data: TillCommand) -> TillRes
     payload = data.model_dump(mode="json")
     old = db.get(Action, (actor, data.key))
     if old:
-        check(old.outlet == outlet and old.payload == payload)
+        # Earlier receipts lack the optional D08 fields. Only normalize those defaults.
+        previous = old.payload.copy()
+        if isinstance(data, RequestReversal):
+            previous.setdefault("sealed", False)
+        if isinstance(data, Decide):
+            previous.setdefault("reference", None)
+        check(old.outlet == outlet and previous == payload)
         return TillResult.model_validate(old.result)
     result = apply(db, actor, outlet, data)
     db.add(
@@ -339,6 +346,14 @@ def apply(db: Session, actor: UUID, outlet: str, data: TillCommand) -> TillResul
         )
         quote = None
         if isinstance(data, RequestReversal):
+            refunds.check_case(
+                db,
+                outlet,
+                "reverse",
+                sold=receipt.at,
+                restock=data.restock,
+                sealed=data.sealed,
+            )
             s = repo.shift(db, outlet, data.shift)
             check(s.cashier == actor, 403)
             repo.active(db, s)
@@ -404,6 +419,7 @@ def decide(db: Session, actor: UUID, outlet: str, data: Decide) -> TillResult:
             assert r.receipt and r.kind == "reverse"
             require(db, r.actor, outlet, *sales.CASHIERS, area="pos", action="reverse")
             receipt = repo.original(db, outlet, r.receipt)
+            refunds.proof(db, actor, outlet, r.id, data.reference)
             check(s.expected >= receipt.cash)
             till_reverse(db, actor, outlet, receipt.id, r.payload["restock"])
             finance.till_refund(db, s.id, receipt.id)
