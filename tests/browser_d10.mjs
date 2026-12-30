@@ -65,4 +65,32 @@ export async function roles({page,origin,outlet,expect,tokens}){
   await save('Catalog Editor','switch-role')
   assert.equal((await page.request.get(path+'catalog/categories')).status(),200)
   await expect(page.getByRole('heading',{name:'Roles & permissions'})).toHaveCount(0)
+  await sign(0)
+  await page.goto(origin+'/controls.html?policies=1&outlet='+outlet)
+  for(let i=1;i<=14;i++){
+    const id='D'+String(i).padStart(2,'0')
+    await page.getByLabel('Policy decision').selectOption(id)
+    await expect(page.getByRole('status')).toHaveText('Ready')
+    await page.getByRole('button',{name:'Load recommended terms'}).click()
+    await expect(field('Reference')).toHaveValue(id+'-sample-v1')
+    await expect(field('Starts')).toHaveValue('')
+    await field('Starts').fill('2026-01-01')
+    await field('Ends').fill('2026-12-31')
+    await field('Reason').fill('Sandbox review')
+    if(id==='D08'){
+      await expect(field('Tender allocation')).toHaveValue(/exchange/)
+      await field('Differences').fill('Review price differences before exchange')
+    }
+    const saved=page.waitForResponse(r=>r.url()===path+'commercial/'+id && r.request().method()==='POST')
+    await page.getByRole('button',{name:'Save draft'}).click()
+    assert((await saved).ok(),id)
+    await expect(page.getByRole('status')).toHaveText('Saved · draft')
+    const history=await (await page.request.get(path+'commercial/'+id)).json()
+    assert.equal(history.live_enabled,false)
+    assert.equal(history.events.length,1)
+    const plan=history.events[0].plan
+    assert.deepEqual(Object.keys(plan.terms).sort(),history.fields.sort())
+    if(id==='D08')assert.equal(plan.terms.Differences,'Review price differences before exchange')
+    if(id==='D03')assert.equal(plan.mode,'disabled')
+  }
 }
