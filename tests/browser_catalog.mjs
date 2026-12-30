@@ -13,7 +13,10 @@ try {
   const apiBuild = process.env.BIMKETHA_API_BUILD === '1'
   const url = origin + (apiBuild ? '/?outlet=' : '/catalog.html?outlet=') + outlet
   await page.goto(url)
-  if(mode==='coverage'){
+  if(mode==='d10'){
+    const {roles}=await import('./browser_d10.mjs')
+    await roles({page,origin,outlet,expect,tokens:readFileSync(0,'utf8').split(' ')})
+  }else if(mode==='coverage'){
     const [tokens,[{order,event}]]=JSON.parse(readFileSync(0,'utf8'))
     const controls=origin+'/controls.html?outlet='+outlet
     const base='/api/v1/outlets/'+outlet

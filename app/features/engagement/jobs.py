@@ -85,7 +85,7 @@ def control(
 
 def deliver(db: Session, job: Entry) -> dict[str, str | int]:
     active_account(db, job.owner)
-    require(db, job.owner, job.outlet, "manager")
+    require(db, job.owner, job.outlet, "manager", area="engagement")
     assert job.parent
     row = repo.get(db, job.outlet, job.parent)
     check(row.state == "published" and row.version == job.details["revision"])

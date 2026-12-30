@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 def transaction(request: Request) -> Iterator[Session]:
     with Session(request.app.state.engine, expire_on_commit=False) as db, db.begin():
+        db.info["read"] = request.method in {"GET", "HEAD"}
         yield db
 
 

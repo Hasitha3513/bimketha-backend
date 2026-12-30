@@ -284,7 +284,7 @@ def pos_points(
     )
     assert row.reviewer
     reviewer = row.reviewer
-    require(db, reviewer, outlet, *REVIEWERS)
+    require(db, reviewer, outlet, *REVIEWERS, area="partners")
     lock(db, "partners:" + outlet)
     db.refresh(row)
     check(row.state == "approved" and row.reviewer == reviewer)

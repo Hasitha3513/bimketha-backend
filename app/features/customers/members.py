@@ -84,7 +84,7 @@ def instrument(row: Event, rows: list[Event], at: datetime) -> InstrumentView:
 def statement(db: Session, outlet: str, actor: UUID, staff: bool) -> MemberView:
     lock(db, "members:" + outlet)
     if staff:
-        require(db, actor, outlet, *REVIEWERS)
+        require(db, actor, outlet, *REVIEWERS, area="customers")
     rows = events(db, outlet, None if staff else actor)
     children: dict[UUID, list[Event]] = defaultdict(list)
     for event in rows:
@@ -162,9 +162,9 @@ def execute(
     lock(db, f"member-key:{actor}/{data.key}")
     lock(db, "members:" + outlet)
     if isinstance(data, Issue):
-        require(db, actor, outlet, "manager")
+        require(db, actor, outlet, "manager", area="customers")
     elif isinstance(data, MemberDecision):
-        require(db, actor, outlet, *REVIEWERS)
+        require(db, actor, outlet, *REVIEWERS, area="customers")
     payload = data.model_dump(mode="json")
     old = db.scalar(select(Event).filter_by(actor=actor, key=data.key))
     if old:
@@ -215,7 +215,7 @@ def execute(
                         and "post" not in decisions
                         and decisions.get("approve") == actor
                     )
-                    require(db, row.actor, outlet, "manager")
+                    require(db, row.actor, outlet, "manager", area="customers")
                     active_account(db, owner)
                     check(Issue.model_validate(row.payload).expires > now())
                 else:

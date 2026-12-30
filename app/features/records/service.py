@@ -122,7 +122,11 @@ def fresh(db: Session, row: WorkspaceRecord) -> None:
     for user in {row.maker, row.assignee}:
         active_account(db, user)
         require(
-            db, user, row.outlet, *(("manager",) if user == row.maker else REVIEWERS)
+            db,
+            user,
+            row.outlet,
+            *(("manager",) if user == row.maker else REVIEWERS),
+            area="records",
         )
 
 
@@ -177,6 +181,7 @@ def command(
             or (action == "apply" and row.code == "UX-09-008")
             else ("manager",)
         ),
+        area="records",
     )
     if old:
         return RecordView.model_validate(old.snapshot)
@@ -234,7 +239,7 @@ def command(
         row.source = source.model_dump() if source else None
         row.options = data.options
         row.assignee = data.assignee or actor
-        require(db, row.assignee, outlet, *REVIEWERS)
+        require(db, row.assignee, outlet, *REVIEWERS, area="records")
         active_account(db, row.assignee)
         check(data.due >= today(), 422)
         row.due = data.due
@@ -268,7 +273,7 @@ def command(
         check(row.reviewer and row.reviewer != actor and row.due >= today())
         assert row.reviewer
         active_account(db, row.reviewer)
-        require(db, row.reviewer, outlet, *REVIEWERS)
+        require(db, row.reviewer, outlet, *REVIEWERS, area="records")
         sign = row.assessment.get("signoff")
         check(sign and sign.get("scope") == "Proposal" and sign.get("prepared"))
         assert sign
@@ -305,7 +310,7 @@ def command(
         check(actor == (row.reviewer if row.code == "UX-09-008" else row.maker), 403)
         assert row.reviewer
         active_account(db, row.reviewer)
-        require(db, row.reviewer, outlet, *REVIEWERS)
+        require(db, row.reviewer, outlet, *REVIEWERS, area="records")
         fresh(db, row)
         try:
             row.result = actions.apply(db, actor, row, data.reason)
@@ -365,7 +370,7 @@ def can_read(row: WorkspaceRecord, actor: UUID, role: str) -> bool:
 
 def history(db: Session, actor: UUID, id: UUID) -> list[History]:
     row = repo.current(db, id)
-    grant = require(db, actor, row.outlet, *REVIEWERS)
+    grant = require(db, actor, row.outlet, *REVIEWERS, area="records")
     check(can_read(row, actor, grant.role), 403)
     return [
         History(

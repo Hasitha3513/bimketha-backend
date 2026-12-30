@@ -85,13 +85,13 @@ def import_desk(
 
 @admin.get("/imports/{batch}")
 def import_detail(db: DB, user: User, outlet: Key, batch: UUID) -> ImportBatch:
-    require(db, user.id, outlet, *imports.STAFF)
+    require(db, user.id, outlet, *imports.STAFF, area="catalog")
     return imports.detail(db, outlet, batch)
 
 
 @admin.post("/imports/preview")
 def preview_import(db: DB, user: User, outlet: Key, data: ImportFile) -> ImportPreview:
-    require(db, user.id, outlet, "manager")
+    require(db, user.id, outlet, "manager", area="catalog")
     return imports.preview(db, outlet, data)
 
 
@@ -179,7 +179,7 @@ def image(db: DB, outlet: Key, asset_id: UUID, preview: bool) -> Response:
 
 @admin.get("/assets/{asset_id}", response_class=Response)
 def preview_asset(db: DB, user: User, outlet: Key, asset_id: UUID) -> Response:
-    require(db, user.id, outlet, "editor", "manager", "reviewer")
+    require(db, user.id, outlet, "editor", "manager", "reviewer", area="catalog")
     return image(db, outlet, asset_id, True)
 
 

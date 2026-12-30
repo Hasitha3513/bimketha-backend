@@ -235,3 +235,9 @@ The API bundle excludes the named demo providers. The demo graph remains availab
 ## Stage M • Business operation evidence
 
 The [business audit](resource/stage-m.md) checks scoped frontend operations, service outcomes and PostgreSQL revisions. A full workspace run reports its verified row count. The offline evidence checker requires all 310 and compares separate admin and integration registers to local test reports. The single-order reconciliation test uses existing commands and checks the resulting stock, fulfillment, partner, payment and accounting records. No new write path, schema revision or commercial authority is introduced.
+
+## D10 · Outlet roles and permission revisions
+
+[Role administration](resource/d10.md) extends UX-06-009, UX-12-005 and UX-15-006. Governance owns outlet assignments, the active position, profile revisions and their audit events. Identity projects the effective map for navigation. Each feature passes its server-owned area and, where applicable, command to the shared authorization check. Its existing account, transaction, version, inventory and independent approval rules continue to apply. An area-specific role never overwrites the stored position. Exports require both export permission and access to their source.
+
+Migration 0033 adds the optional assigned roles to an outlet grant. Protected positions remain operator-provisioned. Staff assignment and profile approval are separate authorities. Policy revisions under the internal d10: prefix cannot be addressed through the ordinary policy key grammar. Only the latest independently approved version applies. Sandbox access changes do not authorize a production release.

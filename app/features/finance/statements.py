@@ -37,7 +37,7 @@ from .service import discrepancy, invoice
 
 
 def secure(db: Session, actor: UUID, outlet: str) -> None:
-    require(db, actor, outlet, *REVIEWERS)
+    require(db, actor, outlet, *REVIEWERS, area="finance")
     lock(db, "records:" + outlet)
     lock(db, "outlet:" + outlet)
 
@@ -286,7 +286,7 @@ def command(
         else:
             discrepancy(db, outlet, actor, "bank_mismatch", e.id)
     elif isinstance(data, ProposalInput):
-        require(db, actor, outlet, "manager")
+        require(db, actor, outlet, "manager", area="finance")
         e.details = proposal(db, outlet, data)
     else:
         request = db.scalar(
@@ -301,13 +301,13 @@ def command(
         )
         e.details = {"type": request.action}
         if data.action == "post":
-            require(db, actor, outlet, "manager")
+            require(db, actor, outlet, "manager", area="finance")
             check(prior and prior.action == "approve")
             assert prior
             active_account(db, prior.actor)
             active_account(db, request.actor)
-            require(db, prior.actor, outlet, *REVIEWERS)
-            require(db, request.actor, outlet, "manager")
+            require(db, prior.actor, outlet, *REVIEWERS, area="finance")
+            require(db, request.actor, outlet, "manager", area="finance")
             check(
                 request.details
                 == dict(

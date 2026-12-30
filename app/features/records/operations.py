@@ -239,6 +239,11 @@ def decide(db: Session, outlet: str, actor: UUID, data: WorkDecision) -> WorkIte
     row = repo.item(db, outlet, data.item)
     check(row.version == data.version)
     a = data.action
+    area = (
+        "workforce"
+        if row.kind in ("employee", "document", "shift", "leave", "payroll")
+        else "records"
+    )
     if row.kind in ("leave", "payroll", "shift"):
         assert row.parent
         employee = repo.item(db, outlet, row.parent)
@@ -271,7 +276,7 @@ def decide(db: Session, outlet: str, actor: UUID, data: WorkDecision) -> WorkIte
     elif a in ("approve", "deny"):
         check(row.kind in FINANCIAL | {"leave"} and row.state == "pending")
         check(row.maker != actor, 403)
-        require(db, row.maker, outlet, "manager")
+        require(db, row.maker, outlet, "manager", area=area, action=row.kind)
         row.reviewer = actor
         row.state = "approved" if a == "approve" else "denied"
         if a == "deny":
@@ -286,8 +291,8 @@ def decide(db: Session, outlet: str, actor: UUID, data: WorkDecision) -> WorkIte
         assert row.reviewer
         for user in (row.maker, row.reviewer):
             active_account(db, user)
-        require(db, row.maker, outlet, "manager")
-        require(db, row.reviewer, outlet, *REVIEWERS)
+        require(db, row.maker, outlet, "manager", area=area, action=row.kind)
+        require(db, row.reviewer, outlet, *REVIEWERS, area=area)
         row.state = "posted"
         if row.kind in ("invoice", "bill"):
             row.remaining = row.amount
@@ -300,6 +305,19 @@ def command(
 ) -> WorkView:
     cmd, old = repo.begin(db, actor, outlet, data.action, data)
     if not isinstance(data, Ticket):
+        area = (
+            "workforce"
+            if isinstance(data, (Schedule, Payroll, StaffDocument, StaffLink))
+            else "records"
+        )
+        if isinstance(data, WorkDecision) and repo.item(db, outlet, data.item).kind in (
+            "employee",
+            "document",
+            "shift",
+            "leave",
+            "payroll",
+        ):
+            area = "workforce"
         require(
             db,
             actor,
@@ -309,6 +327,8 @@ def command(
                 if data.action in ("approve", "deny", "approve_quote", "reject_quote")
                 else ("manager",)
             ),
+            area=area,
+            action=data.action,
         )
     if old:
         return WorkView.model_validate(old.snapshot)

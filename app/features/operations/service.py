@@ -32,7 +32,7 @@ from .schemas import (
 
 def read(db: Session, outlet: str, actor: UUID, staff: bool) -> Desk:
     if staff:
-        require(db, actor, outlet, *REVIEWERS)
+        require(db, actor, outlet, *REVIEWERS, area="operations")
     lock(db, "outlet:" + outlet)
     rows = repo.cases(db, outlet, None if staff else actor)
     return Desk(
@@ -151,9 +151,9 @@ def apply(db: Session, outlet: str, actor: UUID, data: Operation) -> Case:
 def command(db: Session, outlet: str, actor: UUID, data: Operation) -> OperationView:
     lock(db, f"operation:{actor}/{data.key}")
     if isinstance(data, (Voucher, promos.Launch, promos.Stop, promos.Rollout)):
-        require(db, actor, outlet, "manager")
+        require(db, actor, outlet, "manager", area="operations")
     elif isinstance(data, Transition) and data.action not in ("dismiss", "archive"):
-        require(db, actor, outlet, *REVIEWERS)
+        require(db, actor, outlet, *REVIEWERS, area="operations")
     if isinstance(data, Transition) and data.action == "post":
         # Validate funding authority before taking the stock and cash lock.
         target = db.scalar(
@@ -162,7 +162,7 @@ def command(db: Session, outlet: str, actor: UUID, data: Operation) -> Operation
             )
         )
         if target:
-            require(db, target, outlet, "manager")
+            require(db, target, outlet, "manager", area="operations")
     lock(db, "outlet:" + outlet)
     if isinstance(data, (Legacy, Sample, Spotlight)) or data.action in (
         "merge",

@@ -8,6 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.features.governance.models import Grant
+from app.features.governance.roles import access, current
 from app.features.governance.service import require
 from app.features.identity.service import active_account
 from app.features.inventory.commands import REVIEWERS, check, now
@@ -29,7 +30,7 @@ def bind(db: Session, outlet: str, actor: UUID, data: StaffLink) -> WorkItem:
         and "account" not in row.details
     )
     active_account(db, data.account)
-    grant = require(db, data.account, outlet, *STAFF)
+    grant = require(db, data.account, outlet, *STAFF, area="personal")
     check(row.details["Role"].casefold() == grant.role, 422)
     check(actor != data.account, 403)
     check(
@@ -48,7 +49,13 @@ def bind(db: Session, outlet: str, actor: UUID, data: StaffLink) -> WorkItem:
 def visible(
     db: Session, outlet: str, actor: UUID, personal: bool = False
 ) -> list[WorkView]:
-    grant = require(db, actor, outlet, *(STAFF if personal else REVIEWERS))
+    grant = require(
+        db,
+        actor,
+        outlet,
+        *(STAFF if personal else REVIEWERS),
+        area="personal" if personal else "workforce",
+    )
     rows = repo.items(db, outlet)
     if personal:
         ids = {
@@ -79,7 +86,14 @@ def visible(
         ]
     views = [WorkView.model_validate(r) for r in rows]
     if not personal:
-        costing.balances(db, outlet, rows, views)
+        if access(db, current(db, actor, outlet)).get("records"):
+            costing.balances(db, outlet, rows, views)
+        else:
+            views = [
+                r
+                for r in views
+                if r.kind in ("employee", "shift", "leave", "document", "payroll")
+            ]
     if personal or grant.role == "manager":
         grants = {
             str(g.account): g
@@ -112,7 +126,8 @@ def visible(
 
 
 def export(db: Session, outlet: str, actor: UUID) -> str:
-    require(db, actor, outlet, "manager")
+    require(db, actor, outlet, "manager", area="exports")
+    require(db, actor, outlet, "manager", area="workforce")
     stream = io.StringIO()
     writer = csv.writer(stream)
     writer.writerow(["id", "employee", "kind", "state", "period", "amount_lkr"])

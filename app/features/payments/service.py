@@ -58,7 +58,7 @@ def own(db: Session, actor: UUID, id: UUID, write: bool = False) -> Payment:
 
 def history(db: Session, actor: UUID, outlet: str | None = None) -> list[PaymentView]:
     if outlet:
-        require(db, actor, outlet, *REVIEWERS)
+        require(db, actor, outlet, *REVIEWERS, area="payments")
     scope = Payment.outlet == outlet if outlet else Payment.owner == actor
     adjustments: dict[UUID, list[Refund]] = {}
     for credit in db.scalars(
@@ -75,7 +75,7 @@ def history(db: Session, actor: UUID, outlet: str | None = None) -> list[Payment
 
 
 def events(db: Session, actor: UUID, outlet: str) -> list[EventView]:
-    require(db, actor, outlet, *REVIEWERS)
+    require(db, actor, outlet, *REVIEWERS, area="payments")
     return [
         EventView.model_validate(e, from_attributes=True)
         for e in repo.events(db, outlet)
@@ -213,7 +213,7 @@ def refund(db: Session, actor: UUID, id: UUID, data: RefundRequest) -> RefundVie
 def review(
     db: Session, actor: UUID, outlet: str, id: UUID, data: Review
 ) -> PaymentView:
-    require(db, actor, outlet, *REVIEWERS)
+    require(db, actor, outlet, *REVIEWERS, area="payments", action="review")
     p = db.scalar(
         select(Payment)
         .where(Payment.id == id, Payment.outlet == outlet)
@@ -242,7 +242,9 @@ def review(
         check(target.state == "approved")
         assert target.reviewer
         active_account(db, target.reviewer)
-        require(db, target.reviewer, outlet, *REVIEWERS)
+        require(
+            db, target.reviewer, outlet, *REVIEWERS, area="payments", action="review"
+        )
         if isinstance(target, Refund):
             check(p.state == "paid")
             row, q = orders.payment_order(db, p.order_id)

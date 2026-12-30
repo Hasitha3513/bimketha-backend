@@ -43,7 +43,7 @@ from .schemas import (
 
 def desk(db: Session, actor: UUID, outlet: str, staff: bool) -> PartnerDesk:
     if staff:
-        require(db, actor, outlet, *REVIEWERS)
+        require(db, actor, outlet, *REVIEWERS, area="partners")
     lock(db, "partners:" + outlet)
     owner = None if staff else actor
     stmt = select(Agreement).where(Agreement.outlet == outlet)
@@ -367,7 +367,7 @@ def command(
     db: Session, actor: UUID, outlet: str, data: PartnerCommand
 ) -> PartnerRequest:
     if isinstance(data, (PartnerDecision, Preview)):
-        require(db, actor, outlet, *REVIEWERS)
+        require(db, actor, outlet, *REVIEWERS, area="partners")
     elif not isinstance(
         data,
         (
@@ -384,7 +384,7 @@ def command(
             TradeOffer,
         ),
     ):
-        require(db, actor, outlet, "manager")
+        require(db, actor, outlet, "manager", area="partners")
     if isinstance(data, PartnerDecision):
         lock(db, "outlet:" + outlet)
     lock(db, "partners:" + outlet)

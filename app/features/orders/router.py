@@ -127,7 +127,7 @@ def edit_template(
 
 @router.post(TEMPLATES + "/preview")
 def preview_template(db: DB, user: User, outlet: Key, data: MailTrial) -> MailPreview:
-    require(db, user.id, outlet, *templates.STAFF)
+    require(db, user.id, outlet, *templates.STAFF, area="orders")
     return templates.preview(data.content, data.locale, data.state)
 
 

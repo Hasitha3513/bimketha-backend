@@ -45,7 +45,7 @@ def commercial_command(
 def commercial_trial(
     db: DB, user: User, outlet: Key, decision: Decision, data: Trial
 ) -> Calculation:
-    require(db, user.id, outlet, *service.STAFF)
+    require(db, user.id, outlet, *service.STAFF, area="commercial")
     check(data.plan.decision == decision, 422)
     service.assignment(db, outlet, data.plan)
     return evaluate(data.plan, data.sample)

@@ -126,7 +126,7 @@ def preview(db: Session, outlet: str, source: ImportFile) -> ImportPreview:
 
 
 def desk(db: Session, actor: UUID, outlet: str, page: int) -> ImportDesk:
-    grant = require(db, actor, outlet, *STAFF)
+    grant = require(db, actor, outlet, *STAFF, area="catalog")
     return ImportDesk(
         actor=actor,
         role=grant.role,
@@ -151,14 +151,17 @@ def detail(
 
 def verify(db: Session, row: Event, *roles: str) -> None:
     active_account(db, row.actor)
-    check(require(db, row.actor, row.outlet, *roles).id == row.grant_id, 403)
+    check(
+        require(db, row.actor, row.outlet, *roles, area="catalog").id == row.grant_id,
+        403,
+    )
 
 
 def command(db: Session, actor: UUID, outlet: str, data: ImportCommand) -> ImportBatch:
     lock(db, f"catalog-import:{actor}:{data.key}")
     repo.lock(db, outlet, "@imports")
     roles = STAFF if data.action in ("approve", "reject") else ("manager",)
-    grant = require(db, actor, outlet, *roles)
+    grant = require(db, actor, outlet, *roles, area="catalog")
     old = db.scalar(select(Event).where(Event.actor == actor, Event.key == data.key))
     if old:
         check(

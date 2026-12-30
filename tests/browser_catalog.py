@@ -20,6 +20,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from test_catalog import CAT, Shop
 from test_catalog import shop as shop  # noqa: PLC0414 -- pytest fixture registration
+from test_d10 import prepare
 from test_inventory import Flow
 
 from app.core.config import Settings
@@ -41,6 +42,7 @@ from app.workers.notifications import drain
 @pytest.mark.parametrize(
     ("browser", "item"),
     [
+        pytest.param("chromium", -21, id="d10"),
         pytest.param("chromium", -20, id="coverage"),
         pytest.param("chromium", -19, id="observations"),
         pytest.param("chromium", -18, id="scenarios"),
@@ -194,6 +196,7 @@ def test_storefront(
                     else " ".join(flow.tokens)
                     if mode
                     in (
+                        "d10",
                         "partners",
                         "operations",
                         "engagement",
@@ -249,6 +252,10 @@ def test_storefront(
                     break
                 sleep(0.05)
             assert server.started
+            if item == -21:
+                prepare(flow)
+                check("d10")
+                return
             if api_build and item is None and browser == "chromium":
                 with Session(flow.engine) as db, db.begin():
                     manager = db.get(BrowserSession, digest(flow.tokens[0]))

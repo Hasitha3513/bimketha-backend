@@ -180,6 +180,7 @@ def command(
                 if data.action in ("approve", "reject", "dismiss")
                 else ("manager",)
             ),
+            area="engagement",
         )
     payload: dict[str, Any] = {"staff": admin, "request": data.model_dump(mode="json")}
     previous = db.get(Event, (actor, data.key))

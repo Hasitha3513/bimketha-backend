@@ -57,7 +57,7 @@ def member(db: DB, user: User, outlet: Key, data: MemberCommand) -> EngagementVi
 
 @router.get("/staff")
 def desk(db: DB, user: User, outlet: Key) -> list[StaffView]:
-    require(db, user.id, outlet, *REVIEWERS)
+    require(db, user.id, outlet, *REVIEWERS, area="engagement")
     return [StaffView.model_validate(r) for r in repo.rows(db, outlet, repo.STAFF)]
 
 
@@ -68,7 +68,7 @@ def staff(db: DB, user: User, outlet: Key, data: StaffCommand) -> EngagementView
 
 @router.get("/report")
 def report(db: DB, user: User, outlet: Key) -> Report:
-    require(db, user.id, outlet, *REVIEWERS)
+    require(db, user.id, outlet, *REVIEWERS, area="engagement")
     return reporting.report(db, outlet)
 
 
@@ -81,7 +81,7 @@ def period(
     end: date,
     area: analytics.Area = "all",
 ) -> list[analytics.Metric]:
-    require(db, user.id, outlet, *REVIEWERS)
+    require(db, user.id, outlet, *REVIEWERS, area="engagement")
     return analytics.period(db, outlet, start, end, area)
 
 
@@ -98,7 +98,8 @@ def export(
     end: date,
     area: analytics.Area = "all",
 ) -> Response:
-    require(db, user.id, outlet, "manager")
+    require(db, user.id, outlet, "manager", area="exports")
+    require(db, user.id, outlet, "manager", area="engagement")
     rows = analytics.period(db, outlet, start, end, area)
     record(db, user.id, "engagement.export", user.id, outlet, f"{start}/{end}/{area}")
     return Response(

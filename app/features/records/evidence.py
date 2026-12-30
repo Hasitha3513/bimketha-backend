@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.features.customers.models import Interests
 from app.features.governance.models import Grant
+from app.features.governance.roles import effective
 from app.features.identity.models import Account
 from app.features.inventory.commands import check, lock, now, today
 from app.features.pos.models import Register, Shift
@@ -158,14 +159,15 @@ def authority(
         .where(
             Grant.account == actor,
             Grant.outlet == outlet,
-            Grant.role.in_(roles),
             ~Grant.revoked,
             Grant.expires > now(),
             Account.active,
         )
         .with_for_update()
     )
-    if not grant:
+    if not grant or not effective(
+        db, grant, "pos" if "cashier" in roles else "records", roles
+    ):
         return None
     return sha256(
         f"{grant.id}/{grant.role}/{grant.expires.isoformat()}".encode()

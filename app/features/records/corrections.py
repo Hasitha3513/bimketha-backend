@@ -55,7 +55,7 @@ def change(
     check(approval and approval.command["action"] == "approve_reverse")
     assert approval
     active_account(db, approval.actor)
-    require(db, approval.actor, row.outlet, *REVIEWERS)
+    require(db, approval.actor, row.outlet, *REVIEWERS, area="records")
     lock(db, "outlet:" + row.outlet)
     verify_effect(db, row.outlet, row.code, row.result, row.id)
     compensate(db, row, actor, reason)

@@ -6,6 +6,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.features.catalog.service import published_pack
+from app.features.governance.roles import supply_costs
 from app.features.governance.service import require
 from app.features.identity.service import active_account
 from app.features.inventory.commands import (
@@ -47,6 +48,7 @@ def command(db: Session, actor: UUID, outlet: str, data: DeskCommand) -> Result:
         data,
         roles,
         lambda: apply(db, actor, outlet, data),
+        area="warehouse",
     )
 
 
@@ -91,7 +93,7 @@ def apply(db: Session, actor: UUID, outlet: str, data: DeskCommand) -> Result:
             raise HTTPException(404)
         check(offer.actor != actor, 403)
         active_account(db, offer.actor)
-        require(db, offer.actor, outlet, *OPERATORS)
+        require(db, offer.actor, outlet, *OPERATORS, area="warehouse", action="offer")
         d = offer.details
         check(d["valid_until"] >= today().isoformat())
         entry.slot = unique("award:" + d["request"])
@@ -148,7 +150,7 @@ def apply(db: Session, actor: UUID, outlet: str, data: DeskCommand) -> Result:
                 and slot.day <= today() <= b.expiry
             )
             check(actor == slot.worker or actor == b.maker, 403)
-            require(db, slot.worker, outlet, "warehouse")
+            require(db, slot.worker, outlet, "warehouse", area="packaging")
             active_account(db, slot.worker)
             entry.slot = unique("labour:" + str(b.id))
             cost = (data.hourly * data.minutes / 60).quantize(
@@ -169,7 +171,7 @@ def apply(db: Session, actor: UUID, outlet: str, data: DeskCommand) -> Result:
 
 
 def view(db: Session, actor: UUID, outlet: str) -> DeskView:
-    require(db, actor, outlet, *OPERATORS, "reviewer")
+    require(db, actor, outlet, *OPERATORS, "reviewer", area="warehouse")
     lock(db, "outlet:" + outlet)
     history = [
         SupplyHistory.model_validate(e)
@@ -177,6 +179,11 @@ def view(db: Session, actor: UUID, outlet: str) -> DeskView:
             select(SupplyEntry).filter_by(outlet=outlet).order_by(SupplyEntry.at)
         )
     ]
+    if not supply_costs(db, actor, outlet):
+        for event in history:
+            event.details = {
+                k: v for k, v in event.details.items() if k not in {"cost", "hourly"}
+            }
     totals: dict[UUID, list[int]] = {}
     for batch, action, delta in db.execute(
         select(Movement.batch, Movement.action, func.sum(Movement.delta))

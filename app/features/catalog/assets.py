@@ -35,7 +35,7 @@ def validate(db: Session, outlet: str, path: str) -> None:
 
 
 def store(db: Session, actor: UUID, outlet: str, data: AssetUpload) -> AssetRef:
-    require(db, actor, outlet, "manager", "editor")
+    require(db, actor, outlet, "manager", "editor", area="catalog")
     try:
         source = b64decode(data.image, validate=True)
         with Image.open(BytesIO(source), formats=["JPEG", "PNG", "WEBP"]) as image:

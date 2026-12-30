@@ -2,12 +2,16 @@ from datetime import datetime
 from uuid import UUID, uuid4
 
 from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, UniqueConstraint
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.database import Base
 
 
 class Grant(Base):
+    assigned: Mapped[list[str]] = mapped_column(
+        JSONB, default=list, server_default="[]"
+    )
     __tablename__ = "outlet_grants"
     __table_args__ = (UniqueConstraint("outlet", "account"),)
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)

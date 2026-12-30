@@ -46,6 +46,8 @@ class Edit(Input):
 
 
 class Membership(BaseModel):
+    assigned: list[str]
+    access: dict[str, str]
     outlet: str
     role: str
     expires: datetime

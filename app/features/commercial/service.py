@@ -36,7 +36,7 @@ STAFF = ("manager", "reviewer")
 def desk(
     db: Session, actor: UUID, outlet: str, decision: str, as_of: date | None = None
 ) -> PolicyDesk:
-    grant = require(db, actor, outlet, *STAFF)
+    grant = require(db, actor, outlet, *STAFF, area="commercial")
     title, fields = SUBJECTS[decision]
     when = as_of or today()
     events = [
@@ -82,7 +82,11 @@ def assignment(db: Session, outlet: str, plan: CommercialPlan) -> None:
 
 def current_grant(db: Session, row: CommercialLog, *roles: str) -> None:
     active_account(db, row.actor)
-    check(require(db, row.actor, row.outlet, *roles).id == row.grant_id, 403)
+    check(
+        require(db, row.actor, row.outlet, *roles, area="commercial").id
+        == row.grant_id,
+        403,
+    )
 
 
 def choose(
@@ -147,7 +151,7 @@ def command(
 ) -> CommercialEvent:
     lock(db, "commercial:" + outlet)
     roles = STAFF if data.action in ("approve", "reject") else ("manager",)
-    grant = require(db, actor, outlet, *roles)
+    grant = require(db, actor, outlet, *roles, area="commercial")
     payload = data.model_dump(mode="json")
     old = db.scalar(
         select(CommercialLog).where(
@@ -256,7 +260,7 @@ def adjustment(
     target: UUID,
     refund: CommercialSample,
 ) -> Calculation:
-    require(db, actor, outlet, *STAFF)
+    require(db, actor, outlet, *STAFF, area="commercial")
     row = db.get(CommercialLog, target)
     if (
         not row

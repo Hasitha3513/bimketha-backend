@@ -52,6 +52,7 @@ def command(db: Session, actor: UUID, outlet: str, data: PackagingCommand) -> Re
         data,
         roles,
         lambda: apply(db, actor, outlet, data),
+        area="packaging",
     )
 
 
@@ -139,7 +140,7 @@ def apply(db: Session, actor: UUID, outlet: str, data: PackagingCommand) -> Resu
 
 
 def view(db: Session, actor: UUID, outlet: str) -> list[BatchView]:
-    require(db, actor, outlet, *OPERATORS, "reviewer")
+    require(db, actor, outlet, *OPERATORS, "reviewer", area="packaging")
     return [
         BatchView.model_validate(b)
         for b in db.scalars(select(Batch).where(Batch.outlet == outlet))
@@ -167,7 +168,7 @@ def passport(db: Session, code: str) -> Passport:
 
 
 def slots(db: Session, actor: UUID, outlet: str) -> list[SlotView]:
-    require(db, actor, outlet, *OPERATORS, "reviewer")
+    require(db, actor, outlet, *OPERATORS, "reviewer", area="packaging")
     return [
         SlotView.model_validate(s)
         for s in db.scalars(
@@ -185,8 +186,8 @@ def slots(db: Session, actor: UUID, outlet: str) -> list[SlotView]:
 
 def schedule(db: Session, actor: UUID, outlet: str, data: ScheduleBatch) -> Result:
     check(data.start_minute < data.end_minute, 422)
-    require(db, actor, outlet, "manager")
-    require(db, data.worker, outlet, "warehouse")
+    require(db, actor, outlet, "manager", area="packaging")
+    require(db, data.worker, outlet, "warehouse", area="packaging")
     active_account(db, data.worker)
 
     def reserve() -> Result:
@@ -234,4 +235,6 @@ def schedule(db: Session, actor: UUID, outlet: str, data: ScheduleBatch) -> Resu
         slot.version = data.version + 1
         return Result(id=batch.id, state="scheduled")
 
-    return execute(db, actor, outlet, "schedule", data, ("manager",), reserve)
+    return execute(
+        db, actor, outlet, "schedule", data, ("manager",), reserve, area="packaging"
+    )

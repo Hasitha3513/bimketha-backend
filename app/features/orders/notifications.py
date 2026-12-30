@@ -52,7 +52,7 @@ def mark_read(db: Session, actor: UUID, outlet: str, event: UUID) -> OrderNotice
 
 
 def failures(db: Session, actor: UUID, outlet: str, page: int) -> list[FailedNotice]:
-    grant = require(db, actor, outlet, "manager", "reviewer")
+    grant = require(db, actor, outlet, "manager", "reviewer", area="orders")
     return [
         FailedNotice.model_validate(e).model_copy(
             update={"can_retry": grant.role == "manager"}
@@ -64,7 +64,7 @@ def failures(db: Session, actor: UUID, outlet: str, page: int) -> list[FailedNot
 def retry(
     db: Session, actor: UUID, outlet: str, event: UUID, data: RetryNotice
 ) -> RetryReceipt:
-    require(db, actor, outlet, "manager")
+    require(db, actor, outlet, "manager", area="orders")
     lock(db, f"notice:{actor}:{data.key}")
     row = repo.notice(db, outlet, event)
     previous = db.get(NoticeRetry, (actor, data.key))

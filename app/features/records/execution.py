@@ -140,7 +140,7 @@ def support(db: Session, r: WorkspaceRecord) -> Result:
     if r.code == "UX-15-001":
         staff = UUID(o["Assignee ID"])
         active_account(db, staff)
-        require(db, staff, r.outlet, *REVIEWERS)
+        require(db, staff, r.outlet, *REVIEWERS, area="records")
         check(staff != item.maker and f["Ticket"] == str(item.id))
         item.details = {
             **item.details,

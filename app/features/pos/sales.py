@@ -101,7 +101,9 @@ def issue(db: Session, s: Shift, b: Bill, offline: bool) -> Receipt:
             or not approval.reviewer
         ):
             raise HTTPException(409)
-        require(db, approval.reviewer, s.outlet, *REVIEWERS)
+        require(
+            db, approval.reviewer, s.outlet, *REVIEWERS, area="pos", action="approve"
+        )
         check(
             approval.estimate
             and approval.estimate["lines"] == lines
@@ -165,7 +167,7 @@ def issue(db: Session, s: Shift, b: Bill, offline: bool) -> Receipt:
 
 def intake(db: Session, actor: UUID, outlet: str, b: Bill, offline: bool) -> SyncResult:
     lock(db, "pos:" + outlet)
-    require(db, actor, outlet, *CASHIERS)
+    require(db, actor, outlet, *CASHIERS, area="pos")
     lock(db, "outlet:" + outlet)
     s = repo.shift(db, outlet, b.shift)
     check(s.cashier == actor and s.device == b.device, 403)

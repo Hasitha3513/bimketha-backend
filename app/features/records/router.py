@@ -51,7 +51,7 @@ router = APIRouter(tags=["records"])
 
 @router.get("/outlets/{outlet}/workspaces")
 def directory(db: DB, user: User, outlet: Key) -> list[WorkspaceSpec]:
-    require(db, user.id, outlet, *REVIEWERS)
+    require(db, user.id, outlet, *REVIEWERS, area="records")
     return [
         WorkspaceSpec.model_validate(policy.spec(code)) for code in policy.DIRECTORY
     ]
@@ -59,18 +59,18 @@ def directory(db: DB, user: User, outlet: Key) -> list[WorkspaceSpec]:
 
 @router.get("/outlets/{outlet}/workspaces/{code}/sources")
 def lookup(db: DB, user: User, outlet: Key, code: Key) -> list[Source]:
-    require(db, user.id, outlet, *REVIEWERS)
+    require(db, user.id, outlet, *REVIEWERS, area="records")
     metadata = policy.spec(code)
     if metadata["terms"] or metadata["assumptions"]:
-        require(db, user.id, outlet, "manager")
+        require(db, user.id, outlet, "manager", area="records")
         return scenarios.choices(db, outlet, code)
     if metadata["registry"]:
-        require(db, user.id, outlet, "manager")
+        require(db, user.id, outlet, "manager", area="records")
         return evidence.choices(db, outlet, code, user.id)
     if policy.spec(code)["assistance"]:
-        require(db, user.id, outlet, "manager")
+        require(db, user.id, outlet, "manager", area="records")
     if policy.spec(code)["reference"]:
-        require(db, user.id, outlet, "manager")
+        require(db, user.id, outlet, "manager", area="records")
         return choices(db, outlet, code)
     return sources(db, outlet, code)
 
@@ -79,7 +79,7 @@ def lookup(db: DB, user: User, outlet: Key, code: Key) -> list[Source]:
 def observation(
     db: DB, user: User, outlet: Key, code: Key, data: observations.Query
 ) -> observations.Result:
-    require(db, user.id, outlet, "manager")
+    require(db, user.id, outlet, "manager", area="records")
     return observations.lookup(db, outlet, code, data)
 
 
@@ -87,7 +87,7 @@ def observation(
 def scenario(
     db: DB, user: User, outlet: Key, code: Key, data: ScenarioInput
 ) -> ScenarioPreview:
-    require(db, user.id, outlet, "manager")
+    require(db, user.id, outlet, "manager", area="records")
     policy.spec(code)
     bound, result = scenarios.calculate(
         db, outlet, code, data.fields, data.source, preview=True
@@ -106,7 +106,7 @@ def scenario(
 def find_evidence(
     db: DB, user: User, outlet: Key, code: Key, data: EvidenceLookup
 ) -> list[Source]:
-    require(db, user.id, outlet, "manager")
+    require(db, user.id, outlet, "manager", area="records")
     policy.spec(code)
     return evidence.choices(db, outlet, code, user.id, data.reference)
 
@@ -115,7 +115,7 @@ def find_evidence(
 def period_report(
     db: DB, user: User, outlet: Key, code: Key, start: date, end: date
 ) -> list[PeriodLine]:
-    require(db, user.id, outlet, "manager")
+    require(db, user.id, outlet, "manager", area="records")
     return periods.lines(db, outlet, code, start, end)
 
 
@@ -123,13 +123,13 @@ def period_report(
 def worksheet_preview(
     db: DB, user: User, outlet: Key, code: Key, data: WorksheetPreview
 ) -> PreviewResult:
-    require(db, user.id, outlet, "manager")
+    require(db, user.id, outlet, "manager", area="records")
     return service.preview(db, outlet, code, data, user.id)
 
 
 @router.get("/outlets/{outlet}/records")
 def rows(db: DB, user: User, outlet: Key, code: Key | None = None) -> list[RecordView]:
-    grant = require(db, user.id, outlet, *REVIEWERS)
+    grant = require(db, user.id, outlet, *REVIEWERS, area="records")
     return [
         RecordView.model_validate(r)
         for r in repo.records(db, outlet, code)
@@ -143,7 +143,8 @@ def rows(db: DB, user: User, outlet: Key, code: Key | None = None) -> list[Recor
     responses={200: {"content": {"text/csv": {}}}},
 )
 def export(db: DB, user: User, outlet: Key, code: Key | None = None) -> Response:
-    require(db, user.id, outlet, "manager")
+    require(db, user.id, outlet, "manager", area="exports")
+    require(db, user.id, outlet, "manager", area="records")
     record(db, user.id, "records.export", user.id, outlet, code or "all")
     return Response(
         service.export(

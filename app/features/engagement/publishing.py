@@ -74,10 +74,10 @@ def verify(db: Session, row: Entry) -> None:
     if row.kind == "course":
         check(eligible(db, row))
     if row.kind not in STORIES:
-        require(db, row.owner, row.outlet, "manager")
+        require(db, row.owner, row.outlet, "manager", area="engagement")
     if row.reviewer:
         active_account(db, row.reviewer)
-        require(db, row.reviewer, row.outlet, *REVIEWERS)
+        require(db, row.reviewer, row.outlet, *REVIEWERS, area="engagement")
 
 
 def release(db: Session, row: Entry) -> None:

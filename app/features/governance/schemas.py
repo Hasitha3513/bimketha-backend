@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Annotated, Literal
+from typing import Annotated
 from uuid import UUID
 
 from pydantic import AwareDatetime, BaseModel, Field, StringConstraints
@@ -15,11 +15,13 @@ class Reason(Input):
 
 class Assignment(Reason):
     account: UUID
-    role: Literal["cashier", "reviewer", "editor", "warehouse", "driver"]
+    role: Key
+    additional: list[Key] = Field(default_factory=list, max_length=20)
     expires: AwareDatetime
 
 
 class Staff(BaseModel):
+    assigned: list[str]
     id: UUID
     account: UUID
     name: str
@@ -55,3 +57,42 @@ class Event(BaseModel, from_attributes=True):
     target: UUID
     reason: str
     at: datetime
+
+
+class Switch(Reason):
+    role: Key
+
+
+class RoleChange(Reason):
+    version: int = Field(ge=0)
+    permissions: dict[str, str]
+
+
+class RoleDecision(Reason):
+    revision: UUID
+
+
+class RoleVersion(BaseModel):
+    version: int
+    author: UUID
+    approved_by: UUID
+    change: RoleChange
+
+
+class RoleRow(BaseModel):
+    history: list[RoleVersion]
+    role: str
+    defaults: dict[str, str]
+    permissions: dict[str, str]
+    version: int
+    active: int
+    pending: RoleChange | None
+    author: UUID | None
+    revision: UUID | None
+
+
+class RolePanel(BaseModel):
+    gates: dict[str, str]
+    roles: list[RoleRow]
+    areas: dict[str, list[str]]
+    assignable: list[str]

@@ -33,7 +33,7 @@ from .schemas import (
 
 
 def configure(db: Session, actor: UUID, outlet: str, data: Configure) -> DeliveryOption:
-    require(db, actor, outlet, "manager")
+    require(db, actor, outlet, "manager", area="delivery")
     check(
         data.kind in ("zone", "courier") or (data.code != outlet and data.rate == 0),
         422,
@@ -111,7 +111,7 @@ def sites(db: Session, source: str) -> list[DeliveryOption]:
 
 
 def options(db: Session, actor: UUID, outlet: str) -> list[DeliveryOption]:
-    require(db, actor, outlet, *OPERATORS)
+    require(db, actor, outlet, *OPERATORS, area="delivery")
     return [
         DeliveryOption.model_validate(o)
         for o in db.scalars(select(Option).where(Option.outlet == outlet))
@@ -135,7 +135,15 @@ def tracking(db: Session, actor: UUID) -> list[Tracking]:
 
 def queue(db: Session, actor: UUID, outlet: str) -> list[DispatchView]:
     grant = require(
-        db, actor, outlet, "manager", "warehouse", "reviewer", "cashier", "driver"
+        db,
+        actor,
+        outlet,
+        "manager",
+        "warehouse",
+        "reviewer",
+        "cashier",
+        "driver",
+        area="delivery",
     )
     result = []
     for s, q in repo.queue(db, outlet):
@@ -209,7 +217,7 @@ def advance(
             if action == "collect"
             else OPERATORS
         )
-        grant = require(db, actor, outlet, *roles)
+        grant = require(db, actor, outlet, *roles, area="delivery")
     payload = data.model_dump(mode="json")
     previous = db.scalar(select(Step).where(Step.actor == actor, Step.key == data.key))
     if previous:
@@ -254,18 +262,28 @@ def advance(
             driver = data.driver or actor
             check(driver != row.owner, 403)
             active_account(db, driver)
-            require(db, driver, s.outlet, "driver", "warehouse", "manager")
+            require(
+                db, driver, s.outlet, "driver", "warehouse", "manager", area="delivery"
+            )
             s.driver = driver
         if action in ("deliver", "checkpoint", "fail"):
             check(s.driver == actor, 403)
         if action in ("dispatch", "retry") and s.driver:
             active_account(db, s.driver)
-            require(db, s.driver, s.outlet, "driver", "warehouse", "manager")
+            require(
+                db,
+                s.driver,
+                s.outlet,
+                "driver",
+                "warehouse",
+                "manager",
+                area="delivery",
+            )
         if action == "post":
             check(s.reviewer)
             check(s.reviewer != row.owner, 403)
             assert s.reviewer
-            require(db, s.reviewer, s.outlet, *REVIEWERS)
+            require(db, s.reviewer, s.outlet, *REVIEWERS, area="delivery")
             active_account(db, s.reviewer)
         transition(db, actor, s, data)
         post = cod.process(db, actor, s, row, q, payment, data)

@@ -50,6 +50,7 @@ def command(db: Session, actor: UUID, outlet: str, data: StockCommand) -> Result
         data,
         roles,
         lambda: apply(db, actor, outlet, data),
+        area="inventory",
     )
 
 
@@ -277,7 +278,7 @@ def decide(db: Session, actor: UUID, outlet: str, data: Decision) -> Result:
 
 
 def view(db: Session, actor: UUID, outlet: str) -> InventoryView:
-    require(db, actor, outlet, *OPERATORS, "reviewer")
+    require(db, actor, outlet, *OPERATORS, "reviewer", area="inventory")
     lock(db, "outlet:" + outlet)
     expired = repo.expired_units(db, outlet)
     lines = []

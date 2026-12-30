@@ -19,7 +19,9 @@ def guard(request: Request) -> None:
 
 
 def current(request: Request, db: DB) -> Account:
-    return authenticate(db, request.cookies.get(COOKIE, ""))
+    user = authenticate(db, request.cookies.get(COOKIE, ""))
+    db.info["actor"] = user.id
+    return user
 
 
 User = Annotated[Account, Depends(current, scope="function")]

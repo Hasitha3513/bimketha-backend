@@ -138,7 +138,7 @@ def queue(
     oid: UUID | None,
     page: int,
 ) -> list[QueueItem]:
-    require(db, actor, outlet, *REVIEWERS)
+    require(db, actor, outlet, *REVIEWERS, area="orders")
     query = (
         select(Order, Quote, Shipment)
         .join(Quote, Quote.id == Order.quote_id)
@@ -197,7 +197,7 @@ def queue(
 def review(
     db: Session, actor: UUID, outlet: str, oid: UUID, data: ReviewCommand
 ) -> ReviewNote:
-    require(db, actor, outlet, *REVIEWERS)
+    require(db, actor, outlet, *REVIEWERS, area="orders")
     row = db.scalar(
         select(Order)
         .join(Quote)

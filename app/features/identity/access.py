@@ -148,7 +148,7 @@ def history(
     db: Session, user: Account, outlet: str | None = None
 ) -> list[IdentityCaseView]:
     if outlet:
-        require(db, user.id, outlet, "reviewer", "manager")
+        require(db, user.id, outlet, "reviewer", "manager", area="identity")
     return [
         IdentityCaseView.model_validate(r)
         for r in repository.cases(db, user.id, outlet)
@@ -158,7 +158,7 @@ def history(
 def decide(
     db: Session, user: Account, outlet: str, target: UUID, data: IdentityDecision
 ) -> IdentityCaseView:
-    require(db, user.id, outlet, "reviewer", "manager")
+    require(db, user.id, outlet, "reviewer", "manager", area="identity")
     row = db.scalar(
         select(IdentityCase).filter_by(id=target, outlet=outlet).with_for_update()
     )
@@ -189,8 +189,8 @@ def confirm_fulfilment(
         raise HTTPException(404)
     if actor == reviewer or case.account in (actor, reviewer):
         raise HTTPException(403)
-    require(db, actor, outlet, "manager")
-    require(db, reviewer, outlet, "manager", "reviewer")
+    require(db, actor, outlet, "manager", area="identity")
+    require(db, reviewer, outlet, "manager", "reviewer", area="identity")
     if (
         case.state != "approved"
         or not case.reviewer

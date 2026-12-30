@@ -37,7 +37,7 @@ from .schemas import (
 def category_edit(
     db: Session, actor: UUID, outlet: str, slug: str, data: CategoryEdit
 ) -> CategoryState:
-    require(db, actor, outlet, "editor", "manager")
+    require(db, actor, outlet, "editor", "manager", area="catalog")
     repo.lock(db, outlet, slug)
     category = db.get(Category, (outlet, slug))
     if (category.version if category else 0) != data.version:
@@ -63,7 +63,7 @@ def categories(db: Session, outlet: str, locale: Locale) -> list[CategoryView]:
 
 
 def save(db: Session, actor: UUID, outlet: str, slug: str, data: ProductDraft) -> State:
-    require(db, actor, outlet, "editor", "manager")
+    require(db, actor, outlet, "editor", "manager", area="catalog")
     repo.lock(db, outlet, "@product-writes")
     repo.lock(db, outlet, slug)
     p = repo.product(db, outlet, slug)
@@ -117,7 +117,7 @@ def save(db: Session, actor: UUID, outlet: str, slug: str, data: ProductDraft) -
 
 
 def edit_view(db: Session, actor: UUID, outlet: str, slug: str) -> EditView:
-    require(db, actor, outlet, "editor", "manager")
+    require(db, actor, outlet, "editor", "manager", area="catalog")
     p = repo.product(db, outlet, slug)
     if not p:
         raise HTTPException(404)
@@ -143,7 +143,7 @@ def edit_view(db: Session, actor: UUID, outlet: str, slug: str) -> EditView:
 def release(
     db: Session, actor: UUID, outlet: str, slug: str, data: Change, publish: bool
 ) -> State:
-    require(db, actor, outlet, "editor", "manager")
+    require(db, actor, outlet, "editor", "manager", area="catalog", action="release")
     repo.lock(db, outlet, slug)
     p = repo.product(db, outlet, slug)
     if not p:
@@ -203,7 +203,7 @@ def listing(
 
 
 def category_list(db: Session, actor: UUID, outlet: str) -> list[CategoryState]:
-    require(db, actor, outlet, "editor", "manager")
+    require(db, actor, outlet, "editor", "manager", area="catalog")
     return [
         CategoryState.model_validate(c)
         for c in db.scalars(
@@ -252,7 +252,7 @@ def shelf(db: Session, outlet: str, cursor: str | None) -> Shelf:
 
 
 def product_states(db: Session, actor: UUID, outlet: str) -> list[State]:
-    require(db, actor, outlet, "editor", "manager")
+    require(db, actor, outlet, "editor", "manager", area="catalog")
     return [
         State.model_validate(p)
         for p in db.scalars(
@@ -262,7 +262,7 @@ def product_states(db: Session, actor: UUID, outlet: str) -> list[State]:
 
 
 def history(db: Session, actor: UUID, outlet: str, slug: str) -> list[DraftSnapshot]:
-    require(db, actor, outlet, "editor", "manager")
+    require(db, actor, outlet, "editor", "manager", area="catalog")
     p = repo.product(db, outlet, slug)
     if not p:
         raise HTTPException(404)
@@ -300,7 +300,7 @@ def history(db: Session, actor: UUID, outlet: str, slug: str) -> list[DraftSnaps
 def alias(
     db: Session, actor: UUID, outlet: str, slug: str, data: CatalogAlias
 ) -> State:
-    require(db, actor, outlet, "manager", "editor")
+    require(db, actor, outlet, "manager", "editor", area="catalog")
     repo.lock(db, outlet, "@product-writes")
     p = repo.product(db, outlet, data.slug)
     if not p:

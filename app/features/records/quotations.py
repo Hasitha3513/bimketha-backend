@@ -45,7 +45,7 @@ def change(
             row.details = {k: v for k, v in row.details.items() if k != "buyer"}
             row.state = "draft"
         else:
-            require(db, row.maker, outlet, "manager")
+            require(db, row.maker, outlet, "manager", area="records")
             row.reviewer = actor
             row.state = "cleared"
     else:
@@ -53,7 +53,7 @@ def change(
         check(row.state == "cleared" and row.reviewer and row.recipient)
         assert row.reviewer and row.recipient
         active_account(db, row.reviewer)
-        require(db, row.reviewer, outlet, *REVIEWERS)
+        require(db, row.reviewer, outlet, *REVIEWERS, area="records")
         active_account(db, row.recipient)
         row.state = "issued"
     row.version += 1

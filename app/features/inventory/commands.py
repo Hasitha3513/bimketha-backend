@@ -45,8 +45,10 @@ def execute(
     data: Command,
     roles: tuple[str, ...],
     apply: Callable[[], Result],
+    *,
+    area: str,
 ) -> Result:
-    require(db, actor, outlet, *roles)
+    require(db, actor, outlet, *roles, area=area, action=action)
     # Serialize commands within an outlet. Shared lots take row locks as well.
     lock(db, "outlet:" + outlet)
     payload = data.model_dump(mode="json")

@@ -45,7 +45,7 @@ from .schemas import (
 
 def lookup(db: Session, actor: UUID, outlet: str, data: Lookup) -> TillMemberView:
     lock(db, "pos:" + outlet)
-    require(db, actor, outlet, *sales.CASHIERS)
+    require(db, actor, outlet, *sales.CASHIERS, area="pos")
     shift = repo.shift(db, outlet, data.shift)
     check(shift.cashier == actor and actor != data.member, 403)
     repo.active(db, shift)
@@ -58,7 +58,7 @@ def lookup(db: Session, actor: UUID, outlet: str, data: Lookup) -> TillMemberVie
 
 def read(db: Session, actor: UUID, outlet: str) -> TillView:
     lock(db, "pos:" + outlet)
-    grant = require(db, actor, outlet, "cashier", *REVIEWERS)
+    grant = require(db, actor, outlet, "cashier", *REVIEWERS, area="pos")
     lock(db, "outlet:" + outlet)
     cashier = grant.role == "cashier"
     shifts = repo.shifts(db, outlet, actor=actor if cashier else None)
@@ -145,7 +145,7 @@ def command(db: Session, actor: UUID, outlet: str, data: TillCommand) -> TillRes
     )
     # Take the POS lock before grant locks. Review posting checks two grants.
     lock(db, "pos:" + outlet)
-    require(db, actor, outlet, *roles)
+    require(db, actor, outlet, *roles, area="pos", action=data.action)
     lock(db, "outlet:" + outlet)
     payload = data.model_dump(mode="json")
     old = db.get(Action, (actor, data.key))
@@ -345,13 +345,16 @@ def decide(db: Session, actor: UUID, outlet: str, data: Decide) -> TillResult:
         r.reviewer = actor
     else:
         check(r.state == "approved" and r.reviewer and r.kind in ("sync", "reverse"))
+        assert r.reviewer
+        require(db, r.reviewer, outlet, *REVIEWERS, area="pos", action="approve")
         s = repo.shift(db, outlet, r.shift)
         repo.active(db, s)
         if r.kind == "sync":
-            require(db, r.actor, outlet, *sales.CASHIERS)
+            require(db, r.actor, outlet, *sales.CASHIERS, area="pos")
             r.receipt = sales.issue(db, s, Bill.model_validate(r.payload), True).id
         else:
             assert r.receipt and r.kind == "reverse"
+            require(db, r.actor, outlet, *sales.CASHIERS, area="pos", action="reverse")
             receipt = repo.original(db, outlet, r.receipt)
             check(s.expected >= receipt.cash)
             till_reverse(db, actor, outlet, receipt.id, r.payload["restock"])
@@ -422,7 +425,7 @@ def cod_drawer(
     refund: bool,
 ) -> None:
     """Called inside the delivery transaction under the POS advisory lock."""
-    require(db, actor, outlet, "manager", "cashier")
+    require(db, actor, outlet, "manager", "cashier", area="pos")
     lock(db, "outlet:" + outlet)
     till = repo.shift(db, outlet, shift)
     check(till.cashier == actor, 403)

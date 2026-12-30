@@ -98,7 +98,7 @@ def discrepancy(
 
 
 def books(db: Session, actor: UUID, outlet: str) -> Books:
-    require(db, actor, outlet, *REVIEWERS)
+    require(db, actor, outlet, *REVIEWERS, area="finance")
     lock(db, "outlet:" + outlet)
     return Books(
         cash=balance(db, outlet),
@@ -124,7 +124,7 @@ def books(db: Session, actor: UUID, outlet: str) -> Books:
 
 
 def count(db: Session, actor: UUID, outlet: str, data: CashCount) -> CountView:
-    require(db, actor, outlet, "manager", "cashier")
+    require(db, actor, outlet, "manager", "cashier", area="finance")
     lock(db, "outlet:" + outlet)
     old = db.scalar(select(Check).where(Check.actor == actor, Check.key == data.key))
     if old:
@@ -146,7 +146,7 @@ def count(db: Session, actor: UUID, outlet: str, data: CashCount) -> CountView:
 
 
 def resolve(db: Session, actor: UUID, outlet: str, id: UUID, note: str) -> CaseView:
-    require(db, actor, outlet, *REVIEWERS)
+    require(db, actor, outlet, *REVIEWERS, area="finance")
     row = db.get(Case, id, with_for_update=True)
     if not row or row.outlet != outlet:
         raise HTTPException(404)

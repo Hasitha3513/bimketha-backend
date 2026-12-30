@@ -5,8 +5,21 @@ from fastapi import APIRouter
 from app.db.session import DB
 from app.features.identity.dependencies import User
 
-from . import service
-from .schemas import Assignment, Delegation, Draft, Event, Key, Reason, Revision, Staff
+from . import roles, service
+from .schemas import (
+    Assignment,
+    Delegation,
+    Draft,
+    Event,
+    Key,
+    Reason,
+    Revision,
+    RoleChange,
+    RoleDecision,
+    RolePanel,
+    Staff,
+    Switch,
+)
 
 router = APIRouter(prefix="/outlets/{outlet}", tags=["governance"])
 
@@ -53,3 +66,23 @@ def approve(
 @router.get("/audit")
 def audit(db: DB, user: User, outlet: Key) -> list[Event]:
     return service.events(db, user.id, outlet)
+
+
+@router.get("/roles")
+def matrix(db: DB, user: User, outlet: Key) -> RolePanel:
+    return roles.panel(db, user.id, outlet)
+
+
+@router.post("/roles/{role}/propose", status_code=204)
+def propose(db: DB, user: User, outlet: Key, role: Key, data: RoleChange) -> None:
+    roles.propose(db, user.id, outlet, role, data)
+
+
+@router.post("/roles/{role}/approve", status_code=204)
+def confirm(db: DB, user: User, outlet: Key, role: Key, data: RoleDecision) -> None:
+    roles.confirm(db, user.id, outlet, role, data)
+
+
+@router.post("/switch-role", status_code=204)
+def switch(db: DB, user: User, outlet: Key, data: Switch) -> None:
+    roles.switch(db, user.id, outlet, data)

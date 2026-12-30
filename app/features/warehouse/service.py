@@ -5,6 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.features.catalog.service import published_pack
+from app.features.governance.roles import supply_costs
 from app.features.governance.service import require
 from app.features.inventory.commands import OPERATORS, REVIEWERS, check, execute, today
 from app.features.inventory.schemas import Result
@@ -41,6 +42,7 @@ def command(db: Session, actor: UUID, outlet: str, data: WarehouseCommand) -> Re
         data,
         roles,
         lambda: apply(db, actor, outlet, data),
+        area="warehouse",
     )
 
 
@@ -128,8 +130,9 @@ def apply(db: Session, actor: UUID, outlet: str, data: WarehouseCommand) -> Resu
 
 
 def view(db: Session, actor: UUID, outlet: str) -> WarehouseView:
-    require(db, actor, outlet, *OPERATORS, "reviewer")
+    require(db, actor, outlet, *OPERATORS, "reviewer", area="warehouse")
     stock = db.get(Materials, outlet)
+    visible = supply_costs(db, actor, outlet)
     return WarehouseView(
         pouches=stock.pouches if stock else 0,
         suppliers=[
@@ -138,6 +141,8 @@ def view(db: Session, actor: UUID, outlet: str) -> WarehouseView:
         ],
         purchases=[
             OrderView.model_validate(x)
+            if visible
+            else OrderView.model_validate(x).model_copy(update={"cost": None})
             for x in db.scalars(select(Purchase).where(Purchase.outlet == outlet))
         ],
         bins=[
@@ -161,7 +166,9 @@ def relocate(db: Session, actor: UUID, outlet: str, data: Relocate) -> Result:
         lot.bin = data.destination_bin
         return Result(id=lot.id, state="relocated")
 
-    return execute(db, actor, outlet, "relocate", data, OPERATORS, move)
+    return execute(
+        db, actor, outlet, "relocate", data, OPERATORS, move, area="warehouse"
+    )
 
 
 def undo_intake(db: Session, outlet: str, order: UUID, receipt: bool) -> None:

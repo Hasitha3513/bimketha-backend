@@ -55,7 +55,7 @@ def preview(
 
 
 def desk(db: Session, actor: UUID, outlet: str, page: int) -> TemplateDesk:
-    grant = require(db, actor, outlet, *STAFF)
+    grant = require(db, actor, outlet, *STAFF, area="orders")
     live = repo.published_template(db, outlet)
     return TemplateDesk(
         actor=actor,
@@ -71,7 +71,10 @@ def desk(db: Session, actor: UUID, outlet: str, page: int) -> TemplateDesk:
 
 def verify(db: Session, row: MailTemplateEvent, *roles: str) -> None:
     active_account(db, row.actor)
-    check(require(db, row.actor, row.outlet, *roles).id == row.grant_id, 403)
+    check(
+        require(db, row.actor, row.outlet, *roles, area="orders").id == row.grant_id,
+        403,
+    )
 
 
 def command(
@@ -81,7 +84,7 @@ def command(
     lock(db, "mail-template:" + outlet)
     action = data.action
     roles = STAFF if action in ("approve", "reject") else ("manager",)
-    grant = require(db, actor, outlet, *roles)
+    grant = require(db, actor, outlet, *roles, area="orders")
     previous = db.scalar(
         select(MailTemplateEvent).where(
             MailTemplateEvent.actor == actor, MailTemplateEvent.key == data.key

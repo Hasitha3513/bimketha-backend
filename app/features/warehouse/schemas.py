@@ -67,7 +67,7 @@ class OrderView(BaseModel, from_attributes=True):
     supplier: UUID
     slug: str
     reference: str
-    cost: Decimal
+    cost: Decimal | None
     grams: int
     remaining: int
     state: str
