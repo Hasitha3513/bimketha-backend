@@ -1,6 +1,6 @@
 import csv
 import io
-from decimal import DecimalException
+from decimal import Decimal, DecimalException
 from typing import Any
 from uuid import UUID
 
@@ -8,6 +8,7 @@ from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.features.governance.boundaries import enforce
 from app.features.governance.service import require
 from app.features.identity.service import active_account
 from app.features.inventory.commands import REVIEWERS, check, lock, today
@@ -82,6 +83,37 @@ def unchanged(saved: dict[str, Any], current: dict[str, Any]) -> bool:
     ):
         current = current | {"policy_version": saved["policy_version"]}
     return saved == current
+
+
+def check_limit(db: Session, actor: UUID, row: WorkspaceRecord) -> None:
+    f = row.fields
+    try:
+        if row.code == "UX-09-006":
+            enforce(
+                db,
+                actor,
+                row.outlet,
+                "purchase",
+                Decimal(f["Quantity"]) * Decimal(f["Unit cost"]),
+            )
+        elif row.code == "UX-06-015":
+            enforce(
+                db,
+                actor,
+                row.outlet,
+                "purchase",
+                Decimal(f["Units"]) * Decimal(f["Wholesale price"]),
+            )
+        elif row.code in ("UX-05-031", "UX-10-005"):
+            percent = Decimal(row.options["discount"])
+            if percent:
+                enforce(db, actor, row.outlet, "discount", percent)
+        elif row.code == "UX-13-010" or (
+            row.code == "UX-13-004" and f.get("Debit account") == "Operating expense"
+        ):
+            enforce(db, actor, row.outlet, "expense", Decimal(f["Amount"]))
+    except (DecimalException, ValueError, KeyError) as error:
+        raise HTTPException(422) from error
 
 
 def fresh(db: Session, row: WorkspaceRecord) -> None:
@@ -260,6 +292,7 @@ def command(
         check(row.state == "submitted")
         if data.decision == "approve":
             fresh(db, row)
+            check_limit(db, actor, row)
         decisions.sign_off(row, data, policy.spec(row.code))
         if data.decision == "approve" and "Evidence ID" in row.options:
             evidence.approve(db, row, actor)
@@ -274,6 +307,7 @@ def command(
         assert row.reviewer
         active_account(db, row.reviewer)
         require(db, row.reviewer, outlet, *REVIEWERS, area="records")
+        check_limit(db, row.reviewer, row)
         sign = row.assessment.get("signoff")
         check(sign and sign.get("scope") == "Proposal" and sign.get("prepared"))
         assert sign
@@ -311,6 +345,7 @@ def command(
         assert row.reviewer
         active_account(db, row.reviewer)
         require(db, row.reviewer, outlet, *REVIEWERS, area="records")
+        check_limit(db, row.reviewer, row)
         fresh(db, row)
         try:
             row.result = actions.apply(db, actor, row, data.reason)

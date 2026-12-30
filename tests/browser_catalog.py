@@ -253,6 +253,7 @@ def test_storefront(
                 sleep(0.05)
             assert server.started
             if item == -21:
+                flow.post("warehouse", "bin", code="A", capacity=1200)
                 prepare(flow)
                 check("d10")
                 return

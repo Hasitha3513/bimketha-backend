@@ -17,6 +17,7 @@ from app.features.inventory.commands import REVIEWERS, check, lock, now
 from app.features.partners import rewards
 
 from . import repository as repo
+from . import scope
 from .models import Receipt, Review, Shift
 from .schemas import Bill, Estimate, SaleItem, SaleView, SyncResult
 
@@ -104,6 +105,7 @@ def issue(db: Session, s: Shift, b: Bill, offline: bool) -> Receipt:
         require(
             db, approval.reviewer, s.outlet, *REVIEWERS, area="pos", action="approve"
         )
+        scope.limit(db, approval.reviewer, approval)
         check(
             approval.estimate
             and approval.estimate["lines"] == lines
@@ -170,11 +172,13 @@ def intake(db: Session, actor: UUID, outlet: str, b: Bill, offline: bool) -> Syn
     require(db, actor, outlet, *CASHIERS, area="pos")
     lock(db, "outlet:" + outlet)
     s = repo.shift(db, outlet, b.shift)
+    scope.check_shift(db, actor, s)
     check(s.cashier == actor and s.device == b.device, 403)
     old = repo.prior(db, outlet, b.device, b.client_id)
     conflict = repo.conflict(db, outlet, b.device, b.client_id)
     existing = old or conflict
     if existing:
+        scope.check_shift(db, actor, repo.shift(db, outlet, existing.shift))
         check(
             existing.actor == actor
             if isinstance(existing, Review)

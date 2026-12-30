@@ -8,6 +8,8 @@ from sqlalchemy.orm import Session
 
 from app.features.finance import service as finance
 from app.features.governance.audit import record
+from app.features.governance.boundaries import window
+from app.features.governance.roles import current
 from app.features.governance.service import require
 from app.features.identity.service import active_account
 from app.features.inventory import repository as lots
@@ -16,7 +18,7 @@ from app.features.inventory.service import till_reverse
 from app.features.partners import rewards
 
 from . import repository as repo
-from . import sales
+from . import sales, scope
 from .models import Action, DayClose, Receipt, Register, Review, Shift
 from .schemas import (
     Basket,
@@ -47,6 +49,7 @@ def lookup(db: Session, actor: UUID, outlet: str, data: Lookup) -> TillMemberVie
     lock(db, "pos:" + outlet)
     require(db, actor, outlet, *sales.CASHIERS, area="pos")
     shift = repo.shift(db, outlet, data.shift)
+    scope.check_shift(db, actor, shift)
     check(shift.cashier == actor and actor != data.member, 403)
     repo.active(db, shift)
     user = active_account(db, data.member)
@@ -62,6 +65,8 @@ def read(db: Session, actor: UUID, outlet: str) -> TillView:
     lock(db, "outlet:" + outlet)
     cashier = grant.role == "cashier"
     shifts = repo.shifts(db, outlet, actor=actor if cashier else None)
+    w = window(current(db, actor, outlet))
+    shifts = [s for s in shifts if scope.allowed(w, s)]
     ids = [s.id for s in shifts]
     return TillView(
         lots=[
@@ -84,6 +89,7 @@ def read(db: Session, actor: UUID, outlet: str) -> TillView:
         registers=[
             RegisterView.model_validate(x)
             for x in db.scalars(select(Register).where(Register.outlet == outlet))
+            if not w.device or x.device in ("", w.device)
         ],
         shifts=[ShiftView.model_validate(s) for s in shifts],
         movements=[
@@ -123,7 +129,7 @@ def read(db: Session, actor: UUID, outlet: str) -> TillView:
         ],
         postings=finance.till_postings(db, ids),
         closes=[]
-        if cashier
+        if cashier or w.start or w.device
         else [
             DailyTotals.model_validate(c.report)
             for c in db.scalars(
@@ -147,6 +153,7 @@ def command(db: Session, actor: UUID, outlet: str, data: TillCommand) -> TillRes
     lock(db, "pos:" + outlet)
     require(db, actor, outlet, *roles, area="pos", action=data.action)
     lock(db, "outlet:" + outlet)
+    scope.verify(db, actor, outlet, data)
     payload = data.model_dump(mode="json")
     old = db.get(Action, (actor, data.key))
     if old:
@@ -331,6 +338,7 @@ def decide(db: Session, actor: UUID, outlet: str, data: Decide) -> TillResult:
         r.reviewer = actor
     elif data.action == "approve":
         check(r.state == "pending" and r.kind != "replay")
+        scope.limit(db, actor, r)
         if r.kind == "partial":
             assert r.receipt
             receipt = repo.original(db, outlet, r.receipt)
@@ -346,6 +354,7 @@ def decide(db: Session, actor: UUID, outlet: str, data: Decide) -> TillResult:
     else:
         check(r.state == "approved" and r.reviewer and r.kind in ("sync", "reverse"))
         assert r.reviewer
+        scope.limit(db, r.reviewer, r)
         require(db, r.reviewer, outlet, *REVIEWERS, area="pos", action="approve")
         s = repo.shift(db, outlet, r.shift)
         repo.active(db, s)
@@ -377,6 +386,8 @@ def close_day(
     check(day <= today() and not db.get(DayClose, (outlet, day)))
     shifts = repo.shifts(db, outlet, day)
     check(shifts and all(s.closed for s in shifts))
+    w = window(current(db, actor, outlet))
+    shifts = [s for s in shifts if scope.allowed(w, s)]
     ids = [s.id for s in shifts]
     check(not repo.pending(db, ids))
     postings = finance.till_postings(db, ids)
@@ -428,6 +439,7 @@ def cod_drawer(
     require(db, actor, outlet, "manager", "cashier", area="pos")
     lock(db, "outlet:" + outlet)
     till = repo.shift(db, outlet, shift)
+    scope.check_shift(db, actor, till)
     check(till.cashier == actor, 403)
     repo.active(db, till)
     check(till.day == today())

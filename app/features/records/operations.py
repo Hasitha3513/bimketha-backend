@@ -6,6 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.features.finance.models import FinanceEvent, Journal, TillEntry
+from app.features.governance.boundaries import enforce
 from app.features.governance.service import require
 from app.features.identity.service import active_account
 from app.features.inventory.commands import REVIEWERS, check, today
@@ -249,6 +250,14 @@ def decide(db: Session, outlet: str, actor: UUID, data: WorkDecision) -> WorkIte
         employee = repo.item(db, outlet, row.parent)
         check(employee.state == "active")
         check(employee.details.get("account") != str(actor), 403)
+    if row.kind == "bill" and a in ("approve", "post"):
+        enforce(
+            db,
+            actor if a == "approve" or not row.reviewer else row.reviewer,
+            outlet,
+            "expense",
+            row.amount,
+        )
     if a in ("hire", "exit"):
         check(
             row.kind == "employee"

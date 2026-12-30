@@ -5,11 +5,12 @@ from fastapi import APIRouter
 from app.db.session import DB
 from app.features.identity.dependencies import User
 
-from . import roles, service
+from . import boundaries, roles, service
 from .schemas import (
     Assignment,
     Delegation,
     Draft,
+    Elevation,
     Event,
     Key,
     Reason,
@@ -17,6 +18,7 @@ from .schemas import (
     RoleChange,
     RoleDecision,
     RolePanel,
+    ScopeChange,
     Staff,
     Switch,
 )
@@ -86,3 +88,10 @@ def confirm(db: DB, user: User, outlet: Key, role: Key, data: RoleDecision) -> N
 @router.post("/switch-role", status_code=204)
 def switch(db: DB, user: User, outlet: Key, data: Switch) -> None:
     roles.switch(db, user.id, outlet, data)
+
+
+@router.post("/staff/{grant_id}/boundaries", status_code=204)
+def change_scope(
+    db: DB, user: User, outlet: Key, grant_id: UUID, data: ScopeChange | Elevation
+) -> None:
+    boundaries.change(db, user.id, outlet, grant_id, data)

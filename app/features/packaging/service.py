@@ -1,10 +1,14 @@
+from datetime import datetime, time, timedelta
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from fastapi import HTTPException
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.features.catalog.service import published_pack
+from app.features.governance.boundaries import window
+from app.features.governance.roles import current
 from app.features.governance.service import require
 from app.features.identity.service import active_account
 from app.features.inventory.commands import (
@@ -18,6 +22,7 @@ from app.features.inventory.commands import (
 from app.features.inventory.schemas import Result
 from app.features.inventory.service import release_stock
 from app.features.warehouse import inputs
+from app.features.warehouse import scope as storage
 from app.features.warehouse.models import Purchase, SupplyEntry
 
 from .models import Batch, Slot
@@ -141,9 +146,11 @@ def apply(db: Session, actor: UUID, outlet: str, data: PackagingCommand) -> Resu
 
 def view(db: Session, actor: UUID, outlet: str) -> list[BatchView]:
     require(db, actor, outlet, *OPERATORS, "reviewer", area="packaging")
+    allowed = storage.batches(db, actor, outlet)
     return [
         BatchView.model_validate(b)
         for b in db.scalars(select(Batch).where(Batch.outlet == outlet))
+        if allowed is None or b.id in allowed
     ]
 
 
@@ -169,6 +176,7 @@ def passport(db: Session, code: str) -> Passport:
 
 def slots(db: Session, actor: UUID, outlet: str) -> list[SlotView]:
     require(db, actor, outlet, *OPERATORS, "reviewer", area="packaging")
+    allowed = storage.batches(db, actor, outlet)
     return [
         SlotView.model_validate(s)
         for s in db.scalars(
@@ -181,6 +189,7 @@ def slots(db: Session, actor: UUID, outlet: str) -> list[SlotView]:
             )
             .order_by(Slot.day, Slot.start_minute)
         )
+        if allowed is None or s.batch in allowed
     ]
 
 
@@ -189,6 +198,17 @@ def schedule(db: Session, actor: UUID, outlet: str, data: ScheduleBatch) -> Resu
     require(db, actor, outlet, "manager", area="packaging")
     require(db, data.worker, outlet, "warehouse", area="packaging")
     active_account(db, data.worker)
+
+    scope = window(current(db, data.worker, outlet))
+    if scope.start and scope.end:
+        day = datetime.combine(data.day, time.min, ZoneInfo("Asia/Colombo"))
+        check(
+            scope.start <= day + timedelta(minutes=data.start_minute)
+            and day + timedelta(minutes=data.end_minute) <= scope.end,
+            403,
+        )
+    permitted = storage.batches(db, data.worker, outlet)
+    check(permitted is None or data.batch in permitted, 403)
 
     def reserve() -> Result:
         lock(db, "schedule-worker:" + str(data.worker))

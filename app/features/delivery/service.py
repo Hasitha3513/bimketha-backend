@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.features.finance.service import recognize
 from app.features.governance.audit import record
+from app.features.governance.boundaries import enforce
 from app.features.governance.service import require
 from app.features.identity.service import active_account
 from app.features.inventory.commands import OPERATORS, REVIEWERS, check, lock, now
@@ -279,12 +280,15 @@ def advance(
                 "manager",
                 area="delivery",
             )
+        if action == "approve":
+            enforce(db, actor, s.outlet, "refund", remaining(db, payment))
         if action == "post":
             check(s.reviewer)
             check(s.reviewer != row.owner, 403)
             assert s.reviewer
             require(db, s.reviewer, s.outlet, *REVIEWERS, area="delivery")
             active_account(db, s.reviewer)
+            enforce(db, s.reviewer, s.outlet, "refund", remaining(db, payment))
         transition(db, actor, s, data)
         post = cod.process(db, actor, s, row, q, payment, data)
         if action in ("collect", "deliver"):

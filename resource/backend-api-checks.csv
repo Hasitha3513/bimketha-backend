@@ -163,3 +163,4 @@ Contract,Browser 2xx,Method,Path,Next verification
 ✓,✓,POST,/api/v1/outlets/{outlet}/roles/{role}/propose,D10 · tests/browser_d10.mjs and tests/test_d10.py · outlet role changes and access checks.
 ✓,✓,POST,/api/v1/outlets/{outlet}/roles/{role}/approve,D10 · tests/browser_d10.mjs and tests/test_d10.py · outlet role changes and access checks.
 ✓,✓,POST,/api/v1/outlets/{outlet}/switch-role,D10 · tests/browser_d10.mjs and tests/test_d10.py · outlet role changes and access checks.
+✓,✓,POST,/api/v1/outlets/{outlet}/staff/{grant_id}/boundaries,"D10 · tests/browser_d10.mjs · grant, revoke and scope a staff assignment."

@@ -9,6 +9,9 @@ from app.db.database import Base
 
 
 class Grant(Base):
+    boundaries: Mapped[dict[str, object]] = mapped_column(
+        JSONB, default=dict, server_default="{}"
+    )
     assigned: Mapped[list[str]] = mapped_column(
         JSONB, default=list, server_default="[]"
     )

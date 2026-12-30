@@ -6,6 +6,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.features.catalog.service import published_pack
+from app.features.governance.boundaries import enforce
 from app.features.governance.roles import supply_costs
 from app.features.governance.service import require
 from app.features.identity.service import active_account
@@ -22,6 +23,7 @@ from app.features.inventory.models import Balance, Movement
 from app.features.inventory.repository import usable
 from app.features.inventory.schemas import Result
 from app.features.packaging.models import Batch, Slot
+from app.features.warehouse import scope as storage
 
 from . import repository, service
 from .models import Supplier, SupplyEntry
@@ -96,6 +98,7 @@ def apply(db: Session, actor: UUID, outlet: str, data: DeskCommand) -> Result:
         require(db, offer.actor, outlet, *OPERATORS, area="warehouse", action="offer")
         d = offer.details
         check(d["valid_until"] >= today().isoformat())
+        enforce(db, actor, outlet, "purchase", Decimal(d["cost"]))
         entry.slot = unique("award:" + d["request"])
         entry.details.update(request=d["request"])
         po = service.apply(
@@ -179,6 +182,9 @@ def view(db: Session, actor: UUID, outlet: str) -> DeskView:
             select(SupplyEntry).filter_by(outlet=outlet).order_by(SupplyEntry.at)
         )
     ]
+    allowed = storage.batches(db, actor, outlet)
+    if allowed is not None:
+        history = [event for event in history if event.target in allowed]
     if not supply_costs(db, actor, outlet):
         for event in history:
             event.details = {
@@ -199,6 +205,8 @@ def view(db: Session, actor: UUID, outlet: str) -> DeskView:
             row[1] -= delta
     balances = []
     for line in db.scalars(select(Balance).filter_by(outlet=outlet)):
+        if allowed is not None and line.batch not in allowed:
+            continue
         received, issued, adjusted = totals.get(line.batch, [0, 0, 0])
         balances.append(
             Reconciliation(

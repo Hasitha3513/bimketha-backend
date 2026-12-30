@@ -35,6 +35,7 @@ def provision(
             raise ValueError("An active grant already exists")
         existing.role = role
         existing.assigned = [role]
+        existing.boundaries = {}
         existing.expires = expires
         existing.revoked = False
         existing.id = uuid4()

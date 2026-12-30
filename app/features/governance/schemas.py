@@ -1,8 +1,9 @@
 from datetime import datetime
-from typing import Annotated
+from decimal import Decimal
+from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import AwareDatetime, BaseModel, Field, StringConstraints
+from pydantic import AwareDatetime, BaseModel, Field, StringConstraints, model_validator
 
 from app.features.identity.schemas import Input, Name
 
@@ -13,7 +14,37 @@ class Reason(Input):
     reason: Name
 
 
+class Scope(Input):
+    start: AwareDatetime | None = None
+    end: AwareDatetime | None = None
+    device: Key | None = None
+    bins: list[Key] = Field(default_factory=list, max_length=100)
+
+    @model_validator(mode="after")
+    def validate_window(self) -> Scope:
+        if (self.start is None) != (self.end is None) or (
+            self.start and self.end and self.start >= self.end
+        ):
+            raise ValueError("Enter a valid shift interval")
+        if len(set(self.bins)) != len(self.bins):
+            raise ValueError("Duplicate storage bin")
+        return self
+
+
+class ScopeChange(Reason):
+    kind: Literal["scope"]
+    scope: Scope
+    version: int = Field(ge=0)
+
+
+class Elevation(Reason):
+    kind: Literal["elevation"]
+    minutes: int = Field(strict=True, ge=0, le=60)
+    version: int = Field(ge=0)
+
+
 class Assignment(Reason):
+    scope: Scope = Field(default_factory=Scope)
     account: UUID
     role: Key
     additional: list[Key] = Field(default_factory=list, max_length=20)
@@ -21,6 +52,9 @@ class Assignment(Reason):
 
 
 class Staff(BaseModel):
+    scope: Scope
+    version: int
+    sensitive_until: datetime | None
     assigned: list[str]
     id: UUID
     account: UUID
@@ -63,7 +97,15 @@ class Switch(Reason):
     role: Key
 
 
+LimitKey = Literal[
+    "discount", "cancellation", "refund", "purchase", "expense", "stock", "write_off"
+]
+LimitValue = Annotated[Decimal, Field(ge=0, max_digits=16, decimal_places=2)]
+type Limits = dict[LimitKey, LimitValue | None]
+
+
 class RoleChange(Reason):
+    limits: Limits | None = None
     version: int = Field(ge=0)
     permissions: dict[str, str]
 
@@ -80,6 +122,8 @@ class RoleVersion(BaseModel):
 
 
 class RoleRow(BaseModel):
+    limits: Limits
+    default_limits: Limits
     history: list[RoleVersion]
     role: str
     defaults: dict[str, str]

@@ -9,11 +9,12 @@ from sqlalchemy.orm import Session
 from app.features.identity.schemas import Membership
 from app.features.identity.service import active_account
 
+from . import boundaries as bounds
 from . import roles as permissions
 from .audit import record
 from .models import Audit, Grant, Policy
 from .repository import latest
-from .schemas import Assignment, Delegation, Draft, Event, Revision, Staff
+from .schemas import Assignment, Delegation, Draft, Event, Revision, Scope, Staff
 
 
 def now() -> datetime:
@@ -35,6 +36,7 @@ def memberships(db: Session, account: UUID) -> list[Membership]:
             access=permissions.access(db, g),
         )
         for g in rows
+        if bounds.on_duty(g)
     ]
 
 
@@ -62,6 +64,9 @@ def require(
 def staff(db: Session, g: Grant) -> Staff:
     account = active_account(db, g.account)
     return Staff(
+        scope=bounds.window(g),
+        sensitive_until=bounds.until(g) if bounds.elevated(db, g) else None,
+        version=int(str(g.boundaries.get("version", 0))),
         assigned=g.assigned or [g.role],
         id=g.id,
         account=g.account,
@@ -75,13 +80,15 @@ def assign(db: Session, actor: UUID, outlet: str, data: Assignment) -> Staff:
     manager = require(db, actor, outlet, "manager", area="staff")
     if data.account == actor or not now() < data.expires <= manager.expires:
         raise HTTPException(403)
+    bounds.validate(db, outlet, data.scope, data.expires)
     selected = [data.role, *data.additional]
     if len(set(selected)) != len(selected) or not set(selected) <= set(
         permissions.ASSIGNABLE
     ):
         raise HTTPException(422)
     if (
-        data.additional
+        data.scope != Scope()
+        or data.additional
         or data.role not in permissions.LEGACY
         or (
             data.role in permissions.DEFAULTS
@@ -103,6 +110,7 @@ def assign(db: Session, actor: UUID, outlet: str, data: Assignment) -> Staff:
         "outlet": outlet,
         "role": data.role,
         "assigned": selected,
+        "boundaries": {"scope": data.scope.model_dump(mode="json")},
         "account": data.account,
         "expires": data.expires,
         "revoked": False,

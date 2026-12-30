@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.features.delivery.planning import before_pick
 from app.features.finance import service as finance
 from app.features.governance.audit import record
+from app.features.governance.boundaries import enforce
 from app.features.governance.service import require
 from app.features.identity.service import active_account
 from app.features.inventory.commands import REVIEWERS, check, now
@@ -234,6 +235,14 @@ def review(
         if not r:
             raise HTTPException(404)
         target = r
+        if action.startswith("approve"):
+            enforce(
+                db,
+                actor,
+                outlet,
+                "refund",
+                r.amount if r.amount is not None else p.amount,
+            )
     else:
         check(data.refund_id is None and p.method not in ("sandbox", "cod"))
     if action.startswith("post"):
@@ -246,6 +255,13 @@ def review(
             db, target.reviewer, outlet, *REVIEWERS, area="payments", action="review"
         )
         if isinstance(target, Refund):
+            enforce(
+                db,
+                target.reviewer,
+                outlet,
+                "refund",
+                target.amount if target.amount is not None else p.amount,
+            )
             check(p.state == "paid")
             row, q = orders.payment_order(db, p.order_id)
             check(before_pick(db, p.order_id))

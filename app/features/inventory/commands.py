@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.features.governance.audit import record
 from app.features.governance.service import require
+from app.features.warehouse import scope as storage
 
 from .models import Operation
 from .schemas import Command, Result
@@ -51,6 +52,7 @@ def execute(
     require(db, actor, outlet, *roles, area=area, action=action)
     # Serialize commands within an outlet. Shared lots take row locks as well.
     lock(db, "outlet:" + outlet)
+    storage.check_command(db, actor, outlet, action, data)
     payload = data.model_dump(mode="json")
     previous = db.scalar(
         select(Operation).where(

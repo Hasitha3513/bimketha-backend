@@ -5,11 +5,13 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.features.catalog.service import published_pack
+from app.features.governance.boundaries import enforce
 from app.features.governance.roles import supply_costs
 from app.features.governance.service import require
 from app.features.inventory.commands import OPERATORS, REVIEWERS, check, execute, today
 from app.features.inventory.schemas import Result
 from app.features.packaging.service import recall_source
+from app.features.warehouse import scope as storage
 
 from . import repository as repo
 from .models import Materials, Purchase, StorageBin, Supplier
@@ -121,6 +123,7 @@ def apply(db: Session, actor: UUID, outlet: str, data: WarehouseCommand) -> Resu
         if actor == p.received_by:
             raise HTTPException(403)
         if data.action == "approve_receipt":
+            enforce(db, actor, outlet, "purchase", p.cost)
             check(p.expiry and p.expiry >= today())
             p.state = "available"
             p.remaining = p.grams
@@ -132,22 +135,26 @@ def apply(db: Session, actor: UUID, outlet: str, data: WarehouseCommand) -> Resu
 def view(db: Session, actor: UUID, outlet: str) -> WarehouseView:
     require(db, actor, outlet, *OPERATORS, "reviewer", area="warehouse")
     stock = db.get(Materials, outlet)
+    allowed = storage.bins(db, actor, outlet)
     visible = supply_costs(db, actor, outlet)
     return WarehouseView(
-        pouches=stock.pouches if stock else 0,
+        pouches=stock.pouches if stock and not allowed else 0,
         suppliers=[
             SupplierView.model_validate(x)
             for x in db.scalars(select(Supplier).where(Supplier.outlet == outlet))
+            if not allowed
         ],
         purchases=[
             OrderView.model_validate(x)
             if visible
             else OrderView.model_validate(x).model_copy(update={"cost": None})
             for x in db.scalars(select(Purchase).where(Purchase.outlet == outlet))
+            if not allowed or x.bin in allowed
         ],
         bins=[
             BinView.model_validate(x)
             for x in db.scalars(select(StorageBin).where(StorageBin.outlet == outlet))
+            if not allowed or x.code in allowed
         ],
     )
 

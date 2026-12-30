@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.features.identity.service import active_account
 
+from . import boundaries as bounds
 from .audit import record
 from .models import Grant, Policy
 from .repository import latest
@@ -165,7 +166,7 @@ def current(db: Session, account: UUID, outlet: str) -> Grant:
     g = db.scalar(
         select(Grant).filter_by(account=account, outlet=outlet).with_for_update()
     )
-    if not g or g.revoked or g.expires <= datetime.now(UTC):
+    if not g or g.revoked or g.expires <= datetime.now(UTC) or not bounds.on_duty(g):
         raise HTTPException(403)
     return g
 
@@ -177,7 +178,7 @@ def admin(db: Session, actor: UUID, outlet: str) -> Grant:
     return g
 
 
-def access(db: Session, g: Grant) -> dict[str, str]:
+def configured(db: Session, g: Grant) -> dict[str, str]:
     if g.role not in DEFAULTS:
         return legacy(g.role)
     row = db.scalar(
@@ -195,6 +196,43 @@ def access(db: Session, g: Grant) -> dict[str, str]:
         if row
         else DEFAULTS[g.role]
     )
+
+
+def access(db: Session, g: Grant) -> dict[str, str]:
+    rights = configured(db, g).copy()
+    if g.role == "super_admin" and not bounds.elevated(db, g):
+        for field in bounds.SENSITIVE:
+            rights.pop(field, None)
+    scope = bounds.window(g)
+    if scope.bins:
+        # Outlet-wide operations cannot safely run on a partial stock ledger.
+        for key in (
+            "delivery",
+            "records",
+            "exports",
+            "pos",
+            "orders",
+            "finance",
+            "operations",
+            "commercial",
+            "engagement",
+            "audit",
+            "partners",
+        ):
+            rights.pop(key, None)
+    if scope.start or scope.device:
+        for key in (
+            "records",
+            "exports",
+            "finance",
+            "audit",
+            "operations",
+            "commercial",
+            "engagement",
+            "workforce",
+        ):
+            rights.pop(key, None)
+    return rights
 
 
 def supply_costs(db: Session, actor: UUID, outlet: str) -> bool:
@@ -272,6 +310,8 @@ def panel(db: Session, actor: UUID, outlet: str) -> RolePanel:
                 ][:10],
                 role=role,
                 defaults=defaults,
+                limits=bounds.caps(role, live),
+                default_limits=bounds.defaults(role),
                 permissions=RoleChange.model_validate_json(live.content).permissions
                 if live
                 else defaults,
@@ -291,6 +331,10 @@ def propose(db: Session, actor: UUID, outlet: str, role: str, data: RoleChange) 
     admin(db, actor, outlet)
     if role not in DEFAULTS:
         raise HTTPException(422)
+    if data.limits is not None and (
+        set(data.limits) != set(bounds.KEYS) or (data.limits["discount"] or 0) > 100
+    ):
+        raise HTTPException(422)
     for key, value in data.permissions.items():
         if key in GATES:
             if value != "allow" or data.permissions.get(GATES[key]) in (None, "view"):
@@ -303,6 +347,15 @@ def propose(db: Session, actor: UUID, outlet: str, role: str, data: RoleChange) 
     head = latest(db, outlet, key)
     if (head.version if head else 0) != data.version:
         raise HTTPException(409)
+    if data.limits is None:
+        active = db.scalar(
+            select(Policy)
+            .filter_by(outlet=outlet, key=key)
+            .where(Policy.approved_by.is_not(None))
+            .order_by(Policy.version.desc())
+            .limit(1)
+        )
+        data = data.model_copy(update={"limits": bounds.caps(role, active)})
     p = Policy(
         key=key,
         outlet=outlet,

@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta
+from decimal import Decimal
 from uuid import UUID, uuid4
 
 from fastapi import HTTPException
@@ -6,8 +7,10 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.features.catalog.service import published_pack
+from app.features.governance.boundaries import enforce
 from app.features.governance.service import require
 from app.features.packaging.models import Batch
+from app.features.warehouse import scope as storage
 from app.features.warehouse.models import Purchase
 
 from . import repository as repo
@@ -226,6 +229,18 @@ def decide(db: Session, actor: UUID, outlet: str, data: Decision) -> Result:
     if not a:
         raise HTTPException(404)
     b = db.get_one(Batch, a.batch, with_for_update=True)
+    if action == "accept" and a.quote is not None:
+        enforce(db, actor, outlet, "stock", a.quote)
+    if action in ("approve_count", "accept", "discard_damage"):
+        lot = db.get_one(Purchase, b.source)
+        enforce(
+            db,
+            actor,
+            outlet,
+            "write_off" if action == "discard_damage" else "stock",
+            lot.cost * a.units * b.size_g,
+            Decimal(lot.grams),
+        )
     if action in ("approve_count", "reject_count"):
         check(a.kind == "count" and a.state == "pending")
         check(actor != a.owner, 403)
@@ -280,9 +295,12 @@ def decide(db: Session, actor: UUID, outlet: str, data: Decision) -> Result:
 def view(db: Session, actor: UUID, outlet: str) -> InventoryView:
     require(db, actor, outlet, *OPERATORS, "reviewer", area="inventory")
     lock(db, "outlet:" + outlet)
+    allowed = storage.batches(db, actor, outlet)
     expired = repo.expired_units(db, outlet)
     lines = []
     for line, b in repo.rows(db, outlet):
+        if allowed is not None and b.id not in allowed:
+            continue
         held = line.reserved - expired.get(b.id, 0)
         lines.append(
             StockLine(
@@ -307,6 +325,8 @@ def view(db: Session, actor: UUID, outlet: str) -> InventoryView:
             or_(Allocation.outlet == outlet, Allocation.destination == outlet)
         )
     ):
+        if allowed is not None and row.batch not in allowed:
+            continue
         item = AllocationView.model_validate(row)
         if item.state == "reserved" and item.expires and item.expires <= now():
             item.state = "expired"
@@ -320,7 +340,11 @@ def view(db: Session, actor: UUID, outlet: str) -> InventoryView:
     return InventoryView(
         stock=lines,
         allocations=items,
-        movements=[Entry.model_validate(m) for m in history],
+        movements=[
+            Entry.model_validate(m)
+            for m in history
+            if allowed is None or m.batch in allowed
+        ],
     )
 
 

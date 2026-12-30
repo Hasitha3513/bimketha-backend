@@ -9,6 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.features.customers.models import Interests
+from app.features.governance.boundaries import on_duty
 from app.features.governance.models import Grant
 from app.features.governance.roles import effective
 from app.features.identity.models import Account
@@ -165,8 +166,10 @@ def authority(
         )
         .with_for_update()
     )
-    if not grant or not effective(
-        db, grant, "pos" if "cashier" in roles else "records", roles
+    if (
+        not grant
+        or not on_duty(grant)
+        or not effective(db, grant, "pos" if "cashier" in roles else "records", roles)
     ):
         return None
     return sha256(
