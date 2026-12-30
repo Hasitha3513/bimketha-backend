@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session
 from test_catalog import CAT, Shop
 from test_catalog import shop as shop  # noqa: PLC0414 -- pytest fixture registration
 from test_d10 import prepare
+from test_delivery_desk import option
 from test_inventory import Flow
 
 from app.core.config import Settings
@@ -42,6 +43,7 @@ from app.workers.notifications import drain
 @pytest.mark.parametrize(
     ("browser", "item"),
     [
+        pytest.param("chromium", -23, id="d06"),
         pytest.param("chromium", -22, id="d11"),
         pytest.param("chromium", -21, id="d10"),
         pytest.param("chromium", -20, id="coverage"),
@@ -198,6 +200,7 @@ def test_storefront(
                     if mode
                     in (
                         "d10",
+                        "d06",
                         "d11",
                         "partners",
                         "operations",
@@ -254,13 +257,19 @@ def test_storefront(
                     break
                 sleep(0.05)
             assert server.started
-            if item == -22:
+            if item in (-23, -22):
                 shop.c.post(shop.cat, json=CAT).raise_for_status()
                 shop.release()
                 flow.setup()
                 flow.release()
                 prepare(flow)
-                check("d11")
+                if item == -23:
+                    option(
+                        flow, "zone", "Z1", location="River", capacity=20, rate="125"
+                    )
+                    check("d06")
+                else:
+                    check("d11")
                 return
             if item == -21:
                 flow.post("warehouse", "bin", code="A", capacity=1200)

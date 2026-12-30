@@ -13,7 +13,10 @@ try {
   const apiBuild = process.env.BIMKETHA_API_BUILD === '1'
   const url = origin + (apiBuild ? '/?outlet=' : '/catalog.html?outlet=') + outlet
   await page.goto(url)
-  if(mode==='d11'){
+  if(mode==='d06'){
+    const {advanced}=await import('./browser_d06.mjs')
+    await advanced({page,origin,outlet,expect,tokens:readFileSync(0,'utf8').split(' ')})
+  }else if(mode==='d11'){
     const {offline}=await import('./browser_d11.mjs')
     await offline({page,origin,outlet,expect,tokens:readFileSync(0,'utf8').split(' ')})
   }else if(mode==='d10'){

@@ -23,7 +23,26 @@ class GiftWrap(Input):
     quantity: int = Field(ge=1, le=999, strict=True)
 
 
+class DeliveryTerms(BaseModel):
+    version: int
+    grams: int
+    shipping: Decimal
+    cod_fee: Decimal
+    earliest: int
+    latest: int
+    courier: str | None
+    attempts: int
+    return_days: int
+    damage_hours: int
+    evidence: bool
+    cancellations: bool
+    notify: bool
+    wording: str
+
+
 class Selections(Input):
+    cod: bool = Field(default=False, strict=True)
+    slot: Name | None = None
     zone: Key | None = None
     gift: GiftWrap | None = None
     ref: UUID | None = None
@@ -32,6 +51,7 @@ class Selections(Input):
 
 
 class QuotedOptions(BaseModel):
+    delivery_terms: DeliveryTerms | None = None
     delivery_fee: Decimal = Decimal("0.00")
     zone_name: str | None = None
     zone_version: int | None = None

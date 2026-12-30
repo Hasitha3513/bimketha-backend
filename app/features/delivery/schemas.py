@@ -5,6 +5,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field, StrictBool, model_validator
 
+from app.features.governance.delivery import Route
 from app.features.governance.schemas import Key, Reason
 from app.features.identity.schemas import Name
 from app.features.inventory.schemas import PickLot
@@ -24,6 +25,7 @@ class Configure(Reason):
 
 
 class DeliveryOption(BaseModel, from_attributes=True):
+    tariff: Route | None = None
     capacity: int | None = None
     location: str | None = None
     id: UUID
@@ -39,6 +41,11 @@ class DeliveryOption(BaseModel, from_attributes=True):
 class ReturnRequest(Reason):
     key: UUID
     version: int = Field(ge=0)
+
+
+class CustomerRequest(ReturnRequest):
+    kind: Literal["standard", "damage", "wrong", "quality", "cancel"] = "standard"
+    evidence: Name | None = None
 
 
 class Fulfill(ReturnRequest):
@@ -115,6 +122,8 @@ class Tracking(Progress):
 
 
 class Evidence(Milestone):
+    kind: str | None = None
+    reference: str | None = None
     actor: UUID
     reason: str
     proof: str | None

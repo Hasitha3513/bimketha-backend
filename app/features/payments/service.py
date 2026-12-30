@@ -96,6 +96,9 @@ def start(db: Session, actor: UUID, data: Intent) -> PaymentView:
     row, q = orders.payment_order(db, data.order_id)
     check(row.owner == actor, 404)
     check(row.state == "pending" and row.expires > now() and q.total > 0)
+    frozen = QuoteView.model_validate(q).options
+    if frozen and frozen.delivery_terms:
+        check(frozen.selected.cod == (data.method == "cod"))
     p = db.scalar(
         insert(Payment)
         .values(

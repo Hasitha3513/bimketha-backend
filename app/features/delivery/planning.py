@@ -82,7 +82,15 @@ def space(db: Session, row: Option) -> bool:
         .where(
             *scope,
             Shipment.stage.in_(
-                ["queued", "picked", "packed", "ready", "dispatched", "failed"]
+                [
+                    "queued",
+                    "picked",
+                    "packed",
+                    "ready",
+                    "dispatched",
+                    "failed",
+                    "cancel_requested",
+                ]
             ),
             or_(
                 Order.state.in_(["paid", "cod"]),

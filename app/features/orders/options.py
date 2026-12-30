@@ -5,7 +5,8 @@ from uuid import UUID
 
 from sqlalchemy.orm import Session
 
-from app.features.delivery import planning
+from app.features.delivery import planning, terms
+from app.features.governance import delivery as policies
 from app.features.inventory.commands import check, lock
 from app.features.partners import rewards
 from app.features.partners.models import Agreement
@@ -19,14 +20,17 @@ def freeze(
     data: RequestQuote,
     lines: list[Line],
     availability: list[int],
+    net: Decimal,
 ) -> QuotedOptions | None:
     from app.features.customers.service import owned
 
     selected = data.selected
     zone = None
+    policy = None
     if data.address_id:
         lock(db, "delivery:" + data.outlet)
-        if planning.configured(db, data.outlet):
+        policy = policies.active(db, data.outlet)
+        if policy or planning.configured(db, data.outlet):
             check(selected and selected.zone)
             assert selected and selected.zone
             address = owned(db, owner, data.address_id)
@@ -57,9 +61,30 @@ def freeze(
     if gift := selected.gift:
         check(gift.quantity <= sum(x.units for x in lines), 422)
         fee = Decimal("350.00" if gift.kind == "giftpack" else "750.00") * gift.quantity
+    check(policy or not (selected.cod or selected.slot), 422)
+    delivery = (
+        terms.calculate(
+            db,
+            data.outlet,
+            address.address,
+            selected,
+            data.locale,
+            lines,
+            net,
+            fee,
+            policy,
+        )
+        if policy
+        else None
+    )
     return QuotedOptions(
+        delivery_terms=delivery,
         selected=selected,
-        delivery_fee=zone.rate if zone else Decimal("0.00"),
+        delivery_fee=delivery.shipping + delivery.cod_fee
+        if delivery
+        else zone.rate
+        if zone
+        else Decimal("0.00"),
         zone_version=zone.version if zone else None,
         zone_name=zone.name if zone else None,
         packaging=fee,

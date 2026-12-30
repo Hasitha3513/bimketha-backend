@@ -81,7 +81,7 @@ def calculate(
         if data.coupon
         else None
     )
-    frozen = options.freeze(db, owner, data, lines, availability)
+    frozen = options.freeze(db, owner, data, lines, availability, total - (saving or 0))
     return QuoteView(
         options=frozen,
         coupon=data.coupon,
@@ -247,6 +247,9 @@ def cancel(db: Session, owner: UUID, id: UUID, data: Cancel) -> CustomerOrderVie
     if row.cancel_key == data.key:
         validate(row.reason == data.reason)
         return render(row, q)
+    frozen = QuoteView.model_validate(q).options
+    if frozen and frozen.delivery_terms:
+        validate(frozen.delivery_terms.cancellations)
     validate(row.state == "pending" and row.expires > now())
     validate(
         not db.scalar(
@@ -320,3 +323,15 @@ def mark_refunded(
     row.reason = reason
     row.closed = now()
     emit(db, row, q)
+
+
+def delivery_notice(db: Session, order: UUID, action: str, version: int) -> None:
+    """Queue a buyer inbox milestone without exposing driver, reason or proof."""
+    db.add(
+        Event(
+            id=uuid4(),
+            order_id=order,
+            state=f"Delivery · {action} · {version}",
+            created=now(),
+        )
+    )

@@ -1,11 +1,14 @@
+from datetime import timedelta
 from uuid import UUID, uuid4
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.features.finance.service import recognize
+from app.features.governance import delivery as policies
 from app.features.governance.audit import record
 from app.features.governance.boundaries import enforce
+from app.features.governance.roles import admin
 from app.features.governance.service import require
 from app.features.identity.service import active_account
 from app.features.inventory.commands import OPERATORS, REVIEWERS, check, lock, now
@@ -22,6 +25,7 @@ from . import repository as repo
 from .models import Option, OptionRevision, Shipment, Step
 from .schemas import (
     Configure,
+    CustomerRequest,
     DeliveryOption,
     DispatchView,
     Evidence,
@@ -46,6 +50,8 @@ def configure(db: Session, actor: UUID, outlet: str, data: Configure) -> Deliver
     )
     check(data.kind != "zone" or (data.location and data.capacity), 422)
     lock(db, "delivery:" + outlet)
+    if data.kind in ("zone", "courier") and policies.active(db, outlet):
+        check(admin(db, actor, outlet).role == "business_owner", 403)
     payload = data.model_dump(mode="json")
     prior = db.scalar(
         select(OptionRevision).where(
@@ -169,6 +175,8 @@ def queue(db: Session, actor: UUID, outlet: str) -> list[DispatchView]:
                 stage=e.stage,
                 reason=e.data["reason"],
                 proof=e.data.get("proof"),
+                kind=e.data.get("kind"),
+                reference=e.data.get("evidence"),
             )
             for e in repo.history(db, s.order_id)
             if s.outlet == outlet or e.outlet == outlet
@@ -251,8 +259,26 @@ def advance(
         and s.outlet == q.outlet
         and row.state in ("paid", "cod")
     )
+    options = QuoteView.model_validate(q).options
+    frozen = options.delivery_terms if options else None
     if isinstance(data, Fulfill):
         check(actor != row.owner, 403)
+        if frozen:
+            if action == "assign" and frozen.courier:
+                check(data.courier == frozen.courier)
+            if action == "retry":
+                check(
+                    sum(e.action == "fail" for e in repo.history(db, id))
+                    < frozen.attempts
+                )
+            if action == "unpick" and s.stage == "packed":
+                check(grant.role == "manager", 403)
+            if s.stage == "cancel_requested":
+                check(action in ("authorize", "reject"))
+                check(grant.role == "manager", 403)
+                if action == "authorize":
+                    enforce(db, actor, s.outlet, "cancellation", q.total)
+
         if action == "assign":
             # Warehouse operators can take unassigned jobs but never override another driver.
             check(
@@ -300,8 +326,30 @@ def advance(
             payments.refund_return(db, payment, actor, s.reviewer, data.reason)
     else:
         check(row.owner == actor, 404)
-        check(s.stage == "delivered")
-        s.stage = "requested"
+        if isinstance(data, CustomerRequest) and data.kind == "cancel":
+            check(
+                frozen
+                and frozen.cancellations
+                and s.stage in ("queued", "picked", "packed")
+            )
+            if s.stage == "packed":
+                s.stage = "cancel_requested"
+            else:
+                fulfillment_stock(db, actor, s.outlet, id, "uncollected")
+                s.stage = "held"
+        else:
+            check(s.stage == "delivered")
+            if frozen:
+                assert isinstance(data, CustomerRequest)
+                delivered = next(
+                    (e.at for e in repo.history(db, id) if e.action == "deliver"), None
+                )
+                check(
+                    delivered
+                    and now() <= delivered + timedelta(days=frozen.return_days)
+                )
+                check(not frozen.evidence or data.evidence, 422)
+            s.stage = "requested"
     s.version += 1
     db.add(
         Step(
@@ -316,6 +364,8 @@ def advance(
             at=now(),
         )
     )
+    if frozen and frozen.notify and action not in ("settle_cod", "inspect", "approve"):
+        orders.delivery_notice(db, id, s.stage, s.version)
     record(db, actor, "delivery." + action, id, outlet or s.outlet, data.reason)
     return Progress.model_validate(s)
 
@@ -382,8 +432,15 @@ def transition(db: Session, actor: UUID, s: Shipment, data: Fulfill) -> None:
             stock(action)
             s.stage = "dispatched"
         case "authorize" | "reject":
-            check(stage == "requested")
-            s.stage = "authorized" if action == "authorize" else "delivered"
+            if stage == "cancel_requested":
+                if action == "authorize":
+                    stock("uncollected")
+                    s.stage = "held"
+                else:
+                    s.stage = "packed"
+            else:
+                check(stage == "requested")
+                s.stage = "authorized" if action == "authorize" else "delivered"
         case "receive":
             check(stage in ("authorized", "failed"))
             stock(action)
