@@ -106,8 +106,8 @@ Contract,Browser 2xx,Method,Path,Next verification
 ✓,✓,POST,/api/v1/outlets/{outlet}/policies/{key},"Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
 ✓,✓,POST,/api/v1/outlets/{outlet}/policies/{key}/{revision}/approve,"Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
 ✓,✓,POST,/api/v1/outlets/{outlet}/policies/{key}/{revision}/delegate,"Paired sandbox · tests/browser_identity.mjs, tests/browser_catalog.mjs and tests/test_identity.py"
-✓,✓,GET,/api/v1/outlets/{outlet}/pos,Paired sandbox · tests/browser_register.mjs and tests/test_register.py
-✓,✓,POST,/api/v1/outlets/{outlet}/pos,Paired sandbox · tests/browser_register.mjs and tests/test_register.py
+✓,✓,GET,/api/v1/outlets/{outlet}/pos,D11 · tests/browser_d11.mjs and tests/test_d11.py · owner controls and offline limits. Paired sandbox · tests/browser_register.mjs and tests/test_register.py
+✓,✓,POST,/api/v1/outlets/{outlet}/pos,D11 · tests/browser_d11.mjs and tests/test_d11.py · owner controls and offline limits. Paired sandbox · tests/browser_register.mjs and tests/test_register.py
 ✓,✓,POST,/api/v1/outlets/{outlet}/pos/member,Paired sandbox · tests/browser_register.mjs and tests/test_register.py
 ✓,✓,POST,/api/v1/outlets/{outlet}/pos/receipts,Paired sandbox · tests/browser_register.mjs and tests/test_register.py
 ✓,✓,GET,/api/v1/outlets/{outlet}/quotations,Stage A · tests/browser_stage_a.mjs and tests/test_stage_a.py
@@ -138,7 +138,7 @@ Contract,Browser 2xx,Method,Path,Next verification
 ✓,✓,GET,/api/v1/payments/{id}/invoice,"Retain regression. Check authorization, payload and business result."
 ✓,✓,POST,/api/v1/payments/{id}/refunds,"Retain regression. Check authorization, payload and business result."
 ✓,✓,POST,/api/v1/payments/{id}/simulate,"Retain regression. Check authorization, payload and business result."
-✓,✓,POST,/api/v1/pos/receipts/sync,"Retain regression. Check authorization, payload and business result."
+✓,✓,POST,/api/v1/pos/receipts/sync,"D11 · tests/browser_d11.mjs and tests/test_d11.py · owner controls and offline limits. Retain regression. Check authorization, payload and business result."
 ✓,✓,GET,/api/v1/products,"Retain regression. Check authorization, payload and business result."
 ✓,✓,GET,/api/v1/products/{slug},"Retain regression. Check authorization, payload and business result."
 ✓,✓,POST,/api/v1/quotes,"Retain regression. Check authorization, payload and business result."

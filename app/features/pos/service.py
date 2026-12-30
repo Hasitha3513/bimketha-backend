@@ -7,9 +7,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.features.finance import service as finance
+from app.features.governance import offline as policies
 from app.features.governance.audit import record
 from app.features.governance.boundaries import window
-from app.features.governance.roles import current
+from app.features.governance.roles import DEFAULTS, LEGACY, current
 from app.features.governance.service import require
 from app.features.identity.service import active_account
 from app.features.inventory import repository as lots
@@ -17,8 +18,8 @@ from app.features.inventory.commands import REVIEWERS, check, lock, now, today
 from app.features.inventory.service import till_reverse
 from app.features.partners import rewards
 
+from . import offline, sales, scope
 from . import repository as repo
-from . import sales, scope
 from .models import Action, DayClose, Receipt, Register, Review, Shift
 from .schemas import (
     Basket,
@@ -32,6 +33,7 @@ from .schemas import (
     OpenShift,
     RegisterView,
     Release,
+    RenewOffline,
     RequestReversal,
     ReviewView,
     SaleView,
@@ -68,7 +70,25 @@ def read(db: Session, actor: UUID, outlet: str) -> TillView:
     w = window(current(db, actor, outlet))
     shifts = [s for s in shifts if scope.allowed(w, s)]
     ids = [s.id for s in shifts]
+    admin = current(db, actor, outlet).role in ("business_owner", "super_admin")
     return TillView(
+        offline_roles=sorted(set(DEFAULTS) | set(LEGACY)) if admin else [],
+        offline_windows=[
+            offline.status(db, s) for s in shifts if not s.closed and s.cashier == actor
+        ],
+        offline_policies=[
+            policies.panel(db, outlet, code)
+            for code in [
+                "",
+                *db.scalars(
+                    select(Register.device)
+                    .where(Register.outlet == outlet, Register.device != "")
+                    .order_by(Register.device)
+                ),
+            ]
+        ]
+        if admin
+        else [],
         lots=[
             TillLot(
                 product=line.product,
@@ -146,7 +166,10 @@ def command(db: Session, actor: UUID, outlet: str, data: TillCommand) -> TillRes
         REVIEWERS
         if isinstance(data, Decide)
         else ("manager",)
-        if isinstance(data, (Setup, Estimate)) or data.action == "close_day"
+        if isinstance(
+            data, (Setup, Estimate, policies.ProposeOffline, policies.ApproveOffline)
+        )
+        or data.action == "close_day"
         else sales.CASHIERS
     )
     # Take the POS lock before grant locks. Review posting checks two grants.
@@ -177,6 +200,22 @@ def command(db: Session, actor: UUID, outlet: str, data: TillCommand) -> TillRes
 
 
 def apply(db: Session, actor: UUID, outlet: str, data: TillCommand) -> TillResult:
+    if isinstance(data, (policies.ProposeOffline, policies.ApproveOffline)):
+        if data.device and not db.get(Register, (outlet, data.device)):
+            raise HTTPException(404)
+        revision = policies.change(db, actor, outlet, data)
+        return TillResult(
+            id=revision,
+            state="proposed"
+            if isinstance(data, policies.ProposeOffline)
+            else "approved",
+        )
+    if isinstance(data, RenewOffline):
+        shift = repo.shift(db, outlet, data.shift)
+        check(shift.cashier == actor, 403)
+        repo.active(db, shift)
+        check(offline.status(db, shift).rules.enabled)
+        return TillResult(id=shift.id, state="renewed")
     if isinstance(data, Basket):
         s = repo.shift(db, outlet, data.shift)
         check(s.cashier == actor, 403)

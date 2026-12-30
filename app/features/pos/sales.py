@@ -19,6 +19,7 @@ from app.features.partners import rewards
 from . import repository as repo
 from . import scope
 from .models import Receipt, Review, Shift
+from .offline import enforce
 from .schemas import Bill, Estimate, SaleItem, SaleView, SyncResult
 
 CASHIERS = ("cashier", "manager")
@@ -85,10 +86,8 @@ def issue(db: Session, s: Shift, b: Bill, offline: bool) -> Receipt:
         raise HTTPException(409, "policy_changed")
     stock.begin_checkout(db, s.cashier, s.outlet)
     lines, total = price(db, s.outlet, list(b.items))
-    if offline and (
-        b.electronic or total > 25000 or b.member or b.discount or b.redemption
-    ):
-        raise HTTPException(409, "offline_limit")
+    if offline:
+        enforce(db, s, b, total)
     check(bool(b.discount) == bool(b.saving) and bool(b.redemption) == bool(b.points))
     check(not b.method or b.electronic > 0)
     approval = None

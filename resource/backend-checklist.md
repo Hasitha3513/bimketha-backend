@@ -2,6 +2,8 @@
 
 [D10 · Role administration and verification](d10.md) · 20 profiles · 20 areas · 18 action and visibility checks · ✓ 7 approval limits · ✓ timed sensitive access · ✓ shifts and warehouse bins
 
+[D11 · Controlled offline POS](d11.md) · ✓ Owner settings · ✓ independent review · ✓ register limits · ✓ encrypted queue and reconnect
+
 Baseline frontend [751fdd3](https://github.com/Hasitha3513/bimketha-frontend/tree/751fdd3474babe25eb6da2b35590065d47cc6c2b) · Backend 9931240 · [Audit 192b3ab](completion-audit.md) · PostgreSQL / Alembic 0022
 
 **✓** ලකුණ අදාළ පියවරට පමණයි. හිස් තැනක් කියන්නේ තවම සම්පූර්ණ කළ යුතු හෝ ක්‍රියාකාරී බව තහවුරු කළ යුතු වැඩක්. කොටස් 13 අලුත් phase අංක නොවේ. පියවර 77න් 74ක් සඳහා සාක්ෂි ඇත. ඉතිරි 3 සඳහා acceptance checks දක්වා ඇත. මේ ගණන්වලින් system completion ප්‍රතිශතයක් ගණනය නොකරන්න.

@@ -7,6 +7,12 @@ from pydantic import BaseModel, Field, StrictBool
 
 from app.features.cart.schemas import Item
 from app.features.finance.schemas import TillPosting
+from app.features.governance.offline import (
+    ApproveOffline,
+    OfflinePanel,
+    OfflineRules,
+    ProposeOffline,
+)
 from app.features.governance.schemas import Key
 from app.features.identity.schemas import Input, Name
 from app.features.inventory.schemas import Command
@@ -97,8 +103,25 @@ class TillLot(BaseModel):
     size_g: int
 
 
+class RenewOffline(Command):
+    action: Literal["renew_offline"]
+    shift: UUID
+
+
+class OfflineWindow(BaseModel):
+    shift: UUID
+    rules: OfflineRules
+    server_time: datetime
+    expires: datetime
+    used: int
+    spent: Decimal
+
+
 TillCommand = Annotated[
-    Setup
+    ProposeOffline
+    | ApproveOffline
+    | RenewOffline
+    | Setup
     | OpenShift
     | Drawer
     | RequestReversal
@@ -229,6 +252,10 @@ class DrawerEvent(BaseModel):
 
 
 class TillView(BaseModel):
+    offline_windows: list[OfflineWindow]
+    offline_policies: list[OfflinePanel]
+    offline_roles: list[str]
+
     lots: list[TillLot] = Field(default_factory=list)
     movements: list[DrawerEvent]
     outlet: str

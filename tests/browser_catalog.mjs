@@ -13,7 +13,10 @@ try {
   const apiBuild = process.env.BIMKETHA_API_BUILD === '1'
   const url = origin + (apiBuild ? '/?outlet=' : '/catalog.html?outlet=') + outlet
   await page.goto(url)
-  if(mode==='d10'){
+  if(mode==='d11'){
+    const {offline}=await import('./browser_d11.mjs')
+    await offline({page,origin,outlet,expect,tokens:readFileSync(0,'utf8').split(' ')})
+  }else if(mode==='d10'){
     const {roles}=await import('./browser_d10.mjs')
     await roles({page,origin,outlet,expect,tokens:readFileSync(0,'utf8').split(' ')})
   }else if(mode==='coverage'){
@@ -530,24 +533,20 @@ try {
     await page.getByLabel('Cash tendered').fill('1600')
     await click('Save offline cash')
     await expect(page.getByRole('status')).toContainText('awaiting sync')
-    await page.context().setOffline(false)
-    await page.reload()
-    await expect(page.getByText('Connected · 1 saved')).toBeVisible()
     if(engine==='chromium'){
-      // Commit the first sync but lose the response, then reconnect and retry.
+      // Lose the auto-sync response, then retry the same encrypted receipt.
       await page.route('**/pos/receipts/sync',async route=>{
         const accepted=await route.fetch()
         assert.equal((await accepted.json())[0].status,'accepted')
         await route.abort()
       },{times:1})
-      await click('Sync saved tickets')
-      await expect(page.getByRole('status')).toContainText('Could not confirm')
-      await page.context().setOffline(true)
       await page.context().setOffline(false)
-      await page.reload()
+      await expect(page.getByRole('status')).toContainText('Could not confirm')
       await expect(page.getByText('Connected · 1 saved')).toBeVisible()
+      await click('Sync saved tickets')
+    }else{
+      await page.context().setOffline(false)
     }
-    await click('Sync saved tickets')
     await expect(page.getByText('Drawer · LKR 1600.00')).toBeVisible()
     await expect(page.getByText('Connected · 0 saved')).toBeVisible()
     await expect(page.locator('.api-ticket')).toHaveCount(1)
