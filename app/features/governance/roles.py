@@ -93,6 +93,7 @@ COMMANDS = {
         "cash_in": "cash_movements",
         "cash_out": "cash_movements",
         "reverse": "request_reversal",
+        "exchange": "request_reversal",
         "close_day": "close_day",
         **dict.fromkeys(("approve", "reject", "post"), "review_pos_requests"),
     },

@@ -26,6 +26,8 @@ Kind = Literal["full", "partial", "reverse", "same", "different", "returned"]
 
 
 class Rules(Input):
+    exchanges: StrictBool = False
+    store_credit: StrictBool = False
     full: StrictBool = True
     partial: StrictBool = True
     reverse: StrictBool = True

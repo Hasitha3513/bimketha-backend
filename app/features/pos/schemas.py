@@ -58,7 +58,47 @@ class Estimate(Command):
     replacements: list[Item] = Field(min_length=1, max_length=50)
 
 
+class Exchange(Command):
+    action: Literal["exchange"]
+    receipt: UUID
+    shift: UUID
+    returns: list[Item] = Field(min_length=1, max_length=50)
+    replacements: list[Item] = Field(max_length=50)
+    restock: StrictBool
+    sealed: StrictBool = False
+    credit: StrictBool = False
+
+
+class CreditRequest(Input):
+    action: Literal["consent", "permit"]
+    key: UUID
+    review: UUID | None = None
+    amount: Money
+
+
+class CreditLine(BaseModel, from_attributes=True):
+    id: UUID
+    kind: str
+    target: UUID
+    amount: Decimal
+    at: datetime
+
+
+class Offer(BaseModel):
+    review: UUID
+    receipt: UUID
+    amount: Decimal
+    accepted: bool
+
+
+class Wallet(BaseModel):
+    balance: Decimal
+    offers: list[Offer]
+    history: list[CreditLine]
+
+
 class Decide(Command):
+    collected: Money = Decimal(0)
     reference: Name | None = None
     action: Literal["approve", "reject", "post"]
     review: UUID
@@ -128,6 +168,7 @@ TillCommand = Annotated[
     | Drawer
     | RequestReversal
     | Estimate
+    | Exchange
     | Decide
     | CloseDay
     | Basket
@@ -137,7 +178,8 @@ TillCommand = Annotated[
 
 
 class Bill(Input):
-    method: Literal["card", "qr"] | None = None
+    credit_permit: UUID | None = None
+    method: Literal["card", "qr", "store_credit"] | None = None
     member: UUID | None = None
     redemption: UUID | None = None
     points: Money = Decimal(0)
@@ -226,6 +268,7 @@ class ReviewView(BaseModel, from_attributes=True):
 
 
 class DailyTotals(BaseModel):
+    store_credit: Decimal = Decimal(0)
     day: date
     sales: Decimal
     refunds: Decimal
@@ -254,6 +297,8 @@ class DrawerEvent(BaseModel):
 
 
 class TillView(BaseModel):
+    exchanges: bool = False
+    store_credit: bool = False
     offline_windows: list[OfflineWindow]
     offline_policies: list[OfflinePanel]
     offline_roles: list[str]

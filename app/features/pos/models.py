@@ -140,3 +140,21 @@ class DayClose(Base):
     actor: Mapped[UUID] = mapped_column(ForeignKey("accounts.id"))
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     report: Mapped[dict[str, Any]] = mapped_column(JSONB)
+
+
+class CreditEvent(Base):
+    __tablename__ = "pos_credit_events"
+    __table_args__ = (
+        UniqueConstraint("outlet", "kind", "target"),
+        Index("pos_wallet", "outlet", "owner"),
+        CheckConstraint(
+            "amount>0 AND kind IN ('consent','permit','issue','spend','restore')"
+        ),
+    )
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    owner: Mapped[UUID] = mapped_column(ForeignKey("accounts.id"))
+    outlet: Mapped[str]
+    kind: Mapped[str]
+    target: Mapped[UUID]
+    amount: Mapped[Decimal] = mapped_column(Numeric(18, 2))
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

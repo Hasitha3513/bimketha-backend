@@ -19,7 +19,7 @@ from app.features.inventory.commands import REVIEWERS, check, lock, now, today
 from app.features.inventory.service import till_reverse
 from app.features.partners import rewards
 
-from . import offline, sales, scope
+from . import exchanges, offline, sales, scope, wallet
 from . import repository as repo
 from .models import Action, DayClose, Receipt, Register, Review, Shift
 from .schemas import (
@@ -30,6 +30,7 @@ from .schemas import (
     Drawer,
     DrawerEvent,
     Estimate,
+    Exchange,
     Lookup,
     OpenShift,
     RegisterView,
@@ -72,7 +73,10 @@ def read(db: Session, actor: UUID, outlet: str) -> TillView:
     shifts = [s for s in shifts if scope.allowed(w, s)]
     ids = [s.id for s in shifts]
     admin = current(db, actor, outlet).role in ("business_owner", "super_admin")
+    rules = refunds.rules(db, outlet)
     return TillView(
+        exchanges=bool(rules and rules.exchanges),
+        store_credit=bool(rules and rules.store_credit),
         offline_roles=sorted(set(DEFAULTS) | set(LEGACY)) if admin else [],
         offline_windows=[
             offline.status(db, s) for s in shifts if not s.closed and s.cashier == actor
@@ -187,6 +191,7 @@ def command(db: Session, actor: UUID, outlet: str, data: TillCommand) -> TillRes
             previous.setdefault("sealed", False)
         if isinstance(data, Decide):
             previous.setdefault("reference", None)
+            previous.setdefault("collected", "0")
         check(old.outlet == outlet and previous == payload)
         return TillResult.model_validate(old.result)
     result = apply(db, actor, outlet, data)
@@ -333,13 +338,15 @@ def apply(db: Session, actor: UUID, outlet: str, data: TillCommand) -> TillResul
             state="closed" if s.closed else "open",
             shift=ShiftView.model_validate(s),
         )
+    if isinstance(data, Exchange):
+        return exchanges.request(db, actor, outlet, data)
     if isinstance(data, (RequestReversal, Estimate)):
         receipt = repo.original(db, outlet, data.receipt)
         check(
             not db.scalar(
                 select(Review.id).where(
                     Review.receipt == receipt.id,
-                    Review.kind.in_(["reverse", "partial"]),
+                    Review.kind.in_(["reverse", "partial", "exchange"]),
                     Review.state.in_(["pending", "approved", "posted"]),
                 )
             )
@@ -386,6 +393,9 @@ def decide(db: Session, actor: UUID, outlet: str, data: Decide) -> TillResult:
     if not r or r.outlet != outlet:
         raise HTTPException(404)
     check(r.actor != actor, 403)
+    if r.kind == "exchange":
+        return exchanges.decide(db, actor, r, data)
+    check(not data.collected, 422)
     if data.action == "reject":
         check(r.state in ("pending", "approved"))
         r.state = "rejected"
@@ -422,6 +432,15 @@ def decide(db: Session, actor: UUID, outlet: str, data: Decide) -> TillResult:
             refunds.proof(db, actor, outlet, r.id, data.reference)
             check(s.expected >= receipt.cash)
             till_reverse(db, actor, outlet, receipt.id, r.payload["restock"])
+            if receipt.method == "store_credit":
+                wallet.entry(
+                    db,
+                    outlet,
+                    wallet.member(receipt),
+                    "restore",
+                    receipt.id,
+                    receipt.electronic,
+                )
             finance.till_refund(db, s.id, receipt.id)
             if receipt.estimate is not None:
                 r.estimate = {
@@ -446,7 +465,7 @@ def close_day(
     ids = [s.id for s in shifts]
     check(not repo.pending(db, ids))
     postings = finance.till_postings(db, ids)
-    gross = refunds = cash = electronic = Decimal(0)
+    gross = refunds = cash = electronic = credit = Decimal(0)
     for p in postings:
         if p.kind == "sale":
             gross += p.amount
@@ -455,7 +474,9 @@ def close_day(
         net = p.amount if p.kind == "sale" else -p.amount
         if p.tender == "cash":
             cash += net
-        else:
+        elif p.tender == "store_credit":
+            credit += net
+        elif p.tender == "electronic":
             electronic += net
     counted = sum((s.counted or Decimal(0) for s in shifts), Decimal(0))
     expected = sum((s.expected for s in shifts), Decimal(0))
@@ -465,6 +486,7 @@ def close_day(
         refunds=refunds,
         net_cash=cash,
         electronic=electronic,
+        store_credit=credit,
         counted=counted,
         expected=expected,
         variance=counted - expected,

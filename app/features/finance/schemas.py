@@ -57,6 +57,7 @@ class Books(BaseModel):
 
 
 class TillPosting(BaseModel, from_attributes=True):
+    exchange: UUID | None = None
     id: UUID
     receipt: UUID
     shift: UUID

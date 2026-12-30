@@ -18,7 +18,7 @@ from app.features.inventory.commands import REVIEWERS, check, lock, now
 from app.features.partners import rewards
 
 from . import repository as repo
-from . import scope
+from . import scope, wallet
 from .models import Receipt, Review, Shift
 from .offline import enforce
 from .schemas import Bill, Estimate, SaleItem, SaleView, SyncResult
@@ -142,6 +142,11 @@ def issue(db: Session, s: Shift, b: Bill, offline: bool) -> Receipt:
     cash = total - b.electronic
     check(not b.buyer or b.agent, 422)
     check(not b.agent or store.referrals)
+    check((b.method == "store_credit") == bool(b.credit_permit), 422)
+    if b.credit_permit:
+        check(not offline and b.member, 403)
+        assert b.member
+        wallet.spend(db, s.outlet, b.member, b.credit_permit, b.electronic)
     receipt_id = uuid4()
     if b.redemption and b.member:
         rewards.pos_points(
@@ -182,13 +187,17 @@ def issue(db: Session, s: Shift, b: Bill, offline: bool) -> Receipt:
         approval.state = "posted"
     if b.member:
         rewards.earn(db, s.outlet, b.member, row.id, total)
-    finance.till_sale(db, s.id, row.id, cash, b.electronic)
+    if b.credit_permit:
+        finance.till_sale(db, s.id, row.id, cash, b.electronic, credit=True)
+    else:
+        finance.till_sale(db, s.id, row.id, cash, b.electronic)
     rewards.turnover(db, s.outlet, row.id, total)
     record(db, s.cashier, "pos.sync" if offline else "pos.sale", row.id, s.outlet)
     return row
 
 
 def intake(db: Session, actor: UUID, outlet: str, b: Bill, offline: bool) -> SyncResult:
+    check(not offline or (not b.credit_permit and b.method != "store_credit"), 403)
     lock(db, "pos:" + outlet)
     require(db, actor, outlet, *CASHIERS, area="pos")
     lock(db, "outlet:" + outlet)

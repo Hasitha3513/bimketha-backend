@@ -66,10 +66,18 @@ class Case(Base):
 class TillEntry(Base):
     __tablename__ = "pos_journals"
     __table_args__ = (
-        UniqueConstraint("receipt", "kind", "tender"),
+        UniqueConstraint(
+            "receipt",
+            "kind",
+            "tender",
+            "exchange",
+            name="pos_exchange_posting",
+            postgresql_nulls_not_distinct=True,
+        ),
         CheckConstraint("amount>0 AND debit<>credit"),
     )
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    exchange: Mapped[UUID | None] = mapped_column(ForeignKey("pos_reviews.id"))
     receipt: Mapped[UUID] = mapped_column(ForeignKey("pos_receipts.id"))
     shift: Mapped[UUID] = mapped_column(ForeignKey("pos_shifts.id"), index=True)
     kind: Mapped[str]

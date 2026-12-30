@@ -162,9 +162,18 @@ def resolve(db: Session, actor: UUID, outlet: str, id: UUID, note: str) -> CaseV
 
 
 def till_sale(
-    db: Session, shift: UUID, receipt: UUID, cash: Decimal, electronic: Decimal
+    db: Session,
+    shift: UUID,
+    receipt: UUID,
+    cash: Decimal,
+    electronic: Decimal,
+    *,
+    credit: bool = False,
 ) -> None:
-    for tender, amount in (("cash", cash), ("electronic", electronic)):
+    for tender, amount in (
+        ("cash", cash),
+        ("store_credit" if credit else "electronic", electronic),
+    ):
         if amount:
             db.add(
                 TillEntry(
@@ -172,7 +181,11 @@ def till_sale(
                     shift=shift,
                     kind="sale",
                     tender=tender,
-                    debit="drawer" if tender == "cash" else "sandbox_clearing",
+                    debit="drawer"
+                    if tender == "cash"
+                    else "credit_liability"
+                    if credit
+                    else "sandbox_clearing",
                     credit="pos_sales",
                     amount=amount,
                     posted=now(),
@@ -292,3 +305,38 @@ def transfer_cod(
             },
         )
     )
+
+
+def exchange(
+    db: Session,
+    shift: UUID,
+    receipt: UUID,
+    case: UUID,
+    offset: Decimal,
+    collect: Decimal,
+    cash: Decimal,
+    electronic: Decimal,
+    credit: Decimal,
+) -> None:
+    for kind, tender, account, value in [
+        ("refund", "offset", "exchange_clearing", offset),
+        ("sale", "offset", "exchange_clearing", offset),
+        ("sale", "cash", "drawer", collect),
+        ("refund", "cash", "drawer", cash),
+        ("refund", "electronic", "sandbox_clearing", electronic),
+        ("refund", "store_credit", "credit_liability", credit),
+    ]:
+        if value:
+            db.add(
+                TillEntry(
+                    receipt=receipt,
+                    shift=shift,
+                    exchange=case,
+                    kind=kind,
+                    tender=tender,
+                    debit=account if kind == "sale" else "pos_sales",
+                    credit="pos_sales" if kind == "sale" else account,
+                    amount=value,
+                    posted=now(),
+                )
+            )

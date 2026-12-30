@@ -4,9 +4,11 @@ from app.db.session import DB
 from app.features.governance.schemas import Key
 from app.features.identity.dependencies import User
 
-from . import sales, service
+from . import sales, service, wallet
 from .schemas import (
     Bill,
+    CreditLine,
+    CreditRequest,
     Lookup,
     SyncBatch,
     SyncResult,
@@ -14,6 +16,7 @@ from .schemas import (
     TillMemberView,
     TillResult,
     TillView,
+    Wallet,
 )
 
 router = APIRouter(tags=["pos"])
@@ -59,3 +62,15 @@ def sync(db: DB, user: User, data: SyncBatch) -> list[SyncResult]:
 @router.post("/outlets/{outlet}/pos/member")
 def member(db: DB, user: User, outlet: Key, data: Lookup) -> TillMemberView:
     return service.lookup(db, user.id, outlet, data)
+
+
+@router.get("/outlets/{outlet}/pos/credit")
+def credit(db: DB, user: User, outlet: Key) -> Wallet:
+    return wallet.read(db, outlet, user.id)
+
+
+@router.post("/outlets/{outlet}/pos/credit")
+def authorize_credit(
+    db: DB, user: User, outlet: Key, data: CreditRequest
+) -> CreditLine:
+    return wallet.authorize(db, outlet, user.id, data)

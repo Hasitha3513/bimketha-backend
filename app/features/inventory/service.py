@@ -563,3 +563,75 @@ def release_units(
         if not left:
             return
     check(False)
+
+
+def exchange_hold(
+    db: Session, actor: UUID, outlet: str, case: UUID, *, issue: bool
+) -> list[dict[str, str | int]]:
+    result: list[dict[str, str | int]] = []
+    for a in db.scalars(
+        select(Allocation)
+        .filter_by(group_id=case, outlet=outlet, kind="exchange")
+        .order_by(Allocation.batch)
+        .with_for_update()
+    ):
+        if not issue and a.state == "expired":
+            continue
+        check(a.state == "reserved")
+        line, batch = repo.line_for(db, outlet, a.batch)
+        if issue:
+            check(a.expires and a.expires > now() and repo.usable(batch))
+        repo.move(
+            db,
+            actor,
+            line,
+            -a.units if issue else 0,
+            -a.units,
+            case,
+            "exchange_issue" if issue else "exchange_release",
+        )
+        a.state = "issued" if issue else "cancelled"
+        result.append({"batch": str(a.batch), "sku": batch.sku, "units": a.units})
+    return result
+
+
+def exchange_return(
+    db: Session,
+    actor: UUID,
+    outlet: str,
+    case: UUID,
+    receipt: UUID,
+    batch_id: UUID,
+    units: int,
+    restock: bool,
+) -> None:
+    original = db.scalar(
+        select(Allocation)
+        .filter_by(
+            group_id=receipt, batch=batch_id, outlet=outlet, kind="pos", state="issued"
+        )
+        .with_for_update()
+    )
+    check(original and 0 < units <= original.units)
+    assert original
+    if restock:
+        line, batch = repo.line_for(db, outlet, batch_id)
+        check(repo.usable(batch))
+        repo.move(db, actor, line, units, 0, case, "exchange_return")
+    state = "restocked" if restock else "quarantined"
+    if units == original.units:
+        original.state = state
+    else:
+        original.units -= units
+        db.add(
+            Allocation(
+                id=uuid4(),
+                outlet=outlet,
+                group_id=receipt,
+                owner=original.owner,
+                kind="pos",
+                batch=batch_id,
+                units=units,
+                state=state,
+            )
+        )

@@ -43,6 +43,7 @@ from app.workers.notifications import drain
 @pytest.mark.parametrize(
     ("browser", "item"),
     [
+        pytest.param("chromium", -25, id="exchange"),
         pytest.param("chromium", -24, id="d08"),
         pytest.param("chromium", -23, id="d06"),
         pytest.param("chromium", -22, id="d11"),
@@ -201,6 +202,7 @@ def test_storefront(
                     if mode
                     in (
                         "d10",
+                        "exchange",
                         "d08",
                         "d06",
                         "d11",
@@ -259,13 +261,16 @@ def test_storefront(
                     break
                 sleep(0.05)
             assert server.started
-            if item in (-24, -23, -22):
+            if item in (-25, -24, -23, -22):
                 shop.c.post(shop.cat, json=CAT).raise_for_status()
                 shop.release()
                 flow.setup()
                 flow.release()
                 prepare(flow)
-                if item == -24:
+                if item == -25:
+                    check("exchange")
+                    assert flow.free() == 7
+                elif item == -24:
                     check("d08")
                     assert flow.free() == 9
                 elif item == -23:

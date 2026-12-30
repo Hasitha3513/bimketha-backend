@@ -297,3 +297,28 @@ def pos_points(
     row.state = "posted"
     row.posted = now()
     record(db, cashier, "pos.redeem", receipt, outlet, str(row.id))
+
+
+def exchange(
+    db: Session,
+    outlet: str,
+    receipt: UUID,
+    case: UUID,
+    prior: Decimal,
+    credit: Decimal,
+    total: Decimal,
+) -> dict[str, str]:
+    """Post cumulative rounded deltas. The case links each adjustment to its receipt."""
+    lock(db, "partners:" + outlet)
+    result = {}
+    for row in db.scalars(
+        select(Entry)
+        .filter_by(outlet=outlet, source=receipt)
+        .where(Entry.reversal_of.is_(None))
+    ):
+        delta = money(row.amount * prior / total) - money(
+            row.amount * (prior + credit) / total
+        )
+        append(db, outlet, row.owner, case, row.kind + "_reversal", delta, row.revision)
+        result[row.kind] = str(delta)
+    return result
