@@ -3,10 +3,11 @@ from decimal import Decimal
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import AwareDatetime, BaseModel, Field
+from pydantic import AwareDatetime, BaseModel, Field, field_validator
 
 from app.features.catalog.schemas import Slug
 from app.features.identity.schemas import Input, Name
+from app.features.partners.loyalty import Statement
 
 Amount = Annotated[Decimal, Field(gt=0, max_digits=12, decimal_places=2)]
 Instrument = Literal["wallet", "voucher", "gift_card"]
@@ -14,6 +15,18 @@ Instrument = Literal["wallet", "voucher", "gift_card"]
 
 class Action(Input):
     key: UUID
+
+
+class Birthday(Action):
+    action: Literal["birthday"]
+    month_day: str | None = Field(pattern=r"^[0-9]{2}-[0-9]{2}$")
+
+    @field_validator("month_day")
+    @classmethod
+    def valid_day(cls, v: str | None) -> str | None:
+        if v:
+            datetime.strptime("2000-" + v, "%Y-%m-%d")
+        return v
 
 
 class Apply(Action):
@@ -45,7 +58,7 @@ class Spend(Action):
 
 
 MemberCommand = Annotated[
-    Apply | Issue | MemberDecision | Spend, Field(discriminator="action")
+    Birthday | Apply | Issue | MemberDecision | Spend, Field(discriminator="action")
 ]
 
 
@@ -91,6 +104,9 @@ class MemberView(BaseModel):
     loyalty: Decimal
     referral: Decimal
     tier: str
+    programme: Statement
+    birthday_month_day: str | None
+    birthday_offer: str | None
 
 
 class MemberPreferences(Input):

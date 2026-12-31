@@ -13,7 +13,10 @@ try {
   const apiBuild = process.env.BIMKETHA_API_BUILD === '1'
   const url = origin + (apiBuild ? '/?outlet=' : '/catalog.html?outlet=') + outlet
   await page.goto(url)
-  if(mode==='exchange'){
+  if(mode==='d09'){
+    const {loyalty}=await import('./browser_d09.mjs')
+    await loyalty({page,origin,outlet,expect,tokens:readFileSync(0,'utf8').split(' ')})
+  }else if(mode==='exchange'){
     const {exchange}=await import('./browser_exchange.mjs')
     await exchange({page,origin,outlet,expect,tokens:readFileSync(0,'utf8').split(' ')})
   }else if(mode==='d08'){

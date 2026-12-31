@@ -11,7 +11,7 @@ from app.features.governance.service import require
 from app.features.identity.service import active_account
 from app.features.inventory.commands import REVIEWERS, check, lock, now, today
 
-from . import network, rewards, trade
+from . import loyalty, network, rewards, trade
 from . import repository as repo
 from . import settlements as funds
 from .models import Agreement, Operation, Proposal
@@ -65,6 +65,7 @@ def desk(db: Session, actor: UUID, outlet: str, staff: bool) -> PartnerDesk:
             )
         )
     return PartnerDesk(
+        loyalty=loyalty.statement(db, outlet, actor),
         sales=network.report(db, contracts),
         settlements=settlements,
         outlet=outlet,
@@ -236,9 +237,23 @@ def create(db: Session, actor: UUID, outlet: str, data: PartnerCommand) -> Propo
             repo.active(db, outlet, actor, "agent")
         else:
             check(data.amount == int(data.amount), 422)
+            policy = loyalty.check_draw(db, outlet, actor, data.amount)
         check(rewards.balance(db, outlet, actor, data.action) >= data.amount)
         return repo.draft(
-            db, outlet, actor, actor, data.action, {"reason": data.reason}, data.amount
+            db,
+            outlet,
+            actor,
+            actor,
+            data.action,
+            {
+                "reason": data.reason,
+                **(
+                    {"loyalty_version": policy.version}
+                    if data.action == "redeem" and policy
+                    else {}
+                ),
+            },
+            data.amount,
         )
     if isinstance(data, FranchisePayout):
         return repo.draft(
@@ -321,6 +336,14 @@ def decide(db: Session, outlet: str, actor: UUID, data: PartnerDecision) -> Prop
     elif row.kind in ("withdraw", "redeem"):
         if row.kind == "withdraw":
             repo.active(db, outlet, row.owner, "agent")
+        else:
+            policy = loyalty.check_draw(db, outlet, row.owner, row.amount)
+            check(
+                (policy.version if policy else 0)
+                == row.snapshot.get("loyalty_version", 0)
+            )
+            # Configured redemptions require a verified basket and spend cap.
+            check(not (posting and policy))
         check(rewards.balance(db, outlet, row.owner, row.kind, row.id) >= row.amount)
         if posting:
             rewards.append(db, outlet, row.owner, row.id, row.kind, -row.amount, 1)

@@ -5,12 +5,14 @@ from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.features.governance import loyalty as policies
 from app.features.governance.audit import record
+from app.features.governance.models import Policy
 from app.features.governance.service import require
 from app.features.inventory.commands import REVIEWERS, check, lock, now
 from app.features.orders.models import Order, Quote
 
-from . import network
+from . import loyalty, network
 from . import repository as repo
 from .models import Agreement, Attribution, Entry
 from .schemas import Storefront
@@ -103,6 +105,9 @@ def append(
     amount: Decimal,
     revision: int,
     reverse: UUID | None = None,
+    *,
+    policy_id: UUID | None = None,
+    origin: UUID | None = None,
 ) -> None:
     if amount:
         db.add(
@@ -115,18 +120,52 @@ def append(
                 amount=amount,
                 revision=revision,
                 reversal_of=reverse,
+                loyalty_policy=policy_id,
+                origin=origin,
                 created=now(),
             )
         )
 
 
-def earn(db: Session, outlet: str, buyer: UUID, order: UUID, total: Decimal) -> None:
+def earn(
+    db: Session,
+    outlet: str,
+    buyer: UUID,
+    order: UUID,
+    total: Decimal,
+    policy: policies.Revision | None,
+    *,
+    channel: str,
+) -> None:
     lock(db, "partners:" + outlet)
-    append(db, outlet, buyer, order, "loyalty", total // 100, 1)
+    if not policy:
+        append(db, outlet, buyer, order, "loyalty", total // 100, 1)
+        return
+    rules = policy.proposal.rules
+    if channel == "web":
+        if not rules.online:
+            return
+    elif not rules.pos or (channel == "sync" and not rules.offline):
+        return
+    points = (total // rules.spend) * rules.award
+    append(
+        db, outlet, buyer, order, "loyalty", points, policy.version, policy_id=policy.id
+    )
 
 
 def deliver(db: Session, outlet: str, buyer: UUID, order: UUID, total: Decimal) -> None:
-    earn(db, outlet, buyer, order, total)
+    sale = db.get_one(Order, order)
+    policy = (
+        policies.render(db.get_one(Policy, sale.loyalty_policy))
+        if sale.loyalty_policy
+        else None
+    )
+    eligible = total
+    if policy:
+        from app.features.payments.credits import eligible_spend
+
+        eligible = eligible_spend(db, sale, total)
+    earn(db, outlet, buyer, order, eligible, policy, channel="web")
     link = db.get(Attribution, order)
     if not link:
         return
@@ -191,25 +230,25 @@ def reverse(db: Session, outlet: str, source: UUID) -> None:
             -row.amount,
             row.revision,
             row.id,
+            policy_id=row.loyalty_policy,
         )
 
 
 def balance(
     db: Session, outlet: str, owner: UUID, kind: str, exclude: UUID | None = None
 ) -> Decimal:
-    names = (
-        ("commission", "bonus", "withdraw")
-        if kind == "withdraw"
-        else ("loyalty", "referral", "redeem")
-    )
-    gross = sum(
-        (
-            e.amount
-            for e in repo.entries(db, outlet, owner)
-            if e.kind.removesuffix("_reversal") in names
-        ),
-        Decimal(0),
-    )
+    if kind == "redeem":
+        gross = loyalty.statement(db, outlet, owner).balance
+    else:
+        gross = sum(
+            (
+                e.amount
+                for e in repo.entries(db, outlet, owner)
+                if e.kind.removesuffix("_reversal")
+                in ("commission", "bonus", "withdraw")
+            ),
+            Decimal(0),
+        )
     held = sum(
         (
             r.amount
@@ -271,6 +310,7 @@ def pos_points(
     request_id: UUID,
     amount: Decimal,
     cashier: UUID,
+    policy: policies.Revision | None,
 ) -> None:
     """Consume an independently approved member reservation exactly once."""
     row = repo.request(db, outlet, request_id)
@@ -293,7 +333,22 @@ def pos_points(
         and amount > 0
         and balance(db, outlet, member, "redeem", row.id) >= amount
     )
-    append(db, outlet, member, receipt, "redeem", -amount, 1)
+    active = loyalty.check_draw(db, outlet, member, amount)
+    check(
+        (active.version if active else 0)
+        == (policy.version if policy else 0)
+        == row.snapshot.get("loyalty_version", 0)
+    )
+    append(
+        db,
+        outlet,
+        member,
+        receipt,
+        "redeem",
+        -amount,
+        policy.version if policy else 1,
+        policy_id=policy.id if policy else None,
+    )
     row.state = "posted"
     row.posted = now()
     record(db, cashier, "pos.redeem", receipt, outlet, str(row.id))
@@ -319,6 +374,16 @@ def exchange(
         delta = money(row.amount * prior / total) - money(
             row.amount * (prior + credit) / total
         )
-        append(db, outlet, row.owner, case, row.kind + "_reversal", delta, row.revision)
+        append(
+            db,
+            outlet,
+            row.owner,
+            case,
+            row.kind + "_reversal",
+            delta,
+            row.revision,
+            origin=row.id,
+            policy_id=row.loyalty_policy,
+        )
         result[row.kind] = str(delta)
     return result

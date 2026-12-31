@@ -170,3 +170,5 @@ Contract,Browser 2xx,Method,Path,Next verification
 ✓,✓,POST,/api/v1/outlets/{outlet}/refund-policy,D08 · tests/browser_d08.mjs and tests/test_d08.py · refund settings and approval limits
 ✓,✓,GET,/api/v1/outlets/{outlet}/pos/credit,D08 · tests/browser_exchange.mjs and tests/test_exchange.py · consent and credit balance
 ✓,✓,POST,/api/v1/outlets/{outlet}/pos/credit,D08 · tests/browser_exchange.mjs and tests/test_exchange.py · consent and credit balance
+✓,✓,GET,/api/v1/outlets/{outlet}/loyalty-policy,D09 · tests/browser_d09.mjs and tests/test_d09.py · loyalty settings and earning
+✓,✓,POST,/api/v1/outlets/{outlet}/loyalty-policy,D09 · tests/browser_d09.mjs and tests/test_d09.py · loyalty settings and earning

@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field, StrictBool
 
 from app.features.cart.schemas import Item
 from app.features.finance.schemas import TillPosting
+from app.features.governance.loyalty import Public as LoyaltyTerms
 from app.features.governance.offline import (
     ApproveOffline,
     OfflinePanel,
@@ -178,6 +179,7 @@ TillCommand = Annotated[
 
 
 class Bill(Input):
+    loyalty_version: Version | None = None
     credit_permit: UUID | None = None
     method: Literal["card", "qr", "store_credit"] | None = None
     member: UUID | None = None
@@ -297,6 +299,7 @@ class DrawerEvent(BaseModel):
 
 
 class TillView(BaseModel):
+    loyalty: LoyaltyTerms | None = None
     exchanges: bool = False
     store_credit: bool = False
     offline_windows: list[OfflineWindow]

@@ -12,10 +12,11 @@ from app.features.governance.audit import record
 from app.features.governance.service import require
 from app.features.identity.service import active_account
 from app.features.inventory.commands import REVIEWERS, check, lock, now
-from app.features.partners import repository, rewards
+from app.features.partners import loyalty, repository, rewards
 
 from .member_schemas import (
     Apply,
+    Birthday,
     InstrumentView,
     Issue,
     MemberCase,
@@ -145,14 +146,28 @@ def statement(db: Session, outlet: str, actor: UUID, staff: bool) -> MemberView:
         )
 
     earned = net("loyalty")
+    programme = loyalty.statement(db, outlet, actor)
+    day = next(
+        (
+            r.payload["month_day"]
+            for r in reversed(rows)
+            if r.owner == actor and r.action == "birthday"
+        ),
+        None,
+    )
     return MemberView(
+        programme=programme,
+        birthday_month_day=day,
+        birthday_offer=programme.active.rules.birthday
+        if programme.active and day == at.astimezone(loyalty.ZONE).strftime("%m-%d")
+        else None,
         cases=cases,
         instruments=instruments,
         totals=totals,
         points=rewards.balance(db, outlet, actor, "redeem"),
         loyalty=earned,
         referral=net("referral"),
-        tier="Gold" if earned >= 1000 else "Silver" if earned >= 250 else "Green",
+        tier=programme.tier,
     )
 
 
@@ -178,6 +193,8 @@ def execute(
         active_account(db, data.owner)
         check(data.expires > now(), 422)
         owner = data.owner
+    elif isinstance(data, Birthday):
+        pass
     elif isinstance(data, Apply):
         own = events(db, outlet, owner)
         closed = {e.target for e in own if e.action in ("approve", "reject")}

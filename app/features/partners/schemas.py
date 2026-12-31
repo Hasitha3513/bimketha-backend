@@ -10,6 +10,8 @@ from app.features.governance.schemas import Key
 from app.features.identity.schemas import Name
 from app.features.inventory.schemas import Code, Command, Money
 
+from .loyalty import Statement as LoyaltyStatement
+
 Rate = Annotated[Decimal, Field(ge=0, le=100, decimal_places=2)]
 Amount = Annotated[Decimal, Field(ge=0, max_digits=14, decimal_places=2)]
 Kind = Literal["agent", "referrer", "franchise", "trade"]
@@ -288,6 +290,7 @@ class PartnerSale(BaseModel):
 
 
 class PartnerDesk(BaseModel):
+    loyalty: LoyaltyStatement | None = None
     sales: list[PartnerSale] = Field(default_factory=list)
     settlements: list[Settlement]
     outlet: str

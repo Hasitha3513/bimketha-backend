@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from app.features.cart.schemas import Item
 from app.features.catalog.service import listing
 from app.features.finance import service as finance
-from app.features.governance import refunds
+from app.features.governance import loyalty, refunds
 from app.features.governance.audit import record
 from app.features.governance.service import require
 from app.features.identity.service import active_account
@@ -136,7 +136,16 @@ def issue(db: Session, s: Shift, b: Bill, offline: bool) -> Receipt:
     if b.member:
         check(s.cashier != b.member and (not b.buyer or b.buyer == b.member), 403)
         active_account(db, b.member)
-    total -= b.saving + b.points
+    policy = loyalty.active(db, s.outlet) if b.member else None
+    discount = b.points
+    if policy and b.points:
+        terms = policy.proposal.rules
+        discount = b.points * terms.value
+        check(
+            b.loyalty_version == policy.version
+            and discount * 100 <= (total - b.saving) * terms.percent
+        )
+    total -= b.saving + discount
     if total <= 0 or b.electronic > total or b.electronic + b.cash < total:
         raise HTTPException(409, "tender")
     cash = total - b.electronic
@@ -150,7 +159,14 @@ def issue(db: Session, s: Shift, b: Bill, offline: bool) -> Receipt:
     receipt_id = uuid4()
     if b.redemption and b.member:
         rewards.pos_points(
-            db, s.outlet, b.member, receipt_id, b.redemption, b.points, s.cashier
+            db,
+            s.outlet,
+            b.member,
+            receipt_id,
+            b.redemption,
+            b.points,
+            s.cashier,
+            policy,
         )
     row = Receipt(
         agent=b.agent,
@@ -186,7 +202,15 @@ def issue(db: Session, s: Shift, b: Bill, offline: bool) -> Receipt:
         approval.receipt = row.id
         approval.state = "posted"
     if b.member:
-        rewards.earn(db, s.outlet, b.member, row.id, total)
+        rewards.earn(
+            db,
+            s.outlet,
+            b.member,
+            row.id,
+            total,
+            policy,
+            channel="sync" if offline else "pos",
+        )
     if b.credit_permit:
         finance.till_sale(db, s.id, row.id, cash, b.electronic, credit=True)
     else:

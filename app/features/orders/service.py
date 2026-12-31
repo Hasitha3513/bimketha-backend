@@ -11,6 +11,7 @@ from app.features.catalog.service import listing
 from app.features.customers.schemas import AddressView
 from app.features.customers.service import owned
 from app.features.delivery import planning
+from app.features.governance import loyalty
 from app.features.governance.audit import record
 from app.features.inventory import service as inventory
 from app.features.partners import rewards
@@ -210,7 +211,9 @@ def checkout(db: Session, owner: UUID, data: Checkout) -> CustomerOrderView:
             == fresh.options.model_dump(exclude={"availability"})
         )
     created = now()
+    policy = loyalty.active(db, q.outlet)
     row = Order(
+        loyalty_policy=policy.id if policy else None,
         id=uuid4(),
         owner=owner,
         key=data.key,

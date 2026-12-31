@@ -7,8 +7,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.features.finance import service as finance
+from app.features.governance import loyalty, refunds
 from app.features.governance import offline as policies
-from app.features.governance import refunds
 from app.features.governance.audit import record
 from app.features.governance.boundaries import window
 from app.features.governance.roles import DEFAULTS, LEGACY, current
@@ -74,7 +74,9 @@ def read(db: Session, actor: UUID, outlet: str) -> TillView:
     ids = [s.id for s in shifts]
     admin = current(db, actor, outlet).role in ("business_owner", "super_admin")
     rules = refunds.rules(db, outlet)
+    terms = loyalty.active(db, outlet)
     return TillView(
+        loyalty=loyalty.public(terms) if terms else None,
         exchanges=bool(rules and rules.exchanges),
         store_credit=bool(rules and rules.store_credit),
         offline_roles=sorted(set(DEFAULTS) | set(LEGACY)) if admin else [],

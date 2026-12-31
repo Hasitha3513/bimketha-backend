@@ -5,7 +5,7 @@ from fastapi import APIRouter
 from app.db.session import DB
 from app.features.identity.dependencies import User
 
-from . import boundaries, refunds, roles, service
+from . import boundaries, loyalty, refunds, roles, service
 from .schemas import (
     Assignment,
     Delegation,
@@ -107,3 +107,18 @@ def revise_refunds(
     db: DB, user: User, outlet: Key, data: refunds.Proposal | refunds.Approval
 ) -> refunds.Revision:
     return refunds.change(db, user.id, outlet, data)
+
+
+@router.get("/loyalty-policy")
+def loyalty_policy(db: DB, user: User, outlet: Key) -> loyalty.Panel:
+    return loyalty.panel(db, user.id, outlet)
+
+
+@router.post("/loyalty-policy")
+def revise_loyalty(
+    db: DB,
+    user: User,
+    outlet: Key,
+    data: loyalty.Proposal | loyalty.Approval | loyalty.Resolve,
+) -> loyalty.Panel:
+    return loyalty.change(db, user.id, outlet, data)

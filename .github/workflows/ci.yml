@@ -47,7 +47,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: Hasitha3513/bimketha-frontend
-          ref: 11af5b0f9a3e8e20691700f3b0052f2cfa2f850b
+          ref: 9a106baf3e5f599ba04936e943355eb4fb0c1bdb
           path: frontend
           persist-credentials: false
       - name: Build and test isolated API views
@@ -65,7 +65,7 @@ jobs:
           FRONTEND_DIR: frontend
           BIMKETHA_API_BUILD: "1"
           FULL_WORKSPACES: "1"
-        run: uv run --locked pytest -q 'tests/browser_catalog.py::test_storefront[exchange]' 'tests/browser_catalog.py::test_storefront[d08]' 'tests/browser_catalog.py::test_storefront[d06]' 'tests/browser_catalog.py::test_storefront[d11]' 'tests/browser_catalog.py::test_storefront[d10]' 'tests/browser_catalog.py::test_storefront[chromium-None]' 'tests/browser_catalog.py::test_storefront[chromium-0]' 'tests/browser_catalog.py::test_storefront[delivery]' 'tests/browser_catalog.py::test_storefront[register]' 'tests/browser_catalog.py::test_storefront[network]' 'tests/browser_catalog.py::test_storefront[workspaces]' 'tests/browser_catalog.py::test_storefront[club]' 'tests/browser_catalog.py::test_storefront[rewards]' 'tests/browser_catalog.py::test_storefront[collections]' 'tests/browser_catalog.py::test_storefront[information]' 'tests/browser_catalog.py::test_storefront[stage-a]' 'tests/browser_catalog.py::test_storefront[stage-b]' 'tests/browser_catalog.py::test_storefront[stage-c]' 'tests/browser_catalog.py::test_storefront[stage-d]' 'tests/browser_catalog.py::test_storefront[followups]' 'tests/browser_catalog.py::test_storefront[stage-e]' 'tests/browser_catalog.py::test_storefront[stage-f]' 'tests/browser_catalog.py::test_storefront[stage-i]' 'tests/browser_catalog.py::test_storefront[evidence]' 'tests/browser_catalog.py::test_storefront[scenarios]' 'tests/browser_catalog.py::test_storefront[observations]' 'tests/browser_catalog.py::test_storefront[coverage]'
+        run: uv run --locked pytest -q 'tests/browser_catalog.py::test_storefront[d09]' 'tests/browser_catalog.py::test_storefront[exchange]' 'tests/browser_catalog.py::test_storefront[d08]' 'tests/browser_catalog.py::test_storefront[d06]' 'tests/browser_catalog.py::test_storefront[d11]' 'tests/browser_catalog.py::test_storefront[d10]' 'tests/browser_catalog.py::test_storefront[chromium-None]' 'tests/browser_catalog.py::test_storefront[chromium-0]' 'tests/browser_catalog.py::test_storefront[delivery]' 'tests/browser_catalog.py::test_storefront[register]' 'tests/browser_catalog.py::test_storefront[network]' 'tests/browser_catalog.py::test_storefront[workspaces]' 'tests/browser_catalog.py::test_storefront[club]' 'tests/browser_catalog.py::test_storefront[rewards]' 'tests/browser_catalog.py::test_storefront[collections]' 'tests/browser_catalog.py::test_storefront[information]' 'tests/browser_catalog.py::test_storefront[stage-a]' 'tests/browser_catalog.py::test_storefront[stage-b]' 'tests/browser_catalog.py::test_storefront[stage-c]' 'tests/browser_catalog.py::test_storefront[stage-d]' 'tests/browser_catalog.py::test_storefront[followups]' 'tests/browser_catalog.py::test_storefront[stage-e]' 'tests/browser_catalog.py::test_storefront[stage-f]' 'tests/browser_catalog.py::test_storefront[stage-i]' 'tests/browser_catalog.py::test_storefront[evidence]' 'tests/browser_catalog.py::test_storefront[scenarios]' 'tests/browser_catalog.py::test_storefront[observations]' 'tests/browser_catalog.py::test_storefront[coverage]'
 
   staging-test:
     runs-on: ubuntu-24.04
@@ -78,7 +78,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: Hasitha3513/bimketha-frontend
-          ref: 11af5b0f9a3e8e20691700f3b0052f2cfa2f850b
+          ref: 9a106baf3e5f599ba04936e943355eb4fb0c1bdb
           path: frontend
           persist-credentials: false
       - uses: actions/setup-node@v5

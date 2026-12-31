@@ -37,6 +37,9 @@ class Quote(Base):
 
 
 class Order(Base):
+    loyalty_policy: Mapped[UUID | None] = mapped_column(
+        ForeignKey("policy_revisions.id")
+    )
     __tablename__ = "customer_orders"
     __table_args__ = (
         UniqueConstraint("owner", "key"),

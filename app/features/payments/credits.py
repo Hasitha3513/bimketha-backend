@@ -7,6 +7,8 @@ from sqlalchemy.orm import Session
 from app.features.finance.service import invoice
 from app.features.inventory.commands import check
 from app.features.inventory.service import release_units
+from app.features.orders.models import Order, Quote
+from app.features.orders.schemas import QuoteView
 
 from .models import Payment, Refund
 
@@ -58,3 +60,22 @@ def release(db: Session, actor: UUID, p: Payment, r: Refund) -> None:
     release_units(
         db, actor, p.outlet, p.order_id, item.product, item.sku, r.units, r.id
     )
+
+
+def eligible_spend(db: Session, order: Order, net: Decimal) -> Decimal:
+    """Only merchandise remaining at handover qualifies, after coupon and line credits."""
+    q = QuoteView.model_validate(db.get_one(Quote, order.quote_id))
+    merchandise = sum((line.subtotal for line in q.lines), Decimal()) - (
+        q.saving or Decimal()
+    )
+    paid = db.scalar(select(Payment).filter_by(order_id=order.id, state="paid"))
+    if paid:
+        for refund in posted(db, paid):
+            if refund.line is not None and refund.units:
+                line = q.lines[refund.line]
+                merchandise -= (
+                    (line.subtotal - (line.coupon_share or Decimal()))
+                    * refund.units
+                    / line.units
+                ).quantize(Decimal(".01"))
+    return max(Decimal(), min(net, merchandise))

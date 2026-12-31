@@ -57,6 +57,10 @@ class Attribution(Base):
 
 
 class Entry(Base):
+    loyalty_policy: Mapped[UUID | None] = mapped_column(
+        ForeignKey("policy_revisions.id")
+    )
+    origin: Mapped[UUID | None] = mapped_column(ForeignKey("partner_ledger.id"))
     __tablename__ = "partner_ledger"
     __table_args__ = (
         UniqueConstraint("outlet", "source", "kind"),
