@@ -611,13 +611,33 @@ try {
     if(engine==='chromium'){
       const ticket=receipt.locator('.api-ticket')
       await ticket.evaluate(el=>el.setAttribute('data-print','selected'))
-      const pdf=await page.pdf({width:'80mm',height:'180mm',displayHeaderFooter:false})
-      const text=execFileSync('pdftotext',['-','-'],{input:pdf,encoding:'utf8'})
-      for(const phrase of ['SANDBOX','TEA1','Total LKR 1600','Electronic 400','Change 200'])assert(text.includes(phrase),text)
-      assert(!text.includes('Close shift')&&!text.includes('Synced offline sale'))
-      assert.equal(text.split('Receipt copy').length,2)
+      for (const [paper,width,height] of [['Auto','80mm','180mm'],['58 mm','58mm','180mm'],['80 mm','80mm','180mm'],['A4','210mm','297mm'],['Letter','8.5in','11in']]){
+        await page.evaluate(size=>{document.body.dataset.paper=size},paper)
+        const pdf=await page.pdf({width,height,displayHeaderFooter:false,preferCSSPageSize:true})
+        const text=execFileSync('pdftotext',['-','-'],{input:pdf,encoding:'utf8'})
+        for(const phrase of ['SANDBOX','TEA1','Total LKR 1600','Electronic 400','Change 200'])assert(text.includes(phrase),text)
+        assert(!text.includes('Close shift')&&!text.includes('Synced offline sale'))
+        assert.equal(text.split('Receipt copy').length,2)
+        assert.equal(text.split('\f').filter(part=>part.trim()).length,1)
+      }
+      await page.evaluate(()=>{delete document.body.dataset.paper})
       await ticket.evaluate(el=>el.removeAttribute('data-print'))
     }
+    const paperSettings=page.locator('details.receipt-settings')
+    await paperSettings.locator('summary').click()
+    await page.getByLabel('Printer paper').selectOption('58 mm')
+    await page.evaluate(()=>{window.print=()=>{throw new Error('Printer offline')}})
+    await receipt.getByRole('button',{name:'Reprint receipt'}).click()
+    await expect(receipt.getByRole('alert')).toContainText('Printing unavailable')
+    await expect(receipt.locator('.api-ticket')).toBeVisible()
+    await expect(page.locator('[data-print],.ticket-path,body[data-paper]')).toHaveCount(0)
+    if(engine==='chromium'){
+      const [copy]=await Promise.all([page.waitForEvent('download'),receipt.getByRole('button',{name:'Save receipt text'}).click()])
+      const data=readFileSync(await copy.path(),'utf8')
+      assert(data.includes('TEA1')&&data.includes('1600.00')&&!data.includes('Close shift'))
+    }
+    await receipt.getByRole('button',{name:'Hide receipt preview'}).click()
+    await paperSettings.locator('summary').click()
     await page.getByLabel('Counted cash').fill('2800')
     await click('Close shift')
     await page.getByRole('button',{name:/Close day/}).click()

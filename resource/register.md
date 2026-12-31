@@ -29,3 +29,5 @@ Keyboard scanner simulation, customer display in a second tab, a 390 px mobile l
 ## Verification and recovery
 
 Run scripts/check.sh against disposable PostgreSQL, including [register cases](../tests/test_register.py) and [existing POS regressions](../tests/test_pos.py). Build the sibling frontend with npm run build:api and run BIMKETHA_API_BUILD=1 pytest -q tests/browser_catalog.py. The extension uses existing review, receipt JSON and partner ledger storage. No schema migration is required. Before reverting clients, drain device queues and resolve holds and discounts. Keep a compatible server for stored commands, receipts and approvals. Preserve history and use forward fixes for posted transactions.
+
+See the [physical device worksheet](device-acceptance.csv) for driver, scanner, display, POS mobile, recovery and training checks on real equipment. Keep completed copies private.

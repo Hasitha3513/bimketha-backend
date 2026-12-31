@@ -1,0 +1,9 @@
+Check,Device,Acceptance condition,Outlet,Model / OS / browser / driver,Operator reference,Timestamp with timezone,Evidence reference,Actual result,Status
+POS-01,Printer setup,OS test page feeds cleanly at 100 percent on selected media,,,,,,,Pending
+POS-02,Original receipt,One legible physical receipt for the selected sandbox sale with intact totals,,,,,,,Pending
+POS-03,Reprint,Same ID and amounts as the original with one stock movement and one payment,,,,,,,Pending
+POS-04,Scanner,One pack per valid scan and zero additions for an invalid code,,,,,,,Pending
+POS-05,Customer screen,Correct quantity and total with no staff or member details. Clears after checkout.,,,,,,,Pending
+POS-06,Mobile POS,Touch checkout and order history fit the target screen,,,,,,,Pending
+POS-07,Training,"Practice payment leaves sales, balance, stock and saved queue unchanged",,,,,,,Pending
+POS-08,Recovery,Reconnect once and reconcile offline receipt against one recorded sale,,,,,,,Pending
