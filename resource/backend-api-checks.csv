@@ -185,3 +185,7 @@ Contract,Browser 2xx,Method,Path,Next verification
 ✓,✓,POST,/api/v1/outlets/{outlet}/payout-review,D04 · tests/browser_d04.mjs and tests/test_d04.py · payout controls
 ✓,✓,GET,/api/v1/outlets/{outlet}/tax-policy,D03 · tests/browser_d03.mjs and tests/test_d03.py · tax settings
 ✓,✓,POST,/api/v1/outlets/{outlet}/tax-policy,D03 · tests/browser_d03.mjs and tests/test_d03.py · tax settings
+✓,✓,GET,/api/v1/outlets/{outlet}/royalty-policy,D02 · tests/browser_d02.mjs and tests/test_d02.py · franchise royalties
+✓,✓,POST,/api/v1/outlets/{outlet}/royalty-policy,D02 · tests/browser_d02.mjs and tests/test_d02.py · franchise royalties
+✓,✓,GET,/api/v1/outlets/{outlet}/royalty-review,D02 · tests/browser_d02.mjs and tests/test_d02.py · franchise royalties
+✓,✓,POST,/api/v1/outlets/{outlet}/royalty-review,D02 · tests/browser_d02.mjs and tests/test_d02.py · franchise royalties

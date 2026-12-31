@@ -12,6 +12,7 @@ from . import (
     provenance,
     refunds,
     roles,
+    royalty,
     service,
     settlement,
     tax,
@@ -180,3 +181,15 @@ def revise_tax(
     db: DB, user: User, outlet: Key, data: tax.Proposal | tax.Approval
 ) -> tax.Revision:
     return tax.change(db, user.id, outlet, data)
+
+
+@router.get("/royalty-policy")
+def royalty_policy(db: DB, user: User, outlet: Key) -> royalty.Panel:
+    return royalty.panel(db, user.id, outlet)
+
+
+@router.post("/royalty-policy")
+def revise_royalty(
+    db: DB, user: User, outlet: Key, data: royalty.Proposal | royalty.Approval
+) -> royalty.Revision:
+    return royalty.change(db, user.id, outlet, data)

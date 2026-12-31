@@ -299,3 +299,7 @@ Migration 0039 adds a nullable payout policy reference and immutable payout even
 ## D03 retail tax
 
 [Tax settings](resource/d03.md) use the independently approved governance stream for each outlet. The commercial simulator stays isolated. Orders and POS calculate discounted merchandise per line and freeze public tax details in the existing JSON snapshots. Payments owns the linked refund credit in migration 0040. Exchanges use original allocations and separately price replacements. Partner rewards exclude the recorded tax. The server rejects stale quotes, mismatched tenders and offline issue with active tax. Registration and accountant references remain in governance. Sandbox rules confer no production approval.
+
+## D02 monthly franchise royalties
+
+[Franchise royalties](resource/d02.md) bind outlet policy revisions to a signed agreement reference and version. POS issue and fulfilled web sales record eligible turnover under the partner lock. Reversals follow the original ledger link. Monthly calculations retain historical rates. Configured turnover carries no separate per-sale royalty deduction. Finance prepares statements, receipts and credit offsets. Business Owner review and Finance posting recheck authorization, amounts and D05 reconciliation. Migration 0041 adds a nullable ledger policy reference and append-only events with actor replay keys and outlet evidence uniqueness. Partners see their own posted amounts. Live terms remain open.

@@ -110,6 +110,7 @@ def append(
     *,
     policy_id: UUID | None = None,
     payout_id: UUID | None = None,
+    royalty_id: UUID | None = None,
     origin: UUID | None = None,
 ) -> None:
     if amount:
@@ -125,6 +126,7 @@ def append(
                 reversal_of=reverse,
                 loyalty_policy=policy_id,
                 payout_policy=payout_id,
+                royalty_policy=royalty_id,
                 origin=origin,
                 created=now(),
             )
@@ -171,6 +173,12 @@ def deliver(db: Session, outlet: str, buyer: UUID, order: UUID, total: Decimal) 
         from app.features.payments.credits import eligible_spend
 
         eligible = eligible_spend(db, sale, total)
+    from app.features.governance import royalty
+
+    if royalty.active(db, outlet):
+        from app.features.payments.credits import eligible_spend
+
+        turnover(db, outlet, order, eligible_spend(db, sale, total), web=True)
     earn(db, outlet, buyer, order, eligible, policy, channel="web")
     link = db.get(Attribution, order)
     if not link:
@@ -212,7 +220,9 @@ def deliver(db: Session, outlet: str, buyer: UUID, order: UUID, total: Decimal) 
     )
 
 
-def turnover(db: Session, outlet: str, receipt: UUID, total: Decimal) -> None:
+def turnover(
+    db: Session, outlet: str, receipt: UUID, total: Decimal, *, web: bool = False
+) -> None:
     lock(db, "partners:" + outlet)
     a = db.scalar(
         select(Agreement).where(
@@ -220,6 +230,28 @@ def turnover(db: Session, outlet: str, receipt: UUID, total: Decimal) -> None:
         )
     )
     if a and repo.enabled(db, a):
+        from app.features.governance import royalty
+
+        config = royalty.active(db, outlet)
+        if config:
+            rules = config.proposal.rules
+            included = (
+                rules.enabled
+                and (rules.web if web else rules.pos)
+                and (rules.agreement, rules.agreement_version) == (a.id, a.version)
+            )
+            if included or not web:
+                append(
+                    db,
+                    outlet,
+                    a.owner,
+                    receipt,
+                    "turnover",
+                    total,
+                    a.version,
+                    royalty_id=config.id if included else None,
+                )
+            return
         append(db, outlet, a.owner, receipt, "turnover", total, a.version)
         append(
             db,
@@ -255,6 +287,7 @@ def reverse(db: Session, outlet: str, source: UUID) -> None:
             row.id,
             policy_id=row.loyalty_policy,
             payout_id=row.payout_policy,
+            royalty_id=row.royalty_policy,
         )
 
 
@@ -424,6 +457,7 @@ def exchange(
             origin=row.id,
             policy_id=row.loyalty_policy,
             payout_id=row.payout_policy,
+            royalty_id=row.royalty_policy,
         )
         result[row.kind] = str(delta)
     return result

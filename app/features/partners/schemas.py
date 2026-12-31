@@ -13,6 +13,7 @@ from app.features.inventory.schemas import Code, Command, Money
 
 from .loyalty import Statement as LoyaltyStatement
 from .payout_view import Balance as PayoutBalance
+from .royalty_view import Summary as RoyaltySummary
 
 Rate = Annotated[Decimal, Field(ge=0, le=100, decimal_places=2)]
 Amount = Annotated[Decimal, Field(ge=0, max_digits=14, decimal_places=2)]
@@ -302,6 +303,7 @@ class PartnerSale(BaseModel):
 
 
 class PartnerDesk(BaseModel):
+    royalty: RoyaltySummary | None = None
     payout: PayoutBalance | None = None
     cycles: SettlementRules | None = None
     loyalty: LoyaltyStatement | None = None

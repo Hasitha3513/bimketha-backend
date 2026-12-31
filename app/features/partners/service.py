@@ -22,6 +22,7 @@ from . import (
     periods,
     reconciliation,
     rewards,
+    royalties,
     trade,
 )
 from . import repository as repo
@@ -94,6 +95,7 @@ def desk(db: Session, actor: UUID, outlet: str, staff: bool) -> PartnerDesk:
     config = settlement.active(db, outlet)
     pay = payout.active(db, outlet)
     return PartnerDesk(
+        royalty=None if staff else royalties.summary(db, contracts),
         payout=payouts.balance(db, outlet, actor, pay)
         if pay and not staff and any(a.kind == "agent" for a in contracts)
         else None,

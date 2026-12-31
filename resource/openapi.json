@@ -1,38 +1,6 @@
 {
   "components": {
     "schemas": {
-      "Account": {
-        "properties": {
-          "balance": {
-            "$ref": "#/components/schemas/Balance"
-          },
-          "payee": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Payee"
-          },
-          "requests": {
-            "items": {
-              "$ref": "#/components/schemas/Request"
-            },
-            "title": "Requests",
-            "type": "array"
-          }
-        },
-        "required": [
-          "balance",
-          "payee",
-          "requests"
-        ],
-        "title": "Account",
-        "type": "object"
-      },
       "AccountRow": {
         "properties": {
           "balance": {
@@ -64,65 +32,6 @@
           "balance"
         ],
         "title": "AccountRow",
-        "type": "object"
-      },
-      "Activity": {
-        "properties": {
-          "fulfillment": {
-            "title": "Fulfillment",
-            "type": "string"
-          },
-          "history": {
-            "items": {
-              "$ref": "#/components/schemas/OrderTransition"
-            },
-            "title": "History",
-            "type": "array"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "outlet": {
-            "title": "Outlet",
-            "type": "string"
-          },
-          "payment": {
-            "title": "Payment",
-            "type": "string"
-          },
-          "refund": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Refund"
-          },
-          "state": {
-            "title": "State",
-            "type": "string"
-          },
-          "total": {
-            "title": "Total",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "outlet",
-          "state",
-          "payment",
-          "fulfillment",
-          "refund",
-          "total",
-          "history"
-        ],
-        "title": "Activity",
         "type": "object"
       },
       "AddressQuote": {
@@ -3236,6 +3145,36 @@
         "title": "ContentEdit",
         "type": "object"
       },
+      "Contract": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "owner": {
+            "format": "uuid",
+            "title": "Owner",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "owner",
+          "name"
+        ],
+        "title": "Contract",
+        "type": "object"
+      },
       "ContractView": {
         "properties": {
           "active": {
@@ -3871,72 +3810,6 @@
         "title": "Debt",
         "type": "object"
       },
-      "Decide": {
-        "additionalProperties": false,
-        "properties": {
-          "action": {
-            "enum": [
-              "approve",
-              "reject",
-              "post"
-            ],
-            "title": "Action",
-            "type": "string"
-          },
-          "collected": {
-            "anyOf": [
-              {
-                "minimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "default": "0",
-            "title": "Collected"
-          },
-          "key": {
-            "format": "uuid",
-            "title": "Key",
-            "type": "string"
-          },
-          "reason": {
-            "maxLength": 80,
-            "minLength": 1,
-            "pattern": "^[^\\x00-\\x1f]+$",
-            "title": "Reason",
-            "type": "string"
-          },
-          "reference": {
-            "anyOf": [
-              {
-                "maxLength": 80,
-                "minLength": 1,
-                "pattern": "^[^\\x00-\\x1f]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reference"
-          },
-          "review": {
-            "format": "uuid",
-            "title": "Review",
-            "type": "string"
-          }
-        },
-        "required": [
-          "reason",
-          "key",
-          "action",
-          "review"
-        ],
-        "title": "Decide",
-        "type": "object"
-      },
       "Delegation": {
         "additionalProperties": false,
         "properties": {
@@ -4561,37 +4434,6 @@
           "amount"
         ],
         "title": "Document",
-        "type": "object"
-      },
-      "Draft": {
-        "additionalProperties": false,
-        "properties": {
-          "content": {
-            "maxLength": 10000,
-            "minLength": 1,
-            "pattern": "\\S",
-            "title": "Content",
-            "type": "string"
-          },
-          "reason": {
-            "maxLength": 80,
-            "minLength": 1,
-            "pattern": "^[^\\x00-\\x1f]+$",
-            "title": "Reason",
-            "type": "string"
-          },
-          "version": {
-            "minimum": 0.0,
-            "title": "Version",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "reason",
-          "version",
-          "content"
-        ],
-        "title": "Draft",
         "type": "object"
       },
       "DraftSnapshot": {
@@ -7834,109 +7676,6 @@
         },
         "type": "object"
       },
-      "Line": {
-        "properties": {
-          "breakdown": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Breakdown"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "coupon_share": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Coupon Share"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          },
-          "original": {
-            "title": "Original",
-            "type": "string"
-          },
-          "price": {
-            "title": "Price",
-            "type": "string"
-          },
-          "product": {
-            "format": "uuid",
-            "title": "Product",
-            "type": "string"
-          },
-          "promotion": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Promotion"
-          },
-          "revision": {
-            "format": "uuid",
-            "title": "Revision",
-            "type": "string"
-          },
-          "size": {
-            "title": "Size",
-            "type": "integer"
-          },
-          "sku": {
-            "title": "Sku",
-            "type": "string"
-          },
-          "slug": {
-            "title": "Slug",
-            "type": "string"
-          },
-          "subtotal": {
-            "title": "Subtotal",
-            "type": "string"
-          },
-          "tax": {
-            "default": "0.00",
-            "title": "Tax",
-            "type": "string"
-          },
-          "unit": {
-            "title": "Unit",
-            "type": "string"
-          },
-          "units": {
-            "title": "Units",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "product",
-          "revision",
-          "slug",
-          "sku",
-          "name",
-          "size",
-          "unit",
-          "units",
-          "original",
-          "promotion",
-          "price",
-          "subtotal"
-        ],
-        "title": "Line",
-        "type": "object"
-      },
       "LinkStart": {
         "additionalProperties": false,
         "properties": {
@@ -8449,7 +8188,7 @@
             "type": "string"
           },
           "programme": {
-            "$ref": "#/components/schemas/Statement-Output"
+            "$ref": "#/components/schemas/app__features__partners__loyalty__Statement"
           },
           "referral": {
             "title": "Referral",
@@ -9909,7 +9648,7 @@
           "loyalty": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Statement-Output"
+                "$ref": "#/components/schemas/app__features__partners__loyalty__Statement"
               },
               {
                 "type": "null"
@@ -9944,6 +9683,16 @@
             },
             "title": "Requests",
             "type": "array"
+          },
+          "royalty": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Summary"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "sales": {
             "items": {
@@ -11844,7 +11593,7 @@
           },
           "lines": {
             "items": {
-              "$ref": "#/components/schemas/Line"
+              "$ref": "#/components/schemas/app__features__orders__schemas__Line"
             },
             "title": "Lines",
             "type": "array"
@@ -16054,74 +15803,6 @@
         "title": "Statement",
         "type": "object"
       },
-      "Statement-Output": {
-        "properties": {
-          "active": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Public"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "annual": {
-            "title": "Annual",
-            "type": "string"
-          },
-          "balance": {
-            "title": "Balance",
-            "type": "string"
-          },
-          "expired": {
-            "title": "Expired",
-            "type": "string"
-          },
-          "notices": {
-            "items": {
-              "$ref": "#/components/schemas/Notice"
-            },
-            "title": "Notices",
-            "type": "array"
-          },
-          "review": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Review"
-          },
-          "scheduled": {
-            "items": {
-              "$ref": "#/components/schemas/Public"
-            },
-            "title": "Scheduled",
-            "type": "array"
-          },
-          "tier": {
-            "title": "Tier",
-            "type": "string"
-          }
-        },
-        "required": [
-          "active",
-          "scheduled",
-          "notices",
-          "annual",
-          "expired",
-          "balance",
-          "review",
-          "tier"
-        ],
-        "title": "Statement",
-        "type": "object"
-      },
       "Statements": {
         "properties": {
           "chart": {
@@ -16402,6 +16083,40 @@
           "rating"
         ],
         "title": "Story",
+        "type": "object"
+      },
+      "Summary": {
+        "properties": {
+          "balance": {
+            "title": "Balance",
+            "type": "string"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "string"
+          },
+          "receipts": {
+            "items": {
+              "$ref": "#/components/schemas/app__features__partners__royalty_view__Receipt"
+            },
+            "title": "Receipts",
+            "type": "array"
+          },
+          "statements": {
+            "items": {
+              "$ref": "#/components/schemas/app__features__partners__royalty_view__Statement"
+            },
+            "title": "Statements",
+            "type": "array"
+          }
+        },
+        "required": [
+          "receipts",
+          "balance",
+          "overdue",
+          "statements"
+        ],
+        "title": "Summary",
         "type": "object"
       },
       "SupplierOffer": {
@@ -19794,6 +19509,408 @@
         "title": "Rules",
         "type": "object"
       },
+      "app__features__governance__royalty__Panel": {
+        "properties": {
+          "contract": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Contract"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "defaults": {
+            "$ref": "#/components/schemas/app__features__governance__royalty__Rules-Output"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/app__features__governance__royalty__Revision"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "pending": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__features__governance__royalty__Revision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "contract",
+          "defaults",
+          "version",
+          "pending",
+          "history"
+        ],
+        "title": "Panel",
+        "type": "object"
+      },
+      "app__features__governance__royalty__Proposal-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "propose",
+            "title": "Action",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/app__features__governance__royalty__Rules-Input"
+          },
+          "version": {
+            "minimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reason",
+          "action",
+          "version",
+          "rules"
+        ],
+        "title": "Proposal",
+        "type": "object"
+      },
+      "app__features__governance__royalty__Proposal-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "propose",
+            "title": "Action",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/app__features__governance__royalty__Rules-Output"
+          },
+          "version": {
+            "minimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reason",
+          "action",
+          "version",
+          "rules"
+        ],
+        "title": "Proposal",
+        "type": "object"
+      },
+      "app__features__governance__royalty__Revision": {
+        "properties": {
+          "approved_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved By"
+          },
+          "author": {
+            "format": "uuid",
+            "title": "Author",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "proposal": {
+            "$ref": "#/components/schemas/app__features__governance__royalty__Proposal-Output"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "author",
+          "approved_by",
+          "proposal"
+        ],
+        "title": "Revision",
+        "type": "object"
+      },
+      "app__features__governance__royalty__Rules-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "agreement": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agreement"
+          },
+          "agreement_version": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agreement Version"
+          },
+          "due_day": {
+            "default": 10,
+            "maximum": 31.0,
+            "minimum": 1.0,
+            "title": "Due Day",
+            "type": "integer"
+          },
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "offsets": {
+            "default": true,
+            "title": "Offsets",
+            "type": "boolean"
+          },
+          "pos": {
+            "default": true,
+            "title": "Pos",
+            "type": "boolean"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 100.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "default": "5",
+            "title": "Rate"
+          },
+          "signed_reference": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "minLength": 1,
+                "pattern": "^[^\\x00-\\x1f]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signed Reference"
+          },
+          "threshold": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Threshold"
+          },
+          "upper_rate": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upper Rate"
+          },
+          "web": {
+            "default": true,
+            "title": "Web",
+            "type": "boolean"
+          }
+        },
+        "title": "Rules",
+        "type": "object"
+      },
+      "app__features__governance__royalty__Rules-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "agreement": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agreement"
+          },
+          "agreement_version": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agreement Version"
+          },
+          "due_day": {
+            "default": 10,
+            "maximum": 31.0,
+            "minimum": 1.0,
+            "title": "Due Day",
+            "type": "integer"
+          },
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "offsets": {
+            "default": true,
+            "title": "Offsets",
+            "type": "boolean"
+          },
+          "pos": {
+            "default": true,
+            "title": "Pos",
+            "type": "boolean"
+          },
+          "rate": {
+            "default": "5",
+            "title": "Rate",
+            "type": "string"
+          },
+          "signed_reference": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "minLength": 1,
+                "pattern": "^[^\\x00-\\x1f]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signed Reference"
+          },
+          "threshold": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Threshold"
+          },
+          "upper_rate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upper Rate"
+          },
+          "web": {
+            "default": true,
+            "title": "Web",
+            "type": "boolean"
+          }
+        },
+        "title": "Rules",
+        "type": "object"
+      },
+      "app__features__governance__schemas__Draft": {
+        "additionalProperties": false,
+        "properties": {
+          "content": {
+            "maxLength": 10000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Content",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reason",
+          "version",
+          "content"
+        ],
+        "title": "Draft",
+        "type": "object"
+      },
       "app__features__governance__schemas__Revision": {
         "properties": {
           "approved_by": {
@@ -20733,11 +20850,273 @@
         "title": "Desk",
         "type": "object"
       },
+      "app__features__orders__schemas__Activity": {
+        "properties": {
+          "fulfillment": {
+            "title": "Fulfillment",
+            "type": "string"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/OrderTransition"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "outlet": {
+            "title": "Outlet",
+            "type": "string"
+          },
+          "payment": {
+            "title": "Payment",
+            "type": "string"
+          },
+          "refund": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refund"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "outlet",
+          "state",
+          "payment",
+          "fulfillment",
+          "refund",
+          "total",
+          "history"
+        ],
+        "title": "Activity",
+        "type": "object"
+      },
+      "app__features__orders__schemas__Line": {
+        "properties": {
+          "breakdown": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Breakdown"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coupon_share": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coupon Share"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "original": {
+            "title": "Original",
+            "type": "string"
+          },
+          "price": {
+            "title": "Price",
+            "type": "string"
+          },
+          "product": {
+            "format": "uuid",
+            "title": "Product",
+            "type": "string"
+          },
+          "promotion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Promotion"
+          },
+          "revision": {
+            "format": "uuid",
+            "title": "Revision",
+            "type": "string"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "sku": {
+            "title": "Sku",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "subtotal": {
+            "title": "Subtotal",
+            "type": "string"
+          },
+          "tax": {
+            "default": "0.00",
+            "title": "Tax",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "units": {
+            "title": "Units",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "product",
+          "revision",
+          "slug",
+          "sku",
+          "name",
+          "size",
+          "unit",
+          "units",
+          "original",
+          "promotion",
+          "price",
+          "subtotal"
+        ],
+        "title": "Line",
+        "type": "object"
+      },
+      "app__features__partners__loyalty__Statement": {
+        "properties": {
+          "active": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Public"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "annual": {
+            "title": "Annual",
+            "type": "string"
+          },
+          "balance": {
+            "title": "Balance",
+            "type": "string"
+          },
+          "expired": {
+            "title": "Expired",
+            "type": "string"
+          },
+          "notices": {
+            "items": {
+              "$ref": "#/components/schemas/Notice"
+            },
+            "title": "Notices",
+            "type": "array"
+          },
+          "review": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review"
+          },
+          "scheduled": {
+            "items": {
+              "$ref": "#/components/schemas/Public"
+            },
+            "title": "Scheduled",
+            "type": "array"
+          },
+          "tier": {
+            "title": "Tier",
+            "type": "string"
+          }
+        },
+        "required": [
+          "active",
+          "scheduled",
+          "notices",
+          "annual",
+          "expired",
+          "balance",
+          "review",
+          "tier"
+        ],
+        "title": "Statement",
+        "type": "object"
+      },
+      "app__features__partners__payout_view__Account": {
+        "properties": {
+          "balance": {
+            "$ref": "#/components/schemas/Balance"
+          },
+          "payee": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payee"
+          },
+          "requests": {
+            "items": {
+              "$ref": "#/components/schemas/Request"
+            },
+            "title": "Requests",
+            "type": "array"
+          }
+        },
+        "required": [
+          "balance",
+          "payee",
+          "requests"
+        ],
+        "title": "Account",
+        "type": "object"
+      },
       "app__features__partners__payout_view__Desk": {
         "properties": {
           "accounts": {
             "items": {
-              "$ref": "#/components/schemas/Account"
+              "$ref": "#/components/schemas/app__features__partners__payout_view__Account"
             },
             "title": "Accounts",
             "type": "array"
@@ -21079,6 +21458,452 @@
         "title": "History",
         "type": "object"
       },
+      "app__features__partners__royalties__Account": {
+        "properties": {
+          "balance": {
+            "title": "Balance",
+            "type": "string"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/app__features__partners__royalties__Activity"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "offsets": {
+            "title": "Offsets",
+            "type": "boolean"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "string"
+          },
+          "owner": {
+            "format": "uuid",
+            "title": "Owner",
+            "type": "string"
+          },
+          "pending": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__features__partners__royalties__Activity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__features__partners__royalty_view__Statement"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "receipts": {
+            "items": {
+              "$ref": "#/components/schemas/app__features__partners__royalty_view__Receipt"
+            },
+            "title": "Receipts",
+            "type": "array"
+          },
+          "reviewer": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer"
+          },
+          "statements": {
+            "items": {
+              "$ref": "#/components/schemas/app__features__partners__royalty_view__Statement"
+            },
+            "title": "Statements",
+            "type": "array"
+          }
+        },
+        "required": [
+          "owner",
+          "name",
+          "balance",
+          "overdue",
+          "offsets",
+          "preview",
+          "pending",
+          "reviewer",
+          "history",
+          "statements",
+          "receipts"
+        ],
+        "title": "Account",
+        "type": "object"
+      },
+      "app__features__partners__royalties__Activity": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "actor": {
+            "format": "uuid",
+            "title": "Actor",
+            "type": "string"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "target": {
+            "format": "uuid",
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "actor",
+          "target",
+          "action",
+          "reason",
+          "reference",
+          "amount"
+        ],
+        "title": "Activity",
+        "type": "object"
+      },
+      "app__features__partners__royalties__Decide": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "approve",
+              "post",
+              "reject"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "owner": {
+            "format": "uuid",
+            "title": "Owner",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "target": {
+            "format": "uuid",
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "owner",
+          "action",
+          "target"
+        ],
+        "title": "Decide",
+        "type": "object"
+      },
+      "app__features__partners__royalties__Desk": {
+        "properties": {
+          "accounts": {
+            "items": {
+              "$ref": "#/components/schemas/app__features__partners__royalties__Account"
+            },
+            "title": "Accounts",
+            "type": "array"
+          },
+          "actor": {
+            "format": "uuid",
+            "title": "Actor",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "actor",
+          "role",
+          "accounts"
+        ],
+        "title": "Desk",
+        "type": "object"
+      },
+      "app__features__partners__royalties__Draft": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "statement",
+              "payment",
+              "offset"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Amount"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "month": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Month"
+          },
+          "owner": {
+            "format": "uuid",
+            "title": "Owner",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "reference": {
+            "maxLength": 160,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reference",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "owner",
+          "action",
+          "reference",
+          "amount"
+        ],
+        "title": "Draft",
+        "type": "object"
+      },
+      "app__features__partners__royalty_view__Line": {
+        "properties": {
+          "agreement_version": {
+            "title": "Agreement Version",
+            "type": "integer"
+          },
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "entry": {
+            "format": "uuid",
+            "title": "Entry",
+            "type": "string"
+          },
+          "fee": {
+            "title": "Fee",
+            "type": "string"
+          },
+          "original": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original"
+          },
+          "rate": {
+            "title": "Rate",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "source": {
+            "format": "uuid",
+            "title": "Source",
+            "type": "string"
+          },
+          "threshold": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Threshold"
+          },
+          "upper_rate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upper Rate"
+          }
+        },
+        "required": [
+          "entry",
+          "source",
+          "original",
+          "amount",
+          "revision",
+          "agreement_version",
+          "rate",
+          "threshold",
+          "upper_rate",
+          "fee"
+        ],
+        "title": "Line",
+        "type": "object"
+      },
+      "app__features__partners__royalty_view__Receipt": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "posted": {
+            "format": "date",
+            "title": "Posted",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "posted",
+          "kind",
+          "amount"
+        ],
+        "title": "Receipt",
+        "type": "object"
+      },
+      "app__features__partners__royalty_view__Statement": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "due": {
+            "format": "date",
+            "title": "Due",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/app__features__partners__royalty_view__Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "month": {
+            "format": "date",
+            "title": "Month",
+            "type": "string"
+          },
+          "turnover": {
+            "title": "Turnover",
+            "type": "string"
+          }
+        },
+        "required": [
+          "month",
+          "due",
+          "turnover",
+          "amount",
+          "lines"
+        ],
+        "title": "Statement",
+        "type": "object"
+      },
       "app__features__partners__schemas__Terms": {
         "additionalProperties": false,
         "properties": {
@@ -21262,6 +22087,72 @@
         "title": "Receipt",
         "type": "object"
       },
+      "app__features__pos__schemas__Decide": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "approve",
+              "reject",
+              "post"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "collected": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "default": "0",
+            "title": "Collected"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "pattern": "^[^\\x00-\\x1f]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "review": {
+            "format": "uuid",
+            "title": "Review",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "review"
+        ],
+        "title": "Decide",
+        "type": "object"
+      },
       "app__features__pos__schemas__Offer": {
         "properties": {
           "accepted": {
@@ -21387,7 +22278,7 @@
   },
   "info": {
     "title": "BIMKETHA API",
-    "version": "0.49.0"
+    "version": "0.50.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -24668,7 +25559,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Activity"
+                  "$ref": "#/components/schemas/app__features__orders__schemas__Activity"
                 }
               }
             },
@@ -34552,7 +35443,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Draft"
+                "$ref": "#/components/schemas/app__features__governance__schemas__Draft"
               }
             }
           },
@@ -35034,7 +35925,7 @@
               "schema": {
                 "discriminator": {
                   "mapping": {
-                    "approve": "#/components/schemas/Decide",
+                    "approve": "#/components/schemas/app__features__pos__schemas__Decide",
                     "approve_offline": "#/components/schemas/ApproveOffline",
                     "cash_in": "#/components/schemas/Drawer",
                     "cash_out": "#/components/schemas/Drawer",
@@ -35047,9 +35938,9 @@
                     "hold": "#/components/schemas/Basket",
                     "open": "#/components/schemas/OpenShift",
                     "partial": "#/components/schemas/Estimate",
-                    "post": "#/components/schemas/Decide",
+                    "post": "#/components/schemas/app__features__pos__schemas__Decide",
                     "propose_offline": "#/components/schemas/ProposeOffline-Input",
-                    "reject": "#/components/schemas/Decide",
+                    "reject": "#/components/schemas/app__features__pos__schemas__Decide",
                     "renew_offline": "#/components/schemas/RenewOffline",
                     "resume": "#/components/schemas/Release",
                     "reverse": "#/components/schemas/RequestReversal"
@@ -35085,7 +35976,7 @@
                     "$ref": "#/components/schemas/Exchange"
                   },
                   {
-                    "$ref": "#/components/schemas/Decide"
+                    "$ref": "#/components/schemas/app__features__pos__schemas__Decide"
                   },
                   {
                     "$ref": "#/components/schemas/CloseDay"
@@ -36988,6 +37879,450 @@
         "summary": "Propose",
         "tags": [
           "governance"
+        ]
+      }
+    },
+    "/api/v1/outlets/{outlet}/royalty-policy": {
+      "get": {
+        "operationId": "royalty_policy_api_v1_outlets__outlet__royalty_policy_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__features__governance__royalty__Panel"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Royalty Policy",
+        "tags": [
+          "governance"
+        ]
+      },
+      "post": {
+        "operationId": "revise_royalty_api_v1_outlets__outlet__royalty_policy_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/app__features__governance__royalty__Proposal-Input"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Approval"
+                  }
+                ],
+                "title": "Data"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__features__governance__royalty__Revision"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Revise Royalty",
+        "tags": [
+          "governance"
+        ]
+      }
+    },
+    "/api/v1/outlets/{outlet}/royalty-review": {
+      "get": {
+        "operationId": "royalty_review_api_v1_outlets__outlet__royalty_review_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__features__partners__royalties__Desk"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Royalty Review",
+        "tags": [
+          "partners"
+        ]
+      },
+      "post": {
+        "operationId": "royalty_action_api_v1_outlets__outlet__royalty_review_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/app__features__partners__royalties__Draft"
+                  },
+                  {
+                    "$ref": "#/components/schemas/app__features__partners__royalties__Decide"
+                  }
+                ],
+                "title": "Data"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__features__partners__royalties__Desk"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Royalty Action",
+        "tags": [
+          "partners"
         ]
       }
     },

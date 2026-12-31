@@ -57,6 +57,9 @@ class Attribution(Base):
 
 
 class Entry(Base):
+    royalty_policy: Mapped[UUID | None] = mapped_column(
+        ForeignKey("policy_revisions.id")
+    )
     payout_policy: Mapped[UUID | None] = mapped_column(
         ForeignKey("policy_revisions.id")
     )
@@ -144,4 +147,24 @@ class PayoutEvent(Base):
     target: Mapped[UUID]
     action: Mapped[str]
     command: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    created: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class RoyaltyEvent(Base):
+    __tablename__ = "royalty_events"
+    __table_args__ = (
+        UniqueConstraint("actor", "key"),
+        UniqueConstraint("outlet", "slot"),
+    )
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    outlet: Mapped[str] = mapped_column(index=True)
+    owner: Mapped[UUID] = mapped_column(ForeignKey("accounts.id"), index=True)
+    actor: Mapped[UUID] = mapped_column(ForeignKey("accounts.id"))
+    policy: Mapped[UUID] = mapped_column(ForeignKey("policy_revisions.id"))
+    key: Mapped[UUID]
+    slot: Mapped[str | None]
+    target: Mapped[UUID]
+    action: Mapped[str]
+    command: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    details: Mapped[dict[str, Any]] = mapped_column(JSONB)
     created: Mapped[datetime] = mapped_column(DateTime(timezone=True))

@@ -27,6 +27,8 @@ Recalculate after returns. Record any difference as a linked adjustment on the n
 
 ## D02 · Franchise royalty
 
+[Sandbox settings and monthly workflow](d02.md)
+
 Mode percent · Rate 5
 
 **Turnover basis**

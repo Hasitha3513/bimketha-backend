@@ -10,7 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.features.finance import service as finance
-from app.features.governance import refunds
+from app.features.governance import refunds, royalty
 from app.features.governance.service import require
 from app.features.identity.service import active_account
 from app.features.inventory import service as stock
@@ -271,6 +271,17 @@ def decide(db: Session, actor: UUID, row: Review, cmd: Decide) -> TillResult:
             if basis
             else {}
         )
+        # The return reverses its original rate. Replacement stock earns at issue.
+        if data.replacements and royalty.active(db, outlet):
+            replacement = Decimal(q["replacement"]) - sum(
+                (
+                    Decimal(i["breakdown"]["tax"])
+                    for i in q["lines"]
+                    if "breakdown" in i
+                ),
+                Decimal(),
+            )
+            rewards.turnover(db, outlet, row.id, replacement)
         finance.exchange(
             db,
             s.id,
