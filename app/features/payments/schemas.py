@@ -72,6 +72,7 @@ class Review(Reason):
 
 
 class RefundView(BaseModel, from_attributes=True):
+    tax_credit: Decimal | None = None
     line: int | None = None
     units: int | None = None
     amount: Decimal | None = None

@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from app.features.cart.schemas import Item
 from app.features.catalog.service import listing
 from app.features.finance import service as finance
-from app.features.governance import loyalty, refunds
+from app.features.governance import loyalty, refunds, tax
 from app.features.governance.audit import record
 from app.features.governance.service import require
 from app.features.identity.service import active_account
@@ -27,16 +27,18 @@ CASHIERS = ("cashier", "manager")
 
 
 def price(
-    db: Session, outlet: str, items: list[Item]
+    db: Session, outlet: str, items: list[Item], *, replacement: bool = False
 ) -> tuple[list[dict[str, Any]], Decimal]:
     check(len({(i.slug, i.sku) for i in items}) == len(items))
     total = Decimal(0)
     lines = []
+    categories = {}
     for item in sorted(items, key=lambda x: (x.slug, x.sku)):
         page = listing(db, outlet, "en", 1, slug=item.slug, for_checkout=True)
         if not page.items:
             raise HTTPException(409, "unavailable")
         product = page.items[0]
+        categories[item.slug] = product.category.slug
         pack = next((p for p in product.packs if p.sku == item.sku), None)
         if not pack or pack.available < item.units:
             raise HTTPException(409, "stock")
@@ -58,7 +60,28 @@ def price(
                 "subtotal": str(subtotal),
             }
         )
+    rev = tax.active(db, outlet)
+    if rev:
+        for line in lines:
+            line["category"] = categories[str(line["slug"])]
+        if replacement:
+            total = apply_tax(lines, rev, total)
     return lines, total.quantize(Decimal("0.01"))
+
+
+def apply_tax(
+    lines: list[dict[str, Any]], rev: tax.Revision, total: Decimal
+) -> Decimal:
+    gross = sum((Decimal(i["subtotal"]) for i in lines), Decimal())
+    offset = allocated = due = Decimal()
+    for line in lines:
+        offset += Decimal(line["subtotal"])
+        end = (offset * total / gross).quantize(Decimal(".01"))
+        part = tax.calculate(rev, line["slug"], line["category"], end - allocated)
+        line["breakdown"] = part.model_dump(mode="json")
+        allocated = end
+        due += part.due
+    return due
 
 
 def estimate(db: Session, r: Receipt, data: Estimate) -> dict[str, Any]:
@@ -69,10 +92,16 @@ def estimate(db: Session, r: Receipt, data: Estimate) -> dict[str, Any]:
         line = amounts.pop((item.slug, item.sku), None)
         if not line or item.units > line["units"]:
             raise HTTPException(409)
-        returned += Decimal(line["price"]) * item.units
+        returned += (
+            (Decimal(line["breakdown"]["due"]) * item.units / line["units"]).quantize(
+                Decimal(".01")
+            )
+            if "breakdown" in line
+            else Decimal(line["price"]) * item.units
+        )
         count += item.units
     check(count < sum(i["units"] for i in r.lines))
-    lines, replacement = price(db, r.outlet, data.replacements)
+    lines, replacement = price(db, r.outlet, data.replacements, replacement=True)
     same = {(i.slug, i.sku) for i in data.returns} == {
         (i.slug, i.sku) for i in data.replacements
     }
@@ -82,7 +111,8 @@ def estimate(db: Session, r: Receipt, data: Estimate) -> dict[str, Any]:
     split: dict[str, str] = {}
     if policy:
         gross = sum((Decimal(i["subtotal"]) for i in r.lines), Decimal())
-        returned = (returned * r.total / gross).quantize(Decimal(".01"))
+        if "breakdown" not in r.lines[0]:
+            returned = (returned * r.total / gross).quantize(Decimal(".01"))
         check(0 < returned <= r.total)
         if policy.difference is not None:
             check(abs(replacement - returned) <= policy.difference)
@@ -146,6 +176,12 @@ def issue(db: Session, s: Shift, b: Bill, offline: bool) -> Receipt:
             and discount * 100 <= (total - b.saving) * terms.percent
         )
     total -= b.saving + discount
+    rev = tax.active(db, s.outlet)
+    check(b.tax_version == (rev.version if rev else None))
+    if rev:
+        check(total > 0 and not offline)
+        total = apply_tax(lines, rev, total)
+        check(total == b.tax_total)
     if total <= 0 or b.electronic > total or b.electronic + b.cash < total:
         raise HTTPException(409, "tender")
     cash = total - b.electronic
@@ -168,10 +204,13 @@ def issue(db: Session, s: Shift, b: Bill, offline: bool) -> Receipt:
             s.cashier,
             policy,
         )
+    eligible = total - sum(
+        (Decimal(i["breakdown"]["tax"]) for i in lines if "breakdown" in i), Decimal()
+    )
     row = Receipt(
         agent=b.agent,
         estimate=rewards.pos_estimate(
-            db, s.outlet, s.cashier, b.member or b.buyer, b.agent, total
+            db, s.outlet, s.cashier, b.member or b.buyer, b.agent, eligible
         )
         if b.agent
         else None,
@@ -207,7 +246,7 @@ def issue(db: Session, s: Shift, b: Bill, offline: bool) -> Receipt:
             s.outlet,
             b.member,
             row.id,
-            total,
+            eligible,
             policy,
             channel="sync" if offline else "pos",
         )
@@ -215,7 +254,7 @@ def issue(db: Session, s: Shift, b: Bill, offline: bool) -> Receipt:
         finance.till_sale(db, s.id, row.id, cash, b.electronic, credit=True)
     else:
         finance.till_sale(db, s.id, row.id, cash, b.electronic)
-    rewards.turnover(db, s.outlet, row.id, total)
+    rewards.turnover(db, s.outlet, row.id, eligible)
     record(db, s.cashier, "pos.sync" if offline else "pos.sale", row.id, s.outlet)
     return row
 

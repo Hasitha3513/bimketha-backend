@@ -48,6 +48,7 @@ def validate(db: Session, r: Receipt, data: Exchange, delta: Decimal) -> None:
 
 def quote(db: Session, r: Receipt, data: Exchange) -> dict[str, Any]:
     prior = Decimal(0)
+    prior_tax = tax_credit = Decimal()
     previous = Decimal(0)
     used: Counter[tuple[str, str]] = Counter()
     for row in db.scalars(
@@ -55,6 +56,7 @@ def quote(db: Session, r: Receipt, data: Exchange) -> dict[str, Any]:
     ):
         assert row.estimate
         prior += Decimal(row.estimate["original"])
+        prior_tax += Decimal(row.estimate.get("tax_credit", "0"))
         previous += Decimal(row.estimate["surplus"])
         for i in row.payload["returns"]:
             used[i["slug"], i["sku"]] += i["units"]
@@ -71,9 +73,23 @@ def quote(db: Session, r: Receipt, data: Exchange) -> dict[str, Any]:
         check(skip + take <= line["units"])
         start = offset + skip * Decimal(line["price"])
         end = start + take * Decimal(line["price"])
-        net += (end * r.total / gross).quantize(CENT) - (
-            start * r.total / gross
-        ).quantize(CENT)
+        if "breakdown" in line:
+            part = line["breakdown"]
+            tax = Decimal(part["tax"])
+            rounding = (
+                "ROUND_HALF_UP" if part["rounding"] == "half_up" else "ROUND_HALF_EVEN"
+            )
+            tax_credit += (tax * (skip + take) / line["units"]).quantize(
+                CENT, rounding
+            ) - (tax * skip / line["units"]).quantize(CENT, rounding)
+            due = Decimal(part["due"])
+            net += (due * (skip + take) / line["units"]).quantize(CENT) - (
+                due * skip / line["units"]
+            ).quantize(CENT)
+        else:
+            net += (end * r.total / gross).quantize(CENT) - (
+                start * r.total / gross
+            ).quantize(CENT)
         offset += Decimal(line["subtotal"])
         for lot in line["lots"]:
             available = max(lot["units"] - skip, 0)
@@ -84,7 +100,7 @@ def quote(db: Session, r: Receipt, data: Exchange) -> dict[str, Any]:
                 take -= n
         check(not take)
     check(not requested and 0 < net <= r.total - prior)
-    lines, total = sales.price(db, r.outlet, data.replacements)
+    lines, total = sales.price(db, r.outlet, data.replacements, replacement=True)
     delta = total - net
     validate(db, r, data, delta)
     surplus = max(-delta, Decimal(0))
@@ -100,6 +116,11 @@ def quote(db: Session, r: Receipt, data: Exchange) -> dict[str, Any]:
         credit = electronic
         electronic = Decimal(0)
     return {
+        **(
+            {"tax_credit": str(tax_credit), "prior_tax": str(prior_tax)}
+            if "breakdown" in r.lines[0]
+            else {}
+        ),
         "prior": str(prior),
         "original": str(net),
         "replacement": str(total),
@@ -233,7 +254,23 @@ def decide(db: Session, actor: UUID, row: Review, cmd: Decide) -> TillResult:
                 lot["units"],
                 data.restock,
             )
-        changes = rewards.exchange(db, outlet, r.id, row.id, prior, net, r.total)
+        basis = r.total - sum(
+            (Decimal(i["breakdown"]["tax"]) for i in r.lines if "breakdown" in i),
+            Decimal(),
+        )
+        changes = (
+            rewards.exchange(
+                db,
+                outlet,
+                r.id,
+                row.id,
+                prior - Decimal(q.get("prior_tax", "0")),
+                net - Decimal(q.get("tax_credit", "0")),
+                basis,
+            )
+            if basis
+            else {}
+        )
         finance.exchange(
             db,
             s.id,

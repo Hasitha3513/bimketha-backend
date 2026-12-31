@@ -36,3 +36,5 @@ The paired API frontend supplies editable examples for every decision in the [ow
 D01–D03 support numeric previews. D04–D14 store guidance text. The operational D10 editor is linked separately. No schema change, production approval, live execution or automatic migration of previous settings is included.
 
 Verified with [frontend ae87182](https://github.com/Hasitha3513/bimketha-frontend/commit/ae8718294dfa08fe60be496863074e69261abd1c). The D10 Chromium journey uses an owner session to edit D08, save all 14 examples and read the sandbox history through FastAPI on disposable PostgreSQL 17. Each decision retained the disabled live flag. The targeted commercial and foundation suite passed 34 tests. Frontend lint, API build and 33 tests passed.
+
+See [D03 retail tax](d03.md) for the independently approved sandbox calculation and invoice credit workflow.

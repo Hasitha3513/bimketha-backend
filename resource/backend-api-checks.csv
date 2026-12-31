@@ -183,3 +183,5 @@ Contract,Browser 2xx,Method,Path,Next verification
 ✓,✓,POST,/api/v1/outlets/{outlet}/payout-policy,D04 · tests/browser_d04.mjs and tests/test_d04.py · payout controls
 ✓,✓,GET,/api/v1/outlets/{outlet}/payout-review,D04 · tests/browser_d04.mjs and tests/test_d04.py · payout controls
 ✓,✓,POST,/api/v1/outlets/{outlet}/payout-review,D04 · tests/browser_d04.mjs and tests/test_d04.py · payout controls
+✓,✓,GET,/api/v1/outlets/{outlet}/tax-policy,D03 · tests/browser_d03.mjs and tests/test_d03.py · tax settings
+✓,✓,POST,/api/v1/outlets/{outlet}/tax-policy,D03 · tests/browser_d03.mjs and tests/test_d03.py · tax settings

@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field, model_validator
 from app.features.catalog.schemas import Locale
 from app.features.customers.schemas import AddressView
 from app.features.governance.schemas import Key
+from app.features.governance.tax import Breakdown
 from app.features.identity.schemas import Input, Name
 from app.features.inventory.schemas import Code
 
@@ -75,6 +76,7 @@ class RequestQuote(Input):
 
 
 class Line(BaseModel):
+    breakdown: Breakdown | None = None
     coupon_share: Decimal | None = None
     tax: Decimal = Decimal("0.00")
     product: UUID

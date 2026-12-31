@@ -14,6 +14,7 @@ from . import (
     roles,
     service,
     settlement,
+    tax,
 )
 from .schemas import (
     Assignment,
@@ -167,3 +168,15 @@ def revise_payout(
     db: DB, user: User, outlet: Key, data: payout.Proposal | payout.Approval
 ) -> payout.Revision:
     return payout.change(db, user.id, outlet, data)
+
+
+@router.get("/tax-policy")
+def tax_policy(db: DB, user: User, outlet: Key) -> tax.Panel:
+    return tax.panel(db, user.id, outlet)
+
+
+@router.post("/tax-policy")
+def revise_tax(
+    db: DB, user: User, outlet: Key, data: tax.Proposal | tax.Approval
+) -> tax.Revision:
+    return tax.change(db, user.id, outlet, data)

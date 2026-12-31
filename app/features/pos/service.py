@@ -7,7 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.features.finance import service as finance
-from app.features.governance import loyalty, refunds
+from app.features.governance import loyalty, refunds, tax
 from app.features.governance import offline as policies
 from app.features.governance.audit import record
 from app.features.governance.boundaries import window
@@ -76,6 +76,7 @@ def read(db: Session, actor: UUID, outlet: str) -> TillView:
     rules = refunds.rules(db, outlet)
     terms = loyalty.active(db, outlet)
     return TillView(
+        tax=tax.terms(db, outlet),
         loyalty=loyalty.public(terms) if terms else None,
         exchanges=bool(rules and rules.exchanges),
         store_credit=bool(rules and rules.store_credit),

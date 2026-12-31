@@ -15,6 +15,7 @@ from app.features.governance.offline import (
     ProposeOffline,
 )
 from app.features.governance.schemas import Key
+from app.features.governance.tax import Terms as TaxTerms
 from app.features.identity.schemas import Input, Name
 from app.features.inventory.schemas import Command
 
@@ -179,6 +180,8 @@ TillCommand = Annotated[
 
 
 class Bill(Input):
+    tax_version: Version | None = None
+    tax_total: Money | None = None
     loyalty_version: Version | None = None
     credit_permit: UUID | None = None
     method: Literal["card", "qr", "store_credit"] | None = None
@@ -299,6 +302,7 @@ class DrawerEvent(BaseModel):
 
 
 class TillView(BaseModel):
+    tax: TaxTerms | None = None
     loyalty: LoyaltyTerms | None = None
     exchanges: bool = False
     store_credit: bool = False

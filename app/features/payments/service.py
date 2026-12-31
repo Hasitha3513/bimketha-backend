@@ -203,6 +203,7 @@ def refund(db: Session, actor: UUID, id: UUID, data: RefundRequest) -> RefundVie
     refunds.check_case(db, p.outlet, "partial" if data.line is not None else "full")
     row = Refund(
         amount=credits.amount(db, p, data.line, data.units),
+        tax_credit=credits.tax_credit(db, p, data.line, data.units),
         id=uuid4(),
         payment_id=p.id,
         owner=actor,
@@ -344,6 +345,7 @@ def refund_return(
     p.state = "refunded"
     refund = Refund(
         amount=credits.remaining(db, p),
+        tax_credit=credits.tax_credit(db, p, None, None),
         id=uuid4(),
         key=uuid4(),
         owner=p.owner,

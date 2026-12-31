@@ -71,6 +71,7 @@ class Refund(Base):
     owner: Mapped[UUID] = mapped_column(ForeignKey("accounts.id"))
     payment_id: Mapped[UUID] = mapped_column(ForeignKey("payments.id"))
     key: Mapped[UUID]
+    tax_credit: Mapped[Decimal | None] = mapped_column(Numeric(20, 2))
     line: Mapped[int | None]
     units: Mapped[int | None]
     amount: Mapped[Decimal | None] = mapped_column(Numeric(20, 2))

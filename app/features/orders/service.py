@@ -11,7 +11,7 @@ from app.features.catalog.service import listing
 from app.features.customers.schemas import AddressView
 from app.features.customers.service import owned
 from app.features.delivery import planning
-from app.features.governance import loyalty
+from app.features.governance import loyalty, tax
 from app.features.governance.audit import record
 from app.features.inventory import service as inventory
 from app.features.partners import rewards
@@ -83,6 +83,15 @@ def calculate(
         else None
     )
     frozen = options.freeze(db, owner, data, lines, availability, total - (saving or 0))
+    revision = tax.active(db, data.outlet)
+    if revision:
+        for line in lines:
+            amount = line.subtotal - (line.coupon_share or Decimal())
+            line.breakdown = tax.calculate(
+                revision, line.slug, categories[line.slug], amount
+            )
+            line.tax = line.breakdown.tax
+            total += line.breakdown.due - amount
     return QuoteView(
         options=frozen,
         coupon=data.coupon,

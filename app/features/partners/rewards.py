@@ -81,6 +81,8 @@ def attribute(
             )
         )
         handoff.state = "used"
+    if q.lines[0].get("breakdown"):
+        total = sum((Decimal(i["breakdown"]["net"]) for i in q.lines), Decimal())
     referral = a.kind == "referrer"
     amount = Decimal(50) if referral else money(total * Decimal(a.terms["rate"]) / 100)
     db.add(
@@ -163,7 +165,9 @@ def deliver(db: Session, outlet: str, buyer: UUID, order: UUID, total: Decimal) 
         else None
     )
     eligible = total
-    if policy:
+    quote = db.get_one(Quote, sale.quote_id)
+    taxed = quote.lines[0].get("breakdown")
+    if policy or taxed:
         from app.features.payments.credits import eligible_spend
 
         eligible = eligible_spend(db, sale, total)
@@ -186,8 +190,13 @@ def deliver(db: Session, outlet: str, buyer: UUID, order: UUID, total: Decimal) 
             return
     amount = link.amount
     if link.kind == "commission":
-        quote = db.get_one(Quote, db.get_one(Order, order).quote_id)
-        amount = money(amount * total / quote.total)
+        if taxed:
+            basis = sum(
+                (Decimal(i["breakdown"]["net"]) for i in quote.lines), Decimal()
+            )
+            amount = money(amount * eligible / basis) if basis else Decimal()
+        else:
+            amount = money(amount * total / quote.total)
     from app.features.governance import payout
 
     config = payout.active(db, outlet) if link.kind == "commission" else None

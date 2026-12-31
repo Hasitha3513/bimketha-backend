@@ -1489,6 +1489,33 @@
             "format": "uuid",
             "title": "Shift",
             "type": "string"
+          },
+          "tax_total": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tax Total"
+          },
+          "tax_version": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tax Version"
           }
         },
         "required": [
@@ -1665,6 +1692,70 @@
           "counts"
         ],
         "title": "Books",
+        "type": "object"
+      },
+      "Breakdown": {
+        "properties": {
+          "disclosure": {
+            "title": "Disclosure",
+            "type": "string"
+          },
+          "due": {
+            "title": "Due",
+            "type": "string"
+          },
+          "jurisdiction": {
+            "title": "Jurisdiction",
+            "type": "string"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "net": {
+            "title": "Net",
+            "type": "string"
+          },
+          "rate": {
+            "title": "Rate",
+            "type": "string"
+          },
+          "revision": {
+            "format": "uuid",
+            "title": "Revision",
+            "type": "string"
+          },
+          "rounding": {
+            "title": "Rounding",
+            "type": "string"
+          },
+          "tax": {
+            "title": "Tax",
+            "type": "string"
+          },
+          "treatment": {
+            "title": "Treatment",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rounding",
+          "revision",
+          "version",
+          "jurisdiction",
+          "disclosure",
+          "mode",
+          "treatment",
+          "rate",
+          "net",
+          "tax",
+          "due"
+        ],
+        "title": "Breakdown",
         "type": "object"
       },
       "BuyerQuote": {
@@ -7745,6 +7836,16 @@
       },
       "Line": {
         "properties": {
+          "breakdown": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Breakdown"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "coupon_share": {
             "anyOf": [
               {
@@ -11446,6 +11547,41 @@
         "title": "Public",
         "type": "object"
       },
+      "PublicRate": {
+        "properties": {
+          "rate": {
+            "title": "Rate",
+            "type": "string"
+          },
+          "scope": {
+            "title": "Scope",
+            "type": "string"
+          },
+          "slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug"
+          },
+          "treatment": {
+            "title": "Treatment",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scope",
+          "slug",
+          "rate",
+          "treatment"
+        ],
+        "title": "PublicRate",
+        "type": "object"
+      },
       "Publication": {
         "additionalProperties": false,
         "properties": {
@@ -11883,6 +12019,125 @@
           "availability"
         ],
         "title": "QuotedOptions",
+        "type": "object"
+      },
+      "Rate-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence": {
+            "maxLength": 160,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Evidence",
+            "type": "string"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "default": "0",
+            "title": "Rate"
+          },
+          "scope": {
+            "enum": [
+              "all",
+              "category",
+              "product"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "slug": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug"
+          },
+          "treatment": {
+            "enum": [
+              "taxable",
+              "zero",
+              "exempt"
+            ],
+            "title": "Treatment",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scope",
+          "treatment",
+          "evidence"
+        ],
+        "title": "Rate",
+        "type": "object"
+      },
+      "Rate-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence": {
+            "maxLength": 160,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Evidence",
+            "type": "string"
+          },
+          "rate": {
+            "default": "0",
+            "title": "Rate",
+            "type": "string"
+          },
+          "scope": {
+            "enum": [
+              "all",
+              "category",
+              "product"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "slug": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug"
+          },
+          "treatment": {
+            "enum": [
+              "taxable",
+              "zero",
+              "exempt"
+            ],
+            "title": "Treatment",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scope",
+          "treatment",
+          "evidence"
+        ],
+        "title": "Rate",
         "type": "object"
       },
       "Reason": {
@@ -12386,6 +12641,17 @@
           "state": {
             "title": "State",
             "type": "string"
+          },
+          "tax_credit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tax Credit"
           },
           "units": {
             "anyOf": [
@@ -16597,109 +16863,6 @@
         "title": "TemplateEntry",
         "type": "object"
       },
-      "Terms-Output": {
-        "additionalProperties": false,
-        "properties": {
-          "attempts": {
-            "default": 2,
-            "maximum": 10.0,
-            "minimum": 1.0,
-            "title": "Attempts",
-            "type": "integer"
-          },
-          "cancellations": {
-            "default": true,
-            "title": "Cancellations",
-            "type": "boolean"
-          },
-          "cod_fee": {
-            "default": "100",
-            "title": "Cod Fee",
-            "type": "string"
-          },
-          "cod_limit": {
-            "default": "25000",
-            "title": "Cod Limit",
-            "type": "string"
-          },
-          "damage_hours": {
-            "default": 48,
-            "maximum": 8760.0,
-            "minimum": 1.0,
-            "title": "Damage Hours",
-            "type": "integer"
-          },
-          "evidence": {
-            "default": true,
-            "title": "Evidence",
-            "type": "boolean"
-          },
-          "free_from": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": "10000",
-            "title": "Free From"
-          },
-          "max_kg": {
-            "default": 30,
-            "maximum": 1000.0,
-            "minimum": 1.0,
-            "title": "Max Kg",
-            "type": "integer"
-          },
-          "notify": {
-            "default": true,
-            "title": "Notify",
-            "type": "boolean"
-          },
-          "return_days": {
-            "default": 7,
-            "maximum": 365.0,
-            "minimum": 1.0,
-            "title": "Return Days",
-            "type": "integer"
-          },
-          "routes": {
-            "items": {
-              "$ref": "#/components/schemas/Route-Output"
-            },
-            "maxItems": 250,
-            "title": "Routes",
-            "type": "array"
-          },
-          "wording": {
-            "additionalProperties": {
-              "maxLength": 500,
-              "minLength": 1,
-              "pattern": "\\S",
-              "type": "string"
-            },
-            "maxProperties": 3,
-            "minProperties": 3,
-            "propertyNames": {
-              "enum": [
-                "si",
-                "ta",
-                "en"
-              ]
-            },
-            "title": "Wording",
-            "type": "object"
-          }
-        },
-        "required": [
-          "routes",
-          "wording"
-        ],
-        "title": "Terms",
-        "type": "object"
-      },
       "Ticket": {
         "additionalProperties": false,
         "properties": {
@@ -17055,6 +17218,16 @@
             "default": false,
             "title": "Store Credit",
             "type": "boolean"
+          },
+          "tax": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__features__governance__tax__Terms"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -18185,7 +18358,7 @@
             "title": "Starts"
           },
           "terms": {
-            "$ref": "#/components/schemas/Terms-Output"
+            "$ref": "#/components/schemas/app__features__governance__delivery__Terms-Output"
           },
           "version": {
             "minimum": 0.0,
@@ -18335,6 +18508,109 @@
           "routes": {
             "items": {
               "$ref": "#/components/schemas/Route-Input"
+            },
+            "maxItems": 250,
+            "title": "Routes",
+            "type": "array"
+          },
+          "wording": {
+            "additionalProperties": {
+              "maxLength": 500,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "maxProperties": 3,
+            "minProperties": 3,
+            "propertyNames": {
+              "enum": [
+                "si",
+                "ta",
+                "en"
+              ]
+            },
+            "title": "Wording",
+            "type": "object"
+          }
+        },
+        "required": [
+          "routes",
+          "wording"
+        ],
+        "title": "Terms",
+        "type": "object"
+      },
+      "app__features__governance__delivery__Terms-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "attempts": {
+            "default": 2,
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "cancellations": {
+            "default": true,
+            "title": "Cancellations",
+            "type": "boolean"
+          },
+          "cod_fee": {
+            "default": "100",
+            "title": "Cod Fee",
+            "type": "string"
+          },
+          "cod_limit": {
+            "default": "25000",
+            "title": "Cod Limit",
+            "type": "string"
+          },
+          "damage_hours": {
+            "default": 48,
+            "maximum": 8760.0,
+            "minimum": 1.0,
+            "title": "Damage Hours",
+            "type": "integer"
+          },
+          "evidence": {
+            "default": true,
+            "title": "Evidence",
+            "type": "boolean"
+          },
+          "free_from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "10000",
+            "title": "Free From"
+          },
+          "max_kg": {
+            "default": 30,
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Max Kg",
+            "type": "integer"
+          },
+          "notify": {
+            "default": true,
+            "title": "Notify",
+            "type": "boolean"
+          },
+          "return_days": {
+            "default": 7,
+            "maximum": 365.0,
+            "minimum": 1.0,
+            "title": "Return Days",
+            "type": "integer"
+          },
+          "routes": {
+            "items": {
+              "$ref": "#/components/schemas/Route-Output"
             },
             "maxItems": 250,
             "title": "Routes",
@@ -19860,6 +20136,372 @@
         "title": "Rules",
         "type": "object"
       },
+      "app__features__governance__tax__Panel": {
+        "properties": {
+          "current": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__features__governance__tax__Revision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "defaults": {
+            "$ref": "#/components/schemas/app__features__governance__tax__Rules-Output"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/app__features__governance__tax__Revision"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "pending": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__features__governance__tax__Revision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "defaults",
+          "version",
+          "pending",
+          "current",
+          "history"
+        ],
+        "title": "Panel",
+        "type": "object"
+      },
+      "app__features__governance__tax__Proposal-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "propose",
+            "title": "Action",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/app__features__governance__tax__Rules-Input"
+          },
+          "version": {
+            "minimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reason",
+          "action",
+          "version",
+          "rules"
+        ],
+        "title": "Proposal",
+        "type": "object"
+      },
+      "app__features__governance__tax__Proposal-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "propose",
+            "title": "Action",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/app__features__governance__tax__Rules-Output"
+          },
+          "version": {
+            "minimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reason",
+          "action",
+          "version",
+          "rules"
+        ],
+        "title": "Proposal",
+        "type": "object"
+      },
+      "app__features__governance__tax__Revision": {
+        "properties": {
+          "approved_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved By"
+          },
+          "author": {
+            "format": "uuid",
+            "title": "Author",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "proposal": {
+            "$ref": "#/components/schemas/app__features__governance__tax__Proposal-Output"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "author",
+          "approved_by",
+          "proposal"
+        ],
+        "title": "Revision",
+        "type": "object"
+      },
+      "app__features__governance__tax__Rules-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "disclosure": {
+            "default": "Sandbox tax breakdown",
+            "maxLength": 160,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Disclosure",
+            "type": "string"
+          },
+          "effective": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective"
+          },
+          "jurisdiction": {
+            "default": "Sri Lanka",
+            "maxLength": 160,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Jurisdiction",
+            "type": "string"
+          },
+          "mode": {
+            "default": "disabled",
+            "enum": [
+              "disabled",
+              "inclusive",
+              "exclusive"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "registration": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "minLength": 1,
+                "pattern": "^[^\\x00-\\x1f]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registration"
+          },
+          "rounding": {
+            "default": "half_up",
+            "enum": [
+              "half_up",
+              "half_even"
+            ],
+            "title": "Rounding",
+            "type": "string"
+          },
+          "schedule": {
+            "items": {
+              "$ref": "#/components/schemas/Rate-Input"
+            },
+            "maxItems": 250,
+            "title": "Schedule",
+            "type": "array"
+          },
+          "verification": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "minLength": 1,
+                "pattern": "^[^\\x00-\\x1f]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verification"
+          }
+        },
+        "title": "Rules",
+        "type": "object"
+      },
+      "app__features__governance__tax__Rules-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "disclosure": {
+            "default": "Sandbox tax breakdown",
+            "maxLength": 160,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Disclosure",
+            "type": "string"
+          },
+          "effective": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective"
+          },
+          "jurisdiction": {
+            "default": "Sri Lanka",
+            "maxLength": 160,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Jurisdiction",
+            "type": "string"
+          },
+          "mode": {
+            "default": "disabled",
+            "enum": [
+              "disabled",
+              "inclusive",
+              "exclusive"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "registration": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "minLength": 1,
+                "pattern": "^[^\\x00-\\x1f]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registration"
+          },
+          "rounding": {
+            "default": "half_up",
+            "enum": [
+              "half_up",
+              "half_even"
+            ],
+            "title": "Rounding",
+            "type": "string"
+          },
+          "schedule": {
+            "items": {
+              "$ref": "#/components/schemas/Rate-Output"
+            },
+            "maxItems": 250,
+            "title": "Schedule",
+            "type": "array"
+          },
+          "verification": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "minLength": 1,
+                "pattern": "^[^\\x00-\\x1f]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verification"
+          }
+        },
+        "title": "Rules",
+        "type": "object"
+      },
+      "app__features__governance__tax__Terms": {
+        "properties": {
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "rounding": {
+            "title": "Rounding",
+            "type": "string"
+          },
+          "schedule": {
+            "items": {
+              "$ref": "#/components/schemas/PublicRate"
+            },
+            "title": "Schedule",
+            "type": "array"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "mode",
+          "rounding",
+          "schedule"
+        ],
+        "title": "Terms",
+        "type": "object"
+      },
       "app__features__inventory__schemas__Count": {
         "additionalProperties": false,
         "properties": {
@@ -20745,7 +21387,7 @@
   },
   "info": {
     "title": "BIMKETHA API",
-    "version": "0.48.0"
+    "version": "0.49.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -37352,6 +37994,228 @@
           }
         },
         "summary": "Switch",
+        "tags": [
+          "governance"
+        ]
+      }
+    },
+    "/api/v1/outlets/{outlet}/tax-policy": {
+      "get": {
+        "operationId": "tax_policy_api_v1_outlets__outlet__tax_policy_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__features__governance__tax__Panel"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Tax Policy",
+        "tags": [
+          "governance"
+        ]
+      },
+      "post": {
+        "operationId": "revise_tax_api_v1_outlets__outlet__tax_policy_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/app__features__governance__tax__Proposal-Input"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Approval"
+                  }
+                ],
+                "title": "Data"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__features__governance__tax__Revision"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Revise Tax",
         "tags": [
           "governance"
         ]
