@@ -3,8 +3,8 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f6ee;color:#183831;font:15px/1.65 system-ui,sans-serif}header{background:#103e35;color:white;padding:32px 5vw}b{color:#d3e590;letter-spacing:2px;font-size:13px}h1{font-size:clamp(24px,4vw,40px);margin:8px 0}main{margin:22px 5vw}nav,section{display:flex;gap:10px;align-items:center;flex-wrap:wrap}button,select,input{font:inherit;background:white;border:1px solid #bdccc2;color:inherit;border-radius:7px;padding:8px 14px;max-width:100%}input{flex:1 1 240px}button,select,summary{cursor:pointer}[aria-pressed=true]{background:#125845;color:white}article{overflow:auto;border:1px solid #d6dfd8;border-radius:10px;background:white;margin:16px 0;max-height:66vh}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:12px;vertical-align:top;border-bottom:1px solid #e3ebe6;overflow-wrap:anywhere}th{background:#e4ede5;position:sticky;top:0;z-index:1;font-size:14px}tr:hover{background:#fafbee}.mark{color:#00744e;font-size:18px;text-align:center;font-weight:700}.id{white-space:nowrap;font:14px/2 monospace}strong,summary,a{color:#12634c}summary{font-weight:650}details div{margin:10px 0}p{max-width:1000px}output{font-weight:700}td:last-child{min-width:230px}td:nth-child(4){min-width:120px}table{min-width:790px}table.s td:nth-child(3){min-width:300px}
 </style>
-<header><b>BIMKETHA &nbsp; / &nbsp; ENGINEERING</b><h1>Backend වැඩ ලැයිස්තුව</h1>74 / 77 (96.10%) පියවර තහවුරු කර ඇත &nbsp; · &nbsp; Frontend a4e0f76 &nbsp; · &nbsp; API 0.48.0 &nbsp; · &nbsp; DB 0039</header>
-<main><nav><button>01 &nbsp; Steps · 77</button><button>02 &nbsp; Requirements · 391</button><button>03 &nbsp; API · 198</button><button>04 &nbsp; Business · 310</button></nav>
+<header><b>BIMKETHA &nbsp; / &nbsp; ENGINEERING</b><h1>Backend වැඩ ලැයිස්තුව</h1>74 / 77 (96.10%) පියවර තහවුරු කර ඇත &nbsp; · &nbsp; Frontend bdf4f26 &nbsp; · &nbsp; API 0.48.0 &nbsp; · &nbsp; DB 0039</header>
+<main><nav><button>01 &nbsp; Steps · 77</button><button>02 &nbsp; Requirements · 391</button><button>03 &nbsp; API · 201</button><button>04 &nbsp; Business · 310</button></nav>
 <p id="note"></p>
 <section><input type="search" placeholder="Search · ID, screen, API, task…" aria-label="Search"><select id="field" aria-label="Evidence"></select><select id="state" aria-label="Status"><option>All</option><option>✓ Verified</option><option>Remaining</option></select><select id="group" aria-label="Group"></select><output></output><a download id="csv">Full CSV</a></section>
 <article><table><thead></thead><tbody></tbody></table></article>
@@ -7834,6 +7834,27 @@ const data=[
    "GET",
    "/api/v1/local-pickup",
    "D12 · tests/browser_d12.mjs and tests/test_d12.py · pickup controls"
+  ],
+  [
+   "✓",
+   "✓",
+   "GET",
+   "/api/v1/outlets/{outlet}/referral-policy",
+   "D13 · tests/browser_d13.mjs and tests/test_d13.py · referral controls"
+  ],
+  [
+   "✓",
+   "✓",
+   "POST",
+   "/api/v1/outlets/{outlet}/referral-policy",
+   "D13 · tests/browser_d13.mjs and tests/test_d13.py · referral controls"
+  ],
+  [
+   "✓",
+   "✓",
+   "POST",
+   "/api/v1/outlets/{outlet}/referral-review",
+   "D13 · tests/browser_d13.mjs and tests/test_d13.py · referral controls"
   ]
  ],
  [
@@ -16241,7 +16262,7 @@ let tab,headers,rows,columns,groupIndex;
 function add(el,tag,label=''){const n=document.createElement(tag);n.textContent=label;el.append(n);return n}
 function openTab(i){
 tab=i;buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
-q('#note').textContent=['✓ අදාළ පියවර සඳහා සාක්ෂි ඇත. ඉතිරි වැඩ පමණක් බැලීමට Remaining තෝරන්න.','Screen නම විවෘත කර fields සහ checks බලන්න. Draft SQL සහ mappings සඳහා ඇති ✓ ලකුණු මුල් UI එකේ අවසාන ප්‍රතිඵලය තහවුරු කරන්නේ නැහැ. Original E2E සඳහා එක් එක් requirement එකට වෙනම සාක්ෂි අවශ්‍යයි.','Contract යනු OpenAPI හි ඇති operation එකකි. Browser 2xx 196/198. Direct reads දෙක ඇතුළත්. Server callbacks දෙක වෙනම පරීක්ෂා කර ඇත.','✓ යනු අදාළ business result හෝ live read තහවුරු කළ බවයි. Stage F preview 138 සහ outlet option 28 අදාළ workflows සඳහා පමණයි. Stage I reports 26, reconciliations 15, restricted lookups 10, documents 20, assumptions 13, simulations 16 සහ test events 10 සඳහා අදාළ filter එක තෝරන්න. Apply verified 20 සහ Stage D execution 24 වෙනම බලන්න.'][i];
+q('#note').textContent=['✓ අදාළ පියවර සඳහා සාක්ෂි ඇත. ඉතිරි වැඩ පමණක් බැලීමට Remaining තෝරන්න.','Screen නම විවෘත කර fields සහ checks බලන්න. Draft SQL සහ mappings සඳහා ඇති ✓ ලකුණු මුල් UI එකේ අවසාන ප්‍රතිඵලය තහවුරු කරන්නේ නැහැ. Original E2E සඳහා එක් එක් requirement එකට වෙනම සාක්ෂි අවශ්‍යයි.','Contract යනු OpenAPI හි ඇති operation එකකි. Browser 2xx 199/201. Direct reads දෙක ඇතුළත්. Server callbacks දෙක වෙනම පරීක්ෂා කර ඇත.','✓ යනු අදාළ business result හෝ live read තහවුරු කළ බවයි. Stage F preview 138 සහ outlet option 28 අදාළ workflows සඳහා පමණයි. Stage I reports 26, reconciliations 15, restricted lookups 10, documents 20, assumptions 13, simulations 16 සහ test events 10 සඳහා අදාළ filter එක තෝරන්න. Apply verified 20 සහ Stage D execution 24 වෙනම බලන්න.'][i];
 q('#csv').href='backend-'+['steps','by-screen','api-checks','business'][i]+'.csv';
 [headers,...rows]=data[i];columns=i===3?[0,1,2,3,4,5]:i===1?[0,1,2,3,4,5,6]:headers.map((_,n)=>n);groupIndex=[2,1,2,3][i];
 field.replaceChildren();for(const n of [[0],[3,4,5,6],[1,0],[0,5,14,15,16,17,18,19,20,21,22,23]][i])field.add(new Option(headers[n],n));

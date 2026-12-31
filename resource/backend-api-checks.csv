@@ -197,3 +197,6 @@ Contract,Browser 2xx,Method,Path,Next verification
 ✓,✓,POST,/api/v1/outlets/{outlet}/collection-policy,D12 · tests/browser_d12.mjs and tests/test_d12.py · pickup controls
 ✓,✓,POST,/api/v1/orders/{id}/pickup-pass,D12 · tests/browser_d12.mjs and tests/test_d12.py · pickup controls
 ✓,✓,GET,/api/v1/local-pickup,D12 · tests/browser_d12.mjs and tests/test_d12.py · pickup controls
+✓,✓,GET,/api/v1/outlets/{outlet}/referral-policy,D13 · tests/browser_d13.mjs and tests/test_d13.py · referral controls
+✓,✓,POST,/api/v1/outlets/{outlet}/referral-policy,D13 · tests/browser_d13.mjs and tests/test_d13.py · referral controls
+✓,✓,POST,/api/v1/outlets/{outlet}/referral-review,D13 · tests/browser_d13.mjs and tests/test_d13.py · referral controls

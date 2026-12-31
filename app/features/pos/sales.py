@@ -186,6 +186,7 @@ def issue(db: Session, s: Shift, b: Bill, offline: bool) -> Receipt:
         raise HTTPException(409, "tender")
     cash = total - b.electronic
     check(not b.buyer or b.agent, 422)
+    check(not b.buyer or not b.member or b.member == b.buyer, 422)
     check(not b.agent or store.referrals)
     check((b.method == "store_credit") == bool(b.credit_permit), 422)
     if b.credit_permit:
@@ -210,7 +211,7 @@ def issue(db: Session, s: Shift, b: Bill, offline: bool) -> Receipt:
     row = Receipt(
         agent=b.agent,
         estimate=rewards.pos_estimate(
-            db, s.outlet, s.cashier, b.member or b.buyer, b.agent, eligible
+            db, s.outlet, s.cashier, b.member or b.buyer, b.agent, eligible, offline
         )
         if b.agent
         else None,
@@ -256,7 +257,18 @@ def issue(db: Session, s: Shift, b: Bill, offline: bool) -> Receipt:
         finance.till_sale(db, s.id, row.id, cash, b.electronic)
     if b.agent:
         from app.features.partners import bonuses
+        from app.features.partners.models import Agreement
+        from app.features.partners.referrals import reserve
 
+        reserve(
+            db,
+            db.get_one(Agreement, b.agent),
+            b.member or b.buyer,
+            row.id,
+            eligible,
+            "sync" if offline else "pos",
+            s.cashier,
+        )
         bonuses.pos_sale(db, s.outlet, b.agent, row.id, eligible)
     rewards.turnover(db, s.outlet, row.id, eligible)
     record(db, s.cashier, "pos.sync" if offline else "pos.sale", row.id, s.outlet)

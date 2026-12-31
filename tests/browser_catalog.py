@@ -43,6 +43,7 @@ from app.workers.notifications import drain
 @pytest.mark.parametrize(
     ("browser", "item"),
     [
+        pytest.param("chromium", -34, id="d13"),
         pytest.param("chromium", -33, id="d12"),
         pytest.param("chromium", -32, id="d01"),
         pytest.param("chromium", -31, id="d02"),
@@ -210,6 +211,7 @@ def test_storefront(
                     if mode
                     in (
                         "d10",
+                        "d13",
                         "d12",
                         "d01",
                         "d02",
@@ -277,6 +279,20 @@ def test_storefront(
                     break
                 sleep(0.05)
             assert server.started
+            if item == -34:
+                shop.c.post(shop.cat, json=CAT).raise_for_status()
+                shop.release()
+                flow.setup()
+                from test_d13 import policy as referral_policy
+                from test_partners import activate, handover, sale
+
+                flow.release()
+                partner = activate(flow, "referrer")
+                prepare(flow)
+                referral_policy(flow)
+                handover(flow, sale(flow, partner))
+                check("d13")
+                return
             if item == -33:
                 shop.c.post(shop.cat, json=CAT).raise_for_status()
                 shop.release()

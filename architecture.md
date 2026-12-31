@@ -311,3 +311,7 @@ Migration 0039 adds a nullable payout policy reference and immutable payout even
 ## D12 collection and release
 
 [Collection policy](resource/d12.md) uses independent source-outlet governance approval. Checkout serializes capacity with the inventory outlet lock and pins the approved revision to each new pickup shipment. Delivery owns custody, exceptions, proof, hold deadlines and order-bound pass digests. A recipient change rotates the code. The notification worker consumes due reminders in the inbox transaction. Expiry blocks release without releasing inventory. Evidence of return or recovery enters the existing inspection, payment and rewards workflow.
+
+## D13 referral decisions
+
+[Referral rules](resource/d13.md) use outlet policy revisions. Partners serializes reservations across paid handovers and posted register receipts. One row per outlet and buyer records the net basis, policy, deadline and payout reference. Review, append-only reward entry and audit share a transaction. Refund processing uses the same partner lock. POS sync relies on the original receipt identity. Staff supply a reason and the expected state on every decision.

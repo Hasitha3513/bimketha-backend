@@ -236,6 +236,8 @@ Verify order and single-use code at collection. Require prior authorization for 
 
 ## D13 · Referrals
 
+[Sandbox settings and clearance](d13.md)
+
 **Online and offline eligibility**
 
 Accept a verified referral code or QR online and at POS. Treat offline attribution as pending until sync. Reward the first eligible order per new referred buyer only.

@@ -189,3 +189,21 @@ class BonusEvent(Base):
     command: Mapped[dict[str, Any]] = mapped_column(JSONB)
     details: Mapped[dict[str, Any]] = mapped_column(JSONB)
     created: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class ReferralClaim(Base):
+    __tablename__ = "referral_claims"
+    source: Mapped[UUID] = mapped_column(primary_key=True)
+    outlet: Mapped[str] = mapped_column(index=True)
+    buyer: Mapped[UUID] = mapped_column(ForeignKey("accounts.id"))
+    partner: Mapped[UUID] = mapped_column(ForeignKey("partner_agreements.id"))
+    policy: Mapped[UUID] = mapped_column(ForeignKey("policy_revisions.id"))
+    payout: Mapped[UUID | None] = mapped_column(ForeignKey("policy_revisions.id"))
+    channel: Mapped[str]
+    amount: Mapped[Decimal] = mapped_column(Numeric(20, 2))
+    basis: Mapped[Decimal] = mapped_column(Numeric(20, 2))
+    due: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    state: Mapped[str]
+    maker: Mapped[UUID | None]
+    reviewer: Mapped[UUID | None]
+    __table_args__ = (UniqueConstraint("outlet", "buyer"),)

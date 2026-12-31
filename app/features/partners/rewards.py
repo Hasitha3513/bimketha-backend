@@ -84,7 +84,15 @@ def attribute(
     if q.lines[0].get("breakdown"):
         total = sum((Decimal(i["breakdown"]["net"]) for i in q.lines), Decimal())
     referral = a.kind == "referrer"
+    from app.features.governance import referral as policies
+
+    from .referrals import award
+
     amount = Decimal(50) if referral else money(total * Decimal(a.terms["rate"]) / 100)
+    config = policies.active(db, outlet)
+    if config:
+        rules = config.proposal.rules
+        amount = award(rules, a, total) if rules.web else Decimal()
     db.add(
         Attribution(
             order_id=order,
@@ -188,6 +196,13 @@ def deliver(db: Session, outlet: str, buyer: UUID, order: UUID, total: Decimal) 
     partner = db.get_one(Agreement, link.partner)
     if not repo.enabled(db, partner):
         return
+    from app.features.payments.credits import eligible_spend
+
+    from . import referrals
+
+    managed = referrals.reserve(
+        db, partner, buyer, order, eligible_spend(db, sale, total), "web"
+    )
     if link.kind == "referral":
         prior = db.scalar(
             select(Entry.id)
@@ -217,6 +232,8 @@ def deliver(db: Session, outlet: str, buyer: UUID, order: UUID, total: Decimal) 
         )
     from app.features.governance import payout
 
+    if managed:
+        return
     config = payout.active(db, outlet) if link.kind == "commission" else None
     append(
         db,
@@ -276,6 +293,9 @@ def turnover(
 
 def reverse(db: Session, outlet: str, source: UUID) -> None:
     lock(db, "partners:" + outlet)
+    from .referrals import adjust
+
+    adjust(db, source, Decimal(), Decimal(1), Decimal(1))
     rows = list(
         db.scalars(
             select(Entry).where(
@@ -372,7 +392,14 @@ def pending(db: Session, outlet: str, owner: UUID) -> Decimal:
             ),
         )
     )
-    return sum(rows, Decimal(0))
+    from .models import ReferralClaim
+
+    awaiting = db.scalars(
+        select(ReferralClaim.amount)
+        .filter_by(partner=a.id)
+        .where(ReferralClaim.state.in_(["pending", "held"]))
+    )
+    return sum(rows, Decimal(0)) + sum(awaiting, Decimal())
 
 
 def pos_estimate(
@@ -382,17 +409,36 @@ def pos_estimate(
     buyer: UUID | None,
     code: UUID,
     total: Decimal,
+    offline: bool = False,
 ) -> Decimal:
     """An estimate never creates a partner ledger entry."""
     from app.features.identity.service import active_account
 
     lock(db, "partners:" + outlet)
     a = db.get(Agreement, code)
-    if not a or a.outlet != outlet or a.kind != "agent" or not repo.enabled(db, a):
+    from app.features.governance import referral
+
+    from .referrals import award
+
+    config = referral.active(db, outlet)
+    if (
+        not a
+        or a.outlet != outlet
+        or a.kind not in (("agent", "referrer") if config else ("agent",))
+        or not repo.enabled(db, a)
+    ):
         raise HTTPException(409, "invalid_agent")
     if buyer:
         active_account(db, buyer)
     check(a.owner not in (buyer, actor), 403)
+    if config:
+        return (
+            award(config.proposal.rules, a, total)
+            if buyer
+            and config.proposal.rules.pos
+            and (not offline or config.proposal.rules.offline)
+            else Decimal()
+        )
     return money(total * Decimal(a.terms["rate"]) / 100)
 
 
@@ -459,6 +505,9 @@ def exchange(
 ) -> dict[str, str]:
     """Post cumulative rounded deltas. The case links each adjustment to its receipt."""
     lock(db, "partners:" + outlet)
+    from .referrals import adjust
+
+    adjust(db, receipt, prior, credit, total)
     result = {}
     for row in db.scalars(
         select(Entry)

@@ -12,6 +12,7 @@ from . import (
     loyalty,
     payout,
     provenance,
+    referral,
     refunds,
     roles,
     royalty,
@@ -219,3 +220,22 @@ def revise_collection(
     db: DB, user: User, outlet: Key, data: collection.Proposal | collection.Approval
 ) -> collection.Revision:
     return collection.change(db, user.id, outlet, data)
+
+
+@router.get("/referral-policy")
+def referral_policy(db: DB, user: User, outlet: Key) -> referral.Panel:
+    return referral.panel(db, user.id, outlet)
+
+
+@router.post("/referral-policy")
+def revise_referral(
+    db: DB, user: User, outlet: Key, data: referral.Proposal | referral.Approval
+) -> referral.Revision:
+    return referral.change(db, user.id, outlet, data)
+
+
+@router.post("/referral-review")
+def review_referral(db: DB, user: User, outlet: Key, data: referral.Decision) -> bool:
+    from app.features.partners.referrals import decide
+
+    return decide(db, user.id, outlet, data)
