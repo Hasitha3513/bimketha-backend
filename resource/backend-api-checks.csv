@@ -189,3 +189,7 @@ Contract,Browser 2xx,Method,Path,Next verification
 ✓,✓,POST,/api/v1/outlets/{outlet}/royalty-policy,D02 · tests/browser_d02.mjs and tests/test_d02.py · franchise royalties
 ✓,✓,GET,/api/v1/outlets/{outlet}/royalty-review,D02 · tests/browser_d02.mjs and tests/test_d02.py · franchise royalties
 ✓,✓,POST,/api/v1/outlets/{outlet}/royalty-review,D02 · tests/browser_d02.mjs and tests/test_d02.py · franchise royalties
+✓,✓,GET,/api/v1/outlets/{outlet}/bonus-policy,D01 · tests/browser_d01.mjs and tests/test_d01.py · agent bonuses
+✓,✓,POST,/api/v1/outlets/{outlet}/bonus-policy,D01 · tests/browser_d01.mjs and tests/test_d01.py · agent bonuses
+✓,✓,GET,/api/v1/outlets/{outlet}/bonus-review,D01 · tests/browser_d01.mjs and tests/test_d01.py · agent bonuses
+✓,✓,POST,/api/v1/outlets/{outlet}/bonus-review,D01 · tests/browser_d01.mjs and tests/test_d01.py · agent bonuses

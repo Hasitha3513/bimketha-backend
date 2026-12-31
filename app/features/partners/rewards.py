@@ -110,6 +110,7 @@ def append(
     *,
     policy_id: UUID | None = None,
     payout_id: UUID | None = None,
+    bonus_id: UUID | None = None,
     royalty_id: UUID | None = None,
     origin: UUID | None = None,
 ) -> None:
@@ -126,6 +127,7 @@ def append(
                 reversal_of=reverse,
                 loyalty_policy=policy_id,
                 payout_policy=payout_id,
+                bonus_policy=bonus_id,
                 royalty_policy=royalty_id,
                 origin=origin,
                 created=now(),
@@ -205,6 +207,14 @@ def deliver(db: Session, outlet: str, buyer: UUID, order: UUID, total: Decimal) 
             amount = money(amount * eligible / basis) if basis else Decimal()
         else:
             amount = money(amount * total / quote.total)
+    if link.kind == "commission":
+        from app.features.payments.credits import eligible_spend
+
+        from . import bonuses
+
+        bonuses.accrue(
+            db, outlet, partner, order, eligible_spend(db, sale, total), web=True
+        )
     from app.features.governance import payout
 
     config = payout.active(db, outlet) if link.kind == "commission" else None
@@ -287,6 +297,7 @@ def reverse(db: Session, outlet: str, source: UUID) -> None:
             row.id,
             policy_id=row.loyalty_policy,
             payout_id=row.payout_policy,
+            bonus_id=row.bonus_policy,
             royalty_id=row.royalty_policy,
         )
 
@@ -310,7 +321,14 @@ def balance(
                 e.amount
                 for e in repo.entries(db, outlet, owner)
                 if e.kind.removesuffix("_reversal")
-                in ("commission", "bonus", "withdraw", "agent_credit", "agent_fee")
+                in (
+                    "commission",
+                    "bonus",
+                    "monthly_bonus",
+                    "withdraw",
+                    "agent_credit",
+                    "agent_fee",
+                )
             ),
             Decimal(0),
         )
@@ -321,6 +339,10 @@ def balance(
 
         if settlement.active(db, outlet):
             gross = periods.cleared(db, outlet, owner, "agent")
+    if kind == "withdraw":
+        from . import bonuses
+
+        gross -= bonuses.reserve(db, outlet, owner)
     held = sum(
         (
             r.amount
@@ -457,6 +479,7 @@ def exchange(
             origin=row.id,
             policy_id=row.loyalty_policy,
             payout_id=row.payout_policy,
+            bonus_id=row.bonus_policy,
             royalty_id=row.royalty_policy,
         )
         result[row.kind] = str(delta)

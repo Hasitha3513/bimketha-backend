@@ -272,7 +272,7 @@ def decide(db: Session, actor: UUID, row: Review, cmd: Decide) -> TillResult:
             else {}
         )
         # The return reverses its original rate. Replacement stock earns at issue.
-        if data.replacements and royalty.active(db, outlet):
+        if data.replacements and (r.agent or royalty.active(db, outlet)):
             replacement = Decimal(q["replacement"]) - sum(
                 (
                     Decimal(i["breakdown"]["tax"])
@@ -281,7 +281,12 @@ def decide(db: Session, actor: UUID, row: Review, cmd: Decide) -> TillResult:
                 ),
                 Decimal(),
             )
-            rewards.turnover(db, outlet, row.id, replacement)
+            if r.agent:
+                from app.features.partners import bonuses
+
+                bonuses.pos_sale(db, outlet, r.agent, row.id, replacement)
+            if royalty.active(db, outlet):
+                rewards.turnover(db, outlet, row.id, replacement)
         finance.exchange(
             db,
             s.id,

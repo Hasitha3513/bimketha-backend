@@ -42,7 +42,7 @@ def claim_limit(db: Session, statement: Proposal) -> Decimal:
         e.id
         for e in entries
         if str(e.id) in statement.snapshot["entries"]
-        and e.kind in ("commission", "agent_fee", "bonus")
+        and e.kind in ("commission", "agent_fee", "bonus", "monthly_bonus")
     }
     return sum(
         (

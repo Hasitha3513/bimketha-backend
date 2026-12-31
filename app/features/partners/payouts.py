@@ -86,22 +86,22 @@ def balance(
                 used[key] = used.get(key, Decimal()) + Decimal(amount)
     original = {e.source: e for e in entries if e.kind == "commission"}
     refunds = {e.reversal_of for e in entries if e.reversal_of}
-    bonuses = {e.source: e for e in entries if e.kind == "bonus"}
+    manual = {e.source: e for e in entries if e.kind == "bonus"}
     reviews = {e.target for e in log if e.action == "review_reversal"}
     last_review = {e.target: e.created for e in log if e.action == "review_hold"}
     holds = {e.target: e for e in log if e.action in ("hold", "release_hold")}
     for e in entries:
-        if e.kind in ("agent_fee", "withdraw"):
+        if e.kind in ("agent_fee", "withdraw", "monthly_bonus_reversal"):
             debits -= e.amount
         if (
-            e.kind == "agent_credit"
+            e.kind in ("agent_credit", "monthly_bonus")
             and (covered is None or str(e.id) in covered)
             and str(e.id) not in frozen
         ):
             credits += e.amount
     result = []
     for source, e in original.items():
-        bonus = bonuses.get(source)
+        bonus = manual.get(source)
         amount = e.amount + (bonus.amount if bonus else Decimal())
         recognized = e.amount if covered is None or str(e.id) in covered else Decimal()
         if bonus and (covered is None or str(bonus.id) in covered):
@@ -170,6 +170,9 @@ def balance(
                 reversal_review=reversal and spent > 0 and e.id not in reviews,
             )
         )
+    from . import bonuses
+
+    debits += bonuses.reserve(db, outlet, owner, frozen)
     pending = any(line.reversal_review for line in result)
     available = (
         sum((line.remaining for line in result), Decimal())

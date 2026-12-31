@@ -1,5 +1,7 @@
 # BIMKETHA · Frontend අනුව backend වැඩ ලැයිස්තුව
 
+[D01 · Agent bonuses](d01.md) · ✓ Owner settings · ✓ eligible sales · ✓ monthly targets and caps · ✓ return holds · ✓ independent review · ✓ statement adjustments · ✓ agent progress
+
 [D02 · Franchise royalties](d02.md) · ✓ Owner settings · ✓ signed agreement reference · ✓ turnover · ✓ monthly statements · ✓ receivables · ✓ credit offsets · ✓ partner history
 
 [D03 · Retail tax](d03.md) · ✓ Owner settings · ✓ independent approval · ✓ product and category rules · ✓ storefront and register · ✓ invoice and tax credits
@@ -37,7 +39,7 @@ Baseline frontend [751fdd3](https://github.com/Hasitha3513/bimketha-frontend/tre
 
 API build එකේ admin selector හරහා workspace 310ම save කර PostgreSQL records සහ revisions සමඟ සසඳා ඇත. Draft SQL, lookup, apply සහ Original E2E වෙන වෙනම වාර්තා කර ඇත. [Workspace decisions](workspace-decisions.csv)
 
-[API CSV](backend-api-checks.csv) එකේ Contract 190/190. Browser 2xx 188/190 (98.95%). Browser එකෙන් භාවිත කළ හැකි operations 188/188ට HTTP success evidence ඇත. Order detail සහ product edit detail දෙක direct authenticated reads. ඉතිරි දෙක server callbacks නිසා Browser 2xx හිස්ව තබා ඇත. [Test evidence](system-audit.md#browser-api-coverage).
+[API CSV](backend-api-checks.csv) එකේ Contract 194/194. Browser 2xx 192/194 (98.97%). Browser එකෙන් භාවිත කළ හැකි operations 192/192ට HTTP success evidence ඇත. Order detail සහ product edit detail දෙක direct authenticated reads. ඉතිරි දෙක server callbacks නිසා Browser 2xx හිස්ව තබා ඇත. [Test evidence](system-audit.md#browser-api-coverage).
 
 
 ## 01 · Data ownership සහ FastAPI පදනම

@@ -17,7 +17,14 @@ from .models import Entry, Proposal
 
 ZONE = ZoneInfo("Asia/Colombo")
 KINDS = {
-    "agent": {"commission", "bonus", "withdraw", "agent_fee", "agent_credit"},
+    "agent": {
+        "commission",
+        "bonus",
+        "monthly_bonus",
+        "withdraw",
+        "agent_fee",
+        "agent_credit",
+    },
     "franchise": {
         "turnover",
         "royalty_preview",

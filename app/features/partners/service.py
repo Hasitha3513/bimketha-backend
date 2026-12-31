@@ -8,13 +8,14 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.features.catalog.service import published_pack
-from app.features.governance import payout, settlement
+from app.features.governance import bonus, payout, settlement
 from app.features.governance.audit import record
 from app.features.governance.service import require
 from app.features.identity.service import active_account
 from app.features.inventory.commands import REVIEWERS, check, lock, now, today
 
 from . import (
+    bonuses,
     loyalty,
     network,
     payout_review,
@@ -95,6 +96,8 @@ def desk(db: Session, actor: UUID, outlet: str, staff: bool) -> PartnerDesk:
     config = settlement.active(db, outlet)
     pay = payout.active(db, outlet)
     return PartnerDesk(
+        monthly_bonus=bool(bonus.active(db, outlet)),
+        bonus_months=[] if staff else bonuses.months(db, outlet, actor),
         royalty=None if staff else royalties.summary(db, contracts),
         payout=payouts.balance(db, outlet, actor, pay)
         if pay and not staff and any(a.kind == "agent" for a in contracts)
@@ -110,7 +113,11 @@ def desk(db: Session, actor: UUID, outlet: str, staff: bool) -> PartnerDesk:
             if staff or repo.enabled(db, a)
         ],
         requests=[PartnerRequest.model_validate(r) for r in requests],
-        entries=[Benefit.model_validate(e) for e in repo.entries(db, outlet, owner)],
+        entries=[
+            Benefit.model_validate(e)
+            for e in repo.entries(db, outlet, owner)
+            if not e.kind.startswith("bonus_basis")
+        ],
         credit=[
             trade.credit(db, a)
             for a in contracts
@@ -211,7 +218,7 @@ def statement(
     kinds = (
         ("turnover", "royalty_preview")
         if kind == "franchise"
-        else ("commission", "bonus", "withdraw")
+        else ("commission", "bonus", "monthly_bonus", "withdraw")
     )
     rows = [
         e

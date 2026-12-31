@@ -167,6 +167,9 @@ def prepare(
         )
         return repo.draft(db, outlet, actor, actor, data.action, snapshot)
     if isinstance(data, SalesBonus):
+        from app.features.governance import bonus
+
+        check(not bonus.active(db, outlet))
         entry = db.get(Entry, data.commission)
         if not entry or entry.outlet != outlet or entry.kind != "commission":
             raise HTTPException(404)
@@ -264,6 +267,9 @@ def validate(db: Session, row: Proposal, posting: bool, actor: UUID) -> None:
         return
     a = repo.active(db, row.outlet, row.owner, "agent")
     if row.kind == "bonus":
+        from app.features.governance import bonus
+
+        check(not bonus.active(db, row.outlet))
         entry = db.get_one(Entry, UUID(data["commission"]))
         check(not db.scalar(select(Entry.id).where(Entry.reversal_of == entry.id)))
         if posting:

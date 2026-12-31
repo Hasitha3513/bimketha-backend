@@ -8374,6 +8374,103 @@
         "title": "Milestone",
         "type": "object"
       },
+      "Month": {
+        "properties": {
+          "adjustment": {
+            "title": "Adjustment",
+            "type": "string"
+          },
+          "award": {
+            "title": "Award",
+            "type": "string"
+          },
+          "cleared": {
+            "title": "Cleared",
+            "type": "string"
+          },
+          "clears": {
+            "format": "date-time",
+            "title": "Clears",
+            "type": "string"
+          },
+          "closed": {
+            "title": "Closed",
+            "type": "boolean"
+          },
+          "due": {
+            "format": "date",
+            "title": "Due",
+            "type": "string"
+          },
+          "entry": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entry"
+          },
+          "held": {
+            "title": "Held",
+            "type": "integer"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/SaleLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "month": {
+            "format": "date",
+            "title": "Month",
+            "type": "string"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "boolean"
+          },
+          "posted": {
+            "title": "Posted",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "sales": {
+            "title": "Sales",
+            "type": "string"
+          },
+          "threshold": {
+            "title": "Threshold",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lines",
+          "month",
+          "due",
+          "revision",
+          "threshold",
+          "award",
+          "sales",
+          "cleared",
+          "held",
+          "clears",
+          "closed",
+          "posted",
+          "adjustment",
+          "overdue",
+          "entry"
+        ],
+        "title": "Month",
+        "type": "object"
+      },
       "Movement": {
         "properties": {
           "action": {
@@ -9621,6 +9718,13 @@
             "title": "Available",
             "type": "string"
           },
+          "bonus_months": {
+            "items": {
+              "$ref": "#/components/schemas/Month"
+            },
+            "title": "Bonus Months",
+            "type": "array"
+          },
           "credit": {
             "items": {
               "$ref": "#/components/schemas/CreditView"
@@ -9654,6 +9758,11 @@
                 "type": "null"
               }
             ]
+          },
+          "monthly_bonus": {
+            "default": false,
+            "title": "Monthly Bonus",
+            "type": "boolean"
           },
           "outlet": {
             "title": "Outlet",
@@ -14173,6 +14282,51 @@
         "title": "SaleItem",
         "type": "object"
       },
+      "SaleLine": {
+        "properties": {
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "date_local": {
+            "format": "date",
+            "title": "Date Local",
+            "type": "string"
+          },
+          "entry": {
+            "format": "uuid",
+            "title": "Entry",
+            "type": "string"
+          },
+          "net": {
+            "title": "Net",
+            "type": "string"
+          },
+          "original": {
+            "title": "Original",
+            "type": "string"
+          },
+          "returned": {
+            "title": "Returned",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry",
+          "channel",
+          "date_local",
+          "original",
+          "returned",
+          "net",
+          "status"
+        ],
+        "title": "SaleLine",
+        "type": "object"
+      },
       "SaleView": {
         "properties": {
           "agent": {
@@ -17957,6 +18111,276 @@
         "title": "Offer",
         "type": "object"
       },
+      "app__features__governance__bonus__Panel": {
+        "properties": {
+          "defaults": {
+            "$ref": "#/components/schemas/app__features__governance__bonus__Rules-Output"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/app__features__governance__bonus__Revision"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "pending": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__features__governance__bonus__Revision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "defaults",
+          "version",
+          "pending",
+          "history"
+        ],
+        "title": "Panel",
+        "type": "object"
+      },
+      "app__features__governance__bonus__Proposal-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "propose",
+            "title": "Action",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/app__features__governance__bonus__Rules-Input"
+          },
+          "version": {
+            "minimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reason",
+          "action",
+          "version",
+          "rules"
+        ],
+        "title": "Proposal",
+        "type": "object"
+      },
+      "app__features__governance__bonus__Proposal-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "propose",
+            "title": "Action",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/app__features__governance__bonus__Rules-Output"
+          },
+          "version": {
+            "minimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reason",
+          "action",
+          "version",
+          "rules"
+        ],
+        "title": "Proposal",
+        "type": "object"
+      },
+      "app__features__governance__bonus__Revision": {
+        "properties": {
+          "approved_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved By"
+          },
+          "author": {
+            "format": "uuid",
+            "title": "Author",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "proposal": {
+            "$ref": "#/components/schemas/app__features__governance__bonus__Proposal-Output"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "author",
+          "approved_by",
+          "proposal"
+        ],
+        "title": "Revision",
+        "type": "object"
+      },
+      "app__features__governance__bonus__Rules-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "cap": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "default": "2000",
+            "title": "Cap"
+          },
+          "days": {
+            "default": 7,
+            "maximum": 365.0,
+            "minimum": 0.0,
+            "title": "Days",
+            "type": "integer"
+          },
+          "due_day": {
+            "default": 15,
+            "maximum": 31.0,
+            "minimum": 1.0,
+            "title": "Due Day",
+            "type": "integer"
+          },
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "fixed": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "default": "2000",
+            "title": "Fixed"
+          },
+          "pos": {
+            "default": true,
+            "title": "Pos",
+            "type": "boolean"
+          },
+          "threshold": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "default": "100000",
+            "title": "Threshold"
+          },
+          "web": {
+            "default": true,
+            "title": "Web",
+            "type": "boolean"
+          }
+        },
+        "title": "Rules",
+        "type": "object"
+      },
+      "app__features__governance__bonus__Rules-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "cap": {
+            "default": "2000",
+            "title": "Cap",
+            "type": "string"
+          },
+          "days": {
+            "default": 7,
+            "maximum": 365.0,
+            "minimum": 0.0,
+            "title": "Days",
+            "type": "integer"
+          },
+          "due_day": {
+            "default": 15,
+            "maximum": 31.0,
+            "minimum": 1.0,
+            "title": "Due Day",
+            "type": "integer"
+          },
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "fixed": {
+            "default": "2000",
+            "title": "Fixed",
+            "type": "string"
+          },
+          "pos": {
+            "default": true,
+            "title": "Pos",
+            "type": "boolean"
+          },
+          "threshold": {
+            "default": "100000",
+            "title": "Threshold",
+            "type": "string"
+          },
+          "web": {
+            "default": true,
+            "title": "Web",
+            "type": "boolean"
+          }
+        },
+        "title": "Rules",
+        "type": "object"
+      },
       "app__features__governance__delivery__Panel": {
         "properties": {
           "active": {
@@ -21012,6 +21436,237 @@
         "title": "Line",
         "type": "object"
       },
+      "app__features__partners__bonuses__Account": {
+        "properties": {
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/app__features__partners__bonuses__Activity"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/Month"
+            },
+            "title": "Months",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "owner": {
+            "format": "uuid",
+            "title": "Owner",
+            "type": "string"
+          },
+          "pending": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__features__partners__bonuses__Activity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reviewer": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer"
+          }
+        },
+        "required": [
+          "owner",
+          "name",
+          "months",
+          "pending",
+          "reviewer",
+          "history"
+        ],
+        "title": "Account",
+        "type": "object"
+      },
+      "app__features__partners__bonuses__Activity": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "actor": {
+            "format": "uuid",
+            "title": "Actor",
+            "type": "string"
+          },
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "month": {
+            "format": "date",
+            "title": "Month",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "target": {
+            "format": "uuid",
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "actor",
+          "target",
+          "action",
+          "reason",
+          "month",
+          "amount"
+        ],
+        "title": "Activity",
+        "type": "object"
+      },
+      "app__features__partners__bonuses__Decide": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "approve",
+              "post",
+              "reject"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "owner": {
+            "format": "uuid",
+            "title": "Owner",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "target": {
+            "format": "uuid",
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "action",
+          "owner",
+          "key",
+          "target"
+        ],
+        "title": "Decide",
+        "type": "object"
+      },
+      "app__features__partners__bonuses__Desk": {
+        "properties": {
+          "accounts": {
+            "items": {
+              "$ref": "#/components/schemas/app__features__partners__bonuses__Account"
+            },
+            "title": "Accounts",
+            "type": "array"
+          },
+          "actor": {
+            "format": "uuid",
+            "title": "Actor",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "actor",
+          "role",
+          "accounts"
+        ],
+        "title": "Desk",
+        "type": "object"
+      },
+      "app__features__partners__bonuses__Draft": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "review",
+            "title": "Action",
+            "type": "string"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Amount"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "month": {
+            "format": "date",
+            "title": "Month",
+            "type": "string"
+          },
+          "owner": {
+            "format": "uuid",
+            "title": "Owner",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "action",
+          "owner",
+          "key",
+          "month",
+          "amount"
+        ],
+        "title": "Draft",
+        "type": "object"
+      },
       "app__features__partners__loyalty__Statement": {
         "properties": {
           "active": {
@@ -22278,7 +22933,7 @@
   },
   "info": {
     "title": "BIMKETHA API",
-    "version": "0.50.0"
+    "version": "0.51.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -25972,6 +26627,450 @@
         "summary": "Audit",
         "tags": [
           "governance"
+        ]
+      }
+    },
+    "/api/v1/outlets/{outlet}/bonus-policy": {
+      "get": {
+        "operationId": "bonus_policy_api_v1_outlets__outlet__bonus_policy_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__features__governance__bonus__Panel"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Bonus Policy",
+        "tags": [
+          "governance"
+        ]
+      },
+      "post": {
+        "operationId": "revise_bonus_api_v1_outlets__outlet__bonus_policy_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/app__features__governance__bonus__Proposal-Input"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Approval"
+                  }
+                ],
+                "title": "Data"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__features__governance__bonus__Revision"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Revise Bonus",
+        "tags": [
+          "governance"
+        ]
+      }
+    },
+    "/api/v1/outlets/{outlet}/bonus-review": {
+      "get": {
+        "operationId": "bonus_review_api_v1_outlets__outlet__bonus_review_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__features__partners__bonuses__Desk"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Bonus Review",
+        "tags": [
+          "partners"
+        ]
+      },
+      "post": {
+        "operationId": "bonus_action_api_v1_outlets__outlet__bonus_review_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/app__features__partners__bonuses__Draft"
+                  },
+                  {
+                    "$ref": "#/components/schemas/app__features__partners__bonuses__Decide"
+                  }
+                ],
+                "title": "Data"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__features__partners__bonuses__Desk"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Bonus Action",
+        "tags": [
+          "partners"
         ]
       }
     },

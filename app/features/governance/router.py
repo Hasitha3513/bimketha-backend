@@ -6,6 +6,7 @@ from app.db.session import DB
 from app.features.identity.dependencies import User
 
 from . import (
+    bonus,
     boundaries,
     loyalty,
     payout,
@@ -193,3 +194,15 @@ def revise_royalty(
     db: DB, user: User, outlet: Key, data: royalty.Proposal | royalty.Approval
 ) -> royalty.Revision:
     return royalty.change(db, user.id, outlet, data)
+
+
+@router.get("/bonus-policy")
+def bonus_policy(db: DB, user: User, outlet: Key) -> bonus.Panel:
+    return bonus.panel(db, user.id, outlet)
+
+
+@router.post("/bonus-policy")
+def revise_bonus(
+    db: DB, user: User, outlet: Key, data: bonus.Proposal | bonus.Approval
+) -> bonus.Revision:
+    return bonus.change(db, user.id, outlet, data)

@@ -10,6 +10,8 @@ D06, D08 සහ D11 සඳහා තෝරාගත් Option B ඇතුළත�
 
 ## D01 · Agent bonus
 
+[Sandbox settings and monthly review](d01.md)
+
 Mode monthly_target · Threshold 100000 · Fixed 2000 · Cap 2000
 
 **Eligible sales**

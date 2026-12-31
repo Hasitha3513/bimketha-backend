@@ -6,7 +6,15 @@ from app.db.session import DB
 from app.features.governance.schemas import Key
 from app.features.identity.dependencies import User
 
-from . import payout_review, payout_view, reconciliation, rewards, royalties, service
+from . import (
+    bonuses,
+    payout_review,
+    payout_view,
+    reconciliation,
+    rewards,
+    royalties,
+    service,
+)
 from .schemas import PartnerCommand, PartnerDesk, PartnerRequest, Storefront
 
 router = APIRouter(tags=["partners"])
@@ -72,3 +80,15 @@ def royalty_action(
     db: DB, user: User, outlet: Key, data: royalties.Draft | royalties.Decide
 ) -> royalties.Desk:
     return royalties.execute(db, user.id, outlet, data)
+
+
+@router.get("/outlets/{outlet}/bonus-review")
+def bonus_review(db: DB, user: User, outlet: Key) -> bonuses.Desk:
+    return bonuses.desk(db, user.id, outlet)
+
+
+@router.post("/outlets/{outlet}/bonus-review")
+def bonus_action(
+    db: DB, user: User, outlet: Key, data: bonuses.Draft | bonuses.Decide
+) -> bonuses.Desk:
+    return bonuses.execute(db, user.id, outlet, data)

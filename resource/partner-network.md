@@ -29,3 +29,5 @@ The server prices a quote from the active trade schedule. Dates, territory, mini
 Use scripts/check.sh on disposable PostgreSQL and run BIMKETHA_API_BUILD=1 pytest -q tests/browser_catalog.py against the sibling API build. See [network tests](../tests/test_partner_network.py), [existing financial cases](../tests/test_partners.py) and [mobile browser journey](../tests/browser_network.mjs). The four existing partner operations use additive request and response fields. No new database schema is needed. Preserve request snapshots, operation keys and ledger history. Resolve pending reviews before switching clients and keep a compatible server for new request kinds. Prefer a forward correction or restore a verified backup in isolation.
 
 [Monthly franchise royalties](d02.md) supersede the POS preview deduction on configured outlets and add signed terms, turnover snapshots and independent receipt and credit review.
+
+[Monthly agent bonuses](d01.md) replace manual sale bonuses after the first approved D01 revision and preserve historic credits.

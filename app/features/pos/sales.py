@@ -254,6 +254,10 @@ def issue(db: Session, s: Shift, b: Bill, offline: bool) -> Receipt:
         finance.till_sale(db, s.id, row.id, cash, b.electronic, credit=True)
     else:
         finance.till_sale(db, s.id, row.id, cash, b.electronic)
+    if b.agent:
+        from app.features.partners import bonuses
+
+        bonuses.pos_sale(db, s.outlet, b.agent, row.id, eligible)
     rewards.turnover(db, s.outlet, row.id, eligible)
     record(db, s.cashier, "pos.sync" if offline else "pos.sale", row.id, s.outlet)
     return row

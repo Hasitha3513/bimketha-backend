@@ -11,6 +11,7 @@ from app.features.governance.settlement import Rules as SettlementRules
 from app.features.identity.schemas import Name
 from app.features.inventory.schemas import Code, Command, Money
 
+from .bonus_view import Month as BonusMonth
 from .loyalty import Statement as LoyaltyStatement
 from .payout_view import Balance as PayoutBalance
 from .royalty_view import Summary as RoyaltySummary
@@ -303,6 +304,8 @@ class PartnerSale(BaseModel):
 
 
 class PartnerDesk(BaseModel):
+    monthly_bonus: bool = False
+    bonus_months: list[BonusMonth] = Field(default_factory=list)
     royalty: RoyaltySummary | None = None
     payout: PayoutBalance | None = None
     cycles: SettlementRules | None = None
