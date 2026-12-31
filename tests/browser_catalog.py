@@ -43,6 +43,7 @@ from app.workers.notifications import drain
 @pytest.mark.parametrize(
     ("browser", "item"),
     [
+        pytest.param("chromium", -29, id="d04"),
         pytest.param("chromium", -28, id="d05"),
         pytest.param("chromium", -27, id="d07"),
         pytest.param("chromium", -26, id="d09"),
@@ -205,6 +206,7 @@ def test_storefront(
                     if mode
                     in (
                         "d10",
+                        "d04",
                         "d05",
                         "d07",
                         "d09",
@@ -267,6 +269,20 @@ def test_storefront(
                     break
                 sleep(0.05)
             assert server.started
+            if item == -29:
+                from test_d04 import fixture as payout_setup
+                from test_d04 import friday
+                from test_partners import handover as payout_delivery
+                from test_partners import sale as payout_sale
+
+                shop.c.post(shop.cat, json=CAT).raise_for_status()
+                shop.release()
+                flow.setup()
+                agent_code = payout_setup(flow)
+                payout_delivery(flow, payout_sale(flow, agent_code))
+                friday(monkeypatch)
+                check("d04")
+                return
             if item == -28:
                 from test_d05 import advance, init
                 from test_orders import send as place

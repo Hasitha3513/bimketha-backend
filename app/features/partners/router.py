@@ -6,7 +6,7 @@ from app.db.session import DB
 from app.features.governance.schemas import Key
 from app.features.identity.dependencies import User
 
-from . import reconciliation, rewards, service
+from . import payout_review, payout_view, reconciliation, rewards, service
 from .schemas import PartnerCommand, PartnerDesk, PartnerRequest, Storefront
 
 router = APIRouter(tags=["partners"])
@@ -45,3 +45,18 @@ def act(
     data: reconciliation.Count | reconciliation.Decision,
 ) -> reconciliation.Desk:
     return reconciliation.execute(db, user.id, outlet, data)
+
+
+@router.get("/outlets/{outlet}/payout-review")
+def payments(db: DB, user: User, outlet: Key) -> payout_view.Desk:
+    return payout_review.desk(db, user.id, outlet)
+
+
+@router.post("/outlets/{outlet}/payout-review")
+def payment(
+    db: DB,
+    user: User,
+    outlet: Key,
+    data: payout_view.Payee | payout_view.Control | payout_view.Transfer,
+) -> payout_view.Desk:
+    return payout_review.execute(db, user.id, outlet, data)

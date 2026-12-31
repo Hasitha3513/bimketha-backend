@@ -8,13 +8,22 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.features.catalog.service import published_pack
-from app.features.governance import settlement
+from app.features.governance import payout, settlement
 from app.features.governance.audit import record
 from app.features.governance.service import require
 from app.features.identity.service import active_account
 from app.features.inventory.commands import REVIEWERS, check, lock, now, today
 
-from . import loyalty, network, periods, reconciliation, rewards, trade
+from . import (
+    loyalty,
+    network,
+    payout_review,
+    payouts,
+    periods,
+    reconciliation,
+    rewards,
+    trade,
+)
 from . import repository as repo
 from . import settlements as funds
 from .models import Agreement, Operation, Proposal
@@ -83,7 +92,11 @@ def desk(db: Session, actor: UUID, outlet: str, staff: bool) -> PartnerDesk:
             )
         )
     config = settlement.active(db, outlet)
+    pay = payout.active(db, outlet)
     return PartnerDesk(
+        payout=payouts.balance(db, outlet, actor, pay)
+        if pay and not staff and any(a.kind == "agent" for a in contracts)
+        else None,
         cycles=config.proposal.rules if config else None,
         loyalty=loyalty.statement(db, outlet, actor),
         sales=network.report(db, contracts),
@@ -180,6 +193,10 @@ def statement(
     db: Session, outlet: str, owner: UUID, kind: str
 ) -> tuple[dict[str, Any], Decimal]:
     repo.active(db, outlet, owner, kind)
+    if kind == "agent":
+        pay = payout.active(db, outlet)
+        if pay:
+            check(not payouts.balance(db, outlet, owner, pay).adjustment_pending)
     config = settlement.active(db, outlet)
     if config:
         return periods.build(db, outlet, owner, kind, config)
@@ -281,8 +298,12 @@ def create(db: Session, actor: UUID, outlet: str, data: PartnerCommand) -> Propo
             parent.id,
         )
     if isinstance(data, Draw):
+        details: dict[str, Any] = {}
         if data.action == "withdraw":
             repo.active(db, outlet, actor, "agent")
+            pay = payout.active(db, outlet)
+            if pay:
+                details = payouts.plan(db, outlet, actor, data.amount, pay)
         else:
             check(data.amount == int(data.amount), 422)
             policy = loyalty.check_draw(db, outlet, actor, data.amount)
@@ -295,6 +316,7 @@ def create(db: Session, actor: UUID, outlet: str, data: PartnerCommand) -> Propo
             data.action,
             {
                 "reason": data.reason,
+                **details,
                 **(
                     {"loyalty_version": policy.version}
                     if data.action == "redeem" and policy
@@ -403,6 +425,10 @@ def decide(db: Session, outlet: str, actor: UUID, data: PartnerDecision) -> Prop
     elif row.kind in ("withdraw", "redeem"):
         if row.kind == "withdraw":
             repo.active(db, outlet, row.owner, "agent")
+            pay = payout.active(db, outlet)
+            if pay:
+                check(not posting, 403)
+                payout_review.approve(db, actor, row, pay)
         else:
             policy = loyalty.check_draw(db, outlet, row.owner, row.amount)
             check(

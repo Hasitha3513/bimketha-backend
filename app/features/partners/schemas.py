@@ -12,6 +12,7 @@ from app.features.identity.schemas import Name
 from app.features.inventory.schemas import Code, Command, Money
 
 from .loyalty import Statement as LoyaltyStatement
+from .payout_view import Balance as PayoutBalance
 
 Rate = Annotated[Decimal, Field(ge=0, le=100, decimal_places=2)]
 Amount = Annotated[Decimal, Field(ge=0, max_digits=14, decimal_places=2)]
@@ -301,6 +302,7 @@ class PartnerSale(BaseModel):
 
 
 class PartnerDesk(BaseModel):
+    payout: PayoutBalance | None = None
     cycles: SettlementRules | None = None
     loyalty: LoyaltyStatement | None = None
     sales: list[PartnerSale] = Field(default_factory=list)

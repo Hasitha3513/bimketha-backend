@@ -1,6 +1,38 @@
 {
   "components": {
     "schemas": {
+      "Account": {
+        "properties": {
+          "balance": {
+            "$ref": "#/components/schemas/Balance"
+          },
+          "payee": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payee"
+          },
+          "requests": {
+            "items": {
+              "$ref": "#/components/schemas/Request"
+            },
+            "title": "Requests",
+            "type": "array"
+          }
+        },
+        "required": [
+          "balance",
+          "payee",
+          "requests"
+        ],
+        "title": "Account",
+        "type": "object"
+      },
       "AccountRow": {
         "properties": {
           "balance": {
@@ -820,6 +852,72 @@
           "reference"
         ],
         "title": "Award",
+        "type": "object"
+      },
+      "Balance": {
+        "properties": {
+          "adjustment_pending": {
+            "title": "Adjustment Pending",
+            "type": "boolean"
+          },
+          "available": {
+            "title": "Available",
+            "type": "string"
+          },
+          "credits": {
+            "title": "Credits",
+            "type": "string"
+          },
+          "earnings": {
+            "items": {
+              "$ref": "#/components/schemas/Earning"
+            },
+            "title": "Earnings",
+            "type": "array"
+          },
+          "owner": {
+            "format": "uuid",
+            "title": "Owner",
+            "type": "string"
+          },
+          "requestable": {
+            "title": "Requestable",
+            "type": "string"
+          },
+          "reserved": {
+            "title": "Reserved",
+            "type": "string"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/app__features__governance__payout__Rules-Output"
+          },
+          "verified": {
+            "title": "Verified",
+            "type": "boolean"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "weekly_paid": {
+            "title": "Weekly Paid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rules",
+          "version",
+          "owner",
+          "verified",
+          "weekly_paid",
+          "reserved",
+          "available",
+          "requestable",
+          "earnings",
+          "credits",
+          "adjustment_pending"
+        ],
+        "title": "Balance",
         "type": "object"
       },
       "Band-Input": {
@@ -3127,6 +3225,47 @@
         "title": "ContractView",
         "type": "object"
       },
+      "Control": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "hold",
+              "review_hold",
+              "release_hold",
+              "review_reversal",
+              "finance_check"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "target": {
+            "format": "uuid",
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "target"
+        ],
+        "title": "Control",
+        "type": "object"
+      },
       "Correct": {
         "additionalProperties": false,
         "properties": {
@@ -4523,6 +4662,70 @@
           "at"
         ],
         "title": "DrawerEvent",
+        "type": "object"
+      },
+      "Earning": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "clears": {
+            "format": "date-time",
+            "title": "Clears",
+            "type": "string"
+          },
+          "entry": {
+            "format": "uuid",
+            "title": "Entry",
+            "type": "string"
+          },
+          "held": {
+            "title": "Held",
+            "type": "boolean"
+          },
+          "remaining": {
+            "title": "Remaining",
+            "type": "string"
+          },
+          "reversal_review": {
+            "title": "Reversal Review",
+            "type": "boolean"
+          },
+          "review_due": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Due"
+          },
+          "source": {
+            "format": "uuid",
+            "title": "Source",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry",
+          "source",
+          "amount",
+          "remaining",
+          "clears",
+          "status",
+          "held",
+          "review_due",
+          "reversal_review"
+        ],
+        "title": "Earning",
         "type": "object"
       },
       "Edit": {
@@ -9616,6 +9819,16 @@
             "title": "Outlet",
             "type": "string"
           },
+          "payout": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Balance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "pending": {
             "title": "Pending",
             "type": "string"
@@ -9889,6 +10102,56 @@
           "recalled"
         ],
         "title": "Passport",
+        "type": "object"
+      },
+      "Payee": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "verify_payee",
+              "revoke_payee"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "target": {
+            "format": "uuid",
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "target"
+        ],
+        "title": "Payee",
         "type": "object"
       },
       "PaymentView": {
@@ -12356,6 +12619,61 @@
           "metrics"
         ],
         "title": "Report",
+        "type": "object"
+      },
+      "Request": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "checked_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked By"
+          },
+          "current": {
+            "title": "Current",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "reviewer": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "amount",
+          "state",
+          "checked_by",
+          "reviewer",
+          "current"
+        ],
+        "title": "Request",
         "type": "object"
       },
       "RequestQuote": {
@@ -16878,67 +17196,6 @@
         "title": "TradeOffer",
         "type": "object"
       },
-      "Transfer": {
-        "additionalProperties": false,
-        "properties": {
-          "action": {
-            "const": "transfer",
-            "title": "Action",
-            "type": "string"
-          },
-          "batch": {
-            "format": "uuid",
-            "title": "Batch",
-            "type": "string"
-          },
-          "destination": {
-            "pattern": "^[a-zA-Z0-9_-]{1,64}$",
-            "title": "Destination",
-            "type": "string"
-          },
-          "key": {
-            "format": "uuid",
-            "title": "Key",
-            "type": "string"
-          },
-          "quote": {
-            "anyOf": [
-              {
-                "exclusiveMinimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "title": "Quote"
-          },
-          "reason": {
-            "maxLength": 80,
-            "minLength": 1,
-            "pattern": "^[^\\x00-\\x1f]+$",
-            "title": "Reason",
-            "type": "string"
-          },
-          "units": {
-            "exclusiveMinimum": 0.0,
-            "maximum": 100000000.0,
-            "title": "Units",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "reason",
-          "key",
-          "action",
-          "batch",
-          "destination",
-          "units",
-          "quote"
-        ],
-        "title": "Transfer",
-        "type": "object"
-      },
       "Transition": {
         "additionalProperties": false,
         "properties": {
@@ -18531,6 +18788,252 @@
         "title": "Rules",
         "type": "object"
       },
+      "app__features__governance__payout__Panel": {
+        "properties": {
+          "defaults": {
+            "$ref": "#/components/schemas/app__features__governance__payout__Rules-Output"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/app__features__governance__payout__Revision"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "pending": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__features__governance__payout__Revision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "defaults",
+          "version",
+          "pending",
+          "history"
+        ],
+        "title": "Panel",
+        "type": "object"
+      },
+      "app__features__governance__payout__Proposal-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "propose",
+            "title": "Action",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/app__features__governance__payout__Rules-Input"
+          },
+          "version": {
+            "minimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reason",
+          "action",
+          "version",
+          "rules"
+        ],
+        "title": "Proposal",
+        "type": "object"
+      },
+      "app__features__governance__payout__Proposal-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "propose",
+            "title": "Action",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/app__features__governance__payout__Rules-Output"
+          },
+          "version": {
+            "minimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reason",
+          "action",
+          "version",
+          "rules"
+        ],
+        "title": "Proposal",
+        "type": "object"
+      },
+      "app__features__governance__payout__Revision": {
+        "properties": {
+          "approved_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved By"
+          },
+          "author": {
+            "format": "uuid",
+            "title": "Author",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "proposal": {
+            "$ref": "#/components/schemas/app__features__governance__payout__Proposal-Output"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "author",
+          "approved_by",
+          "proposal"
+        ],
+        "title": "Revision",
+        "type": "object"
+      },
+      "app__features__governance__payout__Rules-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "days": {
+            "default": 7,
+            "maximum": 365.0,
+            "minimum": 0.0,
+            "title": "Days",
+            "type": "integer"
+          },
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "maximum": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "default": "50000",
+            "title": "Maximum"
+          },
+          "minimum": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "default": "1000",
+            "title": "Minimum"
+          },
+          "review_days": {
+            "default": 7,
+            "maximum": 90.0,
+            "minimum": 1.0,
+            "title": "Review Days",
+            "type": "integer"
+          },
+          "weekday": {
+            "default": 4,
+            "maximum": 6.0,
+            "minimum": 0.0,
+            "title": "Weekday",
+            "type": "integer"
+          }
+        },
+        "title": "Rules",
+        "type": "object"
+      },
+      "app__features__governance__payout__Rules-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "days": {
+            "default": 7,
+            "maximum": 365.0,
+            "minimum": 0.0,
+            "title": "Days",
+            "type": "integer"
+          },
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "maximum": {
+            "default": "50000",
+            "title": "Maximum",
+            "type": "string"
+          },
+          "minimum": {
+            "default": "1000",
+            "title": "Minimum",
+            "type": "string"
+          },
+          "review_days": {
+            "default": 7,
+            "maximum": 90.0,
+            "minimum": 1.0,
+            "title": "Review Days",
+            "type": "integer"
+          },
+          "weekday": {
+            "default": 4,
+            "maximum": 6.0,
+            "minimum": 0.0,
+            "title": "Weekday",
+            "type": "integer"
+          }
+        },
+        "title": "Rules",
+        "type": "object"
+      },
       "app__features__governance__provenance__Panel": {
         "properties": {
           "defaults": {
@@ -19471,6 +19974,67 @@
         "title": "Result",
         "type": "object"
       },
+      "app__features__inventory__schemas__Transfer": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "transfer",
+            "title": "Action",
+            "type": "string"
+          },
+          "batch": {
+            "format": "uuid",
+            "title": "Batch",
+            "type": "string"
+          },
+          "destination": {
+            "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+            "title": "Destination",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Quote"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "units": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 100000000.0,
+            "title": "Units",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "batch",
+          "destination",
+          "units",
+          "quote"
+        ],
+        "title": "Transfer",
+        "type": "object"
+      },
       "app__features__operations__schemas__Desk": {
         "properties": {
           "available": {
@@ -19525,6 +20089,144 @@
           "issues"
         ],
         "title": "Desk",
+        "type": "object"
+      },
+      "app__features__partners__payout_view__Desk": {
+        "properties": {
+          "accounts": {
+            "items": {
+              "$ref": "#/components/schemas/Account"
+            },
+            "title": "Accounts",
+            "type": "array"
+          },
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "actor": {
+            "format": "uuid",
+            "title": "Actor",
+            "type": "string"
+          },
+          "finance": {
+            "title": "Finance",
+            "type": "boolean"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/app__features__partners__payout_view__History"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "manager": {
+            "title": "Manager",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "actor",
+          "finance",
+          "manager",
+          "active"
+        ],
+        "title": "Desk",
+        "type": "object"
+      },
+      "app__features__partners__payout_view__History": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "actor": {
+            "format": "uuid",
+            "title": "Actor",
+            "type": "string"
+          },
+          "created": {
+            "format": "date-time",
+            "title": "Created",
+            "type": "string"
+          },
+          "owner": {
+            "format": "uuid",
+            "title": "Owner",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "target": {
+            "format": "uuid",
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "actor",
+          "owner",
+          "target",
+          "action",
+          "reason",
+          "reference",
+          "created"
+        ],
+        "title": "History",
+        "type": "object"
+      },
+      "app__features__partners__payout_view__Transfer": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "record_transfer",
+            "title": "Action",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "reference": {
+            "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+            "title": "Reference",
+            "type": "string"
+          },
+          "target": {
+            "format": "uuid",
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "target",
+          "reference"
+        ],
+        "title": "Transfer",
         "type": "object"
       },
       "app__features__partners__reconciliation__Count": {
@@ -20043,7 +20745,7 @@
   },
   "info": {
     "title": "BIMKETHA API",
-    "version": "0.47.0"
+    "version": "0.48.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -29113,7 +29815,7 @@
                     "release_damage": "#/components/schemas/app__features__inventory__schemas__Decision",
                     "reserve": "#/components/schemas/Reserve",
                     "return_damage": "#/components/schemas/app__features__inventory__schemas__Decision",
-                    "transfer": "#/components/schemas/Transfer"
+                    "transfer": "#/components/schemas/app__features__inventory__schemas__Transfer"
                   },
                   "propertyName": "action"
                 },
@@ -29125,7 +29827,7 @@
                     "$ref": "#/components/schemas/ReservationDecision"
                   },
                   {
-                    "$ref": "#/components/schemas/Transfer"
+                    "$ref": "#/components/schemas/app__features__inventory__schemas__Transfer"
                   },
                   {
                     "$ref": "#/components/schemas/app__features__inventory__schemas__Count"
@@ -32614,6 +33316,453 @@
         "summary": "Review",
         "tags": [
           "payments"
+        ]
+      }
+    },
+    "/api/v1/outlets/{outlet}/payout-policy": {
+      "get": {
+        "operationId": "payout_policy_api_v1_outlets__outlet__payout_policy_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__features__governance__payout__Panel"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Payout Policy",
+        "tags": [
+          "governance"
+        ]
+      },
+      "post": {
+        "operationId": "revise_payout_api_v1_outlets__outlet__payout_policy_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/app__features__governance__payout__Proposal-Input"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Approval"
+                  }
+                ],
+                "title": "Data"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__features__governance__payout__Revision"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Revise Payout",
+        "tags": [
+          "governance"
+        ]
+      }
+    },
+    "/api/v1/outlets/{outlet}/payout-review": {
+      "get": {
+        "operationId": "payments_api_v1_outlets__outlet__payout_review_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__features__partners__payout_view__Desk"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Payments",
+        "tags": [
+          "partners"
+        ]
+      },
+      "post": {
+        "operationId": "payment_api_v1_outlets__outlet__payout_review_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Payee"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Control"
+                  },
+                  {
+                    "$ref": "#/components/schemas/app__features__partners__payout_view__Transfer"
+                  }
+                ],
+                "title": "Data"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__features__partners__payout_view__Desk"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Payment",
+        "tags": [
+          "partners"
         ]
       }
     },

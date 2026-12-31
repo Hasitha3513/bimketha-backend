@@ -179,3 +179,7 @@ Contract,Browser 2xx,Method,Path,Next verification
 ✓,✓,POST,/api/v1/outlets/{outlet}/settlement-policy,D05 · tests/browser_d05.mjs and tests/test_d05.py · settlement controls
 ✓,✓,GET,/api/v1/outlets/{outlet}/settlement-review,D05 · tests/browser_d05.mjs and tests/test_d05.py · settlement controls
 ✓,✓,POST,/api/v1/outlets/{outlet}/settlement-review,D05 · tests/browser_d05.mjs and tests/test_d05.py · settlement controls
+✓,✓,GET,/api/v1/outlets/{outlet}/payout-policy,D04 · tests/browser_d04.mjs and tests/test_d04.py · payout controls
+✓,✓,POST,/api/v1/outlets/{outlet}/payout-policy,D04 · tests/browser_d04.mjs and tests/test_d04.py · payout controls
+✓,✓,GET,/api/v1/outlets/{outlet}/payout-review,D04 · tests/browser_d04.mjs and tests/test_d04.py · payout controls
+✓,✓,POST,/api/v1/outlets/{outlet}/payout-review,D04 · tests/browser_d04.mjs and tests/test_d04.py · payout controls

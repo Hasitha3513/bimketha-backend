@@ -107,6 +107,7 @@ def append(
     reverse: UUID | None = None,
     *,
     policy_id: UUID | None = None,
+    payout_id: UUID | None = None,
     origin: UUID | None = None,
 ) -> None:
     if amount:
@@ -121,6 +122,7 @@ def append(
                 revision=revision,
                 reversal_of=reverse,
                 loyalty_policy=policy_id,
+                payout_policy=payout_id,
                 origin=origin,
                 created=now(),
             )
@@ -186,7 +188,19 @@ def deliver(db: Session, outlet: str, buyer: UUID, order: UUID, total: Decimal) 
     if link.kind == "commission":
         quote = db.get_one(Quote, db.get_one(Order, order).quote_id)
         amount = money(amount * total / quote.total)
-    append(db, outlet, partner.owner, order, link.kind, amount, link.version)
+    from app.features.governance import payout
+
+    config = payout.active(db, outlet) if link.kind == "commission" else None
+    append(
+        db,
+        outlet,
+        partner.owner,
+        order,
+        link.kind,
+        amount,
+        link.version,
+        payout_id=config.id if config else None,
+    )
 
 
 def turnover(db: Session, outlet: str, receipt: UUID, total: Decimal) -> None:
@@ -231,12 +245,21 @@ def reverse(db: Session, outlet: str, source: UUID) -> None:
             row.revision,
             row.id,
             policy_id=row.loyalty_policy,
+            payout_id=row.payout_policy,
         )
 
 
 def balance(
     db: Session, outlet: str, owner: UUID, kind: str, exclude: UUID | None = None
 ) -> Decimal:
+    if kind == "withdraw":
+        from app.features.governance import payout
+
+        from . import payouts
+
+        config = payout.active(db, outlet)
+        if config:
+            return payouts.balance(db, outlet, owner, config, exclude).available
     if kind == "redeem":
         gross = loyalty.statement(db, outlet, owner).balance
     else:
@@ -391,6 +414,7 @@ def exchange(
             row.revision,
             origin=row.id,
             policy_id=row.loyalty_policy,
+            payout_id=row.payout_policy,
         )
         result[row.kind] = str(delta)
     return result

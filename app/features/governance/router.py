@@ -5,7 +5,16 @@ from fastapi import APIRouter
 from app.db.session import DB
 from app.features.identity.dependencies import User
 
-from . import boundaries, loyalty, provenance, refunds, roles, service, settlement
+from . import (
+    boundaries,
+    loyalty,
+    payout,
+    provenance,
+    refunds,
+    roles,
+    service,
+    settlement,
+)
 from .schemas import (
     Assignment,
     Delegation,
@@ -146,3 +155,15 @@ def revise_settlement(
     db: DB, user: User, outlet: Key, data: settlement.Proposal | settlement.Approval
 ) -> settlement.Revision:
     return settlement.change(db, user.id, outlet, data)
+
+
+@router.get("/payout-policy")
+def payout_policy(db: DB, user: User, outlet: Key) -> payout.Panel:
+    return payout.panel(db, user.id, outlet)
+
+
+@router.post("/payout-policy")
+def revise_payout(
+    db: DB, user: User, outlet: Key, data: payout.Proposal | payout.Approval
+) -> payout.Revision:
+    return payout.change(db, user.id, outlet, data)

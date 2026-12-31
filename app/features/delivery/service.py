@@ -385,6 +385,8 @@ def advance(
                     and now() <= delivered + timedelta(days=frozen.return_days)
                 )
                 check(not frozen.evidence or data.evidence, 422)
+            # Serialize a newly opened return with commission withdrawal posting.
+            lock(db, "partners:" + s.outlet)
             s.stage = "requested"
     s.version += 1
     db.add(
