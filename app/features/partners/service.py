@@ -112,7 +112,11 @@ def desk(db: Session, actor: UUID, outlet: str, staff: bool) -> PartnerDesk:
             for a in contracts
             if staff or repo.enabled(db, a)
         ],
-        requests=[PartnerRequest.model_validate(r) for r in requests],
+        requests=[
+            PartnerRequest.model_validate(r)
+            for r in requests
+            if not r.kind.startswith("credit_")
+        ],
         entries=[
             Benefit.model_validate(e)
             for e in repo.entries(db, outlet, owner)
@@ -401,6 +405,7 @@ def create(db: Session, actor: UUID, outlet: str, data: PartnerCommand) -> Propo
 
 def decide(db: Session, outlet: str, actor: UUID, data: PartnerDecision) -> Proposal:
     row = repo.request(db, outlet, data.request)
+    check(not row.kind.startswith("credit_"), 403)
     check(actor not in (row.maker, row.owner), 403)
     check(not (row.kind == "dispute" and "escalate" in row.snapshot), 403)
     if data.action == "reject":

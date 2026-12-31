@@ -11,12 +11,13 @@ from app.db.database import build_engine
 from app.features.delivery import collection
 from app.features.orders import mail
 from app.features.orders.notifications import dispatch
+from app.features.partners import trade
 
 
 def drain(engine: Engine, limit: int = 100, outlet: str | None = None) -> int:
     for i in range(limit):
         with Session(engine) as db, db.begin():
-            reminder = collection.remind(db, outlet)
+            reminder = collection.remind(db, outlet) or trade.remind(db, outlet)
             db.flush()
             inbox = dispatch(db, outlet)
         with Session(engine) as db, db.begin():

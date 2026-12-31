@@ -1,0 +1,43 @@
+export async function wholesale({page,origin,outlet,expect,tokens}){
+  const staff='/admin.html?access&outlet='+outlet+'#wholesale-policy'
+  const visit=async(who,url)=>{
+    await page.goto('about:blank')
+    await page.context().addCookies([{url:origin+'/',name:'__Host-bimketha',value:tokens[who],secure:true,httpOnly:true,sameSite:'Strict'}])
+    await page.goto(origin+url)
+  }
+  const status=text=>expect(page.getByRole('status')).toContainText(text)
+  const policy=async name=>{
+    await page.getByLabel('Decision reason',{exact:true}).fill('Test wholesale controls')
+    await page.getByRole('button',{name,exact:true}).click()
+    await status('Confirmed by server')
+  }
+  await visit(0,staff)
+  const box=page.locator('#wholesale-policy')
+  await box.getByLabel('Allow account credit').check()
+  await box.getByLabel('Net days').fill('16')
+  await policy('Propose wholesale policy')
+  await visit(1,staff)
+  await policy('Approve wholesale revision 2')
+  await expect(box.locator('summary').first()).toContainText('Approved v2')
+  await expect(box).toContainText('16 days')
+  await visit(3,staff.replace('#wholesale-policy','#wholesale-review'))
+  await page.getByLabel('Decision reason',{exact:true}).fill('Signed terms checked')
+  const accounts=page.locator('#wholesale-review')
+  await accounts.getByLabel('Approved limit (LKR)').fill('12000')
+  await accounts.getByLabel('Evidence reference').fill('File-123')
+  await accounts.getByRole('button',{name:'Propose facility'}).click()
+  await status('Confirmed by server')
+  await visit(0,staff.replace('#wholesale-policy','#wholesale-review'))
+  await policy('Approve facility')
+  await expect(accounts).toContainText('Effective limit LKR 12000')
+  await visit(2,'/partners.html?outlet='+outlet)
+  const balance=page.locator('section').filter({has:page.getByRole('heading',{name:'Trade credit',exact:true})})
+  await expect(balance).toContainText('Net 16 days')
+  await expect(balance).toContainText('12000')
+  const form=page.locator('form').filter({has:page.getByRole('button',{name:'Request commitment'})})
+  await form.getByLabel('Units').fill('5')
+  await form.getByLabel('Reason').fill('Test credit reservation')
+  await form.getByRole('button',{name:'Request commitment'}).click()
+  await expect(balance).toContainText('Committed 2000')
+  await expect(balance).toContainText('Remaining 10000')
+}

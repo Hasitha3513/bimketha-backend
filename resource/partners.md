@@ -33,3 +33,7 @@ Apply `uv run --locked alembic upgrade head`. Revision 0010 adds agreements, att
 Run `uv run --locked bash scripts/check.sh` on a disposable database. Build the sibling frontend and run `uv run --locked pytest -q tests/browser_catalog.py`. Local evidence includes 84 backend tests, 11 [partner tests](../tests/test_partners.py) within that total, frontend lint, build and 26 frontend tests. The [mobile Chromium journey](../tests/browser_catalog.mjs) uses four accounts for proposal, independent approval and posting, storefront checkout and pending commission. All 53 previous paths are unchanged. Checkout adds two optional fields.
 
 Approved [D13 settings](d13.md) govern new qualifying sales at handover or register posting. The staff review queue tracks points and commissions until independent clearance.
+
+## Wholesale controls
+
+[Owner settings and finance review](d14.md) apply to wholesale commitments, quotes, invoice allocation and arrears after independent approval. A zero credit agreement supports verified prepayment. The buyer portal shows the effective limit and the account aging schedule.

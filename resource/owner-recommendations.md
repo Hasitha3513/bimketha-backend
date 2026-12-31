@@ -257,6 +257,8 @@ Clear seven days after paid delivery. Hold disputes and reverse rewards proporti
 
 ## D14 · Wholesale credit
 
+[Sandbox setup, terms and evidence](d14.md)
+
 **Credit terms**
 
 Prepayment by default. Only verified wholesale accounts with an approved agreement may receive credit. Start at zero. Suggested first approved ceiling LKR 50,000 per customer, net 14 days. Allow partial payments against identified invoices.

@@ -14,6 +14,7 @@ from . import (
     rewards,
     royalties,
     service,
+    wholesale,
 )
 from .schemas import PartnerCommand, PartnerDesk, PartnerRequest, Storefront
 
@@ -92,3 +93,15 @@ def bonus_action(
     db: DB, user: User, outlet: Key, data: bonuses.Draft | bonuses.Decide
 ) -> bonuses.Desk:
     return bonuses.execute(db, user.id, outlet, data)
+
+
+@router.get("/outlets/{outlet}/wholesale-review")
+def wholesale_desk(db: DB, user: User, outlet: Key) -> list[wholesale.Desk]:
+    return wholesale.workspace(db, user.id, outlet)
+
+
+@router.post("/outlets/{outlet}/wholesale-review")
+def wholesale_review(
+    db: DB, user: User, outlet: Key, data: wholesale.Request | wholesale.Review
+) -> PartnerRequest:
+    return wholesale.review(db, user.id, outlet, data)

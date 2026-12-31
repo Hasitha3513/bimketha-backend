@@ -315,3 +315,7 @@ Migration 0039 adds a nullable payout policy reference and immutable payout even
 ## D13 referral decisions
 
 [Referral rules](resource/d13.md) use outlet policy revisions. Partners serializes reservations across paid handovers and posted register receipts. One row per outlet and buyer records the net basis, policy, deadline and payout reference. Review, append-only reward entry and audit share a transaction. Refund processing uses the same partner lock. POS sync relies on the original receipt identity. Staff supply a reason and the expected state on every decision.
+
+## D14 · Wholesale credit
+
+[Wholesale credit](resource/d14.md) uses independent governance revisions per outlet. Partners owns buyer facilities, commitments, matched invoices, receipts, allocations and write-offs. The finance review route checks D10 permissions, agreement revision and the Business Owner decision separately from ordinary partner posting. All changes take the partner transaction lock. An approved quote authorization is evaluated against the order amount and revision at reservation, approval and posting. Invoice conversion transfers exposure from the commitment to its invoice. The notification worker adds dated notices in the same PostgreSQL database. Review records use the existing request, operation and audit tables. The additive migration retains prior sale and allocation history.

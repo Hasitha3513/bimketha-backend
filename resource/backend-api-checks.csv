@@ -200,3 +200,7 @@ Contract,Browser 2xx,Method,Path,Next verification
 ✓,✓,GET,/api/v1/outlets/{outlet}/referral-policy,D13 · tests/browser_d13.mjs and tests/test_d13.py · referral controls
 ✓,✓,POST,/api/v1/outlets/{outlet}/referral-policy,D13 · tests/browser_d13.mjs and tests/test_d13.py · referral controls
 ✓,✓,POST,/api/v1/outlets/{outlet}/referral-review,D13 · tests/browser_d13.mjs and tests/test_d13.py · referral controls
+✓,✓,GET,/api/v1/outlets/{outlet}/wholesale-policy,D14 · tests/browser_d14.mjs and tests/test_d14.py · wholesale controls
+✓,✓,POST,/api/v1/outlets/{outlet}/wholesale-policy,D14 · tests/browser_d14.mjs and tests/test_d14.py · wholesale controls
+✓,✓,GET,/api/v1/outlets/{outlet}/wholesale-review,D14 · tests/browser_d14.mjs and tests/test_d14.py · wholesale controls
+✓,✓,POST,/api/v1/outlets/{outlet}/wholesale-review,D14 · tests/browser_d14.mjs and tests/test_d14.py · wholesale controls

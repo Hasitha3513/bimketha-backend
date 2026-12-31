@@ -19,6 +19,7 @@ from . import (
     service,
     settlement,
     tax,
+    wholesale,
 )
 from .schemas import (
     Assignment,
@@ -239,3 +240,15 @@ def review_referral(db: DB, user: User, outlet: Key, data: referral.Decision) ->
     from app.features.partners.referrals import decide
 
     return decide(db, user.id, outlet, data)
+
+
+@router.get("/wholesale-policy")
+def wholesale_policy(db: DB, user: User, outlet: Key) -> wholesale.Panel:
+    return wholesale.panel(db, user.id, outlet)
+
+
+@router.post("/wholesale-policy")
+def revise_wholesale(
+    db: DB, user: User, outlet: Key, data: wholesale.Proposal | wholesale.Approval
+) -> wholesale.Revision:
+    return wholesale.change(db, user.id, outlet, data)

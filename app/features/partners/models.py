@@ -207,3 +207,16 @@ class ReferralClaim(Base):
     maker: Mapped[UUID | None]
     reviewer: Mapped[UUID | None]
     __table_args__ = (UniqueConstraint("outlet", "buyer"),)
+
+
+class CreditNotice(Base):
+    """Persistent staff and buyer inbox for trade invoices."""
+
+    __tablename__ = "trade_notices"
+    invoice: Mapped[UUID] = mapped_column(
+        ForeignKey("partner_requests.id"), primary_key=True
+    )
+    event: Mapped[str] = mapped_column(primary_key=True)
+    day: Mapped[date] = mapped_column(primary_key=True)
+    amount: Mapped[Decimal] = mapped_column(Numeric(20, 2))
+    created: Mapped[datetime] = mapped_column(DateTime(timezone=True))

@@ -104,7 +104,10 @@ class Terms(Command):
         if self.kind == "trade":
             if (
                 not (
-                    self.slug and self.sku and self.price and self.credit and self.days
+                    self.slug
+                    and self.sku
+                    and self.price
+                    and (not self.credit or self.days)
                 )
                 or self.rate
             ):
@@ -161,6 +164,7 @@ class Dispute(Command):
 
 
 class Commitment(Command):
+    prepaid: StrictBool = False
     quote: UUID | None = None
     action: Literal["commit"]
     units: int = Field(ge=1, le=100000, strict=True)
@@ -270,6 +274,9 @@ class Benefit(BaseModel, from_attributes=True):
 
 
 class Aging(BaseModel):
+    bucket: str = "current"
+    reminder: str | None = None
+    notices: list[str] = Field(default_factory=list)
     invoice: UUID
     due: date
     outstanding: Decimal
@@ -277,6 +284,11 @@ class Aging(BaseModel):
 
 
 class CreditView(BaseModel):
+    controlled: bool = False
+    blocked: bool = False
+    days: int = 0
+    partial: bool = True
+    review_due: bool = False
     owner: UUID
     limit: Decimal
     committed: Decimal
