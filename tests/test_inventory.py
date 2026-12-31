@@ -149,7 +149,7 @@ def test_receipt_and_qc(flow: Flow) -> None:
     f.post(P, "release", batch=b, who=1, status=409)
     assert f.free() == 9
     trace = f.c.get(f.passport.lower()).json()
-    assert trace["source"] == f.source and trace["expiry"] == "2098-06-01"
+    assert "source" not in trace and trace["expiry"] == "2098-06-01"
     assert "cost" not in trace and "contact" not in trace
 
 

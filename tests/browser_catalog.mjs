@@ -13,7 +13,10 @@ try {
   const apiBuild = process.env.BIMKETHA_API_BUILD === '1'
   const url = origin + (apiBuild ? '/?outlet=' : '/catalog.html?outlet=') + outlet
   await page.goto(url)
-  if(mode==='d09'){
+  if(mode==='d07'){
+    const {provenance}=await import('./browser_d07.mjs')
+    await provenance({page,origin,outlet,expect,tokens:readFileSync(0,'utf8').split(' ')})
+  }else if(mode==='d09'){
     const {loyalty}=await import('./browser_d09.mjs')
     await loyalty({page,origin,outlet,expect,tokens:readFileSync(0,'utf8').split(' ')})
   }else if(mode==='exchange'){
@@ -607,7 +610,7 @@ try {
       await expect(page.getByText('Batch not found')).toBeVisible()
     } else {
       await expect(page.getByText('Recalled',{exact:true})).toBeVisible()
-      await expect(page.getByText(source,{exact:false})).toBeVisible()
+      await expect(page.getByText(source,{exact:false})).toHaveCount(0)
     }
   } else if (mode !== 'open') {
     await expect(page.getByText('No products found')).toBeVisible()

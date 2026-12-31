@@ -4,13 +4,41 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
+from app.features.identity.schemas import Input, Name
 from app.features.inventory.schemas import Code, Command, Nonnegative, Qty
 
 
+class Evidence(Input):
+    manufactured: date
+    origin: Name
+    supplier_record: Name
+    origin_rights: Name
+    category: Literal["retail", "sample"]
+    certificate: Name | None = None
+    certificate_rights: Name | None = None
+
+
+class Record(Evidence):
+    version: int
+    qc: Name | None = None
+    reviewer: UUID | None = None
+    approved_version: int | None = None
+    publish_origin: bool = False
+    publish_dates: bool = False
+
+
+class Affected(BaseModel):
+    kind: str
+    reference: UUID
+    units: int
+    state: str
+
+
 class PackRun(Command):
+    evidence: Evidence | None = None
     action: Literal["pack"]
     order: UUID
-    code: Code
+    code: Code | None = None
     sku: Code
     units: Qty
     rejects: Nonnegative = 0
@@ -18,6 +46,7 @@ class PackRun(Command):
 
 
 class BatchDecision(Command):
+    inspection: Name | None = None
     action: Literal[
         "review", "release", "reject", "cancel_pack", "hold", "lift_hold", "recall"
     ]
@@ -28,6 +57,8 @@ PackagingCommand = Annotated[PackRun | BatchDecision, Field(discriminator="actio
 
 
 class BatchView(BaseModel, from_attributes=True):
+    provenance: Record | None = None
+    affected: list[Affected] = Field(default_factory=list)
     id: UUID
     source: UUID
     code: str
@@ -45,8 +76,10 @@ class BatchView(BaseModel, from_attributes=True):
 
 class Passport(BaseModel):
     code: str
-    source: str
-    expiry: date
+    product: str | None = None
+    origin: str | None = None
+    manufactured: date | None = None
+    expiry: date | None = None
     size_g: int
     sku: str
     blocked: bool

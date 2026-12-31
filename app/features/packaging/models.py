@@ -1,7 +1,9 @@
 from datetime import date
+from typing import Any
 from uuid import UUID, uuid4
 
 from sqlalchemy import CheckConstraint, ForeignKey
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.database import Base
@@ -26,6 +28,8 @@ class Batch(Base):
     state: Mapped[str] = mapped_column(default="reserved")
     held: Mapped[bool] = mapped_column(default=False)
     recalled: Mapped[bool] = mapped_column(default=False)
+
+    provenance: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
 
     @property
     def used_g(self) -> int:

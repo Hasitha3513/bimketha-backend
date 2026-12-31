@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from app.db.session import DB
+from app.features.governance import provenance
 from app.features.governance.schemas import Key
 from app.features.identity.dependencies import User
 from app.features.inventory.schemas import Code, Result
@@ -26,7 +27,7 @@ def packaging(db: DB, user: User, outlet: Key) -> list[BatchView]:
 public = APIRouter(tags=["passport"])
 
 
-@public.get("/passport/{code}")
+@public.get("/passport/{code}", response_model_exclude_none=True)
 def passport(db: DB, code: Code) -> Passport:
     return service.passport(db, code)
 
@@ -39,3 +40,10 @@ def slots(db: DB, user: User, outlet: Key) -> list[SlotView]:
 @router.post("/schedule")
 def schedule(db: DB, user: User, outlet: Key, data: ScheduleBatch) -> Result:
     return service.schedule(db, user.id, outlet, data)
+
+
+@router.get("/requirements")
+def requirements(db: DB, user: User, outlet: Key) -> provenance.Rules | None:
+    service.require_packaging(db, user.id, outlet)
+    active = provenance.active(db, outlet)
+    return active.proposal.rules if active else None

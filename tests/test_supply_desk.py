@@ -100,7 +100,6 @@ def test_run(flow: Flow) -> None:
     assert set(f.c.get(f.passport).json()) == {
         "code",
         "sku",
-        "source",
         "size_g",
         "expiry",
         "blocked",

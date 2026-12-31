@@ -73,7 +73,7 @@ export async function supply({page,origin,outlet,desk,expect,tokens,batch,source
   await page.getByText('Public passport').click()
   const passport=JSON.parse(await page.locator('body').innerText())
   assert.equal(passport.recalled,true)
-  assert.equal(passport.source,'S'+source)
+  assert.equal(passport.source,undefined)
   assert.equal(passport.code,lot)
   assert.equal(passport.cost,undefined)
 }

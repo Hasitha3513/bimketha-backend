@@ -58,7 +58,7 @@ The server normalizes g and kg packs to grams. The sample consumes (9 + 1) × 10
 
 ## Storefront and checks
 
-The [API storefront](https://github.com/Hasitha3513/bimketha-frontend/commit/b8fc375f0841ba482b29b2ae6a06e10b0bc5e883) shows available quantities on /catalog.html and looks up GET /api/v1/passport/{code}. The public result shows a released pack's source code, SKU, size, expiry and blocked and recalled flags. Supplier contacts and costs stay private. The [P05 cart](orders.md) reserves stock only when placing a test order. The existing simulation-only admin pages are unchanged. Staff commands are available through FastAPI. Use synthetic data until D07 provenance rights and D10 permissions are approved.
+The [API storefront](https://github.com/Hasitha3513/bimketha-frontend/commit/b8fc375f0841ba482b29b2ae6a06e10b0bc5e883) shows available quantities on /catalog.html and looks up GET /api/v1/passport/{code}. The [D07 public result](d07.md) shows the finished code, SKU, size, approved fields and safety flags. Supplier contacts and costs stay private. The [P05 cart](orders.md) reserves stock only when placing a test order. The existing simulation-only admin pages are unchanged. Staff commands are available through FastAPI. Use synthetic data until D07 provenance rights and D10 permissions are approved.
 
 Run the disposable database checks in foundation.md and the optional two-repository HTTPS test in catalog.md. Local verification passed 36 backend tests and the Chromium journey covering QC, release, sign-in, language switching, source recall and withdrawal. The frontend build, lint and 26 test files passed. See [integration coverage](integrations.csv) for case references. UX-08 and UX-09 operational screens remain separate from the API checks.
 

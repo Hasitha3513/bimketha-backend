@@ -63,7 +63,19 @@ def execute(
         )
     )
     if previous:
-        check(previous.payload == payload)
+        if area == "packaging" and action in (
+            "pack",
+            "release",
+            "reject",
+            "review",
+            "hold",
+            "lift_hold",
+            "recall",
+            "cancel_pack",
+        ):
+            check(type(data).model_validate(previous.payload) == data)
+        else:
+            check(previous.payload == payload)
         return Result.model_validate(previous.result)
     result = apply()
     db.add(

@@ -22,7 +22,7 @@ Use a manager to book an active warehouse worker and machine. Time is in minutes
 
 ## 07.06 · Trace and recall
 
-Finished lot, supplier lot, expiry, SKU, QC, labour and label requests share server references. A label request is bounded by run size and 200 copies per request. The append-only log records the requested layout and quantity. Browser printing cannot confirm physical output. QR codes open the public passport with the two lot codes, SKU, weight, expiry and safety flags. Staff, prices, supplier contacts and evidence remain private. Recall follows the batch into destination inventory, blocks new labels and stops checkout, POS and dispatch.
+Finished lot, supplier lot, expiry, SKU, QC, labour and label requests share server references. A label request is bounded by run size and 200 copies per request. The append-only log records the requested layout and quantity. Browser printing cannot confirm physical output. QR codes open the public passport with the finished lot code, SKU, weight, permitted [D07](d07.md) fields and safety flags. Staff, prices, supplier contacts and evidence remain private. Recall follows the batch into destination inventory, blocks new labels and stops checkout, POS and dispatch.
 
 ## Evidence and recovery
 

@@ -5,7 +5,7 @@ from fastapi import APIRouter
 from app.db.session import DB
 from app.features.identity.dependencies import User
 
-from . import boundaries, loyalty, refunds, roles, service
+from . import boundaries, loyalty, provenance, refunds, roles, service
 from .schemas import (
     Assignment,
     Delegation,
@@ -122,3 +122,15 @@ def revise_loyalty(
     data: loyalty.Proposal | loyalty.Approval | loyalty.Resolve,
 ) -> loyalty.Panel:
     return loyalty.change(db, user.id, outlet, data)
+
+
+@router.get("/provenance-policy")
+def provenance_policy(db: DB, user: User, outlet: Key) -> provenance.Panel:
+    return provenance.panel(db, user.id, outlet)
+
+
+@router.post("/provenance-policy")
+def revise_provenance(
+    db: DB, user: User, outlet: Key, data: provenance.Proposal | provenance.Approval
+) -> provenance.Revision:
+    return provenance.change(db, user.id, outlet, data)

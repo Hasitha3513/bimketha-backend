@@ -19,14 +19,17 @@ from app.features.inventory.commands import (
     lock,
     today,
 )
+from app.features.inventory.models import Allocation
 from app.features.inventory.schemas import Result
 from app.features.inventory.service import release_stock
 from app.features.warehouse import inputs
 from app.features.warehouse import scope as storage
 from app.features.warehouse.models import Purchase, SupplyEntry
 
+from . import provenance
 from .models import Batch, Slot
 from .schemas import (
+    Affected,
     BatchView,
     PackagingCommand,
     PackRun,
@@ -66,11 +69,13 @@ def apply(db: Session, actor: UUID, outlet: str, data: PackagingCommand) -> Resu
         source_product, slug, expiry = inputs.source(db, outlet, data.order)
         product, size = published_pack(db, outlet, slug, data.sku)
         check(product == source_product)
+        code, evidence = provenance.capture(db, outlet, data, expiry)
         b = Batch(
+            provenance=evidence.model_dump(mode="json") if evidence else None,
             outlet=outlet,
             source=data.order,
             maker=actor,
-            code=data.code,
+            code=code,
             sku=data.sku,
             size_g=size,
             units=data.units,
@@ -115,6 +120,7 @@ def apply(db: Session, actor: UUID, outlet: str, data: PackagingCommand) -> Resu
             )
         )
         check(batch.maker != actor, 403)
+        provenance.inspect(db, batch, data, actor)
         if data.action == "release":
             check(not batch.recalled and not batch.held and batch.expiry >= today())
             product, slug, _ = inputs.source(db, outlet, batch.source)
@@ -144,14 +150,35 @@ def apply(db: Session, actor: UUID, outlet: str, data: PackagingCommand) -> Resu
     return Result(id=batch.id, state=batch.state)
 
 
-def view(db: Session, actor: UUID, outlet: str) -> list[BatchView]:
+def require_packaging(db: Session, actor: UUID, outlet: str) -> None:
     require(db, actor, outlet, *OPERATORS, "reviewer", area="packaging")
+
+
+def view(db: Session, actor: UUID, outlet: str) -> list[BatchView]:
+    require_packaging(db, actor, outlet)
     allowed = storage.batches(db, actor, outlet)
-    return [
-        BatchView.model_validate(b)
-        for b in db.scalars(select(Batch).where(Batch.outlet == outlet))
+    batches = {
+        b.id: BatchView.model_validate(b)
+        for b in db.scalars(select(Batch).filter_by(outlet=outlet))
         if allowed is None or b.id in allowed
-    ]
+    }
+    if batches:
+        for a in db.scalars(
+            select(Allocation).where(
+                Allocation.outlet == outlet,
+                Allocation.batch.in_(batches.keys()),
+                Allocation.kind.in_(["order", "pos", "exchange", "transfer"]),
+            )
+        ):
+            batches[a.batch].affected.append(
+                Affected(
+                    kind=a.kind,
+                    reference=a.group_id or a.id,
+                    units=a.units,
+                    state=a.state,
+                )
+            )
+    return list(batches.values())
 
 
 def passport(db: Session, code: str) -> Passport:
@@ -163,15 +190,7 @@ def passport(db: Session, code: str) -> Passport:
     if not row or not row[1].code:
         raise HTTPException(404)
     batch, source = row
-    return Passport(
-        code=batch.code,
-        source=source.code,
-        sku=batch.sku,
-        expiry=batch.expiry,
-        size_g=batch.size_g,
-        blocked=batch.held or batch.recalled or batch.expiry < today(),
-        recalled=batch.recalled,
-    )
+    return provenance.public(db, batch, source, today())
 
 
 def slots(db: Session, actor: UUID, outlet: str) -> list[SlotView]:
