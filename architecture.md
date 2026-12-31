@@ -307,3 +307,7 @@ Migration 0039 adds a nullable payout policy reference and immutable payout even
 ## D01 monthly agent bonus
 
 [Agent bonus settings](resource/d01.md) use independent outlet governance approval. Each included handover or register issue records a non-payable sales basis in the partner ledger. The first included revision for an agent and month determines the award terms. The partner service evaluates net sales and holds again at review, approval and posting. Monthly awards reference the original basis. Reviewed reversals reference the award. D04 withdrawal and D05 statement logic recognize the award and reserve it when eligibility is lost. Migration 0042 adds a nullable policy link and append-only bonus events. Activation disables the manual bonus path for that outlet. The commercial simulator and live decision register remain separate.
+
+## D12 collection and release
+
+[Collection policy](resource/d12.md) uses independent source-outlet governance approval. Checkout serializes capacity with the inventory outlet lock and pins the approved revision to each new pickup shipment. Delivery owns custody, exceptions, proof, hold deadlines and order-bound pass digests. A recipient change rotates the code. The notification worker consumes due reminders in the inbox transaction. Expiry blocks release without releasing inventory. Evidence of return or recovery enters the existing inspection, payment and rewards workflow.

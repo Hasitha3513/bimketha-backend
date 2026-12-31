@@ -4257,6 +4257,16 @@
             "title": "Order Id",
             "type": "string"
           },
+          "pickup": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PickupView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "quote": {
             "$ref": "#/components/schemas/QuoteView"
           },
@@ -6040,6 +6050,12 @@
               "assign",
               "settle_cod",
               "uncollected",
+              "send_pickup",
+              "accept_pickup",
+              "return_pickup",
+              "pickup_damage",
+              "pickup_missing",
+              "resolve_pickup",
               "pick",
               "unpick",
               "pack",
@@ -6086,6 +6102,20 @@
             ],
             "title": "Courier"
           },
+          "delegate": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "pattern": "^[^\\x00-\\x1f]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delegate"
+          },
           "driver": {
             "anyOf": [
               {
@@ -6102,6 +6132,18 @@
             "format": "uuid",
             "title": "Key",
             "type": "string"
+          },
+          "pickup_code": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{16}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pickup Code"
           },
           "proof": {
             "anyOf": [
@@ -7229,6 +7271,30 @@
           "reason"
         ],
         "title": "Issue",
+        "type": "object"
+      },
+      "IssuedPass": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "deadline": {
+            "format": "date-time",
+            "title": "Deadline",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "version",
+          "deadline"
+        ],
+        "title": "IssuedPass",
         "type": "object"
       },
       "Item": {
@@ -10400,6 +10466,105 @@
           "state"
         ],
         "title": "PickLot",
+        "type": "object"
+      },
+      "PickupPass": {
+        "additionalProperties": false,
+        "properties": {
+          "delegate": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "pattern": "^[^\\x00-\\x1f]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delegate"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "version"
+        ],
+        "title": "PickupPass",
+        "type": "object"
+      },
+      "PickupView": {
+        "properties": {
+          "custodian": {
+            "title": "Custodian",
+            "type": "string"
+          },
+          "deadline": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadline"
+          },
+          "delegated": {
+            "title": "Delegated",
+            "type": "boolean"
+          },
+          "delegates": {
+            "title": "Delegates",
+            "type": "boolean"
+          },
+          "expired": {
+            "title": "Expired",
+            "type": "boolean"
+          },
+          "hours": {
+            "title": "Hours",
+            "type": "integer"
+          },
+          "issued": {
+            "title": "Issued",
+            "type": "boolean"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision",
+          "deadline",
+          "expired",
+          "delegates",
+          "delegated",
+          "issued",
+          "custodian",
+          "hours"
+        ],
+        "title": "PickupView",
         "type": "object"
       },
       "PolicyDesk": {
@@ -17142,6 +17307,16 @@
             "title": "Order Id",
             "type": "string"
           },
+          "pickup": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PickupView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "site": {
             "anyOf": [
               {
@@ -18376,6 +18551,167 @@
             "default": true,
             "title": "Web",
             "type": "boolean"
+          }
+        },
+        "title": "Rules",
+        "type": "object"
+      },
+      "app__features__governance__collection__Panel": {
+        "properties": {
+          "defaults": {
+            "$ref": "#/components/schemas/app__features__governance__collection__Rules"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/app__features__governance__collection__Revision"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "pending": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__features__governance__collection__Revision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "defaults",
+          "version",
+          "pending",
+          "history"
+        ],
+        "title": "Panel",
+        "type": "object"
+      },
+      "app__features__governance__collection__Proposal": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "propose",
+            "title": "Action",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/app__features__governance__collection__Rules"
+          },
+          "version": {
+            "minimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reason",
+          "action",
+          "version",
+          "rules"
+        ],
+        "title": "Proposal",
+        "type": "object"
+      },
+      "app__features__governance__collection__Revision": {
+        "properties": {
+          "approved_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved By"
+          },
+          "author": {
+            "format": "uuid",
+            "title": "Author",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "proposal": {
+            "$ref": "#/components/schemas/app__features__governance__collection__Proposal"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "author",
+          "approved_by",
+          "proposal"
+        ],
+        "title": "Revision",
+        "type": "object"
+      },
+      "app__features__governance__collection__Rules": {
+        "additionalProperties": false,
+        "properties": {
+          "capacity": {
+            "default": 50,
+            "maximum": 100000.0,
+            "minimum": 1.0,
+            "title": "Capacity",
+            "type": "integer"
+          },
+          "cross": {
+            "default": true,
+            "title": "Cross",
+            "type": "boolean"
+          },
+          "delegates": {
+            "default": true,
+            "title": "Delegates",
+            "type": "boolean"
+          },
+          "hours": {
+            "default": 48,
+            "maximum": 720.0,
+            "minimum": 1.0,
+            "title": "Hours",
+            "type": "integer"
+          },
+          "local": {
+            "default": true,
+            "title": "Local",
+            "type": "boolean"
+          },
+          "reminder": {
+            "anyOf": [
+              {
+                "maximum": 719.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": 24,
+            "title": "Reminder"
           }
         },
         "title": "Rules",
@@ -22933,7 +23269,7 @@
   },
   "info": {
     "title": "BIMKETHA API",
-    "version": "0.51.0"
+    "version": "0.52.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -25668,6 +26004,110 @@
         ]
       }
     },
+    "/api/v1/local-pickup": {
+      "get": {
+        "operationId": "local_pickup_api_v1_local_pickup_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Local Pickup Api V1 Local Pickup Get",
+                  "type": "boolean"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Local Pickup",
+        "tags": [
+          "delivery"
+        ]
+      }
+    },
     "/api/v1/observations/callback": {
       "post": {
         "operationId": "callback_api_v1_observations_callback_post",
@@ -26407,6 +26847,119 @@
         "summary": "Cancel",
         "tags": [
           "orders"
+        ]
+      }
+    },
+    "/api/v1/orders/{id}/pickup-pass": {
+      "post": {
+        "operationId": "pickup_pass_api_v1_orders__id__pickup_pass_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PickupPass"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssuedPass"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Pickup Pass",
+        "tags": [
+          "delivery"
         ]
       }
     },
@@ -28695,6 +29248,228 @@
         "summary": "Publish Product",
         "tags": [
           "catalog"
+        ]
+      }
+    },
+    "/api/v1/outlets/{outlet}/collection-policy": {
+      "get": {
+        "operationId": "collection_policy_api_v1_outlets__outlet__collection_policy_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__features__governance__collection__Panel"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Collection Policy",
+        "tags": [
+          "governance"
+        ]
+      },
+      "post": {
+        "operationId": "revise_collection_api_v1_outlets__outlet__collection_policy_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/app__features__governance__collection__Proposal"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Approval"
+                  }
+                ],
+                "title": "Data"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__features__governance__collection__Revision"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Revise Collection",
+        "tags": [
+          "governance"
         ]
       }
     },

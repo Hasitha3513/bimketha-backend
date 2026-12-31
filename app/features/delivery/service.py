@@ -21,7 +21,7 @@ from app.features.payments import service as payments
 from app.features.payments.credits import remaining
 from app.features.payments.models import Payment
 
-from . import cod, planning
+from . import cod, collection, planning
 from . import repository as repo
 from .models import Option, OptionRevision, Shipment, Step
 from .schemas import (
@@ -98,6 +98,11 @@ def configure(db: Session, actor: UUID, outlet: str, data: Configure) -> Deliver
 
 
 def sites(db: Session, source: str) -> list[DeliveryOption]:
+    from app.features.governance.collection import active
+
+    config = active(db, source)
+    if config and not config.proposal.rules.cross:
+        return []
     links = select(Option.code).where(
         Option.kind == "link", Option.outlet == source, Option.enabled
     )
@@ -115,6 +120,10 @@ def sites(db: Session, source: str) -> list[DeliveryOption]:
         DeliveryOption.model_validate(o)
         for o in db.scalars(query)
         if planning.space(db, o)
+        and (
+            not config
+            or planning.available(db, source, o.outlet, config.proposal.rules.capacity)
+        )
     ]
 
 
@@ -129,6 +138,7 @@ def options(db: Session, actor: UUID, outlet: str) -> list[DeliveryOption]:
 def tracking(db: Session, actor: UUID) -> list[Tracking]:
     return [
         Tracking(
+            pickup=collection.view(db, s),
             order_id=s.order_id,
             stage=s.stage,
             version=s.version,
@@ -184,6 +194,7 @@ def queue(db: Session, actor: UUID, outlet: str) -> list[DispatchView]:
         ]
         result.append(
             DispatchView(
+                pickup=collection.view(db, s),
                 driver=s.driver,
                 collector=s.collector,
                 settlement=s.settlement,
@@ -224,18 +235,26 @@ def advance(
             else REVIEWERS
             if action in ("authorize", "reject", "approve", "post")
             else ("manager", "cashier", "warehouse")
-            if action == "collect"
+            if action in collection.DESK
             else OPERATORS
         )
         grant = require(db, actor, outlet, *roles, area="delivery")
-    payload = data.model_dump(mode="json")
+    payload = (
+        collection.payload(data)
+        if isinstance(data, Fulfill)
+        else data.model_dump(mode="json")
+    )
     previous = db.scalar(select(Step).where(Step.actor == actor, Step.key == data.key))
     if previous:
         check(
             previous.order_id == id
             and previous.outlet == outlet
             and previous.action == action
-            and type(data).model_validate(previous.data) == data
+            and (
+                previous.data == payload
+                if isinstance(data, Fulfill) and data.pickup_code
+                else type(data).model_validate(previous.data) == data
+            )
         )
         return Progress.model_validate(previous)
     if not outlet:
@@ -245,7 +264,13 @@ def advance(
             db.scalar(
                 select(Shipment.order_id).where(
                     Shipment.order_id == id,
-                    (Shipment.desk if action == "collect" else Shipment.outlet)
+                    (
+                        Shipment.desk
+                        if action in collection.DESK
+                        else Shipment.pickup_custodian
+                        if action in collection.ISSUES
+                        else Shipment.outlet
+                    )
                     == outlet,
                 )
             ),
@@ -351,7 +376,20 @@ def advance(
                 payment.amount - balance,
             )
             refunds.proof(db, actor, s.outlet, id, data.reference)
-        transition(db, actor, s, data)
+        if action == "resolve_pickup":
+            check(grant.role in ("manager", "business_owner", "super_admin"), 403)
+        if action in collection.CUSTOM:
+            check(row.state == "paid" or not s.site)
+        assert outlet
+        if not collection.route(db, actor, s, data, outlet):
+            transition(db, actor, s, data)
+            if action == "pack" and s.pickup_policy:
+                if s.site:
+                    s.stage = "packed"
+                else:
+                    collection.ready(db, s)
+        if s.pickup_policy and s.stage != "ready":
+            s.pickup_reminder = None
         post = cod.process(db, actor, s, row, q, payment, data)
         if action in ("collect", "deliver"):
             net = remaining(db, payment)
@@ -402,7 +440,12 @@ def advance(
             at=now(),
         )
     )
-    if frozen and frozen.notify and action not in ("settle_cod", "inspect", "approve"):
+    if (
+        s.pickup_policy
+        and action in (*collection.CUSTOM, "collect", "uncollected", "pack")
+    ) or (
+        frozen and frozen.notify and action not in ("settle_cod", "inspect", "approve")
+    ):
         orders.delivery_notice(db, id, s.stage, s.version)
     record(db, actor, "delivery." + action, id, outlet or s.outlet, data.reason)
     return Progress.model_validate(s)

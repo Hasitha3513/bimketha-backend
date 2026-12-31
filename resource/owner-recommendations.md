@@ -215,6 +215,8 @@ Sync automatically on reconnection with manual retry and duplicate protection. R
 
 ## D12 · Collection
 
+[Sandbox implementation and approval workflow](d12.md)
+
 **Stock location**
 
 Reserve once against the source outlet. Use HQ by default and only approved pickup links with capacity. Require prepayment for cross-outlet collection.

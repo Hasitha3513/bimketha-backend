@@ -29,6 +29,16 @@ class Option(Base):
 
 
 class Shipment(Base):
+    pickup_policy: Mapped[UUID | None] = mapped_column(
+        ForeignKey("policy_revisions.id")
+    )
+    pickup_deadline: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    pickup_reminder: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), index=True
+    )
+    pickup_digest: Mapped[str | None]
+    pickup_delegate: Mapped[str | None]
+    pickup_custodian: Mapped[str | None]
     zone: Mapped[str | None]
     driver: Mapped[UUID | None] = mapped_column(ForeignKey("accounts.id"))
     collector: Mapped[UUID | None] = mapped_column(ForeignKey("accounts.id"))

@@ -8,6 +8,7 @@ from app.features.identity.dependencies import User
 from . import (
     bonus,
     boundaries,
+    collection,
     loyalty,
     payout,
     provenance,
@@ -206,3 +207,15 @@ def revise_bonus(
     db: DB, user: User, outlet: Key, data: bonus.Proposal | bonus.Approval
 ) -> bonus.Revision:
     return bonus.change(db, user.id, outlet, data)
+
+
+@router.get("/collection-policy")
+def collection_policy(db: DB, user: User, outlet: Key) -> collection.Panel:
+    return collection.panel(db, user.id, outlet)
+
+
+@router.post("/collection-policy")
+def revise_collection(
+    db: DB, user: User, outlet: Key, data: collection.Proposal | collection.Approval
+) -> collection.Revision:
+    return collection.change(db, user.id, outlet, data)

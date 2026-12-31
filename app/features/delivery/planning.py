@@ -35,6 +35,12 @@ def plan(
     zone: str | None = None,
 ) -> None:
     check(site is None or (not delivery and site != source))
+    from app.features.governance import collection
+
+    rules = collection.active(db, source) if not delivery else None
+    if rules:
+        check(rules.proposal.rules.cross if site else rules.proposal.rules.local)
+        check(available(db, source, site or source, rules.proposal.rules.capacity))
     if site:
         snapshot(db, source, "link", site)
     selected = (
@@ -42,6 +48,8 @@ def plan(
     )
     db.add(
         Shipment(
+            pickup_policy=rules.id if rules else None,
+            pickup_custodian=source if rules else None,
             order_id=id,
             zone=zone,
             outlet=source,
@@ -63,17 +71,31 @@ def before_pick(db: Session, id: UUID) -> bool:
 
 
 def space(db: Session, row: Option) -> bool:
+    if row.capacity is None:
+        return True
+    if row.kind == "zone":
+        return available(db, row.outlet, None, row.capacity, zone=row.code)
+    if row.kind == "link":
+        return available(db, row.outlet, row.code, row.capacity)
+    return available(db, row.code, row.outlet, row.capacity)
+
+
+def available(
+    db: Session,
+    source: str,
+    desk: str | None,
+    capacity: int,
+    *,
+    zone: str | None = None,
+) -> bool:
     from sqlalchemy import func, or_
 
     from app.features.inventory.commands import now
     from app.features.orders.models import Order
 
-    if row.capacity is None:
-        return True
     scope = (
-        (Shipment.outlet == row.outlet, Shipment.zone == row.code)
-        if row.kind == "zone"
-        else (Shipment.outlet == row.code, Shipment.desk == row.outlet)
+        Shipment.outlet == source,
+        Shipment.zone == zone if zone else Shipment.desk == desk,
     )
     busy = db.scalar(
         select(func.count())
@@ -87,6 +109,9 @@ def space(db: Session, row: Option) -> bool:
                     "picked",
                     "packed",
                     "ready",
+                    "pickup_transit",
+                    "pickup_return",
+                    "pickup_issue",
                     "dispatched",
                     "failed",
                     "cancel_requested",
@@ -98,7 +123,7 @@ def space(db: Session, row: Option) -> bool:
             ),
         )
     )
-    return (busy or 0) < row.capacity
+    return (busy or 0) < capacity
 
 
 def zones(db: Session, outlet: str, address: str) -> list[Option]:
@@ -125,4 +150,14 @@ def zones(db: Session, outlet: str, address: str) -> list[Option]:
 def configured(db: Session, outlet: str) -> bool:
     return (
         db.scalar(select(Option.id).filter_by(outlet=outlet, kind="zone")) is not None
+    )
+
+
+def local_pickup(db: Session, outlet: str) -> bool:
+    from app.features.governance import collection
+
+    rules = collection.active(db, outlet)
+    return not rules or (
+        rules.proposal.rules.local
+        and available(db, outlet, outlet, rules.proposal.rules.capacity)
     )

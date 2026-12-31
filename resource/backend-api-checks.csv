@@ -193,3 +193,7 @@ Contract,Browser 2xx,Method,Path,Next verification
 ✓,✓,POST,/api/v1/outlets/{outlet}/bonus-policy,D01 · tests/browser_d01.mjs and tests/test_d01.py · agent bonuses
 ✓,✓,GET,/api/v1/outlets/{outlet}/bonus-review,D01 · tests/browser_d01.mjs and tests/test_d01.py · agent bonuses
 ✓,✓,POST,/api/v1/outlets/{outlet}/bonus-review,D01 · tests/browser_d01.mjs and tests/test_d01.py · agent bonuses
+✓,✓,GET,/api/v1/outlets/{outlet}/collection-policy,D12 · tests/browser_d12.mjs and tests/test_d12.py · pickup controls
+✓,✓,POST,/api/v1/outlets/{outlet}/collection-policy,D12 · tests/browser_d12.mjs and tests/test_d12.py · pickup controls
+✓,✓,POST,/api/v1/orders/{id}/pickup-pass,D12 · tests/browser_d12.mjs and tests/test_d12.py · pickup controls
+✓,✓,GET,/api/v1/local-pickup,D12 · tests/browser_d12.mjs and tests/test_d12.py · pickup controls

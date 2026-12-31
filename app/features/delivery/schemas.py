@@ -48,7 +48,30 @@ class CustomerRequest(ReturnRequest):
     evidence: Name | None = None
 
 
+class PickupPass(ReturnRequest):
+    delegate: Name | None = None
+
+
+class IssuedPass(BaseModel):
+    code: str
+    version: int
+    deadline: datetime
+
+
+class PickupView(BaseModel):
+    revision: int
+    deadline: datetime | None
+    expired: bool
+    delegates: bool
+    delegated: bool
+    issued: bool
+    custodian: str
+    hours: int
+
+
 class Fulfill(ReturnRequest):
+    pickup_code: str | None = Field(default=None, pattern="^[0-9a-f]{16}$")
+    delegate: Name | None = None
     sealed: StrictBool = False
     reference: Name | None = None
     driver: UUID | None = None
@@ -58,6 +81,12 @@ class Fulfill(ReturnRequest):
         "assign",
         "settle_cod",
         "uncollected",
+        "send_pickup",
+        "accept_pickup",
+        "return_pickup",
+        "pickup_damage",
+        "pickup_missing",
+        "resolve_pickup",
         "pick",
         "unpick",
         "pack",
@@ -82,7 +111,8 @@ class Fulfill(ReturnRequest):
     @model_validator(mode="after")
     def evidence(self) -> Self:
         if (
-            (self.driver and self.action != "assign")
+            ((self.pickup_code or self.delegate) and self.action != "collect")
+            or (self.driver and self.action != "assign")
             or (
                 self.cash is not None
                 and self.action not in ("collect", "deliver", "settle_cod")
@@ -95,7 +125,19 @@ class Fulfill(ReturnRequest):
             (self.tracking, self.action == "assign"),
             (
                 self.proof,
-                self.action in ("deliver", "collect", "receive", "uncollected"),
+                self.action
+                in (
+                    "deliver",
+                    "collect",
+                    "receive",
+                    "uncollected",
+                    "send_pickup",
+                    "accept_pickup",
+                    "return_pickup",
+                    "pickup_damage",
+                    "pickup_missing",
+                    "resolve_pickup",
+                ),
             ),
             (self.restock, self.action == "inspect"),
         ]:
@@ -117,6 +159,7 @@ class Milestone(BaseModel, from_attributes=True):
 
 
 class Tracking(Progress):
+    pickup: PickupView | None = None
     desk: str | None
     site: DeliveryOption | None
     tracking: str | None
@@ -133,6 +176,7 @@ class Evidence(Milestone):
 
 
 class DispatchView(Progress):
+    pickup: PickupView | None = None
     driver: UUID | None = None
     cod: bool = False
     collector: UUID | None = None
