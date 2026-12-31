@@ -5,7 +5,7 @@ from fastapi import APIRouter
 from app.db.session import DB
 from app.features.identity.dependencies import User
 
-from . import boundaries, loyalty, provenance, refunds, roles, service
+from . import boundaries, loyalty, provenance, refunds, roles, service, settlement
 from .schemas import (
     Assignment,
     Delegation,
@@ -134,3 +134,15 @@ def revise_provenance(
     db: DB, user: User, outlet: Key, data: provenance.Proposal | provenance.Approval
 ) -> provenance.Revision:
     return provenance.change(db, user.id, outlet, data)
+
+
+@router.get("/settlement-policy")
+def settlement_policy(db: DB, user: User, outlet: Key) -> settlement.Panel:
+    return settlement.panel(db, user.id, outlet)
+
+
+@router.post("/settlement-policy")
+def revise_settlement(
+    db: DB, user: User, outlet: Key, data: settlement.Proposal | settlement.Approval
+) -> settlement.Revision:
+    return settlement.change(db, user.id, outlet, data)

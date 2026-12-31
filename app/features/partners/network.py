@@ -75,15 +75,16 @@ def contract_view(db: Session, a: Agreement) -> ContractView:
     if a.kind == "franchise":
         view.liability = settlements.due(db, a.outlet, a.owner)
     if a.kind == "agent":
-        from . import rewards
+        from . import periods
 
-        view.liability = rewards.balance(db, a.outlet, a.owner, "withdraw") + sum(
+        # Earnings remain liabilities even before the next withdrawal window.
+        view.liability = sum(
             (
-                r.amount
-                for r in repo.proposals(db, a.outlet, a.owner)
-                if r.kind == "withdraw" and r.state in ("pending", "approved")
+                e.amount
+                for e in repo.entries(db, a.outlet, a.owner)
+                if periods.eligible(e, "agent")
             ),
-            Decimal(0),
+            Decimal(),
         )
     view.territory = a.terms.get("territory", a.outlet)
     if a.kind in ("agent", "referrer"):

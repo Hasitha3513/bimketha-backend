@@ -245,10 +245,17 @@ def balance(
                 e.amount
                 for e in repo.entries(db, outlet, owner)
                 if e.kind.removesuffix("_reversal")
-                in ("commission", "bonus", "withdraw")
+                in ("commission", "bonus", "withdraw", "agent_credit", "agent_fee")
             ),
             Decimal(0),
         )
+    if kind == "withdraw":
+        from app.features.governance import settlement
+
+        from . import periods
+
+        if settlement.active(db, outlet):
+            gross = periods.cleared(db, outlet, owner, "agent")
     held = sum(
         (
             r.amount

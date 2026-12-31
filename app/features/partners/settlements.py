@@ -13,16 +13,44 @@ from .models import Proposal
 
 def fee(db: Session, statement: Proposal) -> Decimal:
     entries = repo.entries(db, statement.outlet, statement.owner)
-    reversed_ids = {e.reversal_of for e in entries if e.reversal_of}
+    # Adjustments from partial exchanges carry origin rather than reversal_of.
+    ids = {
+        e.id
+        for e in entries
+        if str(e.id) in statement.snapshot["entries"]
+        and e.kind in ("royalty_preview", "franchise_fee")
+    }
+    return max(
+        Decimal(),
+        -sum(
+            (
+                e.amount
+                for e in entries
+                if e.id in ids or e.reversal_of in ids or e.origin in ids
+            ),
+            Decimal(),
+        ),
+    )
+
+
+def claim_limit(db: Session, statement: Proposal) -> Decimal:
+    if statement.snapshot["kind"] == "franchise":
+        return fee(db, statement)
+    entries = repo.entries(db, statement.outlet, statement.owner)
+    # Do not allow a new claim on a prior dispute credit or a withdrawal.
+    ids = {
+        e.id
+        for e in entries
+        if str(e.id) in statement.snapshot["entries"]
+        and e.kind in ("commission", "agent_fee", "bonus")
+    }
     return sum(
         (
-            -e.amount
+            abs(e.amount) if e.id in ids else -abs(e.amount)
             for e in entries
-            if str(e.id) in statement.snapshot["entries"]
-            and e.kind == "royalty_preview"
-            and e.id not in reversed_ids
+            if e.id in ids or e.reversal_of in ids or e.origin in ids
         ),
-        Decimal(0),
+        Decimal(),
     )
 
 
@@ -35,6 +63,8 @@ def adjustment(db: Session, statement: Proposal, requests: list[Proposal]) -> De
         ),
         Decimal(0),
     )
+    if statement.snapshot["kind"] == "agent":
+        return disputed
     return min(disputed, fee(db, statement)) if disputed else Decimal(0)
 
 
@@ -45,7 +75,13 @@ def due(db: Session, outlet: str, owner: UUID) -> Decimal:
             e.amount
             for e in repo.entries(db, outlet, owner)
             if e.kind.removesuffix("_reversal")
-            in ("turnover", "royalty_preview", "franchise_payment")
+            in (
+                "turnover",
+                "royalty_preview",
+                "franchise_payment",
+                "franchise_credit",
+                "franchise_fee",
+            )
         ),
         Decimal(0),
     )
@@ -66,6 +102,32 @@ def amount(
 ) -> Decimal:
     repo.active(db, outlet, owner, "franchise")
     rows = repo.proposals(db, outlet, owner)
+    from app.features.governance import settlement
+
+    from . import periods
+
+    if settlement.active(db, outlet):
+        check(
+            not any(
+                r.kind == "settle"
+                and r.id != exclude
+                and r.state in ("pending", "approved")
+                for r in rows
+            )
+        )
+        approved = periods.cleared(db, outlet, owner, "franchise") + sum(
+            (
+                adjustment(db, r, rows)
+                for r in rows
+                if r.kind == "statement"
+                and r.state == "posted"
+                and r.snapshot["kind"] == "franchise"
+            ),
+            Decimal(),
+        )
+        payable = min(approved, due(db, outlet, owner))
+        check(payable > 0)
+        return payable
     check(
         not any(
             r.kind in ("settle", "dispute")

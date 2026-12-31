@@ -175,3 +175,7 @@ Contract,Browser 2xx,Method,Path,Next verification
 ✓,✓,GET,/api/v1/outlets/{outlet}/provenance-policy,D07 · tests/browser_d07.mjs and tests/test_d07.py · batch traceability
 ✓,✓,POST,/api/v1/outlets/{outlet}/provenance-policy,D07 · tests/browser_d07.mjs and tests/test_d07.py · batch traceability
 ✓,✓,GET,/api/v1/outlets/{outlet}/packaging/requirements,D07 · tests/browser_d07.mjs and tests/test_d07.py · batch traceability
+✓,✓,GET,/api/v1/outlets/{outlet}/settlement-policy,D05 · tests/browser_d05.mjs and tests/test_d05.py · settlement controls
+✓,✓,POST,/api/v1/outlets/{outlet}/settlement-policy,D05 · tests/browser_d05.mjs and tests/test_d05.py · settlement controls
+✓,✓,GET,/api/v1/outlets/{outlet}/settlement-review,D05 · tests/browser_d05.mjs and tests/test_d05.py · settlement controls
+✓,✓,POST,/api/v1/outlets/{outlet}/settlement-review,D05 · tests/browser_d05.mjs and tests/test_d05.py · settlement controls

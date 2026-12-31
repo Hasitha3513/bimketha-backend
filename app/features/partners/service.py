@@ -1,17 +1,20 @@
+from datetime import timedelta
 from decimal import Decimal
 from typing import Any
 from uuid import UUID, uuid4
 
+from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.features.catalog.service import published_pack
+from app.features.governance import settlement
 from app.features.governance.audit import record
 from app.features.governance.service import require
 from app.features.identity.service import active_account
 from app.features.inventory.commands import REVIEWERS, check, lock, now, today
 
-from . import loyalty, network, rewards, trade
+from . import loyalty, network, periods, reconciliation, rewards, trade
 from . import repository as repo
 from . import settlements as funds
 from .models import Agreement, Operation, Proposal
@@ -20,6 +23,7 @@ from .schemas import (
     Assist,
     Benefit,
     Commitment,
+    Correction,
     Dispute,
     Draw,
     FollowUp,
@@ -59,12 +63,28 @@ def desk(db: Session, actor: UUID, outlet: str, staff: bool) -> PartnerDesk:
         settlements.append(
             Settlement(
                 statement=statement_row.id,
+                deadline=statement_row.posted
+                + timedelta(days=statement_row.snapshot["days"])
+                if statement_row.posted and "days" in statement_row.snapshot
+                else None,
+                unresolved=sum(
+                    (
+                        r.amount
+                        for r in requests
+                        if r.kind == "dispute"
+                        and r.parent == statement_row.id
+                        and r.state in ("pending", "approved")
+                    ),
+                    Decimal(),
+                ),
                 original=statement_row.amount,
                 adjustment=adjustment,
                 net=statement_row.amount + adjustment,
             )
         )
+    config = settlement.active(db, outlet)
     return PartnerDesk(
+        cycles=config.proposal.rules if config else None,
         loyalty=loyalty.statement(db, outlet, actor),
         sales=network.report(db, contracts),
         settlements=settlements,
@@ -160,6 +180,9 @@ def statement(
     db: Session, outlet: str, owner: UUID, kind: str
 ) -> tuple[dict[str, Any], Decimal]:
     repo.active(db, outlet, owner, kind)
+    config = settlement.active(db, outlet)
+    if config:
+        return periods.build(db, outlet, owner, kind, config)
     used = {
         id
         for r in repo.proposals(db, outlet, owner)
@@ -232,6 +255,31 @@ def create(db: Session, actor: UUID, outlet: str, data: PartnerCommand) -> Propo
         )
     if isinstance(data, Preview):
         return preview(db, outlet, actor, data)
+    if isinstance(data, Correction):
+        parent = repo.request(db, outlet, data.statement)
+        check(
+            parent.kind == "statement"
+            and parent.state == "posted"
+            and parent.owner != actor
+        )
+        config = settlement.active(db, outlet)
+        if not config or not getattr(config.proposal.rules, data.kind + "s"):
+            raise HTTPException(409)
+        return repo.draft(
+            db,
+            outlet,
+            actor,
+            parent.owner,
+            "adjust",
+            {
+                "reason": data.reason,
+                "kind": data.kind,
+                "account": parent.snapshot["kind"],
+                "version": config.version,
+            },
+            data.amount,
+            parent.id,
+        )
     if isinstance(data, Draw):
         if data.action == "withdraw":
             repo.active(db, outlet, actor, "agent")
@@ -283,14 +331,19 @@ def create(db: Session, actor: UUID, outlet: str, data: PartnerCommand) -> Propo
         check(
             parent.kind == "statement"
             and parent.state == "posted"
-            and parent.snapshot["kind"] == "franchise"
+            and (parent.snapshot["kind"] == "franchise" or "days" in parent.snapshot)
         )
-        repo.active(db, outlet, actor, "franchise")
-        fee = funds.fee(db, parent)
+        repo.active(db, outlet, actor, parent.snapshot["kind"])
+        if "days" in parent.snapshot:
+            check(
+                parent.posted
+                and now() <= parent.posted + timedelta(days=parent.snapshot["days"])
+            )
+        fee = funds.claim_limit(db, parent)
         reserved = sum(
             r.amount
             for r in repo.proposals(db, outlet, actor)
-            if r.parent == parent.id and r.state != "rejected"
+            if r.parent == parent.id and r.kind == "dispute" and r.state != "rejected"
         )
         check(data.amount + reserved <= fee)
         return repo.draft(
@@ -299,7 +352,14 @@ def create(db: Session, actor: UUID, outlet: str, data: PartnerCommand) -> Propo
             actor,
             actor,
             "dispute",
-            {"reason": data.reason},
+            {
+                "reason": data.reason,
+                **(
+                    {"escalate": parent.snapshot["escalate"]}
+                    if "days" in parent.snapshot
+                    else {}
+                ),
+            },
             data.amount,
             parent.id,
         )
@@ -311,6 +371,7 @@ def create(db: Session, actor: UUID, outlet: str, data: PartnerCommand) -> Propo
 def decide(db: Session, outlet: str, actor: UUID, data: PartnerDecision) -> Proposal:
     row = repo.request(db, outlet, data.request)
     check(actor not in (row.maker, row.owner), 403)
+    check(not (row.kind == "dispute" and "escalate" in row.snapshot), 403)
     if data.action == "reject":
         check(row.state in ("pending", "approved"))
         row.state = "rejected"
@@ -318,6 +379,12 @@ def decide(db: Session, outlet: str, actor: UUID, data: PartnerDecision) -> Prop
         return row
     posting = data.action == "post"
     check(row.state == ("approved" if posting else "pending"))
+    config = settlement.active(db, outlet)
+    if config and posting and row.kind in ("settle", "withdraw", "statement", "adjust"):
+        assert row.reviewer
+        require(db, row.reviewer, outlet, *REVIEWERS, area="partners")
+    if config and row.kind in ("settle", "withdraw", "statement"):
+        reconciliation.ready(db, outlet, config)
     if row.kind in ("withdraw", "redeem"):
         active_account(db, row.owner)
     if row.kind in ("apply", "store", "bonus", "sample", "sample_return"):
@@ -347,9 +414,28 @@ def decide(db: Session, outlet: str, actor: UUID, data: PartnerDecision) -> Prop
         check(rewards.balance(db, outlet, row.owner, row.kind, row.id) >= row.amount)
         if posting:
             rewards.append(db, outlet, row.owner, row.id, row.kind, -row.amount, 1)
+    elif row.kind == "adjust":
+        if not config or config.version != row.snapshot["version"]:
+            raise HTTPException(409)
+        check(getattr(config.proposal.rules, row.snapshot["kind"] + "s"))
+        require(db, row.maker, outlet, "manager", area="partners")
+        repo.active(db, outlet, row.owner, row.snapshot["account"])
+        if posting:
+            rewards.append(
+                db,
+                outlet,
+                row.owner,
+                row.id,
+                row.snapshot["account"] + "_" + row.snapshot["kind"],
+                row.amount if row.snapshot["kind"] == "credit" else -row.amount,
+                config.version,
+            )
     elif row.kind == "statement":
         snapshot, amount = statement(db, outlet, row.owner, row.snapshot["kind"])
-        check(snapshot["entries"] == row.snapshot["entries"] and amount == row.amount)
+        check(
+            snapshot == {k: v for k, v in row.snapshot.items() if k != "reason"}
+            and amount == row.amount
+        )
     elif row.kind == "settle":
         check(row.amount == funds.amount(db, outlet, row.owner, row.id))
         if posting:
@@ -371,7 +457,9 @@ def decide(db: Session, outlet: str, actor: UUID, data: PartnerDecision) -> Prop
             sum(
                 r.amount
                 for r in repo.proposals(db, outlet, row.owner)
-                if r.parent == parent.id and r.state != "rejected"
+                if r.parent == parent.id
+                and r.kind == "dispute"
+                and r.state != "rejected"
             )
             <= funds.fee(db, parent)
         )

@@ -18,7 +18,7 @@ Create a lead with buyer UUID and follow-up date. The server binds the lead to a
 
 Commission moves from pending to cleared at eligible handover under the existing fixture rule. An independently reviewed discretionary bonus may reference an unreversed commission once and cannot exceed it. This sandbox limit is a test assumption. Automated commercial policy simulations remain non-posting. Full refunds compensate commission and bonus through linked entries. Withdrawals reserve availability and post as debits. Negative liability after a paid reversal remains visible.
 
-Franchise statements snapshot turnover and royalty estimates. A dispute can adjust only unreversed fees. Settlement requires complete statement coverage, no open disputes or competing payment and a positive liability. Approval and posting recalculate that amount. The payout debits the partner ledger. Reversals reduce the effective fee adjustment without rewriting the original statement. No bank or general ledger transfer occurs.
+After the first [D05 settlement approval](d05.md), use the configured period and dispute workflow. The following describes the original behavior. Franchise statements snapshot turnover and royalty estimates. A dispute can adjust only unreversed fees. Settlement requires complete statement coverage, no open disputes or competing payment and a positive liability. Approval and posting recalculate that amount. The payout debits the partner ledger. Reversals reduce the effective fee adjustment without rewriting the original statement. No bank or general ledger transfer occurs.
 
 ## 10.06 · Wholesale
 

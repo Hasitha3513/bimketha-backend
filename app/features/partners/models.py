@@ -105,3 +105,21 @@ class Operation(Base):
     payload: Mapped[dict[str, Any]] = mapped_column(JSONB)
     result: Mapped[dict[str, Any]] = mapped_column(JSONB)
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class SettlementEvent(Base):
+    __tablename__ = "settlement_events"
+    __table_args__ = (
+        UniqueConstraint("actor", "key"),
+        UniqueConstraint("outlet", "slot"),
+    )
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    outlet: Mapped[str] = mapped_column(index=True)
+    actor: Mapped[UUID] = mapped_column(ForeignKey("accounts.id"))
+    policy: Mapped[UUID] = mapped_column(ForeignKey("policy_revisions.id"))
+    key: Mapped[UUID]
+    slot: Mapped[str]
+    target: Mapped[UUID | None] = mapped_column(ForeignKey("partner_requests.id"))
+    command: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    details: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    created: Mapped[datetime] = mapped_column(DateTime(timezone=True))

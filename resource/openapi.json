@@ -1718,6 +1718,72 @@
         "title": "CartView",
         "type": "object"
       },
+      "Case": {
+        "properties": {
+          "actions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Actions",
+            "type": "array"
+          },
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "escalation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Escalation"
+          },
+          "investigation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Investigation"
+          },
+          "partner": {
+            "format": "uuid",
+            "title": "Partner",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "reference": {
+            "format": "uuid",
+            "title": "Reference",
+            "type": "string"
+          },
+          "statement": {
+            "format": "uuid",
+            "title": "Statement",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reference",
+          "statement",
+          "partner",
+          "amount",
+          "reason",
+          "actions"
+        ],
+        "title": "Case",
+        "type": "object"
+      },
       "CaseStart": {
         "additionalProperties": false,
         "properties": {
@@ -3117,28 +3183,37 @@
         "title": "Correct",
         "type": "object"
       },
-      "Count": {
+      "Correction": {
         "additionalProperties": false,
         "properties": {
           "action": {
-            "const": "count",
+            "const": "adjust",
             "title": "Action",
             "type": "string"
           },
-          "batch": {
-            "format": "uuid",
-            "title": "Batch",
-            "type": "string"
-          },
-          "counted": {
-            "maximum": 100000000.0,
-            "minimum": 0.0,
-            "title": "Counted",
-            "type": "integer"
+          "amount": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Amount"
           },
           "key": {
             "format": "uuid",
             "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "fee",
+              "credit"
+            ],
+            "title": "Kind",
             "type": "string"
           },
           "reason": {
@@ -3148,22 +3223,21 @@
             "title": "Reason",
             "type": "string"
           },
-          "version": {
-            "maximum": 100000000.0,
-            "minimum": 0.0,
-            "title": "Version",
-            "type": "integer"
+          "statement": {
+            "format": "uuid",
+            "title": "Statement",
+            "type": "string"
           }
         },
         "required": [
           "reason",
           "key",
           "action",
-          "batch",
-          "version",
-          "counted"
+          "statement",
+          "kind",
+          "amount"
         ],
-        "title": "Count",
+        "title": "Correction",
         "type": "object"
       },
       "CountView": {
@@ -3633,52 +3707,6 @@
         "title": "Decide",
         "type": "object"
       },
-      "Decision": {
-        "additionalProperties": false,
-        "properties": {
-          "action": {
-            "enum": [
-              "accept",
-              "dispatch",
-              "receive_transfer",
-              "cancel_transfer",
-              "approve_count",
-              "reject_count",
-              "return_damage",
-              "receive_damage",
-              "release_damage",
-              "discard_damage"
-            ],
-            "title": "Action",
-            "type": "string"
-          },
-          "allocation": {
-            "format": "uuid",
-            "title": "Allocation",
-            "type": "string"
-          },
-          "key": {
-            "format": "uuid",
-            "title": "Key",
-            "type": "string"
-          },
-          "reason": {
-            "maxLength": 80,
-            "minLength": 1,
-            "pattern": "^[^\\x00-\\x1f]+$",
-            "title": "Reason",
-            "type": "string"
-          }
-        },
-        "required": [
-          "reason",
-          "key",
-          "action",
-          "allocation"
-        ],
-        "title": "Decision",
-        "type": "object"
-      },
       "Delegation": {
         "additionalProperties": false,
         "properties": {
@@ -3999,62 +4027,6 @@
           "ta"
         ],
         "title": "Description",
-        "type": "object"
-      },
-      "Desk": {
-        "properties": {
-          "available": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Available"
-          },
-          "cases": {
-            "items": {
-              "$ref": "#/components/schemas/OperationView"
-            },
-            "title": "Cases",
-            "type": "array"
-          },
-          "issues": {
-            "additionalProperties": {
-              "type": "string"
-            },
-            "propertyNames": {
-              "format": "uuid"
-            },
-            "title": "Issues",
-            "type": "object"
-          },
-          "redemptions": {
-            "items": {
-              "additionalProperties": {
-                "type": "string"
-              },
-              "type": "object"
-            },
-            "title": "Redemptions",
-            "type": "array"
-          },
-          "sandbox": {
-            "const": true,
-            "default": true,
-            "title": "Sandbox",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "cases",
-          "available",
-          "redemptions",
-          "issues"
-        ],
-        "title": "Desk",
         "type": "object"
       },
       "DeskView": {
@@ -6280,40 +6252,6 @@
           }
         },
         "title": "Health",
-        "type": "object"
-      },
-      "History": {
-        "properties": {
-          "action": {
-            "title": "Action",
-            "type": "string"
-          },
-          "actor": {
-            "format": "uuid",
-            "title": "Actor",
-            "type": "string"
-          },
-          "at": {
-            "format": "date-time",
-            "title": "At",
-            "type": "string"
-          },
-          "reason": {
-            "title": "Reason",
-            "type": "string"
-          },
-          "snapshot": {
-            "$ref": "#/components/schemas/RecordView"
-          }
-        },
-        "required": [
-          "actor",
-          "at",
-          "action",
-          "reason",
-          "snapshot"
-        ],
-        "title": "History",
         "type": "object"
       },
       "IdentityCaseView": {
@@ -9647,6 +9585,16 @@
             "title": "Credit",
             "type": "array"
           },
+          "cycles": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__features__governance__settlement__Rules-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "entries": {
             "items": {
               "$ref": "#/components/schemas/Benefit"
@@ -10100,6 +10048,72 @@
           "deductions"
         ],
         "title": "Payroll",
+        "type": "object"
+      },
+      "Period": {
+        "properties": {
+          "cash": {
+            "default": "0",
+            "title": "Cash",
+            "type": "string"
+          },
+          "cod": {
+            "default": "0",
+            "title": "Cod",
+            "type": "string"
+          },
+          "entries": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence"
+          },
+          "preparer": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preparer"
+          },
+          "reference": {
+            "format": "uuid",
+            "title": "Reference",
+            "type": "string"
+          },
+          "remitted": {
+            "default": "0",
+            "title": "Remitted",
+            "type": "string"
+          },
+          "through": {
+            "format": "date",
+            "title": "Through",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reference",
+          "through"
+        ],
+        "title": "Period",
         "type": "object"
       },
       "PeriodLine": {
@@ -14611,6 +14625,18 @@
             "title": "Adjustment",
             "type": "string"
           },
+          "deadline": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadline"
+          },
           "net": {
             "title": "Net",
             "type": "string"
@@ -14622,6 +14648,11 @@
           "statement": {
             "format": "uuid",
             "title": "Statement",
+            "type": "string"
+          },
+          "unresolved": {
+            "default": "0",
+            "title": "Unresolved",
             "type": "string"
           }
         },
@@ -19058,6 +19089,369 @@
         "title": "Revision",
         "type": "object"
       },
+      "app__features__governance__settlement__Panel": {
+        "properties": {
+          "defaults": {
+            "$ref": "#/components/schemas/app__features__governance__settlement__Rules-Output"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/app__features__governance__settlement__Revision"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "pending": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__features__governance__settlement__Revision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "defaults",
+          "version",
+          "pending",
+          "history"
+        ],
+        "title": "Panel",
+        "type": "object"
+      },
+      "app__features__governance__settlement__Proposal-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "propose",
+            "title": "Action",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/app__features__governance__settlement__Rules-Input"
+          },
+          "version": {
+            "minimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reason",
+          "action",
+          "version",
+          "rules"
+        ],
+        "title": "Proposal",
+        "type": "object"
+      },
+      "app__features__governance__settlement__Proposal-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "propose",
+            "title": "Action",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/app__features__governance__settlement__Rules-Output"
+          },
+          "version": {
+            "minimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reason",
+          "action",
+          "version",
+          "rules"
+        ],
+        "title": "Proposal",
+        "type": "object"
+      },
+      "app__features__governance__settlement__Revision": {
+        "properties": {
+          "approved_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved By"
+          },
+          "author": {
+            "format": "uuid",
+            "title": "Author",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "proposal": {
+            "$ref": "#/components/schemas/app__features__governance__settlement__Proposal-Output"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "author",
+          "approved_by",
+          "proposal"
+        ],
+        "title": "Revision",
+        "type": "object"
+      },
+      "app__features__governance__settlement__Rules-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "agent": {
+            "default": "weekly",
+            "enum": [
+              "daily",
+              "weekly",
+              "monthly"
+            ],
+            "title": "Agent",
+            "type": "string"
+          },
+          "cash": {
+            "default": "daily",
+            "enum": [
+              "daily",
+              "weekly"
+            ],
+            "title": "Cash",
+            "type": "string"
+          },
+          "credits": {
+            "default": true,
+            "title": "Credits",
+            "type": "boolean"
+          },
+          "dispute_days": {
+            "default": 7,
+            "maximum": 90.0,
+            "minimum": 1.0,
+            "title": "Dispute Days",
+            "type": "integer"
+          },
+          "escalate": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "default": "10000",
+            "title": "Escalate"
+          },
+          "fees": {
+            "default": false,
+            "title": "Fees",
+            "type": "boolean"
+          },
+          "franchise": {
+            "default": "monthly",
+            "enum": [
+              "daily",
+              "weekly",
+              "monthly"
+            ],
+            "title": "Franchise",
+            "type": "string"
+          }
+        },
+        "title": "Rules",
+        "type": "object"
+      },
+      "app__features__governance__settlement__Rules-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "agent": {
+            "default": "weekly",
+            "enum": [
+              "daily",
+              "weekly",
+              "monthly"
+            ],
+            "title": "Agent",
+            "type": "string"
+          },
+          "cash": {
+            "default": "daily",
+            "enum": [
+              "daily",
+              "weekly"
+            ],
+            "title": "Cash",
+            "type": "string"
+          },
+          "credits": {
+            "default": true,
+            "title": "Credits",
+            "type": "boolean"
+          },
+          "dispute_days": {
+            "default": 7,
+            "maximum": 90.0,
+            "minimum": 1.0,
+            "title": "Dispute Days",
+            "type": "integer"
+          },
+          "escalate": {
+            "default": "10000",
+            "title": "Escalate",
+            "type": "string"
+          },
+          "fees": {
+            "default": false,
+            "title": "Fees",
+            "type": "boolean"
+          },
+          "franchise": {
+            "default": "monthly",
+            "enum": [
+              "daily",
+              "weekly",
+              "monthly"
+            ],
+            "title": "Franchise",
+            "type": "string"
+          }
+        },
+        "title": "Rules",
+        "type": "object"
+      },
+      "app__features__inventory__schemas__Count": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "count",
+            "title": "Action",
+            "type": "string"
+          },
+          "batch": {
+            "format": "uuid",
+            "title": "Batch",
+            "type": "string"
+          },
+          "counted": {
+            "maximum": 100000000.0,
+            "minimum": 0.0,
+            "title": "Counted",
+            "type": "integer"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "version": {
+            "maximum": 100000000.0,
+            "minimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "batch",
+          "version",
+          "counted"
+        ],
+        "title": "Count",
+        "type": "object"
+      },
+      "app__features__inventory__schemas__Decision": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "accept",
+              "dispatch",
+              "receive_transfer",
+              "cancel_transfer",
+              "approve_count",
+              "reject_count",
+              "return_damage",
+              "receive_damage",
+              "release_damage",
+              "discard_damage"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "allocation": {
+            "format": "uuid",
+            "title": "Allocation",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "allocation"
+        ],
+        "title": "Decision",
+        "type": "object"
+      },
       "app__features__inventory__schemas__Result": {
         "properties": {
           "id": {
@@ -19075,6 +19469,270 @@
           "state"
         ],
         "title": "Result",
+        "type": "object"
+      },
+      "app__features__operations__schemas__Desk": {
+        "properties": {
+          "available": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Available"
+          },
+          "cases": {
+            "items": {
+              "$ref": "#/components/schemas/OperationView"
+            },
+            "title": "Cases",
+            "type": "array"
+          },
+          "issues": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "title": "Issues",
+            "type": "object"
+          },
+          "redemptions": {
+            "items": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "title": "Redemptions",
+            "type": "array"
+          },
+          "sandbox": {
+            "const": true,
+            "default": true,
+            "title": "Sandbox",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "cases",
+          "available",
+          "redemptions",
+          "issues"
+        ],
+        "title": "Desk",
+        "type": "object"
+      },
+      "app__features__partners__reconciliation__Count": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "reconcile",
+              "confirm"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "cash": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Cash"
+          },
+          "cod": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Cod"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "reference": {
+            "format": "uuid",
+            "title": "Reference",
+            "type": "string"
+          },
+          "remitted": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Remitted"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "reference",
+          "cash",
+          "cod",
+          "remitted"
+        ],
+        "title": "Count",
+        "type": "object"
+      },
+      "app__features__partners__reconciliation__Decision": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "investigate",
+              "accept",
+              "decline",
+              "escalate",
+              "owner_accept",
+              "owner_decline"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "key": {
+            "format": "uuid",
+            "title": "Key",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "title": "Reason",
+            "type": "string"
+          },
+          "reference": {
+            "format": "uuid",
+            "title": "Reference",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "key",
+          "action",
+          "reference"
+        ],
+        "title": "Decision",
+        "type": "object"
+      },
+      "app__features__partners__reconciliation__Desk": {
+        "properties": {
+          "actor": {
+            "format": "uuid",
+            "title": "Actor",
+            "type": "string"
+          },
+          "disputes": {
+            "items": {
+              "$ref": "#/components/schemas/Case"
+            },
+            "title": "Disputes",
+            "type": "array"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/app__features__partners__reconciliation__History"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "periods": {
+            "items": {
+              "$ref": "#/components/schemas/Period"
+            },
+            "title": "Periods",
+            "type": "array"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "rules": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__features__governance__settlement__Rules-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "role",
+          "actor"
+        ],
+        "title": "Desk",
+        "type": "object"
+      },
+      "app__features__partners__reconciliation__History": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "actor": {
+            "format": "uuid",
+            "title": "Actor",
+            "type": "string"
+          },
+          "created": {
+            "format": "date-time",
+            "title": "Created",
+            "type": "string"
+          },
+          "details": {
+            "additionalProperties": true,
+            "title": "Details",
+            "type": "object"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "reference": {
+            "format": "uuid",
+            "title": "Reference",
+            "type": "string"
+          }
+        },
+        "required": [
+          "actor",
+          "action",
+          "reference",
+          "reason",
+          "created",
+          "details"
+        ],
+        "title": "History",
         "type": "object"
       },
       "app__features__partners__schemas__Terms": {
@@ -19346,12 +20004,46 @@
         ],
         "title": "Result",
         "type": "object"
+      },
+      "app__features__records__schemas__History": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "actor": {
+            "format": "uuid",
+            "title": "Actor",
+            "type": "string"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/RecordView"
+          }
+        },
+        "required": [
+          "actor",
+          "at",
+          "action",
+          "reason",
+          "snapshot"
+        ],
+        "title": "History",
+        "type": "object"
       }
     }
   },
   "info": {
     "title": "BIMKETHA API",
-    "version": "0.46.0"
+    "version": "0.47.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -25350,7 +26042,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Desk"
+                  "$ref": "#/components/schemas/app__features__operations__schemas__Desk"
                 }
               }
             },
@@ -28406,21 +29098,21 @@
               "schema": {
                 "discriminator": {
                   "mapping": {
-                    "accept": "#/components/schemas/Decision",
-                    "approve_count": "#/components/schemas/Decision",
+                    "accept": "#/components/schemas/app__features__inventory__schemas__Decision",
+                    "approve_count": "#/components/schemas/app__features__inventory__schemas__Decision",
                     "cancel_reservation": "#/components/schemas/ReservationDecision",
-                    "cancel_transfer": "#/components/schemas/Decision",
+                    "cancel_transfer": "#/components/schemas/app__features__inventory__schemas__Decision",
                     "consume": "#/components/schemas/ReservationDecision",
-                    "count": "#/components/schemas/Count",
+                    "count": "#/components/schemas/app__features__inventory__schemas__Count",
                     "damage": "#/components/schemas/Damage",
-                    "discard_damage": "#/components/schemas/Decision",
-                    "dispatch": "#/components/schemas/Decision",
-                    "receive_damage": "#/components/schemas/Decision",
-                    "receive_transfer": "#/components/schemas/Decision",
-                    "reject_count": "#/components/schemas/Decision",
-                    "release_damage": "#/components/schemas/Decision",
+                    "discard_damage": "#/components/schemas/app__features__inventory__schemas__Decision",
+                    "dispatch": "#/components/schemas/app__features__inventory__schemas__Decision",
+                    "receive_damage": "#/components/schemas/app__features__inventory__schemas__Decision",
+                    "receive_transfer": "#/components/schemas/app__features__inventory__schemas__Decision",
+                    "reject_count": "#/components/schemas/app__features__inventory__schemas__Decision",
+                    "release_damage": "#/components/schemas/app__features__inventory__schemas__Decision",
                     "reserve": "#/components/schemas/Reserve",
-                    "return_damage": "#/components/schemas/Decision",
+                    "return_damage": "#/components/schemas/app__features__inventory__schemas__Decision",
                     "transfer": "#/components/schemas/Transfer"
                   },
                   "propertyName": "action"
@@ -28436,13 +29128,13 @@
                     "$ref": "#/components/schemas/Transfer"
                   },
                   {
-                    "$ref": "#/components/schemas/Count"
+                    "$ref": "#/components/schemas/app__features__inventory__schemas__Count"
                   },
                   {
                     "$ref": "#/components/schemas/Damage"
                   },
                   {
-                    "$ref": "#/components/schemas/Decision"
+                    "$ref": "#/components/schemas/app__features__inventory__schemas__Decision"
                   }
                 ],
                 "title": "Data"
@@ -31405,6 +32097,7 @@
               "schema": {
                 "discriminator": {
                   "mapping": {
+                    "adjust": "#/components/schemas/Correction",
                     "agreement": "#/components/schemas/app__features__partners__schemas__Terms",
                     "apply": "#/components/schemas/PartnerApplication",
                     "approve": "#/components/schemas/PartnerDecision",
@@ -31443,6 +32136,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/Statement-Input"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Correction"
                   },
                   {
                     "$ref": "#/components/schemas/Dispute"
@@ -34501,6 +35197,450 @@
         "summary": "Propose",
         "tags": [
           "governance"
+        ]
+      }
+    },
+    "/api/v1/outlets/{outlet}/settlement-policy": {
+      "get": {
+        "operationId": "settlement_policy_api_v1_outlets__outlet__settlement_policy_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__features__governance__settlement__Panel"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Settlement Policy",
+        "tags": [
+          "governance"
+        ]
+      },
+      "post": {
+        "operationId": "revise_settlement_api_v1_outlets__outlet__settlement_policy_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/app__features__governance__settlement__Proposal-Input"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Approval"
+                  }
+                ],
+                "title": "Data"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__features__governance__settlement__Revision"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Revise Settlement",
+        "tags": [
+          "governance"
+        ]
+      }
+    },
+    "/api/v1/outlets/{outlet}/settlement-review": {
+      "get": {
+        "operationId": "review_api_v1_outlets__outlet__settlement_review_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__features__partners__reconciliation__Desk"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Review",
+        "tags": [
+          "partners"
+        ]
+      },
+      "post": {
+        "operationId": "act_api_v1_outlets__outlet__settlement_review_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+              "title": "Outlet",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/app__features__partners__reconciliation__Count"
+                  },
+                  {
+                    "$ref": "#/components/schemas/app__features__partners__reconciliation__Decision"
+                  }
+                ],
+                "title": "Data"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__features__partners__reconciliation__Desk"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Act",
+        "tags": [
+          "partners"
         ]
       }
     },
@@ -38725,7 +39865,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/History"
+                    "$ref": "#/components/schemas/app__features__records__schemas__History"
                   },
                   "title": "Response History Api V1 Records  Id  History Get",
                   "type": "array"

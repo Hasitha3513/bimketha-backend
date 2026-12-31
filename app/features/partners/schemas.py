@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field, StrictBool, model_validator
 
 from app.features.catalog.schemas import Slug
 from app.features.governance.schemas import Key
+from app.features.governance.settlement import Rules as SettlementRules
 from app.features.identity.schemas import Name
 from app.features.inventory.schemas import Code, Command, Money
 
@@ -143,6 +144,13 @@ class Statement(Command):
     kind: Literal["franchise", "agent"]
 
 
+class Correction(Command):
+    action: Literal["adjust"]
+    statement: UUID
+    kind: Literal["fee", "credit"]
+    amount: Money
+
+
 class Dispute(Command):
     action: Literal["dispute"]
     statement: UUID
@@ -192,6 +200,7 @@ PartnerCommand = Annotated[
     | Assist
     | Draw
     | Statement
+    | Correction
     | Dispute
     | Commitment
     | InvoiceRequest
@@ -275,6 +284,8 @@ class CreditView(BaseModel):
 
 class Settlement(BaseModel):
     statement: UUID
+    deadline: datetime | None = None
+    unresolved: Decimal = Decimal(0)
     original: Decimal
     adjustment: Decimal
     net: Decimal
@@ -290,6 +301,7 @@ class PartnerSale(BaseModel):
 
 
 class PartnerDesk(BaseModel):
+    cycles: SettlementRules | None = None
     loyalty: LoyaltyStatement | None = None
     sales: list[PartnerSale] = Field(default_factory=list)
     settlements: list[Settlement]
