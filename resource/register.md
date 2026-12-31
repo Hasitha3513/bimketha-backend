@@ -24,6 +24,8 @@ After loading online, disconnect the tab and save a cash sale. Acknowledge each 
 
 Keyboard scanner simulation, customer display in a second tab, a 390 px mobile layout and an isolated practice payment are exercised in the [register journey](../tests/browser_register.mjs). The [storefront suite](../tests/browser_catalog.mjs) checks the print and reprint callback, selected ticket isolation and 80 mm Chromium PDF text. Browser emulation does not confirm paper output. **Physical printer acceptance remains open** at the owner's request. On a configured device, print a synthetic receipt and reprint from history. Compare the receipt ID, pack quantities, amount, change, clipping and feed. Confirm one posting. Record the printer model and result before marking 09.05.
 
+[Current device acceptance procedure](acceptance-handover.md)
+
 ## Verification and recovery
 
 Run scripts/check.sh against disposable PostgreSQL, including [register cases](../tests/test_register.py) and [existing POS regressions](../tests/test_pos.py). Build the sibling frontend with npm run build:api and run BIMKETHA_API_BUILD=1 pytest -q tests/browser_catalog.py. The extension uses existing review, receipt JSON and partner ledger storage. No schema migration is required. Before reverting clients, drain device queues and resolve holds and discounts. Keep a compatible server for stored commands, receipts and approvals. Preserve history and use forward fixes for posted transactions.

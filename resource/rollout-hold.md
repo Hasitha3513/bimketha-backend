@@ -2,6 +2,8 @@
 
 **Decision — HOLD.** The user explicitly deferred deployment. No environment, production window, production dataset, operator or approval has been authorized. A GitHub commit, sandbox policy review or passing test run never authorizes rollout.
 
+[API 0.54.0 local register and recovery checks](acceptance-handover.md)
+
 ## Evidence required before any future release
 
 | Required record | Current state |

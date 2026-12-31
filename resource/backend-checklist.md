@@ -1,5 +1,7 @@
 # BIMKETHA · Frontend අනුව backend වැඩ ලැයිස්තුව
 
+[Final checks · 09.05, 13.03, 13.06](acceptance-handover.md) · ✓ Sandbox register and restore rehearsal · Physical verification and owner decisions pending · HOLD
+
 [D14 · Wholesale credit](d14.md) · ✓ Owner settings · ✓ separate Finance and Owner decisions · ✓ prepaid quotes · ✓ invoice allocation · ✓ aging and reminders · ✓ timed exceptions and write-offs
 
 [D13 · Referrals](d13.md) · ✓ Owner revisions · ✓ web, POS and sync · ✓ first qualifying buyer · ✓ independent review · ✓ reversals · ✓ ledger integration
